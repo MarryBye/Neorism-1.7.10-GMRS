@@ -1,9 +1,11 @@
 // Add any additional repositories for your dependencies here.
 
 repositories {
-    mavenLocal()
     maven {
-        name = "ProjectLocal"
-        url = uri("${rootDir}/local-repo")
+        name = "CodeChickenLib"
+        url = uri("https://nexus.gtnewhorizons.com/repository/maven_cil_li/")
+        metadataSources {
+            artifact()
+        }
     }
 }
