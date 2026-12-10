@@ -1,15 +1,13 @@
 package com.marrybye.neorism.common.integration;
 
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.villagertradesbackport.trade.VillagerTradeManager;
-import com.marrybye.villagertradesbackport.trade.VillagerProfession;
-
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
+
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Integration with Villager Trades Backport mod.
