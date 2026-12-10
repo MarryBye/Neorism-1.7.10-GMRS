@@ -94,8 +94,8 @@ Modern Vampirism is divided into two major architectural layers:
 ---
 
 ## 4. Execution Strategy
-All development strictly follows [`docs/BACKPORT_ROADMAP.md`](BACKPORT_ROADMAP.md) and [`AGENTS.md`](../AGENTS.md). Every task:
-1. Examines the exact modern code in `reference/vampirism/`.
+All development strictly follows [`docs/BACKPORT_ROADMAP.md`](BACKPORT_ROADMAP.md) and the workspace agent guide. Every task:
+1. Examines the exact modern code in the workspace `docs/reference/vampirism/` (local only).
 2. Implements the 1.7.10 equivalent with identical formulas and balance values (using existing original models/textures).
 3. Adds categorized diagnostic logging (`ModLogger`).
 4. Verifies compilation via `.\gradlew assemble` (never copying jars to `run/client/mods/`).

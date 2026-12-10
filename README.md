@@ -2,7 +2,6 @@
 
 [![Minecraft 1.7.10](https://img.shields.io/badge/Minecraft-1.7.10-blue.svg)](https://minecraft.net/)
 [![Forge](https://img.shields.io/badge/Forge-10.13.4.1614-orange.svg)](https://files.minecraftforge.net/)
-[![Version](https://img.shields.io/badge/Release-v0.7.0-brightgreen.svg)](https://github.com/MarryBye/Neorism-1.7.10-GMRS/releases)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 [![Built with GTNH](https://img.shields.io/badge/GTNH-RetroFuturaGradle-purple.svg)](https://github.com/GTNewHorizons/RetroFuturaGradle)
 
@@ -33,7 +32,7 @@
 
 ---
 
-## 🩸 Реализованные механики (Текущая стадия v0.7.0)
+## 🩸 Реализованные механики
 
 ### 1. Фракции и Древа Навыков
 - **Вампиры (Vampires):**
