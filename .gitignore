@@ -39,3 +39,8 @@ layout.json
 # Local agent files (not part of the repository)
 /.agents/
 /AGENTS.md
+
+# Local-only working data
+/local-repo/
+/reference/
+/docs/reports/
