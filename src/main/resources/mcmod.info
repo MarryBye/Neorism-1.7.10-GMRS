@@ -13,8 +13,8 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": [],
-		"dependencies": [],
+		"requiredMods": ["gtnhlib", "hodgepodge", "angelica", "lwjgl3ify"],
+		"dependencies": ["etfuturum", "VillageNames", "NotEnoughItems", "combatbackport", "villagertradesbackport"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]
