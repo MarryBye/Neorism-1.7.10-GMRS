@@ -2,14 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.util.Helper;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -23,6 +15,15 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.util.Helper;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Garlic Diffuser Core item (Normal, Long, Strong).
@@ -50,17 +51,22 @@ public class ItemGarlicDiffuserCore extends ItemNeorism {
             int amp = stack.getItemDamage() == 2 ? 1 : 0;
 
             AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
-                holder.posX - r, holder.posY - r, holder.posZ - r,
-                holder.posX + r, holder.posY + r, holder.posZ + r
-            );
+                holder.posX - r,
+                holder.posY - r,
+                holder.posZ - r,
+                holder.posX + r,
+                holder.posY + r,
+                holder.posZ + r);
             List list = world.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
 
             for (Object obj : list) {
                 if (obj instanceof EntityLivingBase) {
                     EntityLivingBase living = (EntityLivingBase) obj;
-                    boolean isVampire = Helper.isVampire(living) ||
-                        (living instanceof IVampireEntity) ||
-                        living.getClass().getName().toLowerCase().contains("vampire");
+                    boolean isVampire = Helper.isVampire(living) || (living instanceof IVampireEntity)
+                        || living.getClass()
+                            .getName()
+                            .toLowerCase()
+                            .contains("vampire");
 
                     if (isVampire) {
                         living.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 60, amp));
@@ -73,11 +79,12 @@ public class ItemGarlicDiffuserCore extends ItemNeorism {
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         int tier = stack.getItemDamage();
-        String specificKey = tier == 2 ? "tile.neorism.garlic_diffuser_core_strong.name" :
-            (tier == 1 ? "tile.neorism.garlic_diffuser_core_long.name" : "tile.neorism.garlic_diffuser_core.name");
+        String specificKey = tier == 2 ? "tile.neorism.garlic_diffuser_core_strong.name"
+            : (tier == 1 ? "tile.neorism.garlic_diffuser_core_long.name" : "tile.neorism.garlic_diffuser_core.name");
 
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -111,11 +118,16 @@ public class ItemGarlicDiffuserCore extends ItemNeorism {
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int tier = stack.getItemDamage();
         if (tier == 2) {
-            tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.neorism.garlic_diffuser_strong", 3, 3));
+            tooltip.add(
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocalFormatted("tooltip.neorism.garlic_diffuser_strong", 3, 3));
         } else if (tier == 1) {
-            tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.neorism.garlic_diffuser_long", 5, 5));
+            tooltip.add(
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocalFormatted("tooltip.neorism.garlic_diffuser_long", 5, 5));
         } else {
-            tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.garlic_diffuser_core"));
+            tooltip
+                .add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.garlic_diffuser_core"));
         }
     }
 }

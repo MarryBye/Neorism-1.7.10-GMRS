@@ -34,21 +34,19 @@ public class ModRegistries {
         com.marrybye.neorism.common.skills.SkillRegistry.init();
 
         // Register event handlers
-        com.marrybye.neorism.common.events.PlayerCapabilityEventHandler playerCapHandler =
-            new com.marrybye.neorism.common.events.PlayerCapabilityEventHandler();
+        com.marrybye.neorism.common.events.PlayerCapabilityEventHandler playerCapHandler = new com.marrybye.neorism.common.events.PlayerCapabilityEventHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(playerCapHandler);
-        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(playerCapHandler);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(playerCapHandler);
 
-        com.marrybye.neorism.common.events.VampireCombatEventHandler combatHandler =
-            new com.marrybye.neorism.common.events.VampireCombatEventHandler();
+        com.marrybye.neorism.common.events.VampireCombatEventHandler combatHandler = new com.marrybye.neorism.common.events.VampireCombatEventHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(combatHandler);
 
-        com.marrybye.neorism.common.events.WeaponOilEventHandler oilHandler =
-            new com.marrybye.neorism.common.events.WeaponOilEventHandler();
+        com.marrybye.neorism.common.events.WeaponOilEventHandler oilHandler = new com.marrybye.neorism.common.events.WeaponOilEventHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(oilHandler);
 
-        com.marrybye.neorism.common.events.VillageFactionHandler villageHandler =
-            new com.marrybye.neorism.common.events.VillageFactionHandler();
+        com.marrybye.neorism.common.events.VillageFactionHandler villageHandler = new com.marrybye.neorism.common.events.VillageFactionHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(villageHandler);
     }
 

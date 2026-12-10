@@ -1,11 +1,13 @@
 package com.marrybye.neorism.common.entity.minion.ai;
 
-import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
-import com.marrybye.neorism.common.entity.minion.tasks.ProtectLordTask;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAITarget;
 import net.minecraft.entity.player.EntityPlayer;
+
+import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
+import com.marrybye.neorism.common.entity.minion.tasks.ProtectLordTask;
+
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 /**
  * AI target goal causing minion to retaliate against attackers of the Lord player.

@@ -1,15 +1,15 @@
 package com.marrybye.neorism.common.hunter;
 
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
+
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Requirements and engine for Hunter leveling progression (levels 1-14).
@@ -23,6 +23,7 @@ public class HunterLeveling {
      * Requirement container for basic training (levels 2-4).
      */
     public static class BasicTrainingRequirement {
+
         public final int targetLevel;
         public final int fangsRequired;
 
@@ -36,13 +37,15 @@ public class HunterLeveling {
      * Requirement container for advanced training (levels 5-14).
      */
     public static class AdvancedTrainingRequirement {
+
         public final int targetLevel;
-        public final int intelTier;       // 0 to 9
+        public final int intelTier; // 0 to 9
         public final int ironRequired;
         public final int goldRequired;
         public final int vampireBooksRequired;
 
-        public AdvancedTrainingRequirement(int targetLevel, int intelTier, int ironRequired, int goldRequired, int vampireBooksRequired) {
+        public AdvancedTrainingRequirement(int targetLevel, int intelTier, int ironRequired, int goldRequired,
+            int vampireBooksRequired) {
             this.targetLevel = targetLevel;
             this.intelTier = intelTier;
             this.ironRequired = ironRequired;
@@ -51,29 +54,22 @@ public class HunterLeveling {
         }
     }
 
-    private static final BasicTrainingRequirement[] BASIC_REQUIREMENTS = {
-        null,
-        null,                                // Level 1: Obtained via initiation
-        new BasicTrainingRequirement(2, 1),   // Level 2: 1 blood/fang
-        new BasicTrainingRequirement(3, 5),   // Level 3: 5 fangs
-        new BasicTrainingRequirement(4, 12)   // Level 4: 12 fangs
+    private static final BasicTrainingRequirement[] BASIC_REQUIREMENTS = { null, null, // Level 1: Obtained via
+                                                                                       // initiation
+        new BasicTrainingRequirement(2, 1), // Level 2: 1 blood/fang
+        new BasicTrainingRequirement(3, 5), // Level 3: 5 fangs
+        new BasicTrainingRequirement(4, 12) // Level 4: 12 fangs
     };
 
-    private static final AdvancedTrainingRequirement[] ADVANCED_REQUIREMENTS = {
-        null, null, null, null, null,
-        new AdvancedTrainingRequirement(5, 0, 5, 0, 0),
-        new AdvancedTrainingRequirement(6, 1, 10, 0, 0),
-        new AdvancedTrainingRequirement(7, 2, 15, 0, 0),
-        new AdvancedTrainingRequirement(8, 3, 40, 0, 0),
-        new AdvancedTrainingRequirement(9, 4, 20, 10, 0),
-        new AdvancedTrainingRequirement(10, 5, 20, 20, 1),
-        new AdvancedTrainingRequirement(11, 6, 20, 10, 1),
-        new AdvancedTrainingRequirement(12, 7, 30, 10, 1),
-        new AdvancedTrainingRequirement(13, 8, 40, 20, 2),
-        new AdvancedTrainingRequirement(14, 9, 40, 40, 2)
-    };
+    private static final AdvancedTrainingRequirement[] ADVANCED_REQUIREMENTS = { null, null, null, null, null,
+        new AdvancedTrainingRequirement(5, 0, 5, 0, 0), new AdvancedTrainingRequirement(6, 1, 10, 0, 0),
+        new AdvancedTrainingRequirement(7, 2, 15, 0, 0), new AdvancedTrainingRequirement(8, 3, 40, 0, 0),
+        new AdvancedTrainingRequirement(9, 4, 20, 10, 0), new AdvancedTrainingRequirement(10, 5, 20, 20, 1),
+        new AdvancedTrainingRequirement(11, 6, 20, 10, 1), new AdvancedTrainingRequirement(12, 7, 30, 10, 1),
+        new AdvancedTrainingRequirement(13, 8, 40, 20, 2), new AdvancedTrainingRequirement(14, 9, 40, 40, 2) };
 
     public static class HunterTableRequirement {
+
         public final int requiredTableTier;
         public final int bookQuantity;
         public final int vampireFangQuantity;
@@ -82,7 +78,8 @@ public class HunterLeveling {
         public final int vampireBookQuantity;
         public final int resultIntelTier; // 0-9
 
-        public HunterTableRequirement(int requiredTableTier, int fangs, int pureBlood, int pureBloodLevel, int vampireBook, int resultIntelTier) {
+        public HunterTableRequirement(int requiredTableTier, int fangs, int pureBlood, int pureBloodLevel,
+            int vampireBook, int resultIntelTier) {
             this.requiredTableTier = requiredTableTier;
             this.bookQuantity = 1;
             this.vampireFangQuantity = fangs;
@@ -93,18 +90,17 @@ public class HunterLeveling {
         }
     }
 
-    private static final HunterTableRequirement[] TABLE_REQUIREMENTS = {
-        null, null, null, null, null,
+    private static final HunterTableRequirement[] TABLE_REQUIREMENTS = { null, null, null, null, null,
         new HunterTableRequirement(0, 10, 0, -1, 1, 0), // Level 5 -> Intel 0
-        new HunterTableRequirement(0, 0, 1, 0, 1, 1),  // Level 6 -> Intel 1
+        new HunterTableRequirement(0, 0, 1, 0, 1, 1), // Level 6 -> Intel 1
         new HunterTableRequirement(0, 10, 1, 0, 1, 2), // Level 7 -> Intel 2
-        new HunterTableRequirement(1, 0, 1, 1, 1, 3),  // Level 8 -> Intel 3
+        new HunterTableRequirement(1, 0, 1, 1, 1, 3), // Level 8 -> Intel 3
         new HunterTableRequirement(1, 15, 1, 1, 1, 4), // Level 9 -> Intel 4
         new HunterTableRequirement(2, 20, 1, 2, 1, 5), // Level 10 -> Intel 5
         new HunterTableRequirement(2, 20, 1, 2, 1, 6), // Level 11 -> Intel 6
         new HunterTableRequirement(3, 20, 1, 3, 1, 7), // Level 12 -> Intel 7
         new HunterTableRequirement(3, 25, 2, 3, 1, 8), // Level 13 -> Intel 8
-        new HunterTableRequirement(3, 25, 2, 4, 1, 9)  // Level 14 -> Intel 9
+        new HunterTableRequirement(3, 25, 2, 4, 1, 9) // Level 14 -> Intel 9
     };
 
     public static HunterTableRequirement getTableRequirement(int targetLevel) {

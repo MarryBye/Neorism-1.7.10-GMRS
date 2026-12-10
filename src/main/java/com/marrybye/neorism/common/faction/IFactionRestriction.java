@@ -1,7 +1,8 @@
 package com.marrybye.neorism.common.faction;
 
-import com.marrybye.neorism.api.faction.IFaction;
 import net.minecraft.item.ItemStack;
+
+import com.marrybye.neorism.api.faction.IFaction;
 
 /**
  * Interface implemented by items with faction, level, or skill restrictions.

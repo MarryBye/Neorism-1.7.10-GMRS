@@ -2,6 +2,14 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
@@ -11,7 +19,6 @@ import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.skills.SkillHandler;
@@ -20,13 +27,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 /**
  * Wooden Stake weapon designed for hunters.
@@ -79,9 +79,11 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
         if (!isHunter) return false;
 
         // Target must be a vampire
-        boolean isVampire = Helper.isVampire(target) ||
-            (target instanceof IVampireEntity) ||
-            target.getClass().getName().toLowerCase().contains("vampire");
+        boolean isVampire = Helper.isVampire(target) || (target instanceof IVampireEntity)
+            || target.getClass()
+                .getName()
+                .toLowerCase()
+                .contains("vampire");
 
         if (!isVampire) return false;
 
@@ -109,7 +111,11 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
                 target.attackEntityFrom(ModDamageSource.STAKE, 10000.0F);
                 ModSounds.playAtEntity(target, ModSounds.STAKE, 1.5F, 0.7F);
                 // Wood shatter visual FX
-                target.worldObj.playAuxSFX(2001, (int) target.posX, (int) target.posY, (int) target.posZ,
+                target.worldObj.playAuxSFX(
+                    2001,
+                    (int) target.posX,
+                    (int) target.posY,
+                    (int) target.posZ,
                     net.minecraft.block.Block.getIdFromBlock(Blocks.log));
 
                 if (attacker instanceof EntityPlayer) {
@@ -122,8 +128,10 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
                     target.entityDropItem(new ItemStack(ModItems.soulOrbVampire, 1), 0.5F);
                 }
 
-                ModLogger.combat("STAKE INSTANT-KILL! %s staked vampire %s from behind",
-                    attacker.getCommandSenderName(), target.getCommandSenderName());
+                ModLogger.combat(
+                    "STAKE INSTANT-KILL! %s staked vampire %s from behind",
+                    attacker.getCommandSenderName(),
+                    target.getCommandSenderName());
             }
             stack.damageItem(3, attacker);
             return true;
@@ -136,11 +144,13 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = this.getUnlocalizedName(stack) + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         String fallback = this.getUnlocalizedName(stack);
         if (StatCollector.canTranslate(fallback)) {
-            return StatCollector.translateToLocal(fallback).trim();
+            return StatCollector.translateToLocal(fallback)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }

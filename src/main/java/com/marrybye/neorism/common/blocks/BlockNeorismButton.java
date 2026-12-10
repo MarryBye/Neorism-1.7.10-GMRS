@@ -1,16 +1,17 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockButtonWood;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 public class BlockNeorismButton extends BlockButtonWood {
 

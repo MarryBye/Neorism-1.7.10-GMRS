@@ -1,10 +1,10 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Blood Vision ability.
@@ -30,8 +30,7 @@ public class BloodVisionAction extends ActionBase {
     }
 
     @Override
-    public void onDeactivated(EntityPlayer player) {
-    }
+    public void onDeactivated(EntityPlayer player) {}
 
     @Override
     public boolean isUnlocked(EntityPlayer player) {

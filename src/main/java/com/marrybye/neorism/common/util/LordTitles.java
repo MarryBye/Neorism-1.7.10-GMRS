@@ -1,9 +1,10 @@
 package com.marrybye.neorism.common.util;
 
-import de.teamlapen.faction.api.factions.IPlayableFaction;
-import de.teamlapen.faction.api.factions.lord.ILordTitleProvider;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.IPlayableFaction;
+import de.teamlapen.faction.api.factions.lord.ILordTitleProvider;
 
 /**
  * Lord title provider for Vampire and Hunter factions matching canonical TeamLapen implementation.

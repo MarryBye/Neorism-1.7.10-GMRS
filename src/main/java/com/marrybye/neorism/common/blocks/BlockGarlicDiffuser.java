@@ -1,13 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.tileentity.TileEntityGarlicDiffuser;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.world.garlic.EnumStrength;
-import com.marrybye.neorism.common.world.garlic.GarlicHandler;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
@@ -17,6 +9,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.tileentity.TileEntityGarlicDiffuser;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.world.garlic.EnumStrength;
+import com.marrybye.neorism.common.world.garlic.GarlicHandler;
 
 /**
  * Garlic Diffuser block (Normal, Long, Strong tiers).
@@ -59,12 +59,15 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         }
         if (!Helper.isHunter(player)) {
-            player.addChatMessage(com.marrybye.neorism.common.faction.FactionRestriction.getFactionRestrictionMessage(ModFactions.HUNTER));
+            player.addChatMessage(
+                com.marrybye.neorism.common.faction.FactionRestriction
+                    .getFactionRestrictionMessage(ModFactions.HUNTER));
             return true;
         }
         TileEntity te = world.getTileEntity(x, y, z);
@@ -76,15 +79,25 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
                 if (!player.capabilities.isCreativeMode) {
                     held.stackSize--;
                 }
-                player.addChatMessage(new ChatComponentTranslation("chat.neorism.garlic_diffuser.fueled", diffuser.getRemainingSeconds()));
+                player.addChatMessage(
+                    new ChatComponentTranslation(
+                        "chat.neorism.garlic_diffuser.fueled",
+                        diffuser.getRemainingSeconds()));
                 return true;
             }
             if (diffuser.isActive()) {
-                player.addChatMessage(new ChatComponentTranslation("chat.neorism.garlic_diffuser.status_active",
-                    diffuser.getStrength().getName(), 1 + 2 * diffuser.getChunkRadius(), diffuser.getRemainingSeconds()));
+                player.addChatMessage(
+                    new ChatComponentTranslation(
+                        "chat.neorism.garlic_diffuser.status_active",
+                        diffuser.getStrength()
+                            .getName(),
+                        1 + 2 * diffuser.getChunkRadius(),
+                        diffuser.getRemainingSeconds()));
             } else if (diffuser.getLitTime() > 0) {
-                player.addChatMessage(new ChatComponentTranslation("chat.neorism.garlic_diffuser.status_booting",
-                    diffuser.getBootSecondsRemaining()));
+                player.addChatMessage(
+                    new ChatComponentTranslation(
+                        "chat.neorism.garlic_diffuser.status_booting",
+                        diffuser.getBootSecondsRemaining()));
             } else {
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.garlic_diffuser.status_empty"));
             }
@@ -105,7 +118,8 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
         if (!world.isRemote) {
-            GarlicHandler.instance().removeGarlicBlock(world, x, y, z);
+            GarlicHandler.instance()
+                .removeGarlicBlock(world, x, y, z);
         }
         super.breakBlock(world, x, y, z, block, meta);
     }

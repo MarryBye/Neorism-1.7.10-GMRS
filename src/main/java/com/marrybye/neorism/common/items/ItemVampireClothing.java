@@ -2,25 +2,25 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.util.Helper;
-import net.minecraft.potion.PotionEffect;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Aristocratic Vampire clothing (crown, hat, robe legs, boots).
@@ -48,15 +48,18 @@ public class ItemVampireClothing extends ItemArmor implements IFactionRestrictio
 
     @Override
     @SideOnly(Side.CLIENT)
-    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving, ItemStack itemStack, int armorSlot) {
-        return com.marrybye.neorism.client.model.ModelVampirismArmor.getVampireClothingModel(this.pieceName, entityLiving);
+    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving,
+        ItemStack itemStack, int armorSlot) {
+        return com.marrybye.neorism.client.model.ModelVampirismArmor
+            .getVampireClothingModel(this.pieceName, entityLiving);
     }
 
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         String key = "item.neorism.vampire_clothing_" + pieceName + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -73,7 +76,8 @@ public class ItemVampireClothing extends ItemArmor implements IFactionRestrictio
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
-        tooltip.add(EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("tooltip.neorism.vampire_clothing.desc"));
+        tooltip.add(
+            EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("tooltip.neorism.vampire_clothing.desc"));
         FactionRestriction.addTooltipIfExist(player, stack, tooltip);
     }
 

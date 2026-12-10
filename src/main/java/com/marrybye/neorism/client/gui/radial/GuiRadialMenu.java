@@ -2,18 +2,17 @@ package com.marrybye.neorism.client.gui.radial;
 
 import java.util.List;
 
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Radial action selection menu (Action Rose) for Minecraft 1.7.10.
@@ -135,8 +134,7 @@ public class GuiRadialMenu extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
-    protected void drawSlotDecorations(int centerX, int centerY, float radiusIn, float radiusOut, int numberOfSlices) {
-    }
+    protected void drawSlotDecorations(int centerX, int centerY, float radiusIn, float radiusOut, int numberOfSlices) {}
 
     protected void drawSlotIcon(IRadialMenuSlot slot, int x, int y) {
         ResourceLocation icon = slot.getIcon();
@@ -145,15 +143,16 @@ public class GuiRadialMenu extends GuiScreen {
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
             GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-            mc.getTextureManager().bindTexture(icon);
+            mc.getTextureManager()
+                .bindTexture(icon);
             func_146110_a(x, y, 0, 0, 16, 16, 16, 16); // drawModalRectWithCustomSizedTexture
             GL11.glDisable(GL11.GL_BLEND);
             GL11.glPopMatrix();
         }
     }
 
-    public static void drawSlice(float x, float y, float z, float radiusIn, float radiusOut,
-                                 float startAngle, float endAngle, int r, int g, int b, int a) {
+    public static void drawSlice(float x, float y, float z, float radiusIn, float radiusOut, float startAngle,
+        float endAngle, int r, int g, int b, int a) {
         float startDeg = startAngle % 360.0f;
         if (startDeg < 0) startDeg += 360.0f;
         float endDeg = endAngle % 360.0f;

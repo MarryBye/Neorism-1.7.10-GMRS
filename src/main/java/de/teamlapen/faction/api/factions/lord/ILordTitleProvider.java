@@ -1,7 +1,8 @@
 package de.teamlapen.faction.api.factions.lord;
 
-import de.teamlapen.faction.api.factions.IPlayableFaction;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.IPlayableFaction;
 
 public interface ILordTitleProvider {
 

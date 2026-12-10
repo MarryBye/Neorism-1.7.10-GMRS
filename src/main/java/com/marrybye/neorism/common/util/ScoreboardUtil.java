@@ -20,7 +20,8 @@ public class ScoreboardUtil {
         if (scoreboard != null) {
             ScoreObjective obj = scoreboard.getObjective(objectiveName);
             if (obj != null) {
-                scoreboard.func_96529_a(player.getCommandSenderName(), obj).setScorePoints(value);
+                scoreboard.func_96529_a(player.getCommandSenderName(), obj)
+                    .setScorePoints(value);
             }
         }
     }

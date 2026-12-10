@@ -2,6 +2,17 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.block.Block;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IBloodChargeable;
 import com.marrybye.neorism.api.items.IItemWithTier;
@@ -16,25 +27,16 @@ import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 
 /**
  * Canonical base class for Vampire Swords (Heart Striker, Heart Seeker).
  * Ported 1:1 from TeamLapen's VampireSwordItem.java.
  */
-public abstract class ItemVampireSword extends ItemSword implements IItemWithTier, IBloodChargeable, IFactionRestriction {
+public abstract class ItemVampireSword extends ItemSword
+    implements IItemWithTier, IBloodChargeable, IFactionRestriction {
 
     public static final int TIERS = 3;
-    protected static final int[] MAX_DURABILITY = {500, 1750, 2500};
+    protected static final int[] MAX_DURABILITY = { 500, 1750, 2500 };
 
     public ItemVampireSword(ToolMaterial material) {
         super(material);
@@ -85,9 +87,12 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
     public Tier getVampirismTier(ItemStack stack) {
         int meta = stack != null ? stack.getItemDamage() : 0;
         switch (meta) {
-            case 1: return Tier.ENHANCED;
-            case 2: return Tier.ULTIMATE;
-            default: return Tier.NORMAL;
+            case 1:
+                return Tier.ENHANCED;
+            case 2:
+                return Tier.ULTIMATE;
+            default:
+                return Tier.NORMAL;
         }
     }
 
@@ -100,9 +105,12 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
     public int getMinLevel(ItemStack stack) {
         Tier tier = getVampirismTier(stack);
         switch (tier) {
-            case ULTIMATE: return 14;
-            case ENHANCED: return 9;
-            default: return 4;
+            case ULTIMATE:
+                return 14;
+            case ENHANCED:
+                return 9;
+            default:
+                return 4;
         }
     }
 
@@ -144,7 +152,8 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
         if (stack == null || !stack.hasTagCompound()) return 0.0F;
         NBTTagCompound tag = stack.getTagCompound();
         if (player instanceof EntityPlayer) {
-            String key = "trained_" + player.getUniqueID().toString();
+            String key = "trained_" + player.getUniqueID()
+                .toString();
             if (tag.hasKey(key)) return tag.getFloat(key);
         }
         return tag.getFloat("trained");
@@ -159,7 +168,10 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
         NBTTagCompound tag = stack.getTagCompound();
         tag.setFloat("trained", clamped);
         if (player instanceof EntityPlayer) {
-            tag.setFloat("trained_" + player.getUniqueID().toString(), clamped);
+            tag.setFloat(
+                "trained_" + player.getUniqueID()
+                    .toString(),
+                clamped);
         }
     }
 
@@ -179,9 +191,17 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
                     if (hasFinisher && target.getHealth() <= target.getMaxHealth() * 0.35F) {
                         if (!target.worldObj.isRemote) {
                             target.attackEntityFrom(DamageSource.causePlayerDamage(player), 10000.0F);
-                            target.worldObj.playAuxSFX(2002, (int) target.posX, (int) target.posY + 1, (int) target.posZ, 0x880000);
+                            target.worldObj.playAuxSFX(
+                                2002,
+                                (int) target.posX,
+                                (int) target.posY + 1,
+                                (int) target.posZ,
+                                0x880000);
                             ModSounds.playAtEntity(target, ModSounds.BEAM_ENTER, 1.0F, 1.5F);
-                            ModLogger.combat("VAMPIRE SWORD FINISHER by %s on %s", player.getCommandSenderName(), target.getCommandSenderName());
+                            ModLogger.combat(
+                                "VAMPIRE SWORD FINISHER by %s on %s",
+                                player.getCommandSenderName(),
+                                target.getCommandSenderName());
                         }
                     }
                 }
@@ -205,7 +225,8 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
     }
 
     @Override
-    public boolean onBlockDestroyed(ItemStack stack, World world, Block block, int x, int y, int z, EntityLivingBase entity) {
+    public boolean onBlockDestroyed(ItemStack stack, World world, Block block, int x, int y, int z,
+        EntityLivingBase entity) {
         if (block != null && block.getBlockHardness(world, x, y, z) != 0.0F) {
             DurabilityHelper.damageStack(stack, 2, entity, getTierMaxDamage(stack));
         }
@@ -226,12 +247,17 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
             SkillHandler sh = SkillHandler.get(player);
             if (sh != null && sh.isSkillUnlocked("blood_charge")) {
                 VampirePlayer vp = VampirePlayer.get(player);
-                if (vp != null && vp.getBloodStats() != null && vp.getBloodStats().getBloodLevel() >= 2) {
+                if (vp != null && vp.getBloodStats() != null
+                    && vp.getBloodStats()
+                        .getBloodLevel() >= 2) {
                     if (!world.isRemote) {
-                        vp.getBloodStats().removeBlood(2, false);
+                        vp.getBloodStats()
+                            .removeBlood(2, false);
                         charge(stack, 200);
                         world.playSoundAtEntity(player, "game.potion.smash", 0.5F, 1.5F);
-                        ModLogger.combat("Vampire %s manually charged sword with 2 blood units", player.getCommandSenderName());
+                        ModLogger.combat(
+                            "Vampire %s manually charged sword with 2 blood units",
+                            player.getCommandSenderName());
                     }
                     return stack;
                 }
@@ -251,8 +277,16 @@ public abstract class ItemVampireSword extends ItemSword implements IItemWithTie
 
         float charged = getChargePercentage(stack);
         float trained = getTrained(stack, player);
-        tooltip.add(EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.sword_charged") + ": " + (int) Math.ceil(charged * 100.0F) + "%");
-        tooltip.add(EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.sword_trained") + ": " + (int) Math.ceil(trained * 100.0F) + "%");
+        tooltip.add(
+            EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.sword_charged")
+                + ": "
+                + (int) Math.ceil(charged * 100.0F)
+                + "%");
+        tooltip.add(
+            EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.sword_trained")
+                + ": "
+                + (int) Math.ceil(trained * 100.0F)
+                + "%");
 
         FactionRestriction.addTooltipIfExist(player, stack, tooltip);
     }

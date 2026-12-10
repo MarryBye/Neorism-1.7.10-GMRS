@@ -1,11 +1,5 @@
 package com.marrybye.neorism.common.entity.vampire;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -17,6 +11,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Basic vampire mob roaming dark biomes and night landscapes.
@@ -59,8 +59,10 @@ public class EntityVampire extends EntityVampireBase {
         int clamped = Math.max(0, Math.min(2, level));
         this.dataWatcher.updateObject(DATA_LEVEL, (byte) clamped);
         if (!this.worldObj.isRemote) {
-            this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(24.0D + 6.0D * clamped);
-            this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(4.0D + 1.0D * clamped);
+            this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+                .setBaseValue(24.0D + 6.0D * clamped);
+            this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+                .setBaseValue(4.0D + 1.0D * clamped);
             this.setHealth(this.getMaxHealth());
             if (clamped == 1) {
                 this.setCurrentItemOrArmor(0, new ItemStack(Items.iron_sword));
@@ -102,8 +104,14 @@ public class EntityVampire extends EntityVampireBase {
         data = super.onSpawnWithEgg(data);
         this.setSkinType(this.rand.nextInt(SKIN_TYPES));
         this.setEntityLevel(this.rand.nextInt(3));
-        ModLogger.spawn("Spawned Vampire %s (skin=%d, level=%d) at (%.1f, %.1f, %.1f)",
-            this.getCommandSenderName(), this.getSkinType(), this.getEntityLevel(), this.posX, this.posY, this.posZ);
+        ModLogger.spawn(
+            "Spawned Vampire %s (skin=%d, level=%d) at (%.1f, %.1f, %.1f)",
+            this.getCommandSenderName(),
+            this.getSkinType(),
+            this.getEntityLevel(),
+            this.posX,
+            this.posY,
+            this.posZ);
         return data;
     }
 
@@ -115,24 +123,38 @@ public class EntityVampire extends EntityVampireBase {
                 if (!this.worldObj.isRemote) {
                     FactionPlayerHandler fph = FactionPlayerHandler.get(player);
                     if (fph == null || !fph.isVampire() || fph.getLordLevel() < 1) {
-                        player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.vampire_minion.require_lord"));
+                        player.addChatMessage(
+                            new net.minecraft.util.ChatComponentTranslation(
+                                "dialogue.vampirism.vampire_minion.require_lord"));
                         return true;
                     }
-                    com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData.get(this.worldObj);
+                    com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData
+                        .get(this.worldObj);
                     if (wd != null) {
-                        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd.getOrCreateController(player.getUniqueID());
+                        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd
+                            .getOrCreateController(player.getUniqueID());
                         controller.setMaxMinions(fph.getMaxMinions());
                         if (!controller.hasFreeMinionSlot()) {
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.vampire_minion.no_free_slot"));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation(
+                                    "dialogue.vampirism.vampire_minion.no_free_slot"));
                             return true;
                         }
-                        com.marrybye.neorism.common.entity.minion.MinionData data = new com.marrybye.neorism.common.entity.minion.MinionData("Vampire Minion", this.getSkinType());
+                        com.marrybye.neorism.common.entity.minion.MinionData data = new com.marrybye.neorism.common.entity.minion.MinionData(
+                            "Vampire Minion",
+                            this.getSkinType());
                         int slot = controller.createNewMinionSlot(data);
                         if (slot < 0) {
                             return true;
                         }
-                        com.marrybye.neorism.common.entity.minion.EntityVampireMinion minion = new com.marrybye.neorism.common.entity.minion.EntityVampireMinion(this.worldObj);
-                        minion.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
+                        com.marrybye.neorism.common.entity.minion.EntityVampireMinion minion = new com.marrybye.neorism.common.entity.minion.EntityVampireMinion(
+                            this.worldObj);
+                        minion.setLocationAndAngles(
+                            this.posX,
+                            this.posY,
+                            this.posZ,
+                            this.rotationYaw,
+                            this.rotationPitch);
                         minion.bindMinion(player.getUniqueID(), slot, data);
                         if (!player.capabilities.isCreativeMode) {
                             heldItem.stackSize--;
@@ -142,10 +164,19 @@ public class EntityVampire extends EntityVampireBase {
                         }
                         this.worldObj.spawnEntityInWorld(minion);
                         for (int i = 0; i < 15; i++) {
-                            this.worldObj.spawnParticle("smoke", this.posX + (this.rand.nextDouble() - 0.5D), this.posY + 1.0D, this.posZ + (this.rand.nextDouble() - 0.5D), 0.0D, 0.1D, 0.0D);
+                            this.worldObj.spawnParticle(
+                                "smoke",
+                                this.posX + (this.rand.nextDouble() - 0.5D),
+                                this.posY + 1.0D,
+                                this.posZ + (this.rand.nextDouble() - 0.5D),
+                                0.0D,
+                                0.1D,
+                                0.0D);
                         }
                         this.worldObj.playSoundAtEntity(minion, "random.pop", 1.0F, 1.0F);
-                        player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.vampire.minion.start_serving1"));
+                        player.addChatMessage(
+                            new net.minecraft.util.ChatComponentTranslation(
+                                "dialogue.vampirism.vampire.minion.start_serving1"));
                         this.setDead();
                     }
                 }
@@ -167,12 +198,14 @@ public class EntityVampire extends EntityVampireBase {
                     if (this.rand.nextInt(5) == 0) {
                         player.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
                         ModSounds.playAtEntity(player, ModSounds.HEARTBEAT, 1.0F, 1.0F);
-                        ModLogger.combat("Vampire infected player %s with Sanguinare Vampiris", player.getCommandSenderName());
+                        ModLogger.combat(
+                            "Vampire infected player %s with Sanguinare Vampiris",
+                            player.getCommandSenderName());
                     }
                 }
             } else if (target instanceof EntityVillager) {
-                com.marrybye.neorism.common.entity.ExtendedCreature ext =
-                    com.marrybye.neorism.common.entity.ExtendedCreature.get(target);
+                com.marrybye.neorism.common.entity.ExtendedCreature ext = com.marrybye.neorism.common.entity.ExtendedCreature
+                    .get(target);
                 if (ext != null && ext.canBeInfected(this)) {
                     ext.tryInfect(this);
                 }

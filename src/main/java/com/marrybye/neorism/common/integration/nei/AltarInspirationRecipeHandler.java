@@ -1,21 +1,23 @@
 package com.marrybye.neorism.common.integration.nei;
 
-import codechicken.lib.gui.GuiDraw;
-import codechicken.nei.PositionedStack;
-import codechicken.nei.recipe.TemplateRecipeHandler;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.vampire.VampireLeveling;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
-
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.vampire.VampireLeveling;
+
+import codechicken.lib.gui.GuiDraw;
+import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.TemplateRecipeHandler;
 
 /**
  * NEI Recipe Handler for Vampire Altar of Inspiration (Vampire Levels 2-4).
@@ -25,10 +27,10 @@ public class AltarInspirationRecipeHandler extends TemplateRecipeHandler {
     private static final List<ItemStack> BLOOD_CONTAINERS = Arrays.asList(
         new ItemStack(ModItems.bloodBottle, 1, 5),
         new ItemStack(ModItems.bloodFlask),
-        new ItemStack(ModFluids.bloodBucket)
-    );
+        new ItemStack(ModFluids.bloodBucket));
 
     public class CachedInspirationRecipe extends CachedRecipe {
+
         private final PositionedStack input;
         private final PositionedStack altarStack;
         public final int targetLevel;
@@ -100,8 +102,10 @@ public class AltarInspirationRecipeHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipe) {
         CachedInspirationRecipe r = (CachedInspirationRecipe) this.arecipes.get(recipe);
         if (r != null) {
-            String lvlText = StatCollector.translateToLocalFormatted("nei.neorism.altar_inspiration.level", r.targetLevel);
-            String bloodText = StatCollector.translateToLocalFormatted("nei.neorism.altar_inspiration.blood", r.bloodMb);
+            String lvlText = StatCollector
+                .translateToLocalFormatted("nei.neorism.altar_inspiration.level", r.targetLevel);
+            String bloodText = StatCollector
+                .translateToLocalFormatted("nei.neorism.altar_inspiration.blood", r.bloodMb);
             String hintText = StatCollector.translateToLocal("nei.neorism.altar_inspiration.hint");
 
             GuiDraw.drawString("->", 79, 22, 0x555555, false);
@@ -140,8 +144,7 @@ public class AltarInspirationRecipeHandler extends TemplateRecipeHandler {
     public void loadUsageRecipes(ItemStack ingredient) {
         if (ingredient == null) return;
         Item item = ingredient.getItem();
-        boolean matches = item == ModItems.bloodBottle
-            || item == ModItems.bloodFlask
+        boolean matches = item == ModItems.bloodBottle || item == ModItems.bloodFlask
             || item == ModFluids.bloodBucket
             || item == Item.getItemFromBlock(ModBlocks.altarInspiration);
 

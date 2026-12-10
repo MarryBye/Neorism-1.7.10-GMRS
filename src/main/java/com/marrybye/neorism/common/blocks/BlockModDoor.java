@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.IconFlipped;
@@ -15,6 +10,11 @@ import net.minecraft.item.Item;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 public class BlockModDoor extends BlockDoor {
 

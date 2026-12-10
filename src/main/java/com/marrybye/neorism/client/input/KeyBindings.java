@@ -1,5 +1,11 @@
 package com.marrybye.neorism.client.input;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.MovingObjectPosition;
+
 import org.lwjgl.input.Keyboard;
 
 import com.marrybye.neorism.client.gui.FactionMenuScreen;
@@ -7,7 +13,6 @@ import com.marrybye.neorism.client.gui.GuiMinion;
 import com.marrybye.neorism.client.gui.radial.SelectActionRadialScreen;
 import com.marrybye.neorism.client.gui.radial.SelectAmmoScreen;
 import com.marrybye.neorism.client.gui.skills.SkillsScreen;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.BiteRequestPacket;
 import com.marrybye.neorism.common.util.Helper;
@@ -17,13 +22,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.MovingObjectPosition;
 
 /**
  * 8 Canonical Keybindings for Neorism (100% TeamLapen parity):
@@ -115,12 +113,13 @@ public class KeyBindings {
         boolean isBiteDown = keyBite.getIsKeyPressed();
         if (isBiteDown && !wasBiteKeyDown) {
             if (Helper.isVampire(mc.thePlayer)) {
-                if (mc.objectMouseOver != null && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
+                if (mc.objectMouseOver != null
+                    && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
                     if (mc.objectMouseOver.entityHit instanceof EntityLivingBase) {
-                        PacketHandler.sendToServer(new BiteRequestPacket(
-                            mc.objectMouseOver.entityHit.getEntityId(),
-                            BiteRequestPacket.ACTION_START
-                        ));
+                        PacketHandler.sendToServer(
+                            new BiteRequestPacket(
+                                mc.objectMouseOver.entityHit.getEntityId(),
+                                BiteRequestPacket.ACTION_START));
                     }
                 }
             }
@@ -154,10 +153,15 @@ public class KeyBindings {
         if (isMinionDown && !wasMinionKeyDown) {
             if (mc.currentScreen == null) {
                 MovingObjectPosition mop = mc.objectMouseOver;
-                if (mop != null && mop.entityHit instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
-                    mc.displayGuiScreen(new GuiMinion(mc.thePlayer.inventory, (com.marrybye.neorism.common.entity.minion.EntityMinionBase) mop.entityHit));
+                if (mop != null
+                    && mop.entityHit instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
+                    mc.displayGuiScreen(
+                        new GuiMinion(
+                            mc.thePlayer.inventory,
+                            (com.marrybye.neorism.common.entity.minion.EntityMinionBase) mop.entityHit));
                 } else {
-                    mc.thePlayer.addChatMessage(new ChatComponentTranslation("gui.neorism.minion_radial.no_minion_tasks"));
+                    mc.thePlayer
+                        .addChatMessage(new ChatComponentTranslation("gui.neorism.minion_radial.no_minion_tasks"));
                 }
             }
         }
@@ -185,7 +189,8 @@ public class KeyBindings {
         boolean isVisionDown = keyVision.getIsKeyPressed();
         if (isVisionDown && !wasVisionKeyDown) {
             if (Helper.isVampire(mc.thePlayer)) {
-                PacketHandler.sendToServer(new com.marrybye.neorism.common.network.packets.ToggleActionPacket("night_vision"));
+                PacketHandler
+                    .sendToServer(new com.marrybye.neorism.common.network.packets.ToggleActionPacket("night_vision"));
             }
         }
         wasVisionKeyDown = isVisionDown;

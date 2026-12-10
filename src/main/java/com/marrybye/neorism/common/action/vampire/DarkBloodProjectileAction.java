@@ -1,9 +1,9 @@
 package com.marrybye.neorism.common.action.vampire;
 
+import net.minecraft.entity.player.EntityPlayer;
+
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
-
-import net.minecraft.entity.player.EntityPlayer;
 
 /**
  * Vampire Dark Blood Projectile spell (launches life-stealing blood orb).

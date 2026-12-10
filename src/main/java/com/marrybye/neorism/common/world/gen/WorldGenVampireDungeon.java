@@ -2,10 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
@@ -15,6 +11,10 @@ import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.tileentity.TileEntityMobSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Underground Vampire Dungeon feature.
@@ -41,13 +41,13 @@ public class WorldGenVampireDungeon extends WorldGenerator {
                     if (wy <= 2 || wy >= 250) {
                         return false;
                     }
-                    Material mat = world.getBlock(wx, wy, wz).getMaterial();
+                    Material mat = world.getBlock(wx, wy, wz)
+                        .getMaterial();
                     boolean solid = mat.isSolid();
                     if (dy == -1 && !solid) return false;
                     if (dy == 4 && !solid) return false;
 
-                    if ((dx == minX || dx == maxX || dz == minZ || dz == maxZ)
-                        && dy == 0
+                    if ((dx == minX || dx == maxX || dz == minZ || dz == maxZ) && dy == 0
                         && world.isAirBlock(wx, wy, wz)
                         && world.isAirBlock(wx, wy + 1, wz)) {
                         ++openings;
@@ -75,16 +75,19 @@ public class WorldGenVampireDungeon extends WorldGenerator {
                         if (cur != Blocks.chest && cur != Blocks.mob_spawner) {
                             world.setBlockToAir(wx, wy, wz);
                         }
-                    } else if (wy >= 2 && !world.getBlock(wx, wy - 1, wz).getMaterial().isSolid()) {
-                        world.setBlockToAir(wx, wy, wz);
-                    } else if (cur.getMaterial().isSolid() && cur != Blocks.chest) {
-                        if (dy == -1 && rand.nextInt(4) != 0) {
-                            world.setBlock(wx, wy, wz, rand.nextInt(20) == 0 ? accentFloor : brickFloor, 0, 2);
-                        } else {
-                            // Canonical VampireDungeonFeature: spruce planks (meta 1 in 1.7.10)
-                            world.setBlock(wx, wy, wz, Blocks.planks, 1, 2);
-                        }
-                    }
+                    } else if (wy >= 2 && !world.getBlock(wx, wy - 1, wz)
+                        .getMaterial()
+                        .isSolid()) {
+                            world.setBlockToAir(wx, wy, wz);
+                        } else if (cur.getMaterial()
+                            .isSolid() && cur != Blocks.chest) {
+                                if (dy == -1 && rand.nextInt(4) != 0) {
+                                    world.setBlock(wx, wy, wz, rand.nextInt(20) == 0 ? accentFloor : brickFloor, 0, 2);
+                                } else {
+                                    // Canonical VampireDungeonFeature: spruce planks (meta 1 in 1.7.10)
+                                    world.setBlock(wx, wy, wz, Blocks.planks, 1, 2);
+                                }
+                            }
                 }
             }
         }
@@ -96,10 +99,18 @@ public class WorldGenVampireDungeon extends WorldGenerator {
                 int cz = z + rand.nextInt(k1 * 2 + 1) - k1;
                 if (world.isAirBlock(cx, y, cz)) {
                     int adjacentSolid = 0;
-                    if (world.getBlock(cx - 1, y, cz).getMaterial().isSolid()) adjacentSolid++;
-                    if (world.getBlock(cx + 1, y, cz).getMaterial().isSolid()) adjacentSolid++;
-                    if (world.getBlock(cx, y, cz - 1).getMaterial().isSolid()) adjacentSolid++;
-                    if (world.getBlock(cx, y, cz + 1).getMaterial().isSolid()) adjacentSolid++;
+                    if (world.getBlock(cx - 1, y, cz)
+                        .getMaterial()
+                        .isSolid()) adjacentSolid++;
+                    if (world.getBlock(cx + 1, y, cz)
+                        .getMaterial()
+                        .isSolid()) adjacentSolid++;
+                    if (world.getBlock(cx, y, cz - 1)
+                        .getMaterial()
+                        .isSolid()) adjacentSolid++;
+                    if (world.getBlock(cx, y, cz + 1)
+                        .getMaterial()
+                        .isSolid()) adjacentSolid++;
 
                     if (adjacentSolid == 1) {
                         world.setBlock(cx, y, cz, Blocks.chest, 0, 2);
@@ -117,7 +128,8 @@ public class WorldGenVampireDungeon extends WorldGenerator {
         world.setBlock(x, y, z, Blocks.mob_spawner, 0, 2);
         TileEntity spawnerTe = world.getTileEntity(x, y, z);
         if (spawnerTe instanceof TileEntityMobSpawner) {
-            ((TileEntityMobSpawner) spawnerTe).func_145881_a().setEntityName("neorism.vampire");
+            ((TileEntityMobSpawner) spawnerTe).func_145881_a()
+                .setEntityName("neorism.vampire");
         }
         ModLogger.spawn("Generated Vampire Dungeon at (%d, %d, %d)", x, y, z);
         return true;
@@ -138,7 +150,9 @@ public class WorldGenVampireDungeon extends WorldGenerator {
 
         // Pool 2: 70% vampire_book
         if (rand.nextInt(100) < 70 && ModItems.vampireBook != null) {
-            chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireBook, 1, 0));
+            chest.setInventorySlotContents(
+                rand.nextInt(chest.getSizeInventory()),
+                new ItemStack(ModItems.vampireBook, 1, 0));
         }
 
         // Pool 3: 60% vampire sword (70% enhanced/diamond tier 1, 30% ultimate/netherite tier 2)
@@ -146,11 +160,15 @@ public class WorldGenVampireDungeon extends WorldGenerator {
             int tier = rand.nextInt(10) < 7 ? 1 : 2;
             BlockOrItem: {
                 if (rand.nextBoolean() && ModItems.heartSeeker != null) {
-                    chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.heartSeeker, 1, tier));
+                    chest.setInventorySlotContents(
+                        rand.nextInt(chest.getSizeInventory()),
+                        new ItemStack(ModItems.heartSeeker, 1, tier));
                     break BlockOrItem;
                 }
                 if (ModItems.heartStriker != null) {
-                    chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.heartStriker, 1, tier));
+                    chest.setInventorySlotContents(
+                        rand.nextInt(chest.getSizeInventory()),
+                        new ItemStack(ModItems.heartStriker, 1, tier));
                 }
             }
         }

@@ -2,17 +2,17 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Hunter Intel item (tiers 1-10 / meta 0-9) used for advanced Hunter leveling (levels 5-14).
@@ -39,7 +39,8 @@ public class ItemHunterIntel extends ItemNeorism {
         int tier = stack.getItemDamage() + 1;
         String specificKey = "item.neorism.hunter_intel." + stack.getItemDamage() + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String base = super.getItemStackDisplayName(stack);
         return base + " (" + StatCollector.translateToLocal("text.neorism.tier") + " " + tier + ")";
@@ -57,7 +58,10 @@ public class ItemHunterIntel extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int tier = stack.getItemDamage() + 1;
-        tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.neorism.hunter_intel.tier", tier));
-        tooltip.add(EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.hunter_intel.usage"));
+        tooltip.add(
+            EnumChatFormatting.GRAY
+                + StatCollector.translateToLocalFormatted("tooltip.neorism.hunter_intel.tier", tier));
+        tooltip
+            .add(EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocal("tooltip.neorism.hunter_intel.usage"));
     }
 }

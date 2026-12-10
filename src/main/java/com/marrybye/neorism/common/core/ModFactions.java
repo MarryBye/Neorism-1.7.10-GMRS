@@ -14,19 +14,19 @@ public class ModFactions {
     private static final Map<String, IPlayableFaction> FACTIONS_BY_ID = new HashMap<>();
 
     public static final IPlayableFaction NEUTRAL = register(
-        new PlayableFaction("neutral", "faction.neorism.neutral", 0xAAAAAA, "\u00a77", 0, 0, true)
-    );
+        new PlayableFaction("neutral", "faction.neorism.neutral", 0xAAAAAA, "\u00a77", 0, 0, true));
 
     public static final IPlayableFaction VAMPIRE = register(
-        new PlayableFaction("vampire", "faction.neorism.vampire", 0x800080, "\u00a75", 14, 5, false)
-    );
+        new PlayableFaction("vampire", "faction.neorism.vampire", 0x800080, "\u00a75", 14, 5, false));
 
     public static final IPlayableFaction HUNTER = register(
-        new PlayableFaction("hunter", "faction.neorism.hunter", 0x0055FF, "\u00a79", 14, 5, false)
-    );
+        new PlayableFaction("hunter", "faction.neorism.hunter", 0x0055FF, "\u00a79", 14, 5, false));
 
     public static IPlayableFaction register(IPlayableFaction faction) {
-        FACTIONS_BY_ID.put(faction.getId().toLowerCase(), faction);
+        FACTIONS_BY_ID.put(
+            faction.getId()
+                .toLowerCase(),
+            faction);
         return faction;
     }
 

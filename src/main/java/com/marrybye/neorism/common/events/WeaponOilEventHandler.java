@@ -2,15 +2,6 @@ package com.marrybye.neorism.common.events;
 
 import java.util.List;
 
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.items.ItemOilBottle;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -25,6 +16,16 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.items.ItemOilBottle;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Handles weapon, tool, and armor oil combat/mining/evasion effects and tooltip descriptions.
  */
@@ -32,7 +33,8 @@ public class WeaponOilEventHandler {
 
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
-        if (event.entityLiving == null || event.entityLiving.worldObj == null || event.entityLiving.worldObj.isRemote) return;
+        if (event.entityLiving == null || event.entityLiving.worldObj == null || event.entityLiving.worldObj.isRemote)
+            return;
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
         EntityPlayer attacker = (EntityPlayer) event.source.getEntity();
@@ -51,8 +53,11 @@ public class WeaponOilEventHandler {
                 event.ammount += 6.0F;
                 target.setFire(4);
                 ModSounds.playAtEntity(target, "random.fizz", 1.0F, 1.4F);
-                ModLogger.combat("Vampire Killer Oil triggered on vampire %s (+6.0 damage: %.1f -> %.1f, ignited)",
-                    target.getCommandSenderName(), oldAmt, event.ammount);
+                ModLogger.combat(
+                    "Vampire Killer Oil triggered on vampire %s (+6.0 damage: %.1f -> %.1f, ignited)",
+                    target.getCommandSenderName(),
+                    oldAmt,
+                    event.ammount);
             }
         } else if ("garlic".equals(oilType)) {
             if (Helper.isVampire(target)) {
@@ -110,7 +115,8 @@ public class WeaponOilEventHandler {
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
-        if (event.entityLiving == null || event.entityLiving.worldObj == null || event.entityLiving.worldObj.isRemote) return;
+        if (event.entityLiving == null || event.entityLiving.worldObj == null || event.entityLiving.worldObj.isRemote)
+            return;
         if (!(event.entityLiving instanceof EntityPlayer) || event.source == DamageSource.outOfWorld) return;
 
         EntityPlayer player = (EntityPlayer) event.entityLiving;
@@ -121,7 +127,8 @@ public class WeaponOilEventHandler {
                 evadeChance += 0.01F;
             }
         }
-        if (evadeChance > 0.0F && player.getRNG().nextFloat() < evadeChance) {
+        if (evadeChance > 0.0F && player.getRNG()
+            .nextFloat() < evadeChance) {
             event.setCanceled(true);
             for (int i = 0; i < 4; i++) {
                 ItemStack armor = player.getCurrentArmor(i);
@@ -143,7 +150,8 @@ public class WeaponOilEventHandler {
         for (int i = 0; i < drops.size(); i++) {
             ItemStack drop = drops.get(i);
             if (drop == null) continue;
-            ItemStack smelted = FurnaceRecipes.smelting().getSmeltingResult(drop);
+            ItemStack smelted = FurnaceRecipes.smelting()
+                .getSmeltingResult(drop);
             if (smelted != null) {
                 ItemStack out = smelted.copy();
                 out.stackSize = Math.max(1, smelted.stackSize * drop.stackSize);
@@ -168,8 +176,17 @@ public class WeaponOilEventHandler {
             int charges = ItemOilBottle.getAppliedOilCharges(stack);
             String name = ItemOilBottle.getLocalizedOilName(oilType);
 
-            event.toolTip.add(EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("tooltip.neorism.oil.coated") + ": "
-                + EnumChatFormatting.LIGHT_PURPLE + name + EnumChatFormatting.GOLD + " (" + charges + "/" + ItemOilBottle.CHARGES_PER_BOTTLE + ")");
+            event.toolTip.add(
+                EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("tooltip.neorism.oil.coated")
+                    + ": "
+                    + EnumChatFormatting.LIGHT_PURPLE
+                    + name
+                    + EnumChatFormatting.GOLD
+                    + " ("
+                    + charges
+                    + "/"
+                    + ItemOilBottle.CHARGES_PER_BOTTLE
+                    + ")");
         }
     }
 }

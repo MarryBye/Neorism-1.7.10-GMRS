@@ -1,13 +1,15 @@
 package com.marrybye.neorism.common.network.packets;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
 import com.marrybye.neorism.common.entity.minion.MinionData;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Serverbound packet when Lord toggles task lock for a minion.
@@ -16,8 +18,7 @@ public class ToggleMinionTaskLockPacket implements IMessage {
 
     private int entityId;
 
-    public ToggleMinionTaskLockPacket() {
-    }
+    public ToggleMinionTaskLockPacket() {}
 
     public ToggleMinionTaskLockPacket(int entityId) {
         this.entityId = entityId;
@@ -47,7 +48,8 @@ public class ToggleMinionTaskLockPacket implements IMessage {
                         if (data != null) {
                             boolean newState = !data.isTaskLocked();
                             data.setTaskLocked(newState);
-                            minion.getDataWatcher().updateObject(EntityMinionBase.DW_TASK_LOCKED, (byte) (newState ? 1 : 0));
+                            minion.getDataWatcher()
+                                .updateObject(EntityMinionBase.DW_TASK_LOCKED, (byte) (newState ? 1 : 0));
                         }
                     }
                 }

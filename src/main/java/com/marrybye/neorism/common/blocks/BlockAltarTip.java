@@ -1,9 +1,10 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.core.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModBlocks;
 
 public class BlockAltarTip extends BlockModeled {
 

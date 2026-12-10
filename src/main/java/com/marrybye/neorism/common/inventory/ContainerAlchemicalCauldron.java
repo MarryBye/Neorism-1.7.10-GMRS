@@ -1,9 +1,5 @@
 package com.marrybye.neorism.common.inventory;
 
-import com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -11,6 +7,11 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityFurnace;
+
+import com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Container for the Alchemical Cauldron workstation.
@@ -34,6 +35,7 @@ public class ContainerAlchemicalCauldron extends Container {
 
         // Slot 2: Result (output only)
         this.addSlotToContainer(new Slot(tile, 2, 116, 35) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return false;
@@ -42,6 +44,7 @@ public class ContainerAlchemicalCauldron extends Container {
 
         // Slot 3: Fuel
         this.addSlotToContainer(new Slot(tile, 3, 56, 53) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return TileEntityFurnace.isItemFuel(stack);

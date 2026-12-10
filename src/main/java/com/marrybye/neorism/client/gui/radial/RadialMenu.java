@@ -9,6 +9,7 @@ import java.util.List;
 public class RadialMenu {
 
     public interface SlotConsumer {
+
         void accept(int slotIndex);
     }
 

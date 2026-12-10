@@ -1,5 +1,15 @@
 package com.marrybye.neorism.common.entity.vampire;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.passive.EntityBat;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModDamageSource;
@@ -10,17 +20,6 @@ import com.marrybye.neorism.common.entity.ExtendedCreature;
 import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.monster.IMob;
-import net.minecraft.entity.passive.EntityBat;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChunkCoordinates;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.MathHelper;
-import net.minecraft.world.World;
 
 /**
  * Hostile flying blood bat that swoops from the shadows, bites victims, and restores health.
@@ -41,7 +40,8 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(12.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(12.0D);
     }
 
     @Override
@@ -61,7 +61,8 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
         int x = MathHelper.floor_double(this.posX);
         int y = MathHelper.floor_double(this.posY);
         int z = MathHelper.floor_double(this.posZ);
-        if (com.marrybye.neorism.common.world.gen.ModWorldGen.isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
+        if (com.marrybye.neorism.common.world.gen.ModWorldGen
+            .isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
             return false;
         }
         return this.worldObj.canBlockSeeTheSky(x, y, z);
@@ -119,8 +120,10 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
                     if (hit) {
                         this.heal(2.0F);
                         ModSounds.playAtEntity(this, ModSounds.BITE, 0.8F, 1.2F);
-                        ModLogger.combat("Blood Bat %s bit %s (healed +2.0 HP)",
-                            this.getCommandSenderName(), attackTarget.getCommandSenderName());
+                        ModLogger.combat(
+                            "Blood Bat %s bit %s (healed +2.0 HP)",
+                            this.getCommandSenderName(),
+                            attackTarget.getCommandSenderName());
 
                         // Bounce upwards after strike
                         this.motionY = 0.35D;
@@ -128,16 +131,19 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
                 }
             } else {
                 // Random fluttering flight
-                if (this.spawnPosition != null && (!this.worldObj.isAirBlock(this.spawnPosition.posX, this.spawnPosition.posY, this.spawnPosition.posZ) || this.spawnPosition.posY < 1)) {
+                if (this.spawnPosition != null && (!this.worldObj
+                    .isAirBlock(this.spawnPosition.posX, this.spawnPosition.posY, this.spawnPosition.posZ)
+                    || this.spawnPosition.posY < 1)) {
                     this.spawnPosition = null;
                 }
 
-                if (this.spawnPosition == null || this.rand.nextInt(30) == 0 || this.spawnPosition.getDistanceSquared((int) this.posX, (int) this.posY, (int) this.posZ) < 4.0F) {
+                if (this.spawnPosition == null || this.rand.nextInt(30) == 0
+                    || this.spawnPosition.getDistanceSquared((int) this.posX, (int) this.posY, (int) this.posZ)
+                        < 4.0F) {
                     this.spawnPosition = new ChunkCoordinates(
                         (int) this.posX + this.rand.nextInt(7) - this.rand.nextInt(7),
                         (int) this.posY + this.rand.nextInt(6) - 2,
-                        (int) this.posZ + this.rand.nextInt(7) - this.rand.nextInt(7)
-                    );
+                        (int) this.posZ + this.rand.nextInt(7) - this.rand.nextInt(7));
                 }
 
                 double dx = (double) this.spawnPosition.posX + 0.5D - this.posX;
@@ -152,7 +158,8 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
 
     private void findNewTarget() {
         // Search 12 block radius for prey or hunters
-        for (Object obj : this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(12.0D, 6.0D, 12.0D))) {
+        for (Object obj : this.worldObj
+            .getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(12.0D, 6.0D, 12.0D))) {
             EntityLivingBase living = (EntityLivingBase) obj;
             if (living == this || !living.isEntityAlive()) continue;
 
@@ -182,7 +189,8 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
         net.minecraft.world.biome.BiomeGenBase biome = this.worldObj.getBiomeGenForCoords(x, z);
         if (Helper.isVampireBiome(biome)) {
             return this.worldObj.checkNoEntityCollision(this.boundingBox)
-                && this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty();
+                && this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox)
+                    .isEmpty();
         }
         return super.getCanSpawnHere();
     }

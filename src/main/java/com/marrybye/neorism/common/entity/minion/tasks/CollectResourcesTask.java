@@ -1,14 +1,9 @@
 package com.marrybye.neorism.common.entity.minion.tasks;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.minion.MinionData;
-import com.marrybye.neorism.common.items.ItemBloodBottle;
-import de.teamlapen.faction.api.factions.IFaction;
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
-import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -16,9 +11,15 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.minion.MinionData;
+import com.marrybye.neorism.common.items.ItemBloodBottle;
+
+import de.teamlapen.faction.api.factions.IFaction;
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
+import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 public class CollectResourcesTask implements IMinionTask {
 
@@ -38,8 +39,10 @@ public class CollectResourcesTask implements IMinionTask {
 
     public static CollectResourcesTask createCollectBlood() {
         CollectResourcesTask task = new CollectResourcesTask(
-            "collect_blood", "minion_task.vampirism.collect_blood", ModFactions.VAMPIRE, 1200
-        );
+            "collect_blood",
+            "minion_task.vampirism.collect_blood",
+            ModFactions.VAMPIRE,
+            1200);
         ItemStack bloodBottle = new ItemStack(ModItems.bloodBottle);
         bloodBottle.setItemDamage(ItemBloodBottle.MAX_BLOOD);
         task.addDrop(bloodBottle, 20);
@@ -51,8 +54,10 @@ public class CollectResourcesTask implements IMinionTask {
 
     public static CollectResourcesTask createCollectHunterItems() {
         CollectResourcesTask task = new CollectResourcesTask(
-            "collect_hunter_items", "minion_task.vampirism.collect_hunter_items", ModFactions.HUNTER, 1200
-        );
+            "collect_hunter_items",
+            "minion_task.vampirism.collect_hunter_items",
+            ModFactions.HUNTER,
+            1200);
         task.addDrop(new ItemStack(ModItems.garlicBread), 10);
         task.addDrop(new ItemStack(Items.iron_ingot), 20);
         task.addDrop(new ItemStack(Items.gold_nugget, 4), 10);
@@ -92,8 +97,7 @@ public class CollectResourcesTask implements IMinionTask {
     }
 
     @Override
-    public void deactivateTask(IMinionTaskDesc desc) {
-    }
+    public void deactivateTask(IMinionTaskDesc desc) {}
 
     @Override
     public void tickActive(IMinionTaskDesc desc, IMinionEntity minion, Object minionData) {
@@ -110,7 +114,8 @@ public class CollectResourcesTask implements IMinionTask {
                 d.cooldown = baseCooldown;
                 ItemStack reward = getRandomDrop();
                 if (reward != null) {
-                    data.getInventory().addItemStack(reward.copy());
+                    data.getInventory()
+                        .addItemStack(reward.copy());
                 }
             }
         }
@@ -164,6 +169,7 @@ public class CollectResourcesTask implements IMinionTask {
     }
 
     private static class WeightedDrop {
+
         final ItemStack stack;
         final int weight;
 

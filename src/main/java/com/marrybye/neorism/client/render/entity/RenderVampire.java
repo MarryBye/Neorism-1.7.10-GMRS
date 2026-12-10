@@ -1,11 +1,11 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.vampire.EntityVampire;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Angelica-compatible renderer for basic vampires with multi-skin selection in 64x64 format.
@@ -27,8 +27,7 @@ public class RenderVampire extends RenderBiped64 {
         new ResourceLocation(Neorism.MODID, "textures/entity/vampire/vampire14.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/vampire/vampire15.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/vampire/vampire16.png"),
-        new ResourceLocation(Neorism.MODID, "textures/entity/vampire/vampire17.png")
-    };
+        new ResourceLocation(Neorism.MODID, "textures/entity/vampire/vampire17.png") };
 
     public RenderVampire() {
         super(new ModelBiped64(0.0F, false), new ModelBiped64(0.0F, true), 0.5F);

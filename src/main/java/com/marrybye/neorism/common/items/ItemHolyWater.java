@@ -2,16 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,16 +11,25 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IItemWithTier;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Drinkable Holy Water bottle (Normal, Enhanced, Ultimate).
@@ -62,7 +61,8 @@ public class ItemHolyWater extends ItemNeorism implements IItemWithTier, IFactio
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
         if (world.getBlock(x, y, z) == com.marrybye.neorism.common.core.ModBlocks.cursedEarth) {
             if (!world.isRemote) {
                 world.setBlock(x, y, z, net.minecraft.init.Blocks.dirt, 0, 3);
@@ -97,13 +97,17 @@ public class ItemHolyWater extends ItemNeorism implements IItemWithTier, IFactio
                 player.addPotionEffect(new PotionEffect(Potion.confusion.id, 160, 0));
                 player.addPotionEffect(new PotionEffect(Potion.weakness.id, 200, 1));
                 ModSounds.playAtEntity(player, ModSounds.SIZZLE, 1.0F, 1.0F);
-                ModLogger.combat("Vampire player %s drank holy water tier %d and suffered %.1f holy damage",
-                    player.getCommandSenderName(), tier, dmg);
+                ModLogger.combat(
+                    "Vampire player %s drank holy water tier %d and suffered %.1f holy damage",
+                    player.getCommandSenderName(),
+                    tier,
+                    dmg);
             } else {
                 // Non-vampires: cure infection
                 if (player.isPotionActive(ModPotions.sanguinare)) {
                     player.removePotionEffect(ModPotions.sanguinare.id);
-                    ModLogger.combat("Player %s was cured of Sanguinare Vampiris by drinking holy water",
+                    ModLogger.combat(
+                        "Player %s was cured of Sanguinare Vampiris by drinking holy water",
                         player.getCommandSenderName());
                 }
                 // Gentle divine restoration
@@ -129,10 +133,12 @@ public class ItemHolyWater extends ItemNeorism implements IItemWithTier, IFactio
         int tier = stack.getItemDamage();
         String specificKey = "item.neorism.holy_water_bottle." + tier + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String suffix = tier == 2 ? " (Ultimate)" : (tier == 1 ? " (Enhanced)" : "");
-        return StatCollector.translateToLocal("item.neorism.holy_water_bottle.name").trim() + suffix;
+        return StatCollector.translateToLocal("item.neorism.holy_water_bottle.name")
+            .trim() + suffix;
     }
 
     @Override

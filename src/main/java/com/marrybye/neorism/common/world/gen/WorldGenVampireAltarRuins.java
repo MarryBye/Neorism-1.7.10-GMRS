@@ -2,10 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -13,6 +9,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire;
 
 /**
  * Procedural Ancient Vampire Altar Ruins.
@@ -41,11 +41,18 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
                 if (dx * dx + dz * dz <= radius * radius) {
                     int curY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
                     for (int fillY = curY - 1; fillY <= y - 1; ++fillY) {
-                        world.setBlock(x + dx, fillY, z + dz, ModBlocks.darkStone != null ? ModBlocks.darkStone : Blocks.stone, 0, 2);
+                        world.setBlock(
+                            x + dx,
+                            fillY,
+                            z + dz,
+                            ModBlocks.darkStone != null ? ModBlocks.darkStone : Blocks.stone,
+                            0,
+                            2);
                     }
                     // Surface ring: cracked and chiseled dark stone bricks
                     int r = rand.nextInt(10);
-                    Block stone = r < 5 ? ModBlocks.darkStoneBricks : (r < 8 ? ModBlocks.crackedDarkStoneBricks : ModBlocks.chiseledDarkStoneBricks);
+                    Block stone = r < 5 ? ModBlocks.darkStoneBricks
+                        : (r < 8 ? ModBlocks.crackedDarkStoneBricks : ModBlocks.chiseledDarkStoneBricks);
                     world.setBlock(x + dx, y - 1, z + dz, stone != null ? stone : Blocks.stonebrick, 0, 2);
 
                     // Clear above
@@ -57,7 +64,7 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
         }
 
         // 4 Altar Pillars with authentic Altar Tips and Candelabras
-        int[][] pillars = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+        int[][] pillars = { { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 } };
         for (int[] p : pillars) {
             world.setBlock(x + p[0], y, z + p[1], ModBlocks.chiseledDarkStoneBricks, 0, 2);
             world.setBlock(x + p[0], y + 1, z + p[1], ModBlocks.darkStoneBricks, 0, 2);
@@ -87,18 +94,28 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x, y - 1, z);
         if (chest != null) {
             if (ModItems.pureBlood != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2)));
             }
             if (ModItems.vampireBook != null && rand.nextBoolean()) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireBook));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.vampireBook));
             }
             if (ModItems.vampireFang != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireFang, 3 + rand.nextInt(4)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.vampireFang, 3 + rand.nextInt(4)));
             }
             if (ModBlocks.vampireOrchid != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModBlocks.vampireOrchid, 2 + rand.nextInt(3)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModBlocks.vampireOrchid, 2 + rand.nextInt(3)));
             }
-            chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.gold_ingot, 2 + rand.nextInt(3)));
+            chest.setInventorySlotContents(
+                rand.nextInt(chest.getSizeInventory()),
+                new ItemStack(Items.gold_ingot, 2 + rand.nextInt(3)));
         }
 
         // Canonical VampireAltarPieces: Spawn Advanced Vampire Guardian if protected from sun or in Vampire Forest

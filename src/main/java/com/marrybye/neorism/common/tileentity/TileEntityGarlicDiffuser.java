@@ -1,11 +1,5 @@
 package com.marrybye.neorism.common.tileentity;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.world.garlic.EnumStrength;
-import com.marrybye.neorism.common.world.garlic.GarlicHandler;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -13,6 +7,12 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.core.ModDamageSource;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.world.garlic.EnumStrength;
+import com.marrybye.neorism.common.world.garlic.GarlicHandler;
 
 /**
  * TileEntity for Garlic Diffuser blocks.
@@ -105,7 +105,14 @@ public class TileEntityGarlicDiffuser extends TileEntity {
                 if (worldObj.rand.nextInt(4) == 0) {
                     double rx = (worldObj.rand.nextDouble() - 0.5D) * 4.0D;
                     double rz = (worldObj.rand.nextDouble() - 0.5D) * 4.0D;
-                    worldObj.spawnParticle("happyVillager", xCoord + 0.5D + rx, yCoord + 0.5D, zCoord + 0.5D + rz, 0, 0.05D, 0);
+                    worldObj.spawnParticle(
+                        "happyVillager",
+                        xCoord + 0.5D + rx,
+                        yCoord + 0.5D,
+                        zCoord + 0.5D + rz,
+                        0,
+                        0.05D,
+                        0);
                 }
             }
             return;
@@ -144,14 +151,16 @@ public class TileEntityGarlicDiffuser extends TileEntity {
 
     private void activateEmitter() {
         if (!registeredEmitter && worldObj != null && !worldObj.isRemote) {
-            GarlicHandler.instance().registerGarlicBlock(worldObj, xCoord, yCoord, zCoord, strength, chunkRadius);
+            GarlicHandler.instance()
+                .registerGarlicBlock(worldObj, xCoord, yCoord, zCoord, strength, chunkRadius);
             registeredEmitter = true;
         }
     }
 
     private void deactivateEmitter() {
         if (registeredEmitter && worldObj != null && !worldObj.isRemote) {
-            GarlicHandler.instance().removeGarlicBlock(worldObj, xCoord, yCoord, zCoord);
+            GarlicHandler.instance()
+                .removeGarlicBlock(worldObj, xCoord, yCoord, zCoord);
             registeredEmitter = false;
         }
     }

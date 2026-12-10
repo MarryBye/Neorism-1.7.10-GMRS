@@ -1,13 +1,13 @@
 package com.marrybye.neorism.client.render.item;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.IItemRenderer;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.client.model.ModelCoffin;
 import com.marrybye.neorism.client.render.tileentity.TileEntityCoffinRenderer;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.IItemRenderer;
 
 /**
  * 3D Item Renderer for the Coffin in inventory, in-hand, and world drop.

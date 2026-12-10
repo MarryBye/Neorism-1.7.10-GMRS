@@ -1,5 +1,16 @@
 package com.marrybye.neorism.client.gui.overlay;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+
+import org.lwjgl.opengl.GL11;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.entity.player.IBloodStats;
 import com.marrybye.neorism.common.util.Helper;
@@ -9,15 +20,6 @@ import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import org.lwjgl.opengl.GL11;
 
 /**
  * Renders the vampire blood drop icons on the player HUD replacing the vanilla hunger bar.
@@ -25,11 +27,21 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class BloodBarOverlay {
 
-    private static final ResourceLocation BACKGROUND = new ResourceLocation(Neorism.MODID, "textures/gui/sprites/blood_bar/background.png");
-    private static final ResourceLocation QUARTER = new ResourceLocation(Neorism.MODID, "textures/gui/sprites/blood_bar/quarter.png");
-    private static final ResourceLocation HALF = new ResourceLocation(Neorism.MODID, "textures/gui/sprites/blood_bar/half.png");
-    private static final ResourceLocation THREE_QUARTER = new ResourceLocation(Neorism.MODID, "textures/gui/sprites/blood_bar/three_quarter.png");
-    private static final ResourceLocation FULL = new ResourceLocation(Neorism.MODID, "textures/gui/sprites/blood_bar/full.png");
+    private static final ResourceLocation BACKGROUND = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/blood_bar/background.png");
+    private static final ResourceLocation QUARTER = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/blood_bar/quarter.png");
+    private static final ResourceLocation HALF = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/blood_bar/half.png");
+    private static final ResourceLocation THREE_QUARTER = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/blood_bar/three_quarter.png");
+    private static final ResourceLocation FULL = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/blood_bar/full.png");
 
     private final Minecraft mc;
 
@@ -44,7 +56,8 @@ public class BloodBarOverlay {
             // since mods hooking CROSSHAIRS (e.g. Combat Backport's AttackIndicatorRenderer)
             // bind custom textures when aiming at an entity and do not rebind Gui.icons.
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.getTextureManager().bindTexture(Gui.icons);
+            mc.getTextureManager()
+                .bindTexture(Gui.icons);
             return;
         }
         if (event.type == RenderGameOverlayEvent.ElementType.FOOD) {
@@ -63,10 +76,11 @@ public class BloodBarOverlay {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderOverlayPost(RenderGameOverlayEvent.Post event) {
         if (event.type == RenderGameOverlayEvent.ElementType.CROSSHAIRS
-                || event.type == RenderGameOverlayEvent.ElementType.HOTBAR
-                || event.type == RenderGameOverlayEvent.ElementType.ALL) {
+            || event.type == RenderGameOverlayEvent.ElementType.HOTBAR
+            || event.type == RenderGameOverlayEvent.ElementType.ALL) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.getTextureManager().bindTexture(Gui.icons);
+            mc.getTextureManager()
+                .bindTexture(Gui.icons);
         }
     }
 
@@ -112,11 +126,13 @@ public class BloodBarOverlay {
 
         GL11.glDisable(GL11.GL_BLEND);
         // Bind vanilla GUI texture back to ensure no state contamination
-        mc.getTextureManager().bindTexture(mc.ingameGUI.icons);
+        mc.getTextureManager()
+            .bindTexture(mc.ingameGUI.icons);
     }
 
     private void drawSprite(ResourceLocation texture, int x, int y) {
-        mc.getTextureManager().bindTexture(texture);
+        mc.getTextureManager()
+            .bindTexture(texture);
         Tessellator tess = Tessellator.instance;
         tess.startDrawingQuads();
         tess.addVertexWithUV(x, y + 9, 0, 0.0D, 1.0D);

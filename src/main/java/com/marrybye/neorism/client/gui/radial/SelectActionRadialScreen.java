@@ -3,6 +3,13 @@ package com.marrybye.neorism.client.gui.radial;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+
 import com.marrybye.neorism.api.action.IAction;
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.action.ActionRegistry;
@@ -12,12 +19,6 @@ import com.marrybye.neorism.common.skills.SkillHandler;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
 
 /**
  * Dedicated radial screen for selecting and activating faction actions (Vampire / Hunter abilities).
@@ -71,6 +72,7 @@ public class SelectActionRadialScreen extends GuiRadialMenu {
         }
 
         return new RadialMenu(new RadialMenu.SlotConsumer() {
+
             @Override
             public void accept(int slotIndex) {
                 if (slotIndex >= 0 && slotIndex < actions.size()) {

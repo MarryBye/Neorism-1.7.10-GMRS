@@ -5,6 +5,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraft.command.CommandBase;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.command.WrongUsageException;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChunkCoordinates;
+
 import com.marrybye.neorism.api.faction.IPlayableFaction;
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.core.ModFactions;
@@ -16,15 +25,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender;
 import de.teamlapen.faction.api.factions.skills.ISkill;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.command.WrongUsageException;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ChunkCoordinates;
 
 /**
  * Canonical /factions (alias /f) command.
@@ -89,12 +89,22 @@ public class CommandFactions extends CommandBase {
             if (handler == null) {
                 throw new CommandException("command.vampirism.failed_to_execute");
             }
-            ModLogger.leveling("Command /factions faction get executed by %s for %s (faction=%s, level=%d, lord=%d)",
-                sender.getCommandSenderName(), target.getCommandSenderName(),
-                handler.getFaction().getId(), handler.getCurrentLevel(), handler.getLordLevel());
-            func_152373_a(sender, this, "command.factionapi.base.get_level.successful",
+            ModLogger.leveling(
+                "Command /factions faction get executed by %s for %s (faction=%s, level=%d, lord=%d)",
+                sender.getCommandSenderName(),
+                target.getCommandSenderName(),
+                handler.getFaction()
+                    .getId(),
+                handler.getCurrentLevel(),
+                handler.getLordLevel());
+            func_152373_a(
+                sender,
+                this,
+                "command.factionapi.base.get_level.successful",
                 target.func_145748_c_(),
-                new ChatComponentTranslation(handler.getFaction().getUnlocalizedName()),
+                new ChatComponentTranslation(
+                    handler.getFaction()
+                        .getUnlocalizedName()),
                 Integer.valueOf(handler.getCurrentLevel()),
                 Integer.valueOf(handler.getLordLevel()));
             return;
@@ -107,12 +117,24 @@ public class CommandFactions extends CommandBase {
         String factionArg = args[2].toLowerCase();
         if ("dracula".equals(factionArg)) {
             EntityPlayerMP target = resolveTargetPlayer(sender, args, 3);
-            applyLordLevel(sender, this, target, ModFactions.VAMPIRE, ModFactions.VAMPIRE.getMaxLordLevel(), "command.vampirism.base.dracula.success");
+            applyLordLevel(
+                sender,
+                this,
+                target,
+                ModFactions.VAMPIRE,
+                ModFactions.VAMPIRE.getMaxLordLevel(),
+                "command.vampirism.base.dracula.success");
             return;
         }
         if ("marshall".equals(factionArg)) {
             EntityPlayerMP target = resolveTargetPlayer(sender, args, 3);
-            applyLordLevel(sender, this, target, ModFactions.HUNTER, ModFactions.HUNTER.getMaxLordLevel(), "command.vampirism.base.marshall.success");
+            applyLordLevel(
+                sender,
+                this,
+                target,
+                ModFactions.HUNTER,
+                ModFactions.HUNTER.getMaxLordLevel(),
+                "command.vampirism.base.marshall.success");
             return;
         }
 
@@ -133,13 +155,25 @@ public class CommandFactions extends CommandBase {
             if (!ModFactions.VAMPIRE.equals(faction)) {
                 throw new CommandException("command.factionapi.base.lord.failed", target.getCommandSenderName());
             }
-            applyLordLevel(sender, this, target, ModFactions.VAMPIRE, ModFactions.VAMPIRE.getMaxLordLevel(), "command.vampirism.base.dracula.success");
+            applyLordLevel(
+                sender,
+                this,
+                target,
+                ModFactions.VAMPIRE,
+                ModFactions.VAMPIRE.getMaxLordLevel(),
+                "command.vampirism.base.dracula.success");
         } else if ("marshall".equals(mode)) {
             EntityPlayerMP target = resolveTargetPlayer(sender, args, 4);
             if (!ModFactions.HUNTER.equals(faction)) {
                 throw new CommandException("command.factionapi.base.lord.failed", target.getCommandSenderName());
             }
-            applyLordLevel(sender, this, target, ModFactions.HUNTER, ModFactions.HUNTER.getMaxLordLevel(), "command.vampirism.base.marshall.success");
+            applyLordLevel(
+                sender,
+                this,
+                target,
+                ModFactions.HUNTER,
+                ModFactions.HUNTER.getMaxLordLevel(),
+                "command.vampirism.base.marshall.success");
         } else if ("level".equals(mode)) {
             if (args.length == 4) {
                 EntityPlayerMP target = getCommandSenderAsPlayer(sender);
@@ -210,13 +244,19 @@ public class CommandFactions extends CommandBase {
         if ("all".equalsIgnoreCase(skillArg)) {
             if ("disable".equals(op)) {
                 sh.resetSkills();
-                ModLogger.leveling("Command /factions skills disable all executed by %s for %s",
-                    sender.getCommandSenderName(), target.getCommandSenderName());
+                ModLogger.leveling(
+                    "Command /factions skills disable all executed by %s for %s",
+                    sender.getCommandSenderName(),
+                    target.getCommandSenderName());
                 func_152373_a(sender, this, "command.factionapi.test.skill.all_locked", target.func_145748_c_());
             } else if ("enable".equals(op)) {
                 sh.forceUnlockAllSkills(SkillRegistry.getSkillsForFaction(fph.getCurrentFaction()));
-                ModLogger.leveling("Command /factions skills enable all executed by %s for %s (faction=%s)",
-                    sender.getCommandSenderName(), target.getCommandSenderName(), fph.getCurrentFaction().getId());
+                ModLogger.leveling(
+                    "Command /factions skills enable all executed by %s for %s (faction=%s)",
+                    sender.getCommandSenderName(),
+                    target.getCommandSenderName(),
+                    fph.getCurrentFaction()
+                        .getId());
                 func_152373_a(sender, this, "command.factionapi.test.skill.all_unlocked", target.func_145748_c_());
             } else {
                 throw new WrongUsageException(getCommandUsage(sender));
@@ -228,14 +268,18 @@ public class CommandFactions extends CommandBase {
         if (skill == null) {
             throw new CommandException("command.factionapi.test.skill.notfound", skillArg);
         }
-        if (skill.getFaction() != null && !skill.getFaction().equals(fph.getCurrentFaction())) {
+        if (skill.getFaction() != null && !skill.getFaction()
+            .equals(fph.getCurrentFaction())) {
             throw new CommandException("command.factionapi.test.skill.otherfaction", skillArg);
         }
 
         if ("disable".equals(op)) {
             if (sh.forgetSkill(skillArg)) {
-                ModLogger.leveling("Command /factions skills disable %s executed by %s for %s",
-                    skillArg, sender.getCommandSenderName(), target.getCommandSenderName());
+                ModLogger.leveling(
+                    "Command /factions skills disable %s executed by %s for %s",
+                    skillArg,
+                    sender.getCommandSenderName(),
+                    target.getCommandSenderName());
                 func_152373_a(sender, this, "command.factionapi.test.skill.disabled", skillArg);
             } else {
                 throw new CommandException("command.factionapi.test.skill.not_enabled", skillArg);
@@ -243,8 +287,11 @@ public class CommandFactions extends CommandBase {
         } else if ("toggle".equals(op)) {
             if (sh.isSkillUnlocked(skillArg)) {
                 if (sh.forgetSkill(skillArg)) {
-                    ModLogger.leveling("Command /factions skills toggle (off) %s executed by %s for %s",
-                        skillArg, sender.getCommandSenderName(), target.getCommandSenderName());
+                    ModLogger.leveling(
+                        "Command /factions skills toggle (off) %s executed by %s for %s",
+                        skillArg,
+                        sender.getCommandSenderName(),
+                        target.getCommandSenderName());
                     func_152373_a(sender, this, "command.factionapi.test.skill.disabled", skillArg);
                 } else {
                     throw new CommandException("command.factionapi.test.skill.not_enabled", skillArg);
@@ -257,7 +304,8 @@ public class CommandFactions extends CommandBase {
         }
     }
 
-    private void enableSingleSkill(ICommandSender sender, EntityPlayerMP target, SkillHandler sh, ISkill skill, boolean force) {
+    private void enableSingleSkill(ICommandSender sender, EntityPlayerMP target, SkillHandler sh, ISkill skill,
+        boolean force) {
         String skillId = skill.getSkillId();
         if (sh.isSkillUnlocked(skillId)) {
             func_152373_a(sender, this, "command.factionapi.test.skill.alreadyenabled", skillId);
@@ -265,8 +313,11 @@ public class CommandFactions extends CommandBase {
         }
         if (force) {
             if (sh.forceUnlockSkill(skillId)) {
-                ModLogger.leveling("Command /factions skills enable %s (force=true) executed by %s for %s",
-                    skillId, sender.getCommandSenderName(), target.getCommandSenderName());
+                ModLogger.leveling(
+                    "Command /factions skills enable %s (force=true) executed by %s for %s",
+                    skillId,
+                    sender.getCommandSenderName(),
+                    target.getCommandSenderName());
                 func_152373_a(sender, this, "command.factionapi.test.skill.enabled", skillId);
             } else {
                 throw new CommandException("command.vampirism.failed_to_execute");
@@ -275,8 +326,11 @@ public class CommandFactions extends CommandBase {
         }
 
         if (sh.unlockSkill(skillId)) {
-            ModLogger.leveling("Command /factions skills enable %s (force=false) executed by %s for %s",
-                skillId, sender.getCommandSenderName(), target.getCommandSenderName());
+            ModLogger.leveling(
+                "Command /factions skills enable %s (force=false) executed by %s for %s",
+                skillId,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
             func_152373_a(sender, this, "command.factionapi.test.skill.enabled", skillId);
         } else if (sh.getSkillPoints() < skill.getSkillPointCost()) {
             throw new CommandException("command.factionapi.test.skill.nopoints", skillId);
@@ -294,8 +348,10 @@ public class CommandFactions extends CommandBase {
         if (ah != null) {
             ah.resetTimers();
         }
-        ModLogger.leveling("Command /factions actions reset executed by %s for %s",
-            sender.getCommandSenderName(), target.getCommandSenderName());
+        ModLogger.leveling(
+            "Command /factions actions reset executed by %s for %s",
+            sender.getCommandSenderName(),
+            target.getCommandSenderName());
         func_152373_a(sender, this, "command.factionapi.test.resetactions", target.func_145748_c_());
     }
 
@@ -321,8 +377,11 @@ public class CommandFactions extends CommandBase {
             throw new CommandException("command.vampirism.failed_to_execute");
         }
         fph.setTitleGender(gender);
-        ModLogger.debug("Command /factions gender %s executed by %s for %s",
-            gender.getName(), sender.getCommandSenderName(), target.getCommandSenderName());
+        ModLogger.debug(
+            "Command /factions gender %s executed by %s for %s",
+            gender.getName(),
+            sender.getCommandSenderName(),
+            target.getCommandSenderName());
         func_152373_a(sender, this, "command.factionapi.base.gender.success", gender.getName());
     }
 
@@ -331,9 +390,8 @@ public class CommandFactions extends CommandBase {
             throw new WrongUsageException(getCommandUsage(sender));
         }
         ChunkCoordinates pos = sender.getPlayerCoordinates();
-        TileEntityTotem totem = TileEntityTotem.getTotemNear(
-            sender.getEntityWorld(), pos.posX + 0.5D, pos.posY + 0.5D, pos.posZ + 0.5D, 64.0D
-        );
+        TileEntityTotem totem = TileEntityTotem
+            .getTotemNear(sender.getEntityWorld(), pos.posX + 0.5D, pos.posY + 0.5D, pos.posZ + 0.5D, 64.0D);
         if (totem == null) {
             throw new CommandException("command.factionapi.test.village.no_village");
         }
@@ -341,8 +399,12 @@ public class CommandFactions extends CommandBase {
         String op = args[1].toLowerCase();
         if ("abort".equals(op)) {
             totem.breakCapture();
-            ModLogger.debug("Command /factions village abort executed by %s at totem [%d, %d, %d]",
-                sender.getCommandSenderName(), totem.xCoord, totem.yCoord, totem.zCoord);
+            ModLogger.debug(
+                "Command /factions village abort executed by %s at totem [%d, %d, %d]",
+                sender.getCommandSenderName(),
+                totem.xCoord,
+                totem.yCoord,
+                totem.zCoord);
             func_152373_a(sender, this, "command.factionapi.test.village.abort");
         } else if ("capture".equals(op)) {
             if (args.length < 3) {
@@ -354,9 +416,17 @@ public class CommandFactions extends CommandBase {
             }
             int fId = TileEntityTotem.getIdByFaction(faction);
             totem.forceFaction(fId);
-            ModLogger.debug("Command /factions village capture %s executed by %s at totem [%d, %d, %d]",
-                faction.getId(), sender.getCommandSenderName(), totem.xCoord, totem.yCoord, totem.zCoord);
-            func_152373_a(sender, this, "command.factionapi.test.village.success",
+            ModLogger.debug(
+                "Command /factions village capture %s executed by %s at totem [%d, %d, %d]",
+                faction.getId(),
+                sender.getCommandSenderName(),
+                totem.xCoord,
+                totem.yCoord,
+                totem.zCoord);
+            func_152373_a(
+                sender,
+                this,
+                "command.factionapi.test.village.success",
                 new ChatComponentTranslation(faction.getUnlocalizedName()));
         } else {
             throw new WrongUsageException(getCommandUsage(sender));
@@ -378,7 +448,13 @@ public class CommandFactions extends CommandBase {
             }
             if ("set".equalsIgnoreCase(args[1])) {
                 if (args.length == 3) {
-                    return getListOfStringsMatchingLastWord(args, "vampire", "hunter", "neutral", "dracula", "marshall");
+                    return getListOfStringsMatchingLastWord(
+                        args,
+                        "vampire",
+                        "hunter",
+                        "neutral",
+                        "dracula",
+                        "marshall");
                 }
                 if (args.length == 4) {
                     if ("dracula".equalsIgnoreCase(args[2]) || "marshall".equalsIgnoreCase(args[2])) {
@@ -394,14 +470,14 @@ public class CommandFactions extends CommandBase {
                 }
                 if (args.length == 5) {
                     if ("level".equalsIgnoreCase(args[3]) || "lord".equalsIgnoreCase(args[3])
-                        || "dracula".equalsIgnoreCase(args[3]) || "marshall".equalsIgnoreCase(args[3])
+                        || "dracula".equalsIgnoreCase(args[3])
+                        || "marshall".equalsIgnoreCase(args[3])
                         || isInteger(args[3])) {
                         return getListOfStringsMatchingLastWord(args, getOnlinePlayerNames());
                     }
                     return null;
                 }
-                if (args.length == 6
-                    && ("level".equalsIgnoreCase(args[3]) || "lord".equalsIgnoreCase(args[3]))
+                if (args.length == 6 && ("level".equalsIgnoreCase(args[3]) || "lord".equalsIgnoreCase(args[3]))
                     && isInteger(args[4])) {
                     return getListOfStringsMatchingLastWord(args, getOnlinePlayerNames());
                 }
@@ -494,7 +570,8 @@ public class CommandFactions extends CommandBase {
 
     public static IPlayableFaction parseFaction(String input) {
         if (input == null) return null;
-        String key = input.trim().toLowerCase();
+        String key = input.trim()
+            .toLowerCase();
         int colon = key.indexOf(':');
         if (colon >= 0) {
             String ns = key.substring(0, colon);
@@ -510,33 +587,38 @@ public class CommandFactions extends CommandBase {
     }
 
     public static void applyFactionLevel(ICommandSender sender, CommandBase cmd, EntityPlayerMP target,
-                                         IPlayableFaction faction, int requestedLevel) {
+        IPlayableFaction faction, int requestedLevel) {
         FactionPlayerHandler handler = FactionPlayerHandler.get(target);
         if (handler == null) {
             throw new CommandException("command.vampirism.failed_to_execute");
         }
         IPlayableFaction oldFaction = handler.getCurrentFaction();
-        int finalLevel = faction.isNeutral()
-            ? 0
-            : Math.max(0, Math.min(requestedLevel, faction.getMaxLevel()));
+        int finalLevel = faction.isNeutral() ? 0 : Math.max(0, Math.min(requestedLevel, faction.getMaxLevel()));
 
         handler.setFaction(faction, finalLevel);
         if ((!faction.equals(oldFaction) || finalLevel < faction.getMaxLevel()) && handler.getLordLevel() > 0) {
             handler.setLordLevel(0);
         }
 
-        ModLogger.leveling("Command /%s executed by %s: set %s to faction=%s level=%d",
-            cmd.getCommandName(), sender.getCommandSenderName(),
-            target.getCommandSenderName(), faction.getId(), finalLevel);
+        ModLogger.leveling(
+            "Command /%s executed by %s: set %s to faction=%s level=%d",
+            cmd.getCommandName(),
+            sender.getCommandSenderName(),
+            target.getCommandSenderName(),
+            faction.getId(),
+            finalLevel);
 
-        func_152373_a(sender, cmd, "command.factionapi.base.level.successful",
+        func_152373_a(
+            sender,
+            cmd,
+            "command.factionapi.base.level.successful",
             target.func_145748_c_(),
             new ChatComponentTranslation(faction.getUnlocalizedName()),
             Integer.valueOf(finalLevel));
     }
 
     public static void applyLordLevel(ICommandSender sender, CommandBase cmd, EntityPlayerMP target,
-                                      IPlayableFaction faction, int requestedLordLevel, String customSuccessKey) {
+        IPlayableFaction faction, int requestedLordLevel, String customSuccessKey) {
         FactionPlayerHandler handler = FactionPlayerHandler.get(target);
         if (handler == null || faction == null || faction.isNeutral() || faction.getMaxLordLevel() <= 0) {
             throw new CommandException("command.factionapi.base.lord.failed", target.getCommandSenderName());
@@ -547,14 +629,22 @@ public class CommandFactions extends CommandBase {
         handler.setFaction(faction, maxNormal);
         handler.setLordLevel(finalLord);
 
-        ModLogger.leveling("Command /%s executed by %s: set %s to faction=%s level=%d lordLevel=%d",
-            cmd.getCommandName(), sender.getCommandSenderName(),
-            target.getCommandSenderName(), faction.getId(), maxNormal, finalLord);
+        ModLogger.leveling(
+            "Command /%s executed by %s: set %s to faction=%s level=%d lordLevel=%d",
+            cmd.getCommandName(),
+            sender.getCommandSenderName(),
+            target.getCommandSenderName(),
+            faction.getId(),
+            maxNormal,
+            finalLord);
 
         if (customSuccessKey != null) {
             func_152373_a(sender, cmd, customSuccessKey, target.func_145748_c_());
         } else {
-            func_152373_a(sender, cmd, "command.factionapi.base.lord.successful",
+            func_152373_a(
+                sender,
+                cmd,
+                "command.factionapi.base.lord.successful",
                 target.func_145748_c_(),
                 new ChatComponentTranslation(faction.getUnlocalizedName()),
                 Integer.valueOf(finalLord));

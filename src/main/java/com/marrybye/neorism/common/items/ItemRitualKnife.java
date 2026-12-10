@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,6 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Ritual Knife used in blood rituals and altar tier advancement.
@@ -37,7 +38,8 @@ public class ItemRitualKnife extends ItemNeorism {
     }
 
     public static boolean isCharged(ItemStack stack) {
-        return stack != null && (stack.getItemDamage() == 1 || (stack.hasTagCompound() && stack.getTagCompound().getBoolean("charged")));
+        return stack != null && (stack.getItemDamage() == 1 || (stack.hasTagCompound() && stack.getTagCompound()
+            .getBoolean("charged")));
     }
 
     public static ItemStack createChargedKnife() {
@@ -54,7 +56,11 @@ public class ItemRitualKnife extends ItemNeorism {
         String key = "item.neorism.ritual_knife.name";
         String name = StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : "Ritual Knife";
         if (isCharged(stack)) {
-            return name + " (" + (StatCollector.canTranslate("tooltip.vampirism.ritual_knife.infused") ? StatCollector.translateToLocal("tooltip.vampirism.ritual_knife.infused") : "Infused") + ")";
+            return name + " ("
+                + (StatCollector.canTranslate("tooltip.vampirism.ritual_knife.infused")
+                    ? StatCollector.translateToLocal("tooltip.vampirism.ritual_knife.infused")
+                    : "Infused")
+                + ")";
         }
         return name;
     }

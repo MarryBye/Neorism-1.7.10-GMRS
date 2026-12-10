@@ -2,14 +2,6 @@ package com.marrybye.neorism.common.hunter;
 
 import java.util.UUID;
 
-import com.marrybye.neorism.api.entity.IHunterEntity;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.LevelAttributeModifier;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -19,6 +11,13 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
+
+import com.marrybye.neorism.api.entity.IHunterEntity;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.LevelAttributeModifier;
 
 /**
  * Extended entity property managing Hunter progression, training state, attribute buffs, and drain resistance.
@@ -48,8 +47,7 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -105,8 +103,11 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
      */
     public void onLevelChanged(int newLevel) {
         applyHunterModifiers(player, newLevel, HunterLeveling.MAX_LEVEL);
-        ModLogger.leveling("Applied hunter level %d attribute modifiers to %s (drainResistance: %.0f%%)",
-            newLevel, player.getCommandSenderName(), getDrainResistance() * 100.0F);
+        ModLogger.leveling(
+            "Applied hunter level %d attribute modifiers to %s (drainResistance: %.0f%%)",
+            newLevel,
+            player.getCommandSenderName(),
+            getDrainResistance() * 100.0F);
     }
 
     /**
@@ -118,9 +119,17 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
         if (player == null) return;
 
         // Movement Speed modifier (+20% max)
-        LevelAttributeModifier.applyModifier(player, SharedMonsterAttributes.movementSpeed,
-            HUNTER_SPEED_UUID, "Hunter Level Speed",
-            level, maxLevel, 0.20D, 0.5D, 2, false);
+        LevelAttributeModifier.applyModifier(
+            player,
+            SharedMonsterAttributes.movementSpeed,
+            HUNTER_SPEED_UUID,
+            "Hunter Level Speed",
+            level,
+            maxLevel,
+            0.20D,
+            0.5D,
+            2,
+            false);
 
         // Attack Damage modifier
         IAttributeInstance dmgInstance = player.getEntityAttribute(SharedMonsterAttributes.attackDamage);
@@ -131,7 +140,8 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
             }
             int bonusDamage = level >= 14 ? 2 : (level >= 7 ? 1 : 0);
             if (bonusDamage > 0) {
-                dmgInstance.applyModifier(new AttributeModifier(HUNTER_DAMAGE_UUID, "Hunter Level Damage", bonusDamage, 0));
+                dmgInstance
+                    .applyModifier(new AttributeModifier(HUNTER_DAMAGE_UUID, "Hunter Level Damage", bonusDamage, 0));
             }
         }
     }

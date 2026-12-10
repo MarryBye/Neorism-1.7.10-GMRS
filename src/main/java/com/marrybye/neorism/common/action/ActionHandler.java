@@ -4,19 +4,19 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import com.marrybye.neorism.api.action.IAction;
-import com.marrybye.neorism.common.network.PacketHandler;
-import com.marrybye.neorism.common.network.packets.SyncActionsPacket;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
+
+import com.marrybye.neorism.api.action.IAction;
+import com.marrybye.neorism.common.network.PacketHandler;
+import com.marrybye.neorism.common.network.packets.SyncActionsPacket;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 /**
  * Extended entity property tracking active action timers, cooldowns, and network synchronization.
@@ -46,8 +46,7 @@ public class ActionHandler implements IExtendedEntityProperties {
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -122,7 +121,8 @@ public class ActionHandler implements IExtendedEntityProperties {
         if (bloodCost > 0 && Helper.isVampire(player)) {
             VampirePlayer vp = VampirePlayer.get(player);
             if (vp != null) {
-                vp.getBloodStats().consumeBlood(bloodCost);
+                vp.getBloodStats()
+                    .consumeBlood(bloodCost);
             }
         }
 
@@ -138,8 +138,12 @@ public class ActionHandler implements IExtendedEntityProperties {
                 cooldowns.put(action.getId(), cd);
             }
             dirty = true;
-            ModLogger.combat("Player %s activated action '%s' (duration: %d, cooldown: %d)",
-                player.getCommandSenderName(), action.getId(), duration, cd);
+            ModLogger.combat(
+                "Player %s activated action '%s' (duration: %d, cooldown: %d)",
+                player.getCommandSenderName(),
+                action.getId(),
+                duration,
+                cd);
             sync();
         }
         return success;
@@ -178,7 +182,8 @@ public class ActionHandler implements IExtendedEntityProperties {
     public void onUpdate() {
         // 1. Tick cooldowns
         if (!cooldowns.isEmpty()) {
-            Iterator<Map.Entry<String, Integer>> it = cooldowns.entrySet().iterator();
+            Iterator<Map.Entry<String, Integer>> it = cooldowns.entrySet()
+                .iterator();
             while (it.hasNext()) {
                 Map.Entry<String, Integer> entry = it.next();
                 int remaining = entry.getValue() - 1;
@@ -299,9 +304,14 @@ public class ActionHandler implements IExtendedEntityProperties {
         if (!player.worldObj.isRemote && player instanceof EntityPlayerMP) {
             SyncActionsPacket packet = new SyncActionsPacket(player.getEntityId(), cooldowns, activeActions);
             PacketHandler.sendTo(packet, (EntityPlayerMP) player);
-            PacketHandler.sendToAllAround(packet, new cpw.mods.fml.common.network.NetworkRegistry.TargetPoint(
-                player.dimension, player.posX, player.posY, player.posZ, 64.0D
-            ));
+            PacketHandler.sendToAllAround(
+                packet,
+                new cpw.mods.fml.common.network.NetworkRegistry.TargetPoint(
+                    player.dimension,
+                    player.posX,
+                    player.posY,
+                    player.posZ,
+                    64.0D));
         }
     }
 }

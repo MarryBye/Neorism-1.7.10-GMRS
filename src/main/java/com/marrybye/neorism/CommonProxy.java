@@ -5,6 +5,7 @@ import com.marrybye.neorism.common.command.CommandLevelShortcut;
 import com.marrybye.neorism.common.command.CommandLordShortcut;
 import com.marrybye.neorism.common.command.CommandVampirism;
 import com.marrybye.neorism.common.core.ModRegistries;
+
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -24,10 +25,8 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         ModRegistries.init(event);
-        cpw.mods.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(
-            Neorism.instance,
-            new com.marrybye.neorism.common.network.ModGuiHandler()
-        );
+        cpw.mods.fml.common.network.NetworkRegistry.INSTANCE
+            .registerGuiHandler(Neorism.instance, new com.marrybye.neorism.common.network.ModGuiHandler());
     }
 
     public void postInit(FMLPostInitializationEvent event) {

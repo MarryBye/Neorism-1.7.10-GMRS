@@ -1,15 +1,15 @@
 package com.marrybye.neorism.client.render.tileentity;
 
-import org.lwjgl.opengl.GL11;
-
-import com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal;
-
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+
+import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal;
 
 /**
  * TESR for the Blood Pedestal.

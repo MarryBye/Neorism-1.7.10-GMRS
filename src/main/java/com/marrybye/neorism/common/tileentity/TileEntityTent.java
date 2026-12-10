@@ -2,14 +2,13 @@ package com.marrybye.neorism.common.tileentity;
 
 import java.util.List;
 
-import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
-import com.marrybye.neorism.common.entity.hunter.EntityHunter;
-
 import net.minecraft.command.IEntitySelector;
-import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+
+import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
+import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 
 /**
  * Spawns hunters for tents at Hunter Camps and Outposts.
@@ -21,8 +20,7 @@ public class TileEntityTent extends TileEntity {
     private boolean advanced = false;
     private int spawnCooldown = 100;
 
-    public TileEntityTent() {
-    }
+    public TileEntityTent() {}
 
     public void setSpawn(boolean spawn) {
         this.spawn = spawn;
@@ -60,22 +58,35 @@ public class TileEntityTent extends TileEntity {
             }
 
             // Canonical SimpleSpawnerLogic: spawnRange = 6, inflate(5) = 11 block check box
-            AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(xCoord - 11, yCoord - 8, zCoord - 11, xCoord + 11, yCoord + 8, zCoord + 11);
-            List nearbyHunters = worldObj.selectEntitiesWithinAABB(EntityHunter.class, aabb, IEntitySelector.selectAnything);
+            AxisAlignedBB aabb = AxisAlignedBB
+                .getBoundingBox(xCoord - 11, yCoord - 8, zCoord - 11, xCoord + 11, yCoord + 8, zCoord + 11);
+            List nearbyHunters = worldObj
+                .selectEntitiesWithinAABB(EntityHunter.class, aabb, IEntitySelector.selectAnything);
 
             if (nearbyHunters.size() < 2) {
                 EntityHunter hunter = new EntityHunter(worldObj);
-                hunter.setLocationAndAngles(xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D, yCoord, zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D, worldObj.rand.nextFloat() * 360.0F, 0.0F);
+                hunter.setLocationAndAngles(
+                    xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D,
+                    yCoord,
+                    zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D,
+                    worldObj.rand.nextFloat() * 360.0F,
+                    0.0F);
                 hunter.onSpawnWithEgg(null);
                 hunter.setHomeArea(xCoord, yCoord, zCoord, 10);
                 worldObj.spawnEntityInWorld(hunter);
             }
 
             if (advanced) {
-                List nearbyAdvHunters = worldObj.selectEntitiesWithinAABB(EntityAdvancedHunter.class, aabb, IEntitySelector.selectAnything);
+                List nearbyAdvHunters = worldObj
+                    .selectEntitiesWithinAABB(EntityAdvancedHunter.class, aabb, IEntitySelector.selectAnything);
                 if (nearbyAdvHunters.isEmpty()) {
                     EntityAdvancedHunter advHunter = new EntityAdvancedHunter(worldObj);
-                    advHunter.setLocationAndAngles(xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D, yCoord, zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D, worldObj.rand.nextFloat() * 360.0F, 0.0F);
+                    advHunter.setLocationAndAngles(
+                        xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D,
+                        yCoord,
+                        zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 4.0D,
+                        worldObj.rand.nextFloat() * 360.0F,
+                        0.0F);
                     advHunter.onSpawnWithEgg(null);
                     advHunter.setHomeArea(xCoord, yCoord, zCoord, 10);
                     worldObj.spawnEntityInWorld(advHunter);

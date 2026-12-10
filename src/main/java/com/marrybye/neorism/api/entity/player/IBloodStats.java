@@ -39,7 +39,7 @@ public interface IBloodStats {
     /**
      * Adds blood and saturation.
      *
-     * @param amount Units of blood to add.
+     * @param amount             Units of blood to add.
      * @param saturationModifier Multiplier for saturation added.
      * @return Excess blood that could not fit.
      */
@@ -48,7 +48,7 @@ public interface IBloodStats {
     /**
      * Consumes blood.
      *
-     * @param amount Units of blood to consume.
+     * @param amount       Units of blood to consume.
      * @param allowPartial If true, consumes whatever is available up to amount.
      * @return True if blood was consumed.
      */

@@ -1,11 +1,12 @@
 package com.marrybye.neorism.common.entity.minion;
 
-import de.teamlapen.faction.api.world.entities.minion.IMinionInventory;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
+
+import de.teamlapen.faction.api.world.entities.minion.IMinionInventory;
 
 /**
  * Minion inventory storing equipment (hands & armor) and up to 15 inventory items.
@@ -121,8 +122,7 @@ public class MinionInventory implements IMinionInventory {
     }
 
     @Override
-    public void markDirty() {
-    }
+    public void markDirty() {}
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
@@ -130,12 +130,10 @@ public class MinionInventory implements IMinionInventory {
     }
 
     @Override
-    public void openInventory() {
-    }
+    public void openInventory() {}
 
     @Override
-    public void closeInventory() {
-    }
+    public void closeInventory() {}
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
@@ -175,20 +173,13 @@ public class MinionInventory implements IMinionInventory {
 
     @Override
     public ItemStack[] getInventoryArmor() {
-        return new ItemStack[]{
-            inventory[SLOT_FEET],
-            inventory[SLOT_LEGS],
-            inventory[SLOT_CHEST],
-            inventory[SLOT_HEAD]
-        };
+        return new ItemStack[] { inventory[SLOT_FEET], inventory[SLOT_LEGS], inventory[SLOT_CHEST],
+            inventory[SLOT_HEAD] };
     }
 
     @Override
     public ItemStack[] getInventoryHands() {
-        return new ItemStack[]{
-            inventory[SLOT_MAINHAND],
-            inventory[SLOT_OFFHAND]
-        };
+        return new ItemStack[] { inventory[SLOT_MAINHAND], inventory[SLOT_OFFHAND] };
     }
 
     public void writeToNBT(NBTTagCompound compound) {

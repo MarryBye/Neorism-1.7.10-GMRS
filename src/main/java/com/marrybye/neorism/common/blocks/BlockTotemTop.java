@@ -1,12 +1,12 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.tileentity.TileEntityTotem;
-
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 
 /**
  * Upper crown block of the Faction Totem multiblock.
@@ -44,7 +44,8 @@ public class BlockTotemTop extends BlockModeled implements ITileEntityProvider {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof TileEntityTotem) {
             return ((TileEntityTotem) te).onRightClick(player);

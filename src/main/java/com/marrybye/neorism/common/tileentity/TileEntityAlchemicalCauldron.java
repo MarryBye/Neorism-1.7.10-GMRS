@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -21,14 +17,18 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraftforge.oredict.OreDictionary;
 
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
+
 /**
  * TileEntity for the Alchemical Cauldron workstation.
  * Canonical port of TeamLapen's AlchemicalCauldronBlockEntity.
  * Slots:
- *   0: Fluid container
- *   1: Ingredient
- *   2: Result
- *   3: Fuel
+ * 0: Fluid container
+ * 1: Ingredient
+ * 2: Result
+ * 3: Fuel
  */
 public class TileEntityAlchemicalCauldron extends TileEntity implements IInventory {
 
@@ -144,7 +144,8 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
                     if (this.inventory[3] != null) {
                         --this.inventory[3].stackSize;
                         if (this.inventory[3].stackSize == 0) {
-                            this.inventory[3] = this.inventory[3].getItem().getContainerItem(this.inventory[3]);
+                            this.inventory[3] = this.inventory[3].getItem()
+                                .getContainerItem(this.inventory[3]);
                         }
                     }
                 }
@@ -180,7 +181,8 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         if (result == null) return false;
 
         if (this.inventory[2] == null) return true;
-        if (!this.inventory[2].isItemEqual(result) || !ItemStack.areItemStackTagsEqual(this.inventory[2], result)) return false;
+        if (!this.inventory[2].isItemEqual(result) || !ItemStack.areItemStackTagsEqual(this.inventory[2], result))
+            return false;
         int newSize = this.inventory[2].stackSize + result.stackSize;
         return newSize <= this.getInventoryStackLimit() && newSize <= this.inventory[2].getMaxStackSize();
     }
@@ -194,15 +196,26 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
                 this.inventory[2].stackSize += result.stackSize;
             }
 
-            ModLogger.ritual("Alchemical Cauldron brewed %s x%d at (%d, %d, %d)",
-                result.getUnlocalizedName(), result.stackSize, xCoord, yCoord, zCoord);
+            ModLogger.ritual(
+                "Alchemical Cauldron brewed %s x%d at (%d, %d, %d)",
+                result.getUnlocalizedName(),
+                result.stackSize,
+                xCoord,
+                yCoord,
+                zCoord);
 
-            ItemStack fluidContainer = this.inventory[0].getItem().getContainerItem(this.inventory[0]);
+            ItemStack fluidContainer = this.inventory[0].getItem()
+                .getContainerItem(this.inventory[0]);
             --this.inventory[0].stackSize;
             if (this.inventory[0].stackSize <= 0) {
                 this.inventory[0] = fluidContainer;
             } else if (fluidContainer != null && this.worldObj != null && !this.worldObj.isRemote) {
-                EntityItem drop = new EntityItem(this.worldObj, this.xCoord + 0.5D, this.yCoord + 1.0D, this.zCoord + 0.5D, fluidContainer.copy());
+                EntityItem drop = new EntityItem(
+                    this.worldObj,
+                    this.xCoord + 0.5D,
+                    this.yCoord + 1.0D,
+                    this.zCoord + 0.5D,
+                    fluidContainer.copy());
                 this.worldObj.spawnEntityInWorld(drop);
             }
 
@@ -217,6 +230,7 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
      * Canonical cauldron recipe entry shared between TileEntity brewing logic and NEI.
      */
     public static class CauldronRecipe {
+
         public final List<ItemStack> fluidInputs;
         public final List<ItemStack> ingredients;
         public final ItemStack result;
@@ -226,7 +240,8 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
             this(Collections.singletonList(fluid), Collections.singletonList(ingredient), result, TOTAL_COOK_TIME);
         }
 
-        public CauldronRecipe(List<ItemStack> fluidInputs, List<ItemStack> ingredients, ItemStack result, int cookTime) {
+        public CauldronRecipe(List<ItemStack> fluidInputs, List<ItemStack> ingredients, ItemStack result,
+            int cookTime) {
             this.fluidInputs = fluidInputs;
             this.ingredients = ingredients;
             this.result = result;
@@ -286,34 +301,107 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         List<ItemStack> allHolyWater = stacksOf(ModItems.holyWaterBottle, 0, 1, 2);
         List<ItemStack> allPureBlood = pureBloodRange(0, 4);
         List<ItemStack> lowPureBlood = pureBloodRange(0, 3);
-        List<ItemStack> allWool = Collections.singletonList(new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));
+        List<ItemStack> allWool = Collections
+            .singletonList(new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));
 
         // Holy Water progression
-        list.add(new CauldronRecipe(waterBottle, new ItemStack(ModItems.garlic), new ItemStack(ModItems.holyWaterBottle, 1, 0)));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.holyWaterBottle, 1, 0), new ItemStack(ModItems.purifiedGarlic), new ItemStack(ModItems.holyWaterBottle, 1, 1)));
-        list.add(new CauldronRecipe(Collections.singletonList(new ItemStack(ModItems.holyWaterBottle, 1, 1)), allPureBlood, new ItemStack(ModItems.holyWaterBottle, 1, 2), TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                waterBottle,
+                new ItemStack(ModItems.garlic),
+                new ItemStack(ModItems.holyWaterBottle, 1, 0)));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.holyWaterBottle, 1, 0),
+                new ItemStack(ModItems.purifiedGarlic),
+                new ItemStack(ModItems.holyWaterBottle, 1, 1)));
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(new ItemStack(ModItems.holyWaterBottle, 1, 1)),
+                allPureBlood,
+                new ItemStack(ModItems.holyWaterBottle, 1, 2),
+                TOTAL_COOK_TIME));
 
         // Alchemical Fire (canonical alchemical_fire_4/5/6)
-        list.add(new CauldronRecipe(new ItemStack(ModItems.holyWaterBottle, 1, 0), new ItemStack(Items.gunpowder), new ItemStack(ModItems.alchemicalFire, 4)));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.holyWaterBottle, 1, 1), new ItemStack(Items.gunpowder), new ItemStack(ModItems.alchemicalFire, 5)));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.holyWaterBottle, 1, 2), new ItemStack(Items.gunpowder), new ItemStack(ModItems.alchemicalFire, 6)));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.holyWaterBottle, 1, 0),
+                new ItemStack(Items.gunpowder),
+                new ItemStack(ModItems.alchemicalFire, 4)));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.holyWaterBottle, 1, 1),
+                new ItemStack(Items.gunpowder),
+                new ItemStack(ModItems.alchemicalFire, 5)));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.holyWaterBottle, 1, 2),
+                new ItemStack(Items.gunpowder),
+                new ItemStack(ModItems.alchemicalFire, 6)));
 
         // Pure Salt & Purified Garlic
         list.add(new CauldronRecipe(waterBucket, new ItemStack(ModItems.garlic), new ItemStack(ModItems.pureSalt, 4)));
-        list.add(new CauldronRecipe(allHolyWater, Collections.singletonList(new ItemStack(ModItems.garlic)), new ItemStack(ModItems.purifiedGarlic, 2), TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                allHolyWater,
+                Collections.singletonList(new ItemStack(ModItems.garlic)),
+                new ItemStack(ModItems.purifiedGarlic, 2),
+                TOTAL_COOK_TIME));
 
         // Garlic Diffuser Cores (Normal, Long, Strong)
-        list.add(new CauldronRecipe(Collections.singletonList(new ItemStack(ModItems.garlic)), allWool, new ItemStack(ModItems.garlicDiffuserCore, 1, 0), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(Collections.singletonList(new ItemStack(ModItems.purifiedGarlic)), allWool, new ItemStack(ModItems.garlicDiffuserCore, 1, 1), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.holyWaterBottle, 1, 2), new ItemStack(ModItems.garlicDiffuserCore, 1, 0), new ItemStack(ModItems.garlicDiffuserCore, 1, 2)));
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(new ItemStack(ModItems.garlic)),
+                allWool,
+                new ItemStack(ModItems.garlicDiffuserCore, 1, 0),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(new ItemStack(ModItems.purifiedGarlic)),
+                allWool,
+                new ItemStack(ModItems.garlicDiffuserCore, 1, 1),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.holyWaterBottle, 1, 2),
+                new ItemStack(ModItems.garlicDiffuserCore, 1, 0),
+                new ItemStack(ModItems.garlicDiffuserCore, 1, 2)));
 
         // Blood Infused Ingots / Gems / Blocks
-        list.add(new CauldronRecipe(allPureBlood, Collections.singletonList(new ItemStack(Items.iron_ingot)), new ItemStack(ModItems.bloodInfusedIron, 1, 0), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(allPureBlood, Collections.singletonList(new ItemStack(Items.gold_ingot)), new ItemStack(ModItems.bloodInfusedGold, 1, 0), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(allPureBlood, Collections.singletonList(new ItemStack(Items.diamond)), new ItemStack(ModItems.bloodInfusedDiamond, 1, 0), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(lowPureBlood, Collections.singletonList(new ItemStack(Blocks.iron_block)), new ItemStack(ModBlocks.bloodInfusedIronBlock, 1, 0), TOTAL_COOK_TIME));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.pureBlood, 1, 4), new ItemStack(Blocks.iron_block), new ItemStack(ModBlocks.bloodInfusedEnhancedIronBlock, 1, 0)));
-        list.add(new CauldronRecipe(new ItemStack(ModItems.sovereignBlood, 1, 0), new ItemStack(Blocks.iron_block), new ItemStack(ModBlocks.bloodInfusedRefinedIronBlock, 1, 0)));
+        list.add(
+            new CauldronRecipe(
+                allPureBlood,
+                Collections.singletonList(new ItemStack(Items.iron_ingot)),
+                new ItemStack(ModItems.bloodInfusedIron, 1, 0),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                allPureBlood,
+                Collections.singletonList(new ItemStack(Items.gold_ingot)),
+                new ItemStack(ModItems.bloodInfusedGold, 1, 0),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                allPureBlood,
+                Collections.singletonList(new ItemStack(Items.diamond)),
+                new ItemStack(ModItems.bloodInfusedDiamond, 1, 0),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                lowPureBlood,
+                Collections.singletonList(new ItemStack(Blocks.iron_block)),
+                new ItemStack(ModBlocks.bloodInfusedIronBlock, 1, 0),
+                TOTAL_COOK_TIME));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.pureBlood, 1, 4),
+                new ItemStack(Blocks.iron_block),
+                new ItemStack(ModBlocks.bloodInfusedEnhancedIronBlock, 1, 0)));
+        list.add(
+            new CauldronRecipe(
+                new ItemStack(ModItems.sovereignBlood, 1, 0),
+                new ItemStack(Blocks.iron_block),
+                new ItemStack(ModBlocks.bloodInfusedRefinedIronBlock, 1, 0)));
 
         // Alchemical Weapon Oils (canonical AlchemyTable -> 1.7.10 Cauldron adaptation, metas 0..24)
         ItemStack plantOil = new ItemStack(ModItems.oilBottle, 1, 0);
@@ -321,32 +409,134 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         ItemStack garlicOil = new ItemStack(ModItems.oilBottle, 1, 21);
 
         list.add(new CauldronRecipe(glassBottle, new ItemStack(Items.wheat_seeds), plantOil)); // 0 plant
-        list.add(new CauldronRecipe(plantOil, new ItemStack(ModItems.vampireBloodBottle), vampireBloodOil)); // 1 vampire_blood
-        list.add(new CauldronRecipe(plantOil, new ItemStack(ModItems.sovereignBlood), new ItemStack(ModItems.oilBottle, 1, 2))); // 2 sovereign_blood
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8196, 8228, 8260), new ItemStack(ModItems.oilBottle, 1, 3), TOTAL_COOK_TIME)); // 3 poison
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8200, 8264), new ItemStack(ModItems.oilBottle, 1, 4), TOTAL_COOK_TIME)); // 4 weakness
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8202, 8266), new ItemStack(ModItems.oilBottle, 1, 5), TOTAL_COOK_TIME)); // 5 slowness
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8197, 8229), new ItemStack(ModItems.oilBottle, 1, 6), TOTAL_COOK_TIME)); // 6 healing
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8195, 8259), new ItemStack(ModItems.oilBottle, 1, 7), TOTAL_COOK_TIME)); // 7 fire_resistance
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8194, 8226, 8258), new ItemStack(ModItems.oilBottle, 1, 8), TOTAL_COOK_TIME)); // 8 swiftness
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8193, 8225, 8257), new ItemStack(ModItems.oilBottle, 1, 9), TOTAL_COOK_TIME)); // 9 regeneration
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8198, 8262), new ItemStack(ModItems.oilBottle, 1, 10), TOTAL_COOK_TIME)); // 10 night_vision
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8201, 8233, 8265), new ItemStack(ModItems.oilBottle, 1, 11), TOTAL_COOK_TIME)); // 11 strength
+        list.add(new CauldronRecipe(plantOil, new ItemStack(ModItems.vampireBloodBottle), vampireBloodOil)); // 1
+                                                                                                             // vampire_blood
+        list.add(
+            new CauldronRecipe(
+                plantOil,
+                new ItemStack(ModItems.sovereignBlood),
+                new ItemStack(ModItems.oilBottle, 1, 2))); // 2 sovereign_blood
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8196, 8228, 8260),
+                new ItemStack(ModItems.oilBottle, 1, 3),
+                TOTAL_COOK_TIME)); // 3 poison
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8200, 8264),
+                new ItemStack(ModItems.oilBottle, 1, 4),
+                TOTAL_COOK_TIME)); // 4 weakness
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8202, 8266),
+                new ItemStack(ModItems.oilBottle, 1, 5),
+                TOTAL_COOK_TIME)); // 5 slowness
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8197, 8229),
+                new ItemStack(ModItems.oilBottle, 1, 6),
+                TOTAL_COOK_TIME)); // 6 healing
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8195, 8259),
+                new ItemStack(ModItems.oilBottle, 1, 7),
+                TOTAL_COOK_TIME)); // 7 fire_resistance
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8194, 8226, 8258),
+                new ItemStack(ModItems.oilBottle, 1, 8),
+                TOTAL_COOK_TIME)); // 8 swiftness
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8193, 8225, 8257),
+                new ItemStack(ModItems.oilBottle, 1, 9),
+                TOTAL_COOK_TIME)); // 9 regeneration
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8198, 8262),
+                new ItemStack(ModItems.oilBottle, 1, 10),
+                TOTAL_COOK_TIME)); // 10 night_vision
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8201, 8233, 8265),
+                new ItemStack(ModItems.oilBottle, 1, 11),
+                TOTAL_COOK_TIME)); // 11 strength
         List<ItemStack> jumpIngredients = stacksOf(Items.potionitem, 8203, 8235, 8267);
         jumpIngredients.add(new ItemStack(Items.slime_ball));
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), jumpIngredients, new ItemStack(ModItems.oilBottle, 1, 12), TOTAL_COOK_TIME)); // 12 jump
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8205, 8269), new ItemStack(ModItems.oilBottle, 1, 13), TOTAL_COOK_TIME)); // 13 water_breathing
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8206, 8270), new ItemStack(ModItems.oilBottle, 1, 14), TOTAL_COOK_TIME)); // 14 invisibility
-        list.add(new CauldronRecipe(vampireBloodOil, new ItemStack(Items.feather), new ItemStack(ModItems.oilBottle, 1, 15))); // 15 slow_falling (1.7.10 adaptation)
-        list.add(new CauldronRecipe(vampireBloodOil, new ItemStack(Items.emerald), new ItemStack(ModItems.oilBottle, 1, 16))); // 16 luck (1.7.10 adaptation)
-        list.add(new CauldronRecipe(Collections.singletonList(vampireBloodOil), stacksOf(Items.potionitem, 8204, 8236), new ItemStack(ModItems.oilBottle, 1, 17), TOTAL_COOK_TIME)); // 17 harm
-        list.add(new CauldronRecipe(vampireBloodOil, new ItemStack(ModItems.alchemicalFire), new ItemStack(ModItems.oilBottle, 1, 18))); // 18 smelt
-        list.add(new CauldronRecipe(vampireBloodOil, new ItemStack(Items.ender_pearl), new ItemStack(ModItems.oilBottle, 1, 19))); // 19 teleport
-        list.add(new CauldronRecipe(vampireBloodOil, new ItemStack(Items.sugar), new ItemStack(ModItems.oilBottle, 1, 20))); // 20 evasion (1.7.10 adaptation)
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                jumpIngredients,
+                new ItemStack(ModItems.oilBottle, 1, 12),
+                TOTAL_COOK_TIME)); // 12 jump
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8205, 8269),
+                new ItemStack(ModItems.oilBottle, 1, 13),
+                TOTAL_COOK_TIME)); // 13 water_breathing
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8206, 8270),
+                new ItemStack(ModItems.oilBottle, 1, 14),
+                TOTAL_COOK_TIME)); // 14 invisibility
+        list.add(
+            new CauldronRecipe(
+                vampireBloodOil,
+                new ItemStack(Items.feather),
+                new ItemStack(ModItems.oilBottle, 1, 15))); // 15 slow_falling (1.7.10 adaptation)
+        list.add(
+            new CauldronRecipe(
+                vampireBloodOil,
+                new ItemStack(Items.emerald),
+                new ItemStack(ModItems.oilBottle, 1, 16))); // 16 luck (1.7.10 adaptation)
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(vampireBloodOil),
+                stacksOf(Items.potionitem, 8204, 8236),
+                new ItemStack(ModItems.oilBottle, 1, 17),
+                TOTAL_COOK_TIME)); // 17 harm
+        list.add(
+            new CauldronRecipe(
+                vampireBloodOil,
+                new ItemStack(ModItems.alchemicalFire),
+                new ItemStack(ModItems.oilBottle, 1, 18))); // 18 smelt
+        list.add(
+            new CauldronRecipe(
+                vampireBloodOil,
+                new ItemStack(Items.ender_pearl),
+                new ItemStack(ModItems.oilBottle, 1, 19))); // 19 teleport
+        list.add(
+            new CauldronRecipe(vampireBloodOil, new ItemStack(Items.sugar), new ItemStack(ModItems.oilBottle, 1, 20))); // 20
+                                                                                                                        // evasion
+                                                                                                                        // (1.7.10
+                                                                                                                        // adaptation)
         list.add(new CauldronRecipe(plantOil, new ItemStack(ModItems.garlic), garlicOil)); // 21 garlic
-        list.add(new CauldronRecipe(plantOil, new ItemStack(ModItems.alchemicalFire), new ItemStack(ModItems.oilBottle, 1, 22))); // 22 spitfire
-        list.add(new CauldronRecipe(Collections.singletonList(garlicOil), allHolyWater, new ItemStack(ModItems.oilBottle, 1, 23), TOTAL_COOK_TIME)); // 23 vampire_killer
-        list.add(new CauldronRecipe(plantOil, new ItemStack(Items.quartz), new ItemStack(ModItems.oilBottle, 1, 24))); // 24 bleeding (1.7.10 adaptation)
+        list.add(
+            new CauldronRecipe(
+                plantOil,
+                new ItemStack(ModItems.alchemicalFire),
+                new ItemStack(ModItems.oilBottle, 1, 22))); // 22 spitfire
+        list.add(
+            new CauldronRecipe(
+                Collections.singletonList(garlicOil),
+                allHolyWater,
+                new ItemStack(ModItems.oilBottle, 1, 23),
+                TOTAL_COOK_TIME)); // 23 vampire_killer
+        list.add(new CauldronRecipe(plantOil, new ItemStack(Items.quartz), new ItemStack(ModItems.oilBottle, 1, 24))); // 24
+                                                                                                                       // bleeding
+                                                                                                                       // (1.7.10
+                                                                                                                       // adaptation)
 
         return Collections.unmodifiableList(list);
     }

@@ -1,5 +1,15 @@
 package com.marrybye.neorism.common.vampire;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.world.World;
+import net.minecraftforge.common.IExtendedEntityProperties;
+
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
@@ -10,16 +20,6 @@ import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.SyncBloodPacket;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
-import net.minecraftforge.common.IExtendedEntityProperties;
 
 /**
  * Extended entity property managing vampire blood stats, bite feeding mechanics, and level progression.
@@ -53,8 +53,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -103,7 +102,8 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     @Override
     public boolean isGettingSundamage() {
         if (player.worldObj == null || !Helper.isVampire(player)) return false;
-        return SundamageRegistry.instance().isGettingSundamage(player);
+        return SundamageRegistry.instance()
+            .isGettingSundamage(player);
     }
 
     @Override
@@ -135,8 +135,11 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         bloodStats.setMaxBlood(maxBlood);
         syncBlood();
         LevelAttributeModifier.applyVampireModifiers(player, newLevel, VampireLeveling.MAX_LEVEL);
-        ModLogger.leveling("Applied vampire level %d attribute modifiers to %s (maxBlood: %d)",
-            newLevel, player.getCommandSenderName(), maxBlood);
+        ModLogger.leveling(
+            "Applied vampire level %d attribute modifiers to %s (maxBlood: %d)",
+            newLevel,
+            player.getCommandSenderName(),
+            maxBlood);
     }
 
     public boolean startFeeding(EntityLivingBase target) {
@@ -160,8 +163,11 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         player.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 25, 3, false));
 
         ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 0.8F, 1.0F);
-        ModLogger.combat("Player %s started continuous feeding on entity %s (id: %d)",
-            player.getCommandSenderName(), target.getCommandSenderName(), target.getEntityId());
+        ModLogger.combat(
+            "Player %s started continuous feeding on entity %s (id: %d)",
+            player.getCommandSenderName(),
+            target.getCommandSenderName(),
+            target.getEntityId());
 
         return true;
     }
@@ -189,7 +195,8 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (creature != null && creature.canBeBitten(this)) {
             int drained = creature.onBite(this);
             if (drained > 0) {
-                com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler.get(player);
+                com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+                    .get(player);
                 if (sh != null && sh.isSkillUnlocked("advanced_biter")) {
                     drained += 1;
                 }
@@ -244,7 +251,8 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     private void handleSunDamage() {
-        boolean inSun = SundamageRegistry.instance().isGettingSundamage(player);
+        boolean inSun = SundamageRegistry.instance()
+            .isGettingSundamage(player);
         if (inSun) {
             if (ticksInSun < SAFE_SUN_TICKS) {
                 ticksInSun++;
@@ -270,8 +278,12 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                         player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.SUN_DAMAGE, baseDmg);
                         player.setFire(3);
                         ModSounds.playAtEntity(player, ModSounds.SCREECH, 0.6F, 1.2F);
-                        ModLogger.combat("Player %s took %.1f sun damage (level: %d, ticksInSun: %d)",
-                            player.getCommandSenderName(), baseDmg, level, ticksInSun);
+                        ModLogger.combat(
+                            "Player %s took %.1f sun damage (level: %d, ticksInSun: %d)",
+                            player.getCommandSenderName(),
+                            baseDmg,
+                            level,
+                            ticksInSun);
                     }
                 }
             }
@@ -284,21 +296,23 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
 
     private void handleGarlic() {
         if (player.worldObj.isRemote) return;
-        com.marrybye.neorism.common.world.garlic.EnumStrength strength =
-            com.marrybye.neorism.common.world.garlic.GarlicHandler.instance().getGarlicStrength(
-                player.worldObj, (int) player.posX, (int) player.posY, (int) player.posZ
-            );
+        com.marrybye.neorism.common.world.garlic.EnumStrength strength = com.marrybye.neorism.common.world.garlic.GarlicHandler
+            .instance()
+            .getGarlicStrength(player.worldObj, (int) player.posX, (int) player.posY, (int) player.posZ);
         if (strength != com.marrybye.neorism.common.world.garlic.EnumStrength.NONE) {
             endFeeding();
             int amp = Math.max(0, strength.getStrength() - 1);
             player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 60, amp));
-            if (strength == com.marrybye.neorism.common.world.garlic.EnumStrength.STRONG && player.ticksExisted % 40 == 0) {
+            if (strength == com.marrybye.neorism.common.world.garlic.EnumStrength.STRONG
+                && player.ticksExisted % 40 == 0) {
                 player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.GARLIC, 2.0F);
                 ModSounds.playAtEntity(player, ModSounds.SCREECH, 0.5F, 1.1F);
-                ModLogger.combat("Player %s taking garlic damage from strong garlic zone", player.getCommandSenderName());
+                ModLogger
+                    .combat("Player %s taking garlic damage from strong garlic zone", player.getCommandSenderName());
             }
         }
-        if (com.marrybye.neorism.common.world.garlic.GarlicHandler.instance().isHoldingGarlic(player) && player.ticksExisted % 20 == 0) {
+        if (com.marrybye.neorism.common.world.garlic.GarlicHandler.instance()
+            .isHoldingGarlic(player) && player.ticksExisted % 20 == 0) {
             player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.GARLIC, 1.0F);
             ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 0.5F, 1.5F);
             ModLogger.combat("Player %s burned by holding garlic item", player.getCommandSenderName());
@@ -307,15 +321,16 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
 
     public void onSanguinareFinished() {
         if (player.worldObj.isRemote) return;
-        com.marrybye.neorism.common.faction.FactionPlayerHandler fHandler =
-            com.marrybye.neorism.common.faction.FactionPlayerHandler.get(player);
+        com.marrybye.neorism.common.faction.FactionPlayerHandler fHandler = com.marrybye.neorism.common.faction.FactionPlayerHandler
+            .get(player);
         if (fHandler != null && fHandler.canJoin(ModFactions.VAMPIRE)) {
             fHandler.setFaction(ModFactions.VAMPIRE, 1);
             player.removePotionEffect(ModPotions.sanguinare.id);
             ModSounds.playAtEntity(player, ModSounds.SCREECH, 1.0F, 1.0F);
             player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("chat.neorism.became_vampire"));
             player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.becomeVampire);
-            ModLogger.leveling("Player %s transformed into Vampire Level 1 through Sanguinare Vampiris",
+            ModLogger.leveling(
+                "Player %s transformed into Vampire Level 1 through Sanguinare Vampiris",
                 player.getCommandSenderName());
         }
     }
@@ -335,8 +350,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                 bloodStats.getBloodLevel(),
                 bloodStats.getMaxBlood(),
                 bloodStats.getBloodSaturation(),
-                bloodStats.getBloodExhaustion()
-            );
+                bloodStats.getBloodExhaustion());
             PacketHandler.sendTo(packet, (EntityPlayerMP) player);
         }
     }

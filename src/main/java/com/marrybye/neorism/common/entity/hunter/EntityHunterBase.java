@@ -1,5 +1,20 @@
 package com.marrybye.neorism.common.entity.hunter;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.EntityAIAttackOnCollide;
+import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
+import net.minecraft.entity.ai.EntityAIOpenDoor;
+import net.minecraft.entity.ai.EntityAISwimming;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.ai.EntityAIWatchClosest;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
@@ -9,14 +24,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.*;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.world.World;
 
 /**
  * Base class for all vampire hunter NPCs and patrol mobs.
@@ -35,8 +42,10 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     }
 
     protected void setupAI() {
-        this.getNavigator().setBreakDoors(true);
-        this.getNavigator().setAvoidsWater(true);
+        this.getNavigator()
+            .setBreakDoors(true);
+        this.getNavigator()
+            .setAvoidsWater(true);
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(1, new EntityAIOpenDoor(this, true));
         this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, false));
@@ -45,14 +54,17 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         this.tasks.addTask(5, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
         this.tasks.addTask(6, new EntityAILookIdle(this));
 
-        this.targetTasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.HUNTER));
+        this.targetTasks.addTask(
+            1,
+            new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.HUNTER));
         this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.HUNTER, true));
     }
 
     @Override
     public void setAttackTarget(EntityLivingBase target) {
-        if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer) && (target instanceof IHunterEntity || Helper.isHunter(target))) {
+        if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer)
+            && (target instanceof IHunterEntity || Helper.isHunter(target))) {
             return;
         }
         super.setAttackTarget(target);
@@ -60,7 +72,8 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
 
     @Override
     public void setRevengeTarget(EntityLivingBase target) {
-        if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer) && (target instanceof IHunterEntity || Helper.isHunter(target))) {
+        if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer)
+            && (target instanceof IHunterEntity || Helper.isHunter(target))) {
             return;
         }
         super.setRevengeTarget(target);
@@ -70,11 +83,13 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     public boolean attackEntityFrom(net.minecraft.util.DamageSource source, float amount) {
         if (source != null) {
             net.minecraft.entity.Entity attacker = source.getEntity();
-            if (attacker instanceof EntityLivingBase && !(attacker instanceof net.minecraft.entity.player.EntityPlayer) && (attacker instanceof IHunterEntity || Helper.isHunter((EntityLivingBase) attacker))) {
+            if (attacker instanceof EntityLivingBase && !(attacker instanceof net.minecraft.entity.player.EntityPlayer)
+                && (attacker instanceof IHunterEntity || Helper.isHunter((EntityLivingBase) attacker))) {
                 return false;
             }
             net.minecraft.entity.Entity direct = source.getSourceOfDamage();
-            if (direct instanceof EntityLivingBase && !(direct instanceof net.minecraft.entity.player.EntityPlayer) && (direct instanceof IHunterEntity || Helper.isHunter((EntityLivingBase) direct))) {
+            if (direct instanceof EntityLivingBase && !(direct instanceof net.minecraft.entity.player.EntityPlayer)
+                && (direct instanceof IHunterEntity || Helper.isHunter((EntityLivingBase) direct))) {
                 return false;
             }
         }
@@ -95,11 +110,16 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getAttributeMap().registerAttribute(SharedMonsterAttributes.attackDamage);
-        this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(30.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.28D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(4.5D);
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(26.0D);
+        this.getAttributeMap()
+            .registerAttribute(SharedMonsterAttributes.attackDamage);
+        this.getEntityAttribute(SharedMonsterAttributes.followRange)
+            .setBaseValue(30.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.28D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(4.5D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(26.0D);
     }
 
     @Override
@@ -114,12 +134,16 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
+        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .getAttributeValue();
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();
-            ModLogger.combat("Hunter %s attacked %s for %.1f damage",
-                this.getCommandSenderName(), target.getCommandSenderName(), damage);
+            ModLogger.combat(
+                "Hunter %s attacked %s for %.1f damage",
+                this.getCommandSenderName(),
+                target.getCommandSenderName(),
+                damage);
         }
         return flag;
     }
@@ -155,19 +179,23 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         int x = net.minecraft.util.MathHelper.floor_double(this.posX);
         int y = net.minecraft.util.MathHelper.floor_double(this.boundingBox.minY);
         int z = net.minecraft.util.MathHelper.floor_double(this.posZ);
-        if (com.marrybye.neorism.common.world.gen.ModWorldGen.isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
+        if (com.marrybye.neorism.common.world.gen.ModWorldGen
+            .isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
             return false;
         }
         net.minecraft.block.Block below = this.worldObj.getBlock(x, y - 1, z);
         return y >= 60
-            && (below == net.minecraft.init.Blocks.grass || below == net.minecraft.init.Blocks.dirt || below == net.minecraft.init.Blocks.sand)
+            && (below == net.minecraft.init.Blocks.grass || below == net.minecraft.init.Blocks.dirt
+                || below == net.minecraft.init.Blocks.sand)
             && super.getCanSpawnHere();
     }
 
     public boolean tryCureSanguinare(EntityPlayer player) {
-        if (!this.worldObj.isRemote && player != null && player.isPotionActive(com.marrybye.neorism.common.core.ModPotions.sanguinare)) {
+        if (!this.worldObj.isRemote && player != null
+            && player.isPotionActive(com.marrybye.neorism.common.core.ModPotions.sanguinare)) {
             player.removePotionEffect(com.marrybye.neorism.common.core.ModPotions.sanguinare.id);
-            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.hunter.cured_sanguinare"));
+            player.addChatMessage(
+                new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.hunter.cured_sanguinare"));
             return true;
         }
         return false;

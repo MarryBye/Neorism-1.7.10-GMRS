@@ -1,15 +1,15 @@
 package com.marrybye.neorism.common.core;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.world.biomes.BiomeGenVampireForest;
-
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.BiomeManager;
 import net.minecraftforge.common.BiomeManager.BiomeEntry;
 import net.minecraftforge.common.BiomeManager.BiomeType;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.world.biomes.BiomeGenVampireForest;
 
 /**
  * Biomes registry for Neorism.
@@ -35,7 +35,14 @@ public class ModBiomes {
         vampireForest = new BiomeGenVampireForest(biomeId);
 
         // Register to BiomeDictionary (canonical: cold spooky dense coniferous forest)
-        BiomeDictionary.registerBiomeType(vampireForest, Type.SPOOKY, Type.FOREST, Type.MAGICAL, Type.DENSE, Type.COLD, Type.CONIFEROUS);
+        BiomeDictionary.registerBiomeType(
+            vampireForest,
+            Type.SPOOKY,
+            Type.FOREST,
+            Type.MAGICAL,
+            Type.DENSE,
+            Type.COLD,
+            Type.CONIFEROUS);
 
         if (Config.generateVampireForest) {
             // Register to Overworld BiomeManager with canonical weight 4 (rare taiga replacement)

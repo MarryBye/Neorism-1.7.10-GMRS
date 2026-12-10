@@ -1,15 +1,13 @@
 package com.marrybye.neorism.common.world.garlic;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-
-import com.marrybye.neorism.common.util.ModLogger;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * World and chunk garlic emitter manager.
@@ -27,6 +25,7 @@ public class GarlicHandler {
     private final Map<Integer, Map<Long, GarlicEntry>> emitters = new HashMap<Integer, Map<Long, GarlicEntry>>();
 
     public static class GarlicEntry {
+
         public final int x;
         public final int y;
         public final int z;
@@ -67,7 +66,8 @@ public class GarlicHandler {
         registerGarlicBlock(world, x, y, z, strength, -1);
     }
 
-    public synchronized void registerGarlicBlock(World world, int x, int y, int z, EnumStrength strength, int chunkRadius) {
+    public synchronized void registerGarlicBlock(World world, int x, int y, int z, EnumStrength strength,
+        int chunkRadius) {
         if (world == null || strength == null || strength == EnumStrength.NONE) return;
         int dim = world.provider.dimensionId;
         Map<Long, GarlicEntry> dimMap = emitters.get(dim);
@@ -76,8 +76,14 @@ public class GarlicHandler {
             emitters.put(dim, dimMap);
         }
         dimMap.put(blockKey(x, y, z), new GarlicEntry(x, y, z, strength, chunkRadius));
-        ModLogger.debug("Registered garlic emitter at [%d, %d, %d] (strength: %s, chunkRadius: %d) in dim %d",
-            x, y, z, strength.getName(), chunkRadius, dim);
+        ModLogger.debug(
+            "Registered garlic emitter at [%d, %d, %d] (strength: %s, chunkRadius: %d) in dim %d",
+            x,
+            y,
+            z,
+            strength.getName(),
+            chunkRadius,
+            dim);
     }
 
     public synchronized void removeGarlicBlock(World world, int x, int y, int z) {
@@ -105,7 +111,8 @@ public class GarlicHandler {
         for (GarlicEntry entry : dimMap.values()) {
             boolean inRange;
             if (entry.chunkRadius >= 0) {
-                int chunkDist = Math.max(Math.abs((entry.x >> 4) - targetChunkX), Math.abs((entry.z >> 4) - targetChunkZ));
+                int chunkDist = Math
+                    .max(Math.abs((entry.x >> 4) - targetChunkX), Math.abs((entry.z >> 4) - targetChunkZ));
                 inRange = chunkDist <= entry.chunkRadius;
             } else {
                 double dx = entry.x - x;
@@ -133,8 +140,10 @@ public class GarlicHandler {
         if (player == null || player.inventory == null) return false;
         for (ItemStack stack : player.inventory.mainInventory) {
             if (stack != null && stack.getItem() != null) {
-                String unloc = stack.getItem().getUnlocalizedName();
-                if (unloc != null && unloc.toLowerCase().contains("garlic")) {
+                String unloc = stack.getItem()
+                    .getUnlocalizedName();
+                if (unloc != null && unloc.toLowerCase()
+                    .contains("garlic")) {
                     return true;
                 }
             }
@@ -149,8 +158,10 @@ public class GarlicHandler {
         if (player == null) return false;
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() != null) {
-            String unloc = held.getItem().getUnlocalizedName();
-            return unloc != null && unloc.toLowerCase().contains("garlic");
+            String unloc = held.getItem()
+                .getUnlocalizedName();
+            return unloc != null && unloc.toLowerCase()
+                .contains("garlic");
         }
         return false;
     }

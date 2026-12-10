@@ -2,13 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.network.ModGuiHandler;
-import com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.item.EntityItem;
@@ -17,6 +10,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.network.ModGuiHandler;
+import com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Alchemical Cauldron workstation block.
@@ -41,7 +42,8 @@ public class BlockAlchemicalCauldron extends BlockModeled implements ITileEntity
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         }
@@ -83,10 +85,17 @@ public class BlockAlchemicalCauldron extends BlockModeled implements ITileEntity
                         }
                         itemstack.stackSize -= j;
 
-                        EntityItem entityitem = new EntityItem(world, x + rx, y + ry, z + rz,
+                        EntityItem entityitem = new EntityItem(
+                            world,
+                            x + rx,
+                            y + ry,
+                            z + rz,
                             new ItemStack(itemstack.getItem(), j, itemstack.getItemDamage()));
                         if (itemstack.hasTagCompound()) {
-                            entityitem.getEntityItem().setTagCompound((NBTTagCompound) itemstack.getTagCompound().copy());
+                            entityitem.getEntityItem()
+                                .setTagCompound(
+                                    (NBTTagCompound) itemstack.getTagCompound()
+                                        .copy());
                         }
 
                         float f3 = 0.05F;

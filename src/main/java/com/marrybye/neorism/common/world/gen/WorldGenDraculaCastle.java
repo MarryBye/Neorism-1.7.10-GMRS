@@ -2,6 +2,15 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
+import net.minecraft.block.Block;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntityChest;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.WorldGenerator;
+
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModFluids;
 import com.marrybye.neorism.common.core.ModItems;
@@ -11,15 +20,6 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampire;
 import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
 import com.marrybye.neorism.common.world.dimensions.velmorra.WorldProviderVelmorra;
-
-import net.minecraft.block.Block;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntityChest;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
 /**
  * Grand Gothic Citadel of Lord Dracula in the Velmorra Dimension.
@@ -81,7 +81,18 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         buildCourtyard(world, bricks, chiseled, polished, tiles, wall);
 
         // 5. Central Gothic Cathedral Keep, Nave, Throne Apse & Spire
-        buildCathedralKeep(world, rand, bricks, cracked, chiseled, polished, tiles, purpleBricks, purpleTiles, stairs, planks);
+        buildCathedralKeep(
+            world,
+            rand,
+            bricks,
+            cracked,
+            chiseled,
+            polished,
+            tiles,
+            purpleBricks,
+            purpleTiles,
+            stairs,
+            planks);
 
         // 6. East & West Castle Wings (Royal Crypt & Alchemical Library)
         buildWestCryptWing(world, rand, bricks, chiseled, polished, tiles, purpleBricks, woodLog, planks);
@@ -113,9 +124,9 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                 }
             }
         }
-        int[] obeliskZ = {-38, -32};
+        int[] obeliskZ = { -38, -32 };
         for (int oz : obeliskZ) {
-            for (int side : new int[]{-4, 4}) {
+            for (int side : new int[] { -4, 4 }) {
                 world.setBlock(side, BASE_Y, oz, bricks, 0, 2);
                 world.setBlock(side, BASE_Y + 1, oz, bricks, 0, 2);
                 world.setBlock(side, BASE_Y + 2, oz, wall, 0, 2);
@@ -144,7 +155,8 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                     }
                 } else if (innerWalk) {
                     world.setBlock(dx, wallTop - 2, dz, bricks, 0, 2);
-                    if ((Math.abs(dx) == 28 || dz == -24 || dz == 32) && (dx + dz) % 8 == 0 && ModBlocks.vampireSoulLantern != null) {
+                    if ((Math.abs(dx) == 28 || dz == -24 || dz == 32) && (dx + dz) % 8 == 0
+                        && ModBlocks.vampireSoulLantern != null) {
                         world.setBlock(dx, wallTop - 1, dz, ModBlocks.vampireSoulLantern, 0, 2);
                     }
                 }
@@ -153,7 +165,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
     }
 
     private void buildCornerTower(World world, Random rand, int cx, int cz, Block bricks, Block chiseled,
-                                  Block polished, Block purpleBricks, Block purpleTiles, Block tiles, Block stairs) {
+        Block polished, Block purpleBricks, Block purpleTiles, Block tiles, Block stairs) {
         int topY = BASE_Y + 22;
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
@@ -221,10 +233,10 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         }
     }
 
-    private void buildGatehouse(World world, Block bricks, Block chiseled, Block polished,
-                                Block purpleBricks, Block tiles, Block wall) {
+    private void buildGatehouse(World world, Block bricks, Block chiseled, Block polished, Block purpleBricks,
+        Block tiles, Block wall) {
         // Flanking Gate Towers (x = -8..-4 and 4..8, z = -27..-21)
-        for (int side : new int[]{-6, 6}) {
+        for (int side : new int[] { -6, 6 }) {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     int wx = side + dx;
@@ -233,7 +245,13 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                     for (int y = BASE_Y; y <= BASE_Y + 19; y++) {
                         if (outer) {
                             boolean arrowSlit = (dx == 0 && (y == BASE_Y + 6 || y == BASE_Y + 7 || y == BASE_Y + 13));
-                            world.setBlock(wx, y, wz, arrowSlit ? Blocks.iron_bars : (y % 6 == 0 ? chiseled : bricks), 0, 2);
+                            world.setBlock(
+                                wx,
+                                y,
+                                wz,
+                                arrowSlit ? Blocks.iron_bars : (y % 6 == 0 ? chiseled : bricks),
+                                0,
+                                2);
                         } else if (y == BASE_Y || y == BASE_Y + 10 || y == BASE_Y + 19) {
                             world.setBlock(wx, y, wz, tiles, 0, 2);
                         } else {
@@ -284,14 +302,20 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                 Block floor = centerPath ? polished : (((dx + dz) & 1) == 0 ? tiles : bricks);
                 world.setBlock(dx, BASE_Y - 1, dz, floor, 0, 2);
                 if (centerPath && dz % 2 == 0) {
-                    world.setBlock(dx, BASE_Y - 1, dz, ModBlocks.purpleStoneTiles != null ? ModBlocks.purpleStoneTiles : polished, 0, 2);
+                    world.setBlock(
+                        dx,
+                        BASE_Y - 1,
+                        dz,
+                        ModBlocks.purpleStoneTiles != null ? ModBlocks.purpleStoneTiles : polished,
+                        0,
+                        2);
                 }
             }
         }
 
         // Twin Blood Fountains in Courtyard (x = +-15, z = -14)
         Block bloodBlock = ModFluids.blockBlood != null ? ModFluids.blockBlood : Blocks.water;
-        for (int fx : new int[]{-15, 15}) {
+        for (int fx : new int[] { -15, 15 }) {
             int fz = -14;
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
@@ -318,7 +342,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
 
         // Courtyard Grave Alcoves along inner North walls
         if (ModBlocks.tombstoneCross != null && ModBlocks.vampireOrchid != null) {
-            for (int gx : new int[]{-22, -19, 19, 22}) {
+            for (int gx : new int[] { -22, -19, 19, 22 }) {
                 world.setBlock(gx, BASE_Y, -21, ModBlocks.tombstoneCross, 0, 2);
                 world.setBlock(gx, BASE_Y, -20, ModBlocks.vampireOrchid, 0, 2);
             }
@@ -326,7 +350,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
     }
 
     private void buildCathedralKeep(World world, Random rand, Block bricks, Block cracked, Block chiseled,
-                                    Block polished, Block tiles, Block purpleBricks, Block purpleTiles, Block stairs, Block planks) {
+        Block polished, Block tiles, Block purpleBricks, Block purpleTiles, Block stairs, Block planks) {
         int wallHeight = 14; // y = 65..78
         int naveHalfW = 11;
 
@@ -345,11 +369,17 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                 // Walls
                 if (isSideWall || isFrontOrBack) {
                     for (int y = BASE_Y; y <= BASE_Y + wallHeight; y++) {
-                        boolean entranceDoor = (dz == -6 && Math.abs(dx) <= 3 && y <= BASE_Y + 7 - (Math.abs(dx) == 3 ? 2 : 0));
-                        boolean wingDoor = (isSideWall && ((dz >= 4 && dz <= 6) || (dz >= 15 && dz <= 17)) && y <= BASE_Y + 4);
-                        boolean clerestoryWindow = (isSideWall && !isCornerPillar && (dz % 6 == 3 || dz % 6 == -3)
-                            && y >= BASE_Y + 5 && y <= BASE_Y + 10);
-                        boolean roseWindow = (dz == 28 && Math.abs(dx) <= 3 && y >= BASE_Y + 6 && y <= BASE_Y + 12
+                        boolean entranceDoor = (dz == -6 && Math.abs(dx) <= 3
+                            && y <= BASE_Y + 7 - (Math.abs(dx) == 3 ? 2 : 0));
+                        boolean wingDoor = (isSideWall && ((dz >= 4 && dz <= 6) || (dz >= 15 && dz <= 17))
+                            && y <= BASE_Y + 4);
+                        boolean clerestoryWindow = (isSideWall && !isCornerPillar
+                            && (dz % 6 == 3 || dz % 6 == -3)
+                            && y >= BASE_Y + 5
+                            && y <= BASE_Y + 10);
+                        boolean roseWindow = (dz == 28 && Math.abs(dx) <= 3
+                            && y >= BASE_Y + 6
+                            && y <= BASE_Y + 12
                             && (dx * dx + (y - (BASE_Y + 9)) * (y - (BASE_Y + 9)) <= 10));
 
                         if (entranceDoor || wingDoor) {
@@ -371,7 +401,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
 
         // Ribbed Interior Nave Pillars (x = +-6) & Hanging Chandeliers
         for (int pz = 0; pz <= 18; pz += 6) {
-            for (int px : new int[]{-6, 6}) {
+            for (int px : new int[] { -6, 6 }) {
                 for (int y = BASE_Y; y <= BASE_Y + wallHeight; y++) {
                     world.setBlock(px, y, pz, (y == BASE_Y || y == BASE_Y + wallHeight) ? chiseled : bricks, 0, 2);
                 }
@@ -403,7 +433,8 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                 boolean rim = (Math.abs(dx) == 4 || Math.abs(dz - 18) == 4);
                 for (int y = BASE_Y + wallHeight + 5; y <= BASE_Y + wallHeight + 13; y++) {
                     if (rim) {
-                        boolean lancet = (dx == 0 || dz == 18) && y >= BASE_Y + wallHeight + 7 && y <= BASE_Y + wallHeight + 10;
+                        boolean lancet = (dx == 0 || dz == 18) && y >= BASE_Y + wallHeight + 7
+                            && y <= BASE_Y + wallHeight + 10;
                         world.setBlock(dx, y, dz, lancet ? Blocks.iron_bars : chiseled, 0, 2);
                     }
                 }
@@ -458,7 +489,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         }
 
         // 4 Ritual Blood Chalices on Pedestals
-        int[][] chaliceCoords = {{-5, 16}, {5, 16}, {-5, 22}, {5, 22}};
+        int[][] chaliceCoords = { { -5, 16 }, { 5, 16 }, { -5, 22 }, { 5, 22 } };
         for (int[] c : chaliceCoords) {
             world.setBlock(c[0], BASE_Y, c[1], chiseled, 0, 2);
             world.setBlock(c[0], BASE_Y + 1, c[1], chiseled, 0, 2);
@@ -468,8 +499,8 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         }
     }
 
-    private void buildWestCryptWing(World world, Random rand, Block bricks, Block chiseled, Block polished,
-                                    Block tiles, Block purpleBricks, Block log, Block planks) {
+    private void buildWestCryptWing(World world, Random rand, Block bricks, Block chiseled, Block polished, Block tiles,
+        Block purpleBricks, Block log, Block planks) {
         for (int dx = -19; dx <= -12; dx++) {
             for (int dz = 0; dz <= 22; dz++) {
                 boolean outerWall = (dx == -19 || dz == 0 || dz == 22);
@@ -509,7 +540,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
     }
 
     private void buildEastLibraryWing(World world, Random rand, Block bricks, Block chiseled, Block polished,
-                                      Block tiles, Block purpleBricks, Block log, Block planks) {
+        Block tiles, Block purpleBricks, Block log, Block planks) {
         for (int dx = 12; dx <= 19; dx++) {
             for (int dz = 0; dz <= 22; dz++) {
                 boolean outerWall = (dx == 19 || dz == 0 || dz == 22);
@@ -527,7 +558,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
             }
         }
         // Blood Alchemical Library Shelves & Pedestals
-        for (int bz : new int[]{4, 8, 12, 16}) {
+        for (int bz : new int[] { 4, 8, 12, 16 }) {
             for (int y = BASE_Y; y <= BASE_Y + 2; y++) {
                 world.setBlock(18, y, bz, Blocks.bookshelf, 0, 2);
                 world.setBlock(18, y, bz + 1, Blocks.bookshelf, 0, 2);
@@ -556,7 +587,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
     private void registerChalicesAndEntities(World world, Random rand) {
         DraculaFightManager mgr = DraculaFightManager.get(world);
         if (mgr != null) {
-            int[][] chaliceCoords = {{-5, 16}, {5, 16}, {-5, 22}, {5, 22}};
+            int[][] chaliceCoords = { { -5, 16 }, { 5, 16 }, { -5, 22 }, { 5, 22 } };
             for (int[] c : chaliceCoords) {
                 mgr.registerChalice(c[0], BASE_Y + 2, c[1]);
             }
@@ -570,11 +601,12 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         world.spawnEntityInWorld(dracula);
 
         // Spawn Vampire Castle Sentries in Courtyard & Wings
-        int[][] sentries = {{-8, -14}, {8, -14}, {-15, 11}, {15, 11}};
+        int[][] sentries = { { -8, -14 }, { 8, -14 }, { -15, 11 }, { 15, 11 } };
         for (int i = 0; i < sentries.length; i++) {
             int sx = sentries[i][0];
             int sz = sentries[i][1];
-            EntityLiving guard = (i % 2 == 0) ? (EntityLiving) new EntityAdvancedVampire(world) : new EntityVampire(world);
+            EntityLiving guard = (i % 2 == 0) ? (EntityLiving) new EntityAdvancedVampire(world)
+                : new EntityVampire(world);
             guard.setLocationAndAngles(sx + 0.5D, BASE_Y, sz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
             guard.onSpawnWithEgg(null);
             world.spawnEntityInWorld(guard);
@@ -587,7 +619,8 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         if (chest == null) return;
 
         if (ModItems.pureBlood != null) {
-            chest.setInventorySlotContents(0, new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), Math.min(4, tier)));
+            chest
+                .setInventorySlotContents(0, new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), Math.min(4, tier)));
         }
         if (ModItems.vampireBloodBottle != null) {
             chest.setInventorySlotContents(3, new ItemStack(ModItems.vampireBloodBottle, 1 + rand.nextInt(3)));

@@ -2,17 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemFood;
@@ -26,6 +15,18 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.EnumPlantType;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModDamageSource;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Garlic food and crop seed item. Edible by mortals and hunters; severely poisonous to vampires.
@@ -48,23 +49,27 @@ public class ItemGarlic extends ItemFood implements IPlantable {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = this.getUnlocalizedName(stack) + ".name";
         if (net.minecraft.util.StatCollector.canTranslate(key)) {
-            return net.minecraft.util.StatCollector.translateToLocal(key).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(key)
+                .trim();
         }
         String fallback = this.getUnlocalizedName(stack);
         if (net.minecraft.util.StatCollector.canTranslate(fallback)) {
-            return net.minecraft.util.StatCollector.translateToLocal(fallback).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(fallback)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
         if (side != 1 || ModBlocks.garlic == null) {
             return false;
         }
         if (player.canPlayerEdit(x, y, z, side, stack) && player.canPlayerEdit(x, y + 1, z, side, stack)) {
             Block soil = world.getBlock(x, y, z);
-            if (soil != null && soil.canSustainPlant(world, x, y, z, ForgeDirection.UP, this) && world.isAirBlock(x, y + 1, z)) {
+            if (soil != null && soil.canSustainPlant(world, x, y, z, ForgeDirection.UP, this)
+                && world.isAirBlock(x, y + 1, z)) {
                 world.setBlock(x, y + 1, z, ModBlocks.garlic);
                 if (!player.capabilities.isCreativeMode) {
                     stack.stackSize--;
@@ -91,7 +96,8 @@ public class ItemGarlic extends ItemFood implements IPlantable {
     }
 
     @Override
-    public void onUpdate(ItemStack stack, World world, net.minecraft.entity.Entity entity, int itemSlot, boolean isSelected) {
+    public void onUpdate(ItemStack stack, World world, net.minecraft.entity.Entity entity, int itemSlot,
+        boolean isSelected) {
         if (!world.isRemote) {
             Helper.handleHeldNonVampireItem(stack, entity, isSelected);
         }

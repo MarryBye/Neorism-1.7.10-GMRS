@@ -1,9 +1,10 @@
 package de.teamlapen.faction.api.world.entities.minion;
 
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
 
 /**
  * Task for minion entity (e.g. Follow, Defend, Collect Blood).

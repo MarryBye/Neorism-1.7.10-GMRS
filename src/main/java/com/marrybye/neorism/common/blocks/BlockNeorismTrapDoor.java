@@ -1,11 +1,11 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
 import net.minecraft.block.BlockTrapDoor;
 import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 public class BlockNeorismTrapDoor extends BlockTrapDoor {
 

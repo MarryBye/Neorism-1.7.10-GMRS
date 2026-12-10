@@ -1,15 +1,12 @@
 package com.marrybye.neorism.common.entity.ai;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.item.ItemStack;
+
+import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * AI task for hunter marksmen using crossbows to maintain tactical distance and shoot quarrels.
@@ -60,7 +57,8 @@ public class EntityAICrossbowAttack extends EntityAIBase {
         if (target == null) return;
 
         double distSq = hunter.getDistanceSq(target.posX, target.boundingBox.minY, target.posZ);
-        boolean canSee = hunter.getEntitySenses().canSee(target);
+        boolean canSee = hunter.getEntitySenses()
+            .canSee(target);
 
         if (canSee) {
             this.seeTime++;
@@ -70,29 +68,41 @@ public class EntityAICrossbowAttack extends EntityAIBase {
 
         // Tactical positioning
         if (distSq <= (double) (this.maxAttackDistance * this.maxAttackDistance) && this.seeTime >= 10) {
-            hunter.getNavigator().clearPathEntity();
+            hunter.getNavigator()
+                .clearPathEntity();
         } else {
-            hunter.getNavigator().tryMoveToEntityLiving(target, this.moveSpeedAmp);
+            hunter.getNavigator()
+                .tryMoveToEntityLiving(target, this.moveSpeedAmp);
         }
 
-        hunter.getLookHelper().setLookPositionWithEntity(target, 30.0F, 30.0F);
+        hunter.getLookHelper()
+            .setLookPositionWithEntity(target, 30.0F, 30.0F);
 
         if (--this.attackCooldown <= 0) {
             if (canSee) {
                 // Shoot crossbow quarrel
                 shootQuarrel(target);
-                this.attackCooldown = 35 + hunter.getRNG().nextInt(15);
+                this.attackCooldown = 35 + hunter.getRNG()
+                    .nextInt(15);
             }
         }
     }
 
     private void shootQuarrel(EntityLivingBase target) {
         EntityQuarrel quarrel = new EntityQuarrel(hunter.worldObj, hunter, target, 1.8F, 3.0F);
-        hunter.worldObj.playSoundAtEntity(hunter, "random.bow", 1.0F, 1.0F / (hunter.getRNG().nextFloat() * 0.4F + 0.8F));
+        hunter.worldObj.playSoundAtEntity(
+            hunter,
+            "random.bow",
+            1.0F,
+            1.0F / (hunter.getRNG()
+                .nextFloat() * 0.4F + 0.8F));
         hunter.worldObj.spawnEntityInWorld(quarrel);
         hunter.swingItem();
 
-        ModLogger.ai("Hunter marksman %s fired quarrel at %s (distance=%.1f)",
-            hunter.getCommandSenderName(), target.getCommandSenderName(), Math.sqrt(hunter.getDistanceSqToEntity(target)));
+        ModLogger.ai(
+            "Hunter marksman %s fired quarrel at %s (distance=%.1f)",
+            hunter.getCommandSenderName(),
+            target.getCommandSenderName(),
+            Math.sqrt(hunter.getDistanceSqToEntity(target)));
     }
 }

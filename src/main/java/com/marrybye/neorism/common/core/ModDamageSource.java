@@ -11,39 +11,30 @@ import net.minecraft.util.EntityDamageSourceIndirect;
  */
 public class ModDamageSource extends DamageSource {
 
-    public static final DamageSource SUN_DAMAGE = new ModDamageSource("neorism.sun_damage")
-        .setDamageBypassesArmor()
+    public static final DamageSource SUN_DAMAGE = new ModDamageSource("neorism.sun_damage").setDamageBypassesArmor()
         .setFireDamage();
 
-    public static final DamageSource VAMPIRE_ON_FIRE = new ModDamageSource("neorism.vampire_on_fire")
-        .setFireDamage();
+    public static final DamageSource VAMPIRE_ON_FIRE = new ModDamageSource("neorism.vampire_on_fire").setFireDamage();
 
-    public static final DamageSource VAMPIRE_IN_FIRE = new ModDamageSource("neorism.vampire_in_fire")
-        .setFireDamage();
+    public static final DamageSource VAMPIRE_IN_FIRE = new ModDamageSource("neorism.vampire_in_fire").setFireDamage();
 
-    public static final DamageSource HOLY_WATER = new ModDamageSource("neorism.holy_water")
-        .setDamageBypassesArmor()
+    public static final DamageSource HOLY_WATER = new ModDamageSource("neorism.holy_water").setDamageBypassesArmor()
         .setMagicDamage();
 
-    public static final DamageSource NO_BLOOD = new ModDamageSource("neorism.no_blood")
-        .setDamageBypassesArmor()
+    public static final DamageSource NO_BLOOD = new ModDamageSource("neorism.no_blood").setDamageBypassesArmor()
         .setDamageIsAbsolute();
 
-    public static final DamageSource BLEEDING = new ModDamageSource("neorism.bleeding")
-        .setDamageBypassesArmor();
+    public static final DamageSource BLEEDING = new ModDamageSource("neorism.bleeding").setDamageBypassesArmor();
 
     public static final DamageSource RITUAL_KNIFE = new ModDamageSource("neorism.ritual_knife")
         .setDamageBypassesArmor();
 
-    public static final DamageSource MOTHER = new ModDamageSource("neorism.mother")
-        .setDamageBypassesArmor()
+    public static final DamageSource MOTHER = new ModDamageSource("neorism.mother").setDamageBypassesArmor()
         .setMagicDamage();
 
-    public static final DamageSource STAKE = new ModDamageSource("neorism.stake")
-        .setDamageBypassesArmor();
+    public static final DamageSource STAKE = new ModDamageSource("neorism.stake").setDamageBypassesArmor();
 
-    public static final DamageSource GARLIC = new ModDamageSource("neorism.garlic")
-        .setDamageBypassesArmor()
+    public static final DamageSource GARLIC = new ModDamageSource("neorism.garlic").setDamageBypassesArmor()
         .setMagicDamage();
 
     public ModDamageSource(String damageType) {
@@ -55,8 +46,7 @@ public class ModDamageSource extends DamageSource {
     }
 
     public static DamageSource causeIndirectHolyWaterDamage(Entity projectile, Entity thrower) {
-        return new EntityDamageSourceIndirect("neorism.holy_water", projectile, thrower)
-            .setDamageBypassesArmor()
+        return new EntityDamageSourceIndirect("neorism.holy_water", projectile, thrower).setDamageBypassesArmor()
             .setMagicDamage();
     }
 }

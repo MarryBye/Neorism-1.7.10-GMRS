@@ -37,7 +37,8 @@ public class ContainerMinion extends Container {
             for (int i = 0; i < extraSlots; i++) {
                 int col = i / 3;
                 int row = i % 3;
-                this.addSlotToContainer(new Slot(minionInventory, MinionInventory.STORAGE_OFFSET + i, 27 + 18 * col, 42 + 18 * row));
+                this.addSlotToContainer(
+                    new Slot(minionInventory, MinionInventory.STORAGE_OFFSET + i, 27 + 18 * col, 42 + 18 * row));
             }
         }
 
@@ -46,7 +47,8 @@ public class ContainerMinion extends Container {
         int yOffset = 103;
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                this.addSlotToContainer(new Slot(playerInventory, col + row * 9 + 9, xOffset + col * 18, yOffset + row * 18));
+                this.addSlotToContainer(
+                    new Slot(playerInventory, col + row * 9 + 9, xOffset + col * 18, yOffset + row * 18));
             }
         }
 
@@ -103,6 +105,7 @@ public class ContainerMinion extends Container {
     }
 
     private static class ArmorSlot extends Slot {
+
         private final int armorType;
 
         public ArmorSlot(net.minecraft.inventory.IInventory inv, int index, int x, int y, int armorType) {

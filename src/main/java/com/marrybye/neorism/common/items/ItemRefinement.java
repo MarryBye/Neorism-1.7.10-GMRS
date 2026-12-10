@@ -2,21 +2,22 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.faction.FactionRestriction;
-import com.marrybye.neorism.common.faction.IFactionRestriction;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModFactions;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.faction.FactionRestriction;
+import com.marrybye.neorism.common.faction.IFactionRestriction;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Accessory refinement items (Amulet, Ring, Obi Belt).
@@ -25,6 +26,7 @@ import net.minecraft.util.StatCollector;
 public class ItemRefinement extends ItemNeorism implements IFactionRestriction {
 
     public enum Type {
+
         AMULET("vampire_amulet", "amulet"),
         RING("vampire_ring", "ring"),
         OBI_BELT("vampire_obi_belt", "obi_belt");
@@ -107,7 +109,9 @@ public class ItemRefinement extends ItemNeorism implements IFactionRestriction {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         FactionRestriction.addInformation(stack, player, list);
-        list.add(EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("tooltip.vampirism.refinement.when_equipped"));
+        list.add(
+            EnumChatFormatting.DARK_PURPLE
+                + StatCollector.translateToLocal("tooltip.vampirism.refinement.when_equipped"));
         String descKey = "tooltip.neorism." + accessoryType.name + ".desc";
         if (StatCollector.canTranslate(descKey)) {
             list.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal(descKey));

@@ -1,7 +1,5 @@
 package com.marrybye.neorism.common.tileentity;
 
-import com.marrybye.neorism.common.core.ModFluids;
-
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -9,6 +7,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
+
+import com.marrybye.neorism.common.core.ModFluids;
 
 /**
  * TileEntity for the Blood Container storage tank (up to 16,000 mB capacity).
@@ -110,6 +110,6 @@ public class TileEntityBloodContainer extends TileEntityNeorism implements IFlui
 
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-        return new FluidTankInfo[]{tank.getInfo()};
+        return new FluidTankInfo[] { tank.getInfo() };
     }
 }

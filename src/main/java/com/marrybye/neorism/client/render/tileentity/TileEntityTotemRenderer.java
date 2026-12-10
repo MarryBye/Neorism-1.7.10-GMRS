@@ -1,9 +1,5 @@
 package com.marrybye.neorism.client.render.tileentity;
 
-import org.lwjgl.opengl.GL11;
-
-import com.marrybye.neorism.common.tileentity.TileEntityTotem;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -16,18 +12,24 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
+import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
+
 /**
  * TESR for the Faction Totem crown.
  * Canonical port of TeamLapen's TotemRenderer:
  * - Renders the two-part vertical sky beacon beam (factionapi:textures/entity/totem_beam.png) during active raids:
- *   lower segment (0 .. progress * HEIGHT / 100) in attacking faction color,
- *   upper segment (offset .. HEIGHT) in defending faction color.
+ * lower segment (0 .. progress * HEIGHT / 100) in attacking faction color,
+ * upper segment (offset .. HEIGHT) in defending faction color.
  * - When not under attack and controlled by a faction, renders the floating faction/village nameplate above the totem.
  * 100% Angelica and Sodium safe.
  */
 public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
 
-    private static final ResourceLocation TOTEM_BEAM_TEXTURE = new ResourceLocation("factionapi", "textures/entity/totem_beam.png");
+    private static final ResourceLocation TOTEM_BEAM_TEXTURE = new ResourceLocation(
+        "factionapi",
+        "textures/entity/totem_beam.png");
     private static final double HEIGHT = 100.0D;
 
     @Override
@@ -47,23 +49,43 @@ public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
             float[] captureColor = getFactionRGB(attackingId);
 
             double offset = 0.0D;
-            long totalTime = totem.getWorldObj().getTotalWorldTime();
+            long totalTime = totem.getWorldObj()
+                .getTotalWorldTime();
 
             if (captureProgress > 0) {
                 offset = (captureProgress * HEIGHT) / 100.0D;
-                renderBeamSegment(x, y, z, partialTick, textureScale, totalTime, 0.0D, offset,
-                    captureColor[0], captureColor[1], captureColor[2]);
+                renderBeamSegment(
+                    x,
+                    y,
+                    z,
+                    partialTick,
+                    textureScale,
+                    totalTime,
+                    0.0D,
+                    offset,
+                    captureColor[0],
+                    captureColor[1],
+                    captureColor[2]);
             }
             if (HEIGHT - offset > 0.0D) {
-                renderBeamSegment(x, y, z, partialTick, textureScale, totalTime, offset, HEIGHT - offset,
-                    baseColor[0], baseColor[1], baseColor[2]);
+                renderBeamSegment(
+                    x,
+                    y,
+                    z,
+                    partialTick,
+                    textureScale,
+                    totalTime,
+                    offset,
+                    HEIGHT - offset,
+                    baseColor[0],
+                    baseColor[1],
+                    baseColor[2]);
             }
         } else if (controllingId != TileEntityTotem.FACTION_NEUTRAL) {
             double distSq = totem.getDistanceFrom(
                 RenderManager.instance.viewerPosX,
                 RenderManager.instance.viewerPosY,
-                RenderManager.instance.viewerPosZ
-            );
+                RenderManager.instance.viewerPosZ);
             if (distSq <= 1024.0D) {
                 String label = getFactionLabel(controllingId);
                 renderFloatingNameTag(label, x + 0.5D, y + 1.35D, z + 0.5D);
@@ -92,8 +114,8 @@ public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
         return "";
     }
 
-    private void renderBeamSegment(double x, double y, double z, float partialTick, float textureScale, long totalWorldTime,
-                                   double yOffset, double segmentHeight, float r, float g, float b) {
+    private void renderBeamSegment(double x, double y, double z, float partialTick, float textureScale,
+        long totalWorldTime, double yOffset, double segmentHeight, float r, float g, float b) {
         Tessellator tess = Tessellator.instance;
         this.bindTexture(TOTEM_BEAM_TEXTURE);
 

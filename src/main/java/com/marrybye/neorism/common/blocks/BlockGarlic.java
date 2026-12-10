@@ -1,14 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.util.Helper;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockCrops;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.Entity;
@@ -18,6 +9,16 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.common.core.ModDamageSource;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.util.Helper;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Garlic Crop Block (8 growth stages using 4 stage textures, drops and plants ModItems.garlic).

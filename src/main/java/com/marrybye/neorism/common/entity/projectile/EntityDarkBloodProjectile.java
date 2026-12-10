@@ -1,17 +1,16 @@
 package com.marrybye.neorism.common.entity.projectile;
 
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 /**
  * Ranged life-stealing dark blood projectile launched by vampires.
@@ -51,9 +50,8 @@ public class EntityDarkBloodProjectile extends EntityThrowable {
                 EntityLivingBase thrower = getThrower();
 
                 float damage = this.customDamage;
-                DamageSource source = thrower != null ?
-                    DamageSource.causeIndirectMagicDamage(this, thrower) :
-                    DamageSource.magic;
+                DamageSource source = thrower != null ? DamageSource.causeIndirectMagicDamage(this, thrower)
+                    : DamageSource.magic;
 
                 target.attackEntityFrom(source, damage);
 
@@ -65,8 +63,11 @@ public class EntityDarkBloodProjectile extends EntityThrowable {
                         vp.drinkBlood(3, 1.0F);
                     }
                     caster.heal(3.0F);
-                    ModLogger.combat("Dark blood projectile hit %s for %.1f damage (healed caster %s)",
-                        target.getCommandSenderName(), damage, caster.getCommandSenderName());
+                    ModLogger.combat(
+                        "Dark blood projectile hit %s for %.1f damage (healed caster %s)",
+                        target.getCommandSenderName(),
+                        damage,
+                        caster.getCommandSenderName());
                 }
 
                 ModSounds.playAt(worldObj, posX, posY, posZ, ModSounds.BLOOD_PROJECTILE_HIT, 1.0F, 1.0F);
@@ -74,8 +75,14 @@ public class EntityDarkBloodProjectile extends EntityThrowable {
             setDead();
         } else {
             for (int i = 0; i < 15; i++) {
-                worldObj.spawnParticle("reddust", posX, posY, posZ,
-                    (rand.nextDouble() - 0.5D) * 0.5D, rand.nextDouble() * 0.5D, (rand.nextDouble() - 0.5D) * 0.5D);
+                worldObj.spawnParticle(
+                    "reddust",
+                    posX,
+                    posY,
+                    posZ,
+                    (rand.nextDouble() - 0.5D) * 0.5D,
+                    rand.nextDouble() * 0.5D,
+                    (rand.nextDouble() - 0.5D) * 0.5D);
             }
         }
     }

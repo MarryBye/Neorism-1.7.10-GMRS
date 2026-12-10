@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,6 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Quarrel crossbow ammunition with all 7 canonical variants:
@@ -30,15 +31,8 @@ import net.minecraft.util.StatCollector;
 public class ItemQuarrel extends ItemNeorism {
 
     public static final int TYPES = 7;
-    public static final String[] NAMES = {
-        "quarrel_normal",
-        "quarrel_heavy",
-        "quarrel_spitfire",
-        "quarrel_garlic",
-        "quarrel_vampire_killer",
-        "quarrel_teleport",
-        "quarrel_bleeding"
-    };
+    public static final String[] NAMES = { "quarrel_normal", "quarrel_heavy", "quarrel_spitfire", "quarrel_garlic",
+        "quarrel_vampire_killer", "quarrel_teleport", "quarrel_bleeding" };
 
     @SideOnly(Side.CLIENT)
     private IIcon iconNormal;
@@ -69,11 +63,13 @@ public class ItemQuarrel extends ItemNeorism {
         int meta = Math.max(0, Math.min(stack != null ? stack.getItemDamage() : 0, TYPES - 1));
         String key = "item.neorism." + NAMES[meta] + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         String vampKey = "item.vampirism." + NAMES[meta] + ".name";
         if (StatCollector.canTranslate(vampKey)) {
-            return StatCollector.translateToLocal(vampKey).trim();
+            return StatCollector.translateToLocal(vampKey)
+                .trim();
         }
         return meta == 1 ? "Heavy Quarrel" : "Quarrel";
     }
@@ -114,7 +110,8 @@ public class ItemQuarrel extends ItemNeorism {
             }
         }
         if (meta == 1) {
-            tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("tooltip.neorism.quarrel_heavy.damage"));
+            tooltip
+                .add(EnumChatFormatting.RED + StatCollector.translateToLocal("tooltip.neorism.quarrel_heavy.damage"));
         }
     }
 }

@@ -2,13 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.items.ItemHolyWater;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.IGrowable;
 import net.minecraft.block.material.Material;
@@ -22,6 +15,14 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.items.ItemHolyWater;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Cursed Grass Block.
@@ -47,7 +48,8 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
 
     @Override
     public Item getItemDropped(int meta, Random rand, int fortune) {
-        return ModBlocks.cursedEarth != null ? Item.getItemFromBlock(ModBlocks.cursedEarth) : Item.getItemFromBlock(Blocks.dirt);
+        return ModBlocks.cursedEarth != null ? Item.getItemFromBlock(ModBlocks.cursedEarth)
+            : Item.getItemFromBlock(Blocks.dirt);
     }
 
     @Override
@@ -62,7 +64,9 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
                     int targetZ = z + rand.nextInt(3) - 1;
                     Block targetBlock = world.getBlock(targetX, targetY, targetZ);
 
-                    if ((targetBlock == ModBlocks.cursedEarth || targetBlock == Blocks.dirt) && world.getBlockLightValue(targetX, targetY + 1, targetZ) >= 4 && world.getBlockLightOpacity(targetX, targetY + 1, targetZ) <= 2) {
+                    if ((targetBlock == ModBlocks.cursedEarth || targetBlock == Blocks.dirt)
+                        && world.getBlockLightValue(targetX, targetY + 1, targetZ) >= 4
+                        && world.getBlockLightOpacity(targetX, targetY + 1, targetZ) <= 2) {
                         world.setBlock(targetX, targetY, targetZ, this);
                     }
                 }
@@ -71,7 +75,8 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() instanceof ItemHolyWater) {
             if (!world.isRemote) {
@@ -90,7 +95,8 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
     }
 
     @Override
-    public boolean canSustainPlant(IBlockAccess world, int x, int y, int z, ForgeDirection direction, IPlantable plantable) {
+    public boolean canSustainPlant(IBlockAccess world, int x, int y, int z, ForgeDirection direction,
+        IPlantable plantable) {
         return true;
     }
 
@@ -120,7 +126,9 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
                     targetY += (rand.nextInt(3) - 1) * rand.nextInt(3) / 2;
                     targetZ += rand.nextInt(3) - 1;
 
-                    if (world.getBlock(targetX, targetY - 1, targetZ) == this && !world.getBlock(targetX, targetY, targetZ).isNormalCube()) {
+                    if (world.getBlock(targetX, targetY - 1, targetZ) == this
+                        && !world.getBlock(targetX, targetY, targetZ)
+                            .isNormalCube()) {
                         ++step;
                         continue;
                     }

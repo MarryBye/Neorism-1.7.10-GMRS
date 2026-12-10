@@ -1,11 +1,11 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
-
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
 
 public class BlockFogDiffuser extends BlockModeled implements ITileEntityProvider {
 

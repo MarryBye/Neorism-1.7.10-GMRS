@@ -6,11 +6,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.skills.ISkillSegment;
 import de.teamlapen.faction.api.factions.skills.ISkillTree;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Concrete implementation of ISkillTree for Neorism.
@@ -31,7 +32,8 @@ public class SkillTree implements ISkillTree {
         this.treeId = treeId;
         this.faction = faction;
         this.displayStack = displayStack;
-        this.background = background != null ? background : new ResourceLocation("factionapi", "textures/gui/skills/backgrounds/level.png");
+        this.background = background != null ? background
+            : new ResourceLocation("factionapi", "textures/gui/skills/backgrounds/level.png");
         this.titleTranslationKey = "skill_tree.neorism." + treeId;
     }
 

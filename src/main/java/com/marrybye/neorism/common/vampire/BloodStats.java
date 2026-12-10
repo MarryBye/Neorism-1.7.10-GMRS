@@ -1,10 +1,6 @@
 package com.marrybye.neorism.common.vampire;
 
-import com.marrybye.neorism.api.entity.player.IBloodStats;
-import com.marrybye.neorism.common.core.ModAttributes;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
+import java.lang.reflect.Field;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -12,7 +8,11 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.FoodStats;
 import net.minecraft.world.EnumDifficulty;
 
-import java.lang.reflect.Field;
+import com.marrybye.neorism.api.entity.player.IBloodStats;
+import com.marrybye.neorism.common.core.ModAttributes;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Handles vampire blood hunger, capacity, saturation, exhaustion, and healing formulas.
@@ -102,10 +102,16 @@ public class BloodStats implements IBloodStats {
     public int addBlood(int amount, float saturationModifier) {
         int add = Math.min(amount, maxBlood - bloodLevel);
         bloodLevel += add;
-        bloodSaturationLevel = Math.min(this.bloodSaturationLevel + (float) add * saturationModifier * 2.0F, (float) bloodLevel);
+        bloodSaturationLevel = Math
+            .min(this.bloodSaturationLevel + (float) add * saturationModifier * 2.0F, (float) bloodLevel);
         changed = true;
-        ModLogger.combat("Player %s consumed %d blood (level: %d/%d, sat: %.1f)",
-            player.getCommandSenderName(), add, bloodLevel, maxBlood, bloodSaturationLevel);
+        ModLogger.combat(
+            "Player %s consumed %d blood (level: %d/%d, sat: %.1f)",
+            player.getCommandSenderName(),
+            add,
+            bloodLevel,
+            maxBlood,
+            bloodSaturationLevel);
         return amount - add;
     }
 
@@ -131,8 +137,11 @@ public class BloodStats implements IBloodStats {
     @Override
     public void addExhaustion(float amount) {
         double mod = 1.0D;
-        if (player.getAttributeMap().getAttributeInstance(ModAttributes.BLOOD_EXHAUSTION) != null) {
-            mod = player.getAttributeMap().getAttributeInstance(ModAttributes.BLOOD_EXHAUSTION).getAttributeValue();
+        if (player.getAttributeMap()
+            .getAttributeInstance(ModAttributes.BLOOD_EXHAUSTION) != null) {
+            mod = player.getAttributeMap()
+                .getAttributeInstance(ModAttributes.BLOOD_EXHAUSTION)
+                .getAttributeValue();
         }
         amount *= (float) mod;
         this.bloodExhaustionLevel = Math.min(bloodExhaustionLevel + amount, 40.0F);
@@ -153,8 +162,7 @@ public class BloodStats implements IBloodStats {
                         foodExhaustionField.setFloat(foodStats, 0.0F);
                         addExhaustion(exhaustion);
                     }
-                } catch (Exception ignored) {
-                }
+                } catch (Exception ignored) {}
             }
         }
 
@@ -173,10 +181,13 @@ public class BloodStats implements IBloodStats {
         }
 
         if (!player.worldObj.isRemote) {
-            boolean naturalRegen = player.worldObj.getGameRules().getGameRuleBooleanValue("naturalRegeneration");
+            boolean naturalRegen = player.worldObj.getGameRules()
+                .getGameRuleBooleanValue("naturalRegeneration");
             float healMod = getHealModifier();
 
-            if (naturalRegen && this.bloodSaturationLevel > 0.0F && player.shouldHeal() && this.bloodLevel >= maxBlood) {
+            if (naturalRegen && this.bloodSaturationLevel > 0.0F
+                && player.shouldHeal()
+                && this.bloodLevel >= maxBlood) {
                 ++this.bloodTimer;
                 if (this.bloodTimer >= 10) {
                     float f = Math.min(this.bloodSaturationLevel, 6.0F);
@@ -196,7 +207,8 @@ public class BloodStats implements IBloodStats {
             } else if (this.bloodLevel <= 0 && !player.capabilities.isCreativeMode) {
                 ++this.bloodTimer;
                 if (this.bloodTimer >= 80) {
-                    if (player.getHealth() > 10.0F || difficulty == EnumDifficulty.HARD || (player.getHealth() > 1.0F && difficulty == EnumDifficulty.NORMAL)) {
+                    if (player.getHealth() > 10.0F || difficulty == EnumDifficulty.HARD
+                        || (player.getHealth() > 1.0F && difficulty == EnumDifficulty.NORMAL)) {
                         player.addPotionEffect(new PotionEffect(ModPotions.noBlood.id, 150, 0));
                     }
                     this.bloodTimer = 0;

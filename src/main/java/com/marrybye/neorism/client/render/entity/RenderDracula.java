@@ -1,30 +1,34 @@
 package com.marrybye.neorism.client.render.entity;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.client.model.ModelDraculaPhase1;
-import com.marrybye.neorism.client.model.ModelDraculaPhase2;
-import com.marrybye.neorism.client.model.ModelDraculaPhase3;
-import com.marrybye.neorism.common.entity.vampire.EntityDracula;
-
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+
 import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.client.model.ModelDraculaPhase1;
+import com.marrybye.neorism.client.model.ModelDraculaPhase2;
+import com.marrybye.neorism.client.model.ModelDraculaPhase3;
+import com.marrybye.neorism.common.entity.vampire.EntityDracula;
 
 /**
  * Angelica-compatible renderer for Lord Dracula with canonical 256x256 phase models and textures.
  */
 public class RenderDracula extends RenderLiving {
 
-    private static final ResourceLocation PHASE_1 =
-        new ResourceLocation(Neorism.MODID, "textures/entity/dracula/phase1.png");
-    private static final ResourceLocation PHASE_2 =
-        new ResourceLocation(Neorism.MODID, "textures/entity/dracula/phase2.png");
-    private static final ResourceLocation PHASE_3 =
-        new ResourceLocation(Neorism.MODID, "textures/entity/dracula/phase3.png");
+    private static final ResourceLocation PHASE_1 = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/dracula/phase1.png");
+    private static final ResourceLocation PHASE_2 = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/dracula/phase2.png");
+    private static final ResourceLocation PHASE_3 = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/dracula/phase3.png");
 
     private final ModelBase phase1Model = new ModelDraculaPhase1();
     private final ModelBase phase2Model = new ModelDraculaPhase2();

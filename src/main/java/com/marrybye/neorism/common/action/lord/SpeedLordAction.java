@@ -2,18 +2,18 @@ package com.marrybye.neorism.common.action.lord;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.util.Helper;
-
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.ChatComponentTranslation;
 
 /**
  * Lord Speed Action. Canonical port of Vampirism SpeedLordAction:
@@ -34,9 +34,12 @@ public class SpeedLordAction extends ActionBase {
 
         double r = 10.0D;
         AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
-            player.posX - r, player.posY - r, player.posZ - r,
-            player.posX + r, player.posY + r, player.posZ + r
-        );
+            player.posX - r,
+            player.posY - r,
+            player.posZ - r,
+            player.posX + r,
+            player.posY + r,
+            player.posZ + r);
         List list = player.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
         IFaction playerFaction = Helper.getFaction(player);
         int applied = 0;
@@ -53,7 +56,8 @@ public class SpeedLordAction extends ActionBase {
                         }
                     }
                 }
-                if (Helper.getFaction(living).equals(playerFaction)) {
+                if (Helper.getFaction(living)
+                    .equals(playerFaction)) {
                     if (ModPotions.lordSpeed != null) {
                         living.addPotionEffect(new PotionEffect(ModPotions.lordSpeed.id, duration, amp));
                         applied++;

@@ -1,5 +1,13 @@
 package com.marrybye.neorism.client.gui.overlay;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.Neorism;
@@ -10,13 +18,6 @@ import com.marrybye.neorism.common.vampire.VampirePlayer;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 /**
  * Sun Exposure HUD Vignette Overlay.
@@ -26,7 +27,9 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 @SideOnly(Side.CLIENT)
 public class SunOverlay {
 
-    private static final ResourceLocation SUN_VIGNETTE = new ResourceLocation(Neorism.MODID, "textures/gui/overlay/sun.png");
+    private static final ResourceLocation SUN_VIGNETTE = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/overlay/sun.png");
     private final Minecraft mc;
 
     public SunOverlay(Minecraft mc) {
@@ -68,14 +71,17 @@ public class SunOverlay {
         renderVignette(SUN_VIGNETTE, width, height, intensity, 1.0F, 0.7F, 0.4F);
     }
 
-    public static void renderVignette(ResourceLocation texture, int width, int height, float alpha, float r, float g, float b) {
+    public static void renderVignette(ResourceLocation texture, int width, int height, float alpha, float r, float g,
+        float b) {
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_BLEND);
         OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
         GL11.glColor4f(r, g, b, alpha);
 
-        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(texture);
         Tessellator tess = Tessellator.instance;
         tess.startDrawingQuads();
         tess.addVertexWithUV(0.0D, height, -90.0D, 0.0D, 1.0D);
@@ -88,6 +94,8 @@ public class SunOverlay {
         GL11.glEnable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.gui.Gui.icons);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(net.minecraft.client.gui.Gui.icons);
     }
 }

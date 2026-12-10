@@ -1,9 +1,10 @@
 package com.marrybye.neorism.common.skills;
 
+import net.minecraft.util.ResourceLocation;
+
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.actions.IAction;
 import de.teamlapen.faction.api.factions.skills.ISkill;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Concrete implementation of ISkill for Neorism.
@@ -20,7 +21,8 @@ public class Skill implements ISkill {
     private final boolean passive;
     private final IAction action;
 
-    public Skill(String skillId, IPlayableFaction faction, int requiredLevel, int skillPointCost, boolean passive, String iconName, IAction action) {
+    public Skill(String skillId, IPlayableFaction faction, int requiredLevel, int skillPointCost, boolean passive,
+        String iconName, IAction action) {
         this.skillId = skillId;
         this.faction = faction;
         this.requiredLevel = requiredLevel;
@@ -54,7 +56,8 @@ public class Skill implements ISkill {
         return new ResourceLocation("neorism", "textures/skills/" + skillId + ".png");
     }
 
-    public Skill(String skillId, IPlayableFaction faction, int requiredLevel, int skillPointCost, boolean passive, String iconName) {
+    public Skill(String skillId, IPlayableFaction faction, int requiredLevel, int skillPointCost, boolean passive,
+        String iconName) {
         this(skillId, faction, requiredLevel, skillPointCost, passive, iconName, null);
     }
 

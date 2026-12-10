@@ -1,11 +1,5 @@
 package com.marrybye.neorism.common.entity.vampire;
 
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
 import net.minecraft.entity.ai.EntityAIOpenDoor;
@@ -19,6 +13,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Vampire Taskmaster NPC offering Lord Rank advancement, bounties, and minion gear.
@@ -41,7 +41,9 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
         this.tasks.addTask(8, new EntityAIWander(this, 0.7D));
         this.tasks.addTask(9, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         this.tasks.addTask(10, new EntityAILookIdle(this));
-        this.targetTasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.VAMPIRE));
+        this.targetTasks.addTask(
+            1,
+            new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.VAMPIRE));
     }
 
     @Override
@@ -118,7 +120,8 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
                 break;
 
             case 4:
-                if (hasPureBloodTier5(player, 10) && countItem(player, Item.getItemFromBlock(Blocks.gold_block)) >= 16) {
+                if (hasPureBloodTier5(player, 10)
+                    && countItem(player, Item.getItemFromBlock(Blocks.gold_block)) >= 16) {
                     consumePureBloodTier5(player, 10);
                     consumeItem(player, Item.getItemFromBlock(Blocks.gold_block), 16);
                     fph.setLordLevel(5);
@@ -140,8 +143,10 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
     private void advanceLordRank(EntityPlayer player, int rank) {
         this.worldObj.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
         player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_advancement", rank));
-        ModLogger.leveling("Player %s promoted to Vampire Lord Rank %d by Vampire Taskmaster",
-            player.getCommandSenderName(), rank);
+        ModLogger.leveling(
+            "Player %s promoted to Vampire Lord Rank %d by Vampire Taskmaster",
+            player.getCommandSenderName(),
+            rank);
     }
 
     private boolean hasPureBloodTier5(EntityPlayer player, int amount) {

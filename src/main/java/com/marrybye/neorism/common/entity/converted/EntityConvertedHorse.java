@@ -1,14 +1,14 @@
 package com.marrybye.neorism.common.entity.converted;
 
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
 
 /**
  * Converted vampiric horse with enhanced speed and jump, allied to vampires.

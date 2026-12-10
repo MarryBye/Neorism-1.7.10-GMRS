@@ -1,12 +1,21 @@
 package com.marrybye.neorism.client.gui.skills;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import net.minecraft.client.gui.Gui;
 
 import com.marrybye.neorism.common.skills.SkillTreeLayout;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.Gui;
 
 /**
  * Canonical port of de.teamlapen.faction.client.gui.screens.skills.SkillSegmentConnection.
@@ -20,6 +29,7 @@ public class SkillSegmentConnection {
     private static final int LOWER_OFFSET = ROW_GAP / 3;
 
     public enum State {
+
         VISIBLE(0xFF222222, 0xFF3F3F3F, 0),
         LOCKED(0xFFCF0000, 0xFF6A0000, 1),
         AVAILABLE(0xFFA7A7A7, 0xFFFFFFFF, 2),
@@ -49,11 +59,11 @@ public class SkillSegmentConnection {
     }
 
     public static List<SkillSegmentConnection> buildConnections(Collection<SkillSegmentComponent> components) {
-        Map<Set<SkillSegmentComponent>, List<SkillSegmentComponent>> grouped =
-            new LinkedHashMap<Set<SkillSegmentComponent>, List<SkillSegmentComponent>>();
+        Map<Set<SkillSegmentComponent>, List<SkillSegmentComponent>> grouped = new LinkedHashMap<Set<SkillSegmentComponent>, List<SkillSegmentComponent>>();
 
         for (SkillSegmentComponent child : components) {
-            if (!child.getParents().isEmpty()) {
+            if (!child.getParents()
+                .isEmpty()) {
                 Set<SkillSegmentComponent> parentSet = new LinkedHashSet<SkillSegmentComponent>(child.getParents());
                 List<SkillSegmentComponent> list = grouped.get(parentSet);
                 if (list == null) {
@@ -66,7 +76,8 @@ public class SkillSegmentConnection {
 
         List<SkillSegmentConnection> result = new ArrayList<SkillSegmentConnection>();
         for (Map.Entry<Set<SkillSegmentComponent>, List<SkillSegmentComponent>> entry : grouped.entrySet()) {
-            result.add(new SkillSegmentConnection(new ArrayList<SkillSegmentComponent>(entry.getKey()), entry.getValue()));
+            result.add(
+                new SkillSegmentConnection(new ArrayList<SkillSegmentComponent>(entry.getKey()), entry.getValue()));
         }
         return result;
     }
@@ -74,7 +85,8 @@ public class SkillSegmentConnection {
     public void draw(int offsetX, int offsetY, boolean outerLine) {
         if (parents.isEmpty() || children.isEmpty()) return;
 
-        int childY = children.get(0).getY() + offsetY;
+        int childY = children.get(0)
+            .getY() + offsetY;
         int upperY = childY - UPPER_OFFSET;
         int lowerY = childY - LOWER_OFFSET;
 
@@ -102,6 +114,7 @@ public class SkillSegmentConnection {
 
         List<SkillSegmentComponent> sortedChildren = new ArrayList<SkillSegmentComponent>(children);
         Collections.sort(sortedChildren, new Comparator<SkillSegmentComponent>() {
+
             @Override
             public int compare(SkillSegmentComponent a, SkillSegmentComponent b) {
                 return Integer.compare(a.getConnectionState().priority, b.getConnectionState().priority);
@@ -110,7 +123,8 @@ public class SkillSegmentConnection {
 
         for (SkillSegmentComponent child : sortedChildren) {
             int childX = child.getX() + offsetX;
-            int color = child.getConnectionState().pathColor(outerLine);
+            int color = child.getConnectionState()
+                .pathColor(outerLine);
             if (childX != trunkX) {
                 horizontalLine(Math.min(trunkX, childX), Math.max(trunkX, childX), lowerY, color, outerLine);
             }
@@ -118,7 +132,8 @@ public class SkillSegmentConnection {
         }
     }
 
-    private static void drawStems(List<SkillSegmentComponent> parents, int offsetX, int offsetY, int trunkX, int upperY, int color, boolean outerLine) {
+    private static void drawStems(List<SkillSegmentComponent> parents, int offsetX, int offsetY, int trunkX, int upperY,
+        int color, boolean outerLine) {
         if (parents.isEmpty()) return;
 
         int minX = Integer.MAX_VALUE;

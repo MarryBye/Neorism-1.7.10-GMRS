@@ -2,15 +2,7 @@ package com.marrybye.neorism.common.entity;
 
 import java.util.List;
 
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.common.core.ModDamageSource;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
@@ -18,6 +10,13 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.common.core.ModDamageSource;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Thrown splash bottle of holy water.
@@ -64,9 +63,12 @@ public class EntityHolyWaterBottle extends EntityThrowable {
             float baseDamage = tier == 2 ? 22.0F : (tier == 1 ? 14.0F : 8.0F);
 
             AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
-                posX - radius, posY - radius, posZ - radius,
-                posX + radius, posY + radius, posZ + radius
-            );
+                posX - radius,
+                posY - radius,
+                posZ - radius,
+                posX + radius,
+                posY + radius,
+                posZ + radius);
             List entities = worldObj.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
 
             for (Object obj : entities) {
@@ -76,13 +78,17 @@ public class EntityHolyWaterBottle extends EntityThrowable {
                     if (dist <= radius) {
                         float factor = (float) (1.0D - (dist / radius));
 
-                        boolean isVampire = Helper.isVampire(target) ||
-                            (target instanceof IVampireEntity) ||
-                            target.getClass().getName().toLowerCase().contains("vampire");
+                        boolean isVampire = Helper.isVampire(target) || (target instanceof IVampireEntity)
+                            || target.getClass()
+                                .getName()
+                                .toLowerCase()
+                                .contains("vampire");
 
                         if (isVampire) {
                             float finalDmg = Math.max(1.0F, baseDamage * factor);
-                            target.attackEntityFrom(ModDamageSource.causeIndirectHolyWaterDamage(this, getThrower()), finalDmg);
+                            target.attackEntityFrom(
+                                ModDamageSource.causeIndirectHolyWaterDamage(this, getThrower()),
+                                finalDmg);
                             target.addPotionEffect(new PotionEffect(Potion.weakness.id, (int) (200 * factor), 1));
                             target.addPotionEffect(new PotionEffect(Potion.blindness.id, (int) (100 * factor), 0));
 
@@ -94,18 +100,25 @@ public class EntityHolyWaterBottle extends EntityThrowable {
                                 target.addVelocity((dx / d) * 0.4D, 0.2D, (dz / d) * 0.4D);
                             }
 
-                            ModLogger.combat("Holy water splash tier %d struck vampire %s for %.1f holy damage",
-                                tier, target.getCommandSenderName(), finalDmg);
+                            ModLogger.combat(
+                                "Holy water splash tier %d struck vampire %s for %.1f holy damage",
+                                tier,
+                                target.getCommandSenderName(),
+                                finalDmg);
                         } else {
                             // Cure Sanguinare on mortals
                             if (target.isPotionActive(ModPotions.sanguinare)) {
                                 target.removePotionEffect(ModPotions.sanguinare.id);
-                                ModLogger.combat("Holy water splash tier %d cleansed Sanguinare Vampiris from %s",
-                                    tier, target.getCommandSenderName());
+                                ModLogger.combat(
+                                    "Holy water splash tier %d cleansed Sanguinare Vampiris from %s",
+                                    tier,
+                                    target.getCommandSenderName());
                             }
                             // Half damage to generic undead
                             if (target.isEntityUndead()) {
-                                target.attackEntityFrom(ModDamageSource.causeIndirectHolyWaterDamage(this, getThrower()), baseDamage * 0.5F * factor);
+                                target.attackEntityFrom(
+                                    ModDamageSource.causeIndirectHolyWaterDamage(this, getThrower()),
+                                    baseDamage * 0.5F * factor);
                             }
                         }
                     }

@@ -2,10 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -13,6 +9,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
 
 /**
  * Procedural Subterranean Vampire Crypt.
@@ -48,11 +48,13 @@ public class WorldGenVampireCrypt extends WorldGenerator {
                     if (dx == -width || dx == width || dz == -depth || dz == depth) {
                         // Outer walls: mix of dark stone bricks, cobbled and cracked
                         int r = rand.nextInt(10);
-                        Block wall = r < 5 ? ModBlocks.darkStoneBricks : (r < 8 ? ModBlocks.cobbledDarkStone : ModBlocks.crackedDarkStoneBricks);
+                        Block wall = r < 5 ? ModBlocks.darkStoneBricks
+                            : (r < 8 ? ModBlocks.cobbledDarkStone : ModBlocks.crackedDarkStoneBricks);
                         world.setBlock(curX, curY, curZ, wall, 0, 2);
                     } else if (dy == 0) {
                         // Floor: polished dark stone & chiseled patterns
-                        Block floor = (Math.abs(dx) == 2 || Math.abs(dz) == 2) ? ModBlocks.chiseledDarkStoneBricks : ModBlocks.polishedDarkStone;
+                        Block floor = (Math.abs(dx) == 2 || Math.abs(dz) == 2) ? ModBlocks.chiseledDarkStoneBricks
+                            : ModBlocks.polishedDarkStone;
                         world.setBlock(curX, curY, curZ, floor, 0, 2);
                     } else if (dy == height) {
                         // Vaulted ceiling
@@ -66,10 +68,16 @@ public class WorldGenVampireCrypt extends WorldGenerator {
         }
 
         // 4 Support Pillars
-        int[][] pillarCoords = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}};
+        int[][] pillarCoords = { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } };
         for (int[] p : pillarCoords) {
             for (int dy = 1; dy < height; ++dy) {
-                world.setBlock(x + p[0], y + dy, z + p[1], dy == 1 ? ModBlocks.chiseledDarkStoneBricks : ModBlocks.darkStoneBricks, 0, 2);
+                world.setBlock(
+                    x + p[0],
+                    y + dy,
+                    z + p[1],
+                    dy == 1 ? ModBlocks.chiseledDarkStoneBricks : ModBlocks.darkStoneBricks,
+                    0,
+                    2);
             }
             if (ModBlocks.candelabra != null) {
                 world.setBlock(x + p[0], y + 1, z + p[1] + (p[1] < 0 ? 1 : -1), ModBlocks.candelabra, 0, 2);
@@ -122,10 +130,10 @@ public class WorldGenVampireCrypt extends WorldGenerator {
         if (coffinBlock == null) return;
         int dx = 0;
         int dz = 0;
-        if (dir == 0) dz = 1;       // South
+        if (dir == 0) dz = 1; // South
         else if (dir == 1) dx = -1; // West
         else if (dir == 2) dz = -1; // North
-        else if (dir == 3) dx = 1;  // East
+        else if (dir == 3) dx = 1; // East
 
         world.setBlock(x, y, z, coffinBlock, dir, 2);
         world.setBlock(x + dx, y, z + dz, coffinBlock, dir | 8, 2);
@@ -137,25 +145,39 @@ public class WorldGenVampireCrypt extends WorldGenerator {
         if (chest != null) {
             // Fill with canonical crypt loot
             if (ModItems.vampireBook != null && rand.nextFloat() < 0.6F) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireBook));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.vampireBook));
             }
             if (ModItems.pureBlood != null && rand.nextFloat() < 0.7F) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), 2 + rand.nextInt(3)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), 2 + rand.nextInt(3)));
             }
             if (ModItems.vampireFang != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireFang, 2 + rand.nextInt(4)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.vampireFang, 2 + rand.nextInt(4)));
             }
             if (ModItems.bloodBottle != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.bloodBottle, 1 + rand.nextInt(3)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.bloodBottle, 1 + rand.nextInt(3)));
             }
             if (rand.nextBoolean()) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.gold_ingot, 2 + rand.nextInt(5)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(Items.gold_ingot, 2 + rand.nextInt(5)));
             }
             if (rand.nextBoolean()) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.iron_ingot, 3 + rand.nextInt(6)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(Items.iron_ingot, 3 + rand.nextInt(6)));
             }
             if (rand.nextFloat() < 0.3F) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.emerald, 1 + rand.nextInt(3)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(Items.emerald, 1 + rand.nextInt(3)));
             }
         }
     }

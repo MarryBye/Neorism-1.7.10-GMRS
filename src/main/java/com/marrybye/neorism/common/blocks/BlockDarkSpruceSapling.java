@@ -2,18 +2,19 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockBush;
 import net.minecraft.block.IGrowable;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 public class BlockDarkSpruceSapling extends BlockBush implements IGrowable {
 
@@ -49,8 +50,11 @@ public class BlockDarkSpruceSapling extends BlockBush implements IGrowable {
     public void growTree(World world, int x, int y, int z, Random rand) {
         world.setBlock(x, y, z, Blocks.air, 0, 4);
         net.minecraft.block.Block targetLog = this.useCursedLog && ModBlocks.cursedSpruceLog != null
-            ? ModBlocks.cursedSpruceLog : ModBlocks.darkSpruceLog;
-        com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree treeGen = new com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree(true, targetLog);
+            ? ModBlocks.cursedSpruceLog
+            : ModBlocks.darkSpruceLog;
+        com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree treeGen = new com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree(
+            true,
+            targetLog);
         if (!treeGen.generate(world, rand, x, y, z)) {
             world.setBlock(x, y, z, this, 0, 4);
         }

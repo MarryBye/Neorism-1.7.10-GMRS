@@ -31,7 +31,14 @@ public class TileEntityFogDiffuser extends TileEntityNeorism {
         if (worldObj.isRemote && worldObj.rand.nextInt(3) == 0) {
             double rx = (worldObj.rand.nextDouble() - 0.5D) * RADIUS * 1.5D;
             double rz = (worldObj.rand.nextDouble() - 0.5D) * RADIUS * 1.5D;
-            worldObj.spawnParticle("smoke", xCoord + 0.5D + rx, yCoord + 0.5D + worldObj.rand.nextDouble() * 2.0D, zCoord + 0.5D + rz, 0, 0.02D, 0);
+            worldObj.spawnParticle(
+                "smoke",
+                xCoord + 0.5D + rx,
+                yCoord + 0.5D + worldObj.rand.nextDouble() * 2.0D,
+                zCoord + 0.5D + rz,
+                0,
+                0.02D,
+                0);
         }
     }
 
@@ -42,7 +49,8 @@ public class TileEntityFogDiffuser extends TileEntityNeorism {
         }
         for (TileEntityFogDiffuser diffuser : ACTIVE_DIFFUSERS) {
             if (diffuser != null && diffuser.worldObj == entity.worldObj && !diffuser.isInvalid()) {
-                double distSq = entity.getDistanceSq(diffuser.xCoord + 0.5D, diffuser.yCoord + 0.5D, diffuser.zCoord + 0.5D);
+                double distSq = entity
+                    .getDistanceSq(diffuser.xCoord + 0.5D, diffuser.yCoord + 0.5D, diffuser.zCoord + 0.5D);
                 if (distSq <= RADIUS * RADIUS) {
                     return true;
                 }

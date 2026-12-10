@@ -1,12 +1,12 @@
 package com.marrybye.neorism.common.vampire;
 
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Registry and evaluation engine for Vampire Sun Damage.
@@ -37,7 +37,9 @@ public class SundamageRegistry {
         }
         // Biome check: Vampire Forest biome canopy shields from sunlight
         net.minecraft.world.biome.BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
-        if (biome != null && biome.biomeName != null && biome.biomeName.toLowerCase().contains("vampire")) {
+        if (biome != null && biome.biomeName != null
+            && biome.biomeName.toLowerCase()
+                .contains("vampire")) {
             return false;
         }
         return true;
@@ -87,7 +89,10 @@ public class SundamageRegistry {
         if (!Helper.isDay(world)) {
             return false;
         }
-        return world.canBlockSeeTheSky((int) entity.posX, (int) Math.round(entity.posY + entity.getEyeHeight()), (int) entity.posZ);
+        return world.canBlockSeeTheSky(
+            (int) entity.posX,
+            (int) Math.round(entity.posY + entity.getEyeHeight()),
+            (int) entity.posZ);
     }
 
     /**
@@ -97,8 +102,10 @@ public class SundamageRegistry {
         if (player == null) return false;
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() != null) {
-            String unloc = held.getItem().getUnlocalizedName();
-            return unloc != null && unloc.toLowerCase().contains("umbrella");
+            String unloc = held.getItem()
+                .getUnlocalizedName();
+            return unloc != null && unloc.toLowerCase()
+                .contains("umbrella");
         }
         return false;
     }

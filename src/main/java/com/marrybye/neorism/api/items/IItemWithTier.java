@@ -1,6 +1,7 @@
 package com.marrybye.neorism.api.items;
 
 import java.util.List;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
@@ -29,12 +30,18 @@ public interface IItemWithTier {
             if (StatCollector.canTranslate(key)) {
                 tooltip.add(format + StatCollector.translateToLocal(key));
             } else {
-                tooltip.add(format + tier.getName().substring(0, 1).toUpperCase() + tier.getName().substring(1));
+                tooltip.add(
+                    format + tier.getName()
+                        .substring(0, 1)
+                        .toUpperCase()
+                        + tier.getName()
+                            .substring(1));
             }
         }
     }
 
     enum Tier {
+
         NORMAL("normal"),
         ENHANCED("enhanced"),
         ULTIMATE("ultimate");

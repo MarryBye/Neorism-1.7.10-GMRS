@@ -1,11 +1,11 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.minion.EntityVampireMinion;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Renderer for Vampire Minion entities with 64x64 skin variations.
@@ -18,8 +18,7 @@ public class RenderVampireMinion extends RenderBiped64 {
         new ResourceLocation(Neorism.MODID, "textures/entity/minion/vampire/vampire3_slim.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/minion/vampire/vampire4_slim.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/minion/vampire/vampire5_slim.png"),
-        new ResourceLocation(Neorism.MODID, "textures/entity/minion/vampire/vampire6_slim.png")
-    };
+        new ResourceLocation(Neorism.MODID, "textures/entity/minion/vampire/vampire6_slim.png") };
 
     public RenderVampireMinion() {
         this(new ModelBiped64(0.0F, true));

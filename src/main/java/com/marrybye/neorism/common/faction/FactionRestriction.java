@@ -2,12 +2,6 @@ package com.marrybye.neorism.common.faction;
 
 import java.util.List;
 
-import com.marrybye.neorism.api.entity.IFactionEntity;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.skills.SkillHandler;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -15,6 +9,11 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.skills.SkillHandler;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Universal evaluator and tooltip generator for item faction restrictions.
@@ -47,7 +46,10 @@ public class FactionRestriction {
                                 if (StatCollector.canTranslate(key)) {
                                     player.addChatComponentMessage(new ChatComponentTranslation(key));
                                 } else {
-                                    player.addChatComponentMessage(new ChatComponentTranslation("message.neorism.restriction.faction", reqFaction.getName()));
+                                    player.addChatComponentMessage(
+                                        new ChatComponentTranslation(
+                                            "message.neorism.restriction.faction",
+                                            reqFaction.getName()));
                                 }
                             }
                         }
@@ -62,7 +64,8 @@ public class FactionRestriction {
                             if (customKey != null && StatCollector.canTranslate(customKey)) {
                                 player.addChatComponentMessage(new ChatComponentTranslation(customKey));
                             } else {
-                                player.addChatComponentMessage(new ChatComponentTranslation("message.neorism.restriction.level", minLevel));
+                                player.addChatComponentMessage(
+                                    new ChatComponentTranslation("message.neorism.restriction.level", minLevel));
                             }
                         }
                         return false;
@@ -74,7 +77,8 @@ public class FactionRestriction {
                     boolean hasSkill = sh != null && sh.isSkillUnlocked(reqSkill);
                     if (!hasSkill) {
                         if (sendMessage && !player.worldObj.isRemote) {
-                            player.addChatComponentMessage(new ChatComponentTranslation("message.neorism.restriction.skill"));
+                            player.addChatComponentMessage(
+                                new ChatComponentTranslation("message.neorism.restriction.skill"));
                         }
                         return false;
                     }
@@ -127,7 +131,8 @@ public class FactionRestriction {
         if (minLevel > 0) {
             boolean matches = fph != null && fph.getCurrentLevel() >= minLevel;
             EnumChatFormatting color = matches ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.DARK_RED;
-            tooltips.add("  " + color + StatCollector.translateToLocalFormatted("tooltip.neorism.required_level", minLevel));
+            tooltips.add(
+                "  " + color + StatCollector.translateToLocalFormatted("tooltip.neorism.required_level", minLevel));
         }
 
         if (reqSkill != null && !reqSkill.isEmpty()) {

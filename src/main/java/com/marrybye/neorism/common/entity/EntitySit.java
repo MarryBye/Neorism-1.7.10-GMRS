@@ -32,8 +32,7 @@ public class EntitySit extends Entity {
     }
 
     @Override
-    protected void entityInit() {
-    }
+    protected void entityInit() {}
 
     @Override
     public void onUpdate() {

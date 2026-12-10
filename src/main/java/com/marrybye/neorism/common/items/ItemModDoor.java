@@ -1,16 +1,15 @@
 package com.marrybye.neorism.common.items;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.blocks.BlockModDoor;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.blocks.BlockModDoor;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 public class ItemModDoor extends Item {
 
@@ -29,7 +28,8 @@ public class ItemModDoor extends Item {
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
         if (side != 1) return false;
         ++y;
 
@@ -55,10 +55,17 @@ public class ItemModDoor extends Item {
         if (dir == 2) dz = -1;
         if (dir == 3) dx = 1;
 
-        int leftX = (world.getBlock(x - dx, y, z - dz).isNormalCube() ? 1 : 0) + (world.getBlock(x - dx, y + 1, z - dz).isNormalCube() ? 1 : 0);
-        int rightX = (world.getBlock(x + dx, y, z + dz).isNormalCube() ? 1 : 0) + (world.getBlock(x + dx, y + 1, z + dz).isNormalCube() ? 1 : 0);
+        int leftX = (world.getBlock(x - dx, y, z - dz)
+            .isNormalCube() ? 1 : 0)
+            + (world.getBlock(x - dx, y + 1, z - dz)
+                .isNormalCube() ? 1 : 0);
+        int rightX = (world.getBlock(x + dx, y, z + dz)
+            .isNormalCube() ? 1 : 0)
+            + (world.getBlock(x + dx, y + 1, z + dz)
+                .isNormalCube() ? 1 : 0);
         boolean isLeftDoor = world.getBlock(x - dx, y, z - dz) == door || world.getBlock(x - dx, y + 1, z - dz) == door;
-        boolean isRightDoor = world.getBlock(x + dx, y, z + dz) == door || world.getBlock(x + dx, y + 1, z + dz) == door;
+        boolean isRightDoor = world.getBlock(x + dx, y, z + dz) == door
+            || world.getBlock(x + dx, y + 1, z + dz) == door;
         boolean isHingeLeft = false;
 
         if (isLeftDoor && !isRightDoor) {

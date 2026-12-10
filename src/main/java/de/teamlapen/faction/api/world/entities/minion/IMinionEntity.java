@@ -1,10 +1,11 @@
 package de.teamlapen.faction.api.world.entities.minion;
 
-import de.teamlapen.faction.api.factions.IFactionEntity;
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
+import java.util.UUID;
+
 import net.minecraft.entity.EntityLivingBase;
 
-import java.util.UUID;
+import de.teamlapen.faction.api.factions.IFactionEntity;
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
 
 /**
  * Entity that is able to follow tasks from a lord player.

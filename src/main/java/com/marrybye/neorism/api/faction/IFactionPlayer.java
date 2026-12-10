@@ -1,7 +1,8 @@
 package com.marrybye.neorism.api.faction;
 
-import com.marrybye.neorism.api.entity.IFactionEntity;
 import net.minecraft.entity.player.EntityPlayer;
+
+import com.marrybye.neorism.api.entity.IFactionEntity;
 
 /**
  * Basic interface for all faction player handlers (VampirePlayer, HunterPlayer).

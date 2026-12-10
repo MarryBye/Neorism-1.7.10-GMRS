@@ -1,20 +1,22 @@
 package com.marrybye.neorism.common.integration.nei;
 
-import codechicken.lib.gui.GuiDraw;
-import codechicken.nei.NEIServerUtils;
-import codechicken.nei.PositionedStack;
-import codechicken.nei.recipe.TemplateRecipeHandler;
-import com.marrybye.neorism.client.gui.GuiHunterTable;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.hunter.HunterLeveling;
+import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
-import java.awt.Rectangle;
-import java.util.ArrayList;
-import java.util.List;
+import com.marrybye.neorism.client.gui.GuiHunterTable;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.hunter.HunterLeveling;
+
+import codechicken.lib.gui.GuiDraw;
+import codechicken.nei.NEIServerUtils;
+import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.TemplateRecipeHandler;
 
 /**
  * NEI Recipe Handler for Hunter Research Table.
@@ -22,6 +24,7 @@ import java.util.List;
 public class HunterTableRecipeHandler extends TemplateRecipeHandler {
 
     public class CachedHunterTableRecipe extends CachedRecipe {
+
         private final List<PositionedStack> inputs = new ArrayList<PositionedStack>();
         private final PositionedStack result;
         public final int requiredTableTier;
@@ -41,7 +44,11 @@ public class HunterTableRecipeHandler extends TemplateRecipeHandler {
 
             // Slot 2: Pure Blood Flask (GUI 69, 28 -> NEI 64, 17)
             if (req.pureBloodQuantity > 0 && req.pureBloodLevel >= 0) {
-                inputs.add(new PositionedStack(new ItemStack(ModItems.pureBlood, req.pureBloodQuantity, req.pureBloodLevel), 64, 17));
+                inputs.add(
+                    new PositionedStack(
+                        new ItemStack(ModItems.pureBlood, req.pureBloodQuantity, req.pureBloodLevel),
+                        64,
+                        17));
             }
 
             // Slot 3: Vampire Book (GUI 96, 28 -> NEI 91, 17)
@@ -98,7 +105,8 @@ public class HunterTableRecipeHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipe) {
         CachedHunterTableRecipe r = (CachedHunterTableRecipe) this.arecipes.get(recipe);
         if (r != null) {
-            String tierText = StatCollector.translateToLocalFormatted("nei.neorism.hunter_table.tier", r.requiredTableTier + 1);
+            String tierText = StatCollector
+                .translateToLocalFormatted("nei.neorism.hunter_table.tier", r.requiredTableTier + 1);
             String levelText = StatCollector.translateToLocalFormatted("nei.neorism.hunter_table.level", r.targetLevel);
             GuiDraw.drawString(tierText, 10, 48, 0x404040, false);
             GuiDraw.drawString(levelText, 95, 48, 0x006600, false);

@@ -1,10 +1,10 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentTranslation;
+
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 
 /**
  * Vampire Disguise action. Conceals the vampire as human.

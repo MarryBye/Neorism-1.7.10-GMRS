@@ -1,9 +1,17 @@
 package com.marrybye.neorism.common.core;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemArmor.ArmorMaterial;
+import net.minecraftforge.common.util.EnumHelper;
+
+import com.marrybye.neorism.common.items.ItemAlchemicalFire;
 import com.marrybye.neorism.common.items.ItemBloodBottle;
 import com.marrybye.neorism.common.items.ItemBloodFlask;
 import com.marrybye.neorism.common.items.ItemCrossbow;
 import com.marrybye.neorism.common.items.ItemCrucifix;
+import com.marrybye.neorism.common.items.ItemFabricFilter;
+import com.marrybye.neorism.common.items.ItemFactionSpawnEgg;
+import com.marrybye.neorism.common.items.ItemFeedingAdapter;
 import com.marrybye.neorism.common.items.ItemGarlic;
 import com.marrybye.neorism.common.items.ItemGarlicBread;
 import com.marrybye.neorism.common.items.ItemGarlicDiffuserCore;
@@ -16,40 +24,33 @@ import com.marrybye.neorism.common.items.ItemHunterArmor;
 import com.marrybye.neorism.common.items.ItemHunterAxe;
 import com.marrybye.neorism.common.items.ItemHunterHat;
 import com.marrybye.neorism.common.items.ItemHunterIntel;
+import com.marrybye.neorism.common.items.ItemInjection;
+import com.marrybye.neorism.common.items.ItemMinionUpgrade;
+import com.marrybye.neorism.common.items.ItemModBoat;
+import com.marrybye.neorism.common.items.ItemModDoor;
 import com.marrybye.neorism.common.items.ItemNeorism;
+import com.marrybye.neorism.common.items.ItemOblivionPotion;
 import com.marrybye.neorism.common.items.ItemOilBottle;
 import com.marrybye.neorism.common.items.ItemPitchfork;
 import com.marrybye.neorism.common.items.ItemPureBlood;
+import com.marrybye.neorism.common.items.ItemPureSaltWater;
 import com.marrybye.neorism.common.items.ItemQuarrel;
 import com.marrybye.neorism.common.items.ItemQuarrelClip;
+import com.marrybye.neorism.common.items.ItemQuarrelPouch;
+import com.marrybye.neorism.common.items.ItemRefinement;
+import com.marrybye.neorism.common.items.ItemRitualKnife;
 import com.marrybye.neorism.common.items.ItemStake;
 import com.marrybye.neorism.common.items.ItemSwiftnessArmor;
+import com.marrybye.neorism.common.items.ItemSyringe;
+import com.marrybye.neorism.common.items.ItemTent;
 import com.marrybye.neorism.common.items.ItemUmbrella;
 import com.marrybye.neorism.common.items.ItemVampireBook;
 import com.marrybye.neorism.common.items.ItemVampireCloak;
 import com.marrybye.neorism.common.items.ItemVampireClothing;
 import com.marrybye.neorism.common.items.ItemVampireFang;
-import com.marrybye.neorism.common.items.ItemInjection;
-import com.marrybye.neorism.common.items.ItemSyringe;
-import com.marrybye.neorism.common.items.ItemOblivionPotion;
-import com.marrybye.neorism.common.items.ItemRitualKnife;
-import com.marrybye.neorism.common.items.ItemModBoat;
-import com.marrybye.neorism.common.items.ItemModDoor;
-import com.marrybye.neorism.common.items.ItemTent;
-import com.marrybye.neorism.common.items.ItemMinionUpgrade;
-import com.marrybye.neorism.common.items.ItemQuarrelPouch;
-import com.marrybye.neorism.common.items.ItemPureSaltWater;
-import com.marrybye.neorism.common.items.ItemAlchemicalFire;
-import com.marrybye.neorism.common.items.ItemFactionSpawnEgg;
-import com.marrybye.neorism.common.items.ItemRefinement;
-import com.marrybye.neorism.common.items.ItemFabricFilter;
-import com.marrybye.neorism.common.items.ItemFeedingAdapter;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.registry.GameRegistry;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemArmor.ArmorMaterial;
-import net.minecraftforge.common.util.EnumHelper;
 
 /**
  * Items registry for Neorism.
@@ -162,9 +163,9 @@ public class ModItems {
     public static Item vampireSpawnEgg;
 
     public static void init() {
-        ARMOR_HUNTER = EnumHelper.addArmorMaterial("NEORISM_HUNTER", 18, new int[]{2, 5, 4, 2}, 15);
-        ARMOR_SWIFTNESS = EnumHelper.addArmorMaterial("NEORISM_SWIFTNESS", 22, new int[]{3, 6, 5, 3}, 20);
-        ARMOR_VAMPIRE = EnumHelper.addArmorMaterial("NEORISM_VAMPIRE", 25, new int[]{3, 7, 5, 3}, 25);
+        ARMOR_HUNTER = EnumHelper.addArmorMaterial("NEORISM_HUNTER", 18, new int[] { 2, 5, 4, 2 }, 15);
+        ARMOR_SWIFTNESS = EnumHelper.addArmorMaterial("NEORISM_SWIFTNESS", 22, new int[] { 3, 6, 5, 3 }, 20);
+        ARMOR_VAMPIRE = EnumHelper.addArmorMaterial("NEORISM_VAMPIRE", 25, new int[] { 3, 7, 5, 3 }, 25);
 
         // Category 1: Materials & Collectibles (tabVampirism)
         vampireFang = register("vampire_fang", new ItemVampireFang());
@@ -174,7 +175,9 @@ public class ModItems {
         purifiedGarlic = register("purified_garlic", new ItemNeorism("purified_garlic", ModCreativeTabs.tabHunter));
         garlicBread = register("garlic_bread", new ItemGarlicBread());
         vampireBook = register("vampire_book", new ItemVampireBook());
-        soulOrbVampire = register("soul_orb_vampire", new ItemNeorism("soul_orb_vampire", ModCreativeTabs.tabVampirism));
+        soulOrbVampire = register(
+            "soul_orb_vampire",
+            new ItemNeorism("soul_orb_vampire", ModCreativeTabs.tabVampirism));
         motherCore = register("mother_core", new ItemNeorism("mother_core", ModCreativeTabs.tabVampirism));
         caseFile144 = register("case_file_144", new ItemNeorism("case_file_144", ModCreativeTabs.tabBooks));
         garlicFinder = register("garlic_finder", new com.marrybye.neorism.common.items.ItemGarlicFinder());
@@ -185,23 +188,43 @@ public class ModItems {
         syringeEmpty = register("syringe_empty", new ItemSyringe("syringe_empty", ItemSyringe.Type.EMPTY));
         syringeBlood = register("syringe_blood", new ItemSyringe("syringe_blood", ItemSyringe.Type.BLOOD));
         serumInjection = register("serum_injection", new ItemSyringe("serum_injection", ItemSyringe.Type.SERUM));
-        injectionSanguinare = register("injection_sanguinare", new ItemInjection("injection_sanguinare", ItemInjection.Type.SANGUINARE));
-        injectionGarlic = register("injection_garlic", new ItemInjection("injection_garlic", ItemInjection.Type.GARLIC));
+        injectionSanguinare = register(
+            "injection_sanguinare",
+            new ItemInjection("injection_sanguinare", ItemInjection.Type.SANGUINARE));
+        injectionGarlic = register(
+            "injection_garlic",
+            new ItemInjection("injection_garlic", ItemInjection.Type.GARLIC));
 
         darkSpruceBoat = register("dark_spruce_boat", new ItemModBoat("dark_spruce_boat", false, false));
         cursedSpruceBoat = register("cursed_spruce_boat", new ItemModBoat("cursed_spruce_boat", true, false));
-        darkSpruceChestBoat = register("dark_spruce_chest_boat", new ItemModBoat("dark_spruce_chest_boat", false, true));
-        cursedSpruceChestBoat = register("cursed_spruce_chest_boat", new ItemModBoat("cursed_spruce_chest_boat", true, true));
+        darkSpruceChestBoat = register(
+            "dark_spruce_chest_boat",
+            new ItemModBoat("dark_spruce_chest_boat", false, true));
+        cursedSpruceChestBoat = register(
+            "cursed_spruce_chest_boat",
+            new ItemModBoat("cursed_spruce_chest_boat", true, true));
 
         itemTent = register("tent_item", new ItemTent(false));
         itemTentSpawner = register("tent_spawner_item", new ItemTent(true));
 
-        darkSpruceDoorItem = register("item_dark_spruce_door", new ItemModDoor("dark_spruce_door", ModBlocks.darkSpruceDoor));
-        cursedSpruceDoorItem = register("item_cursed_spruce_door", new ItemModDoor("cursed_spruce_door", ModBlocks.cursedSpruceDoor));
-        darkSpruceSignItem = register("item_dark_spruce_sign", new ItemNeorism("dark_spruce_sign", ModCreativeTabs.tabVampirism));
-        cursedSpruceSignItem = register("item_cursed_spruce_sign", new ItemNeorism("cursed_spruce_sign", ModCreativeTabs.tabVampirism));
-        darkSpruceHangingSignItem = register("item_dark_spruce_hanging_sign", new ItemNeorism("dark_spruce_hanging_sign", ModCreativeTabs.tabVampirism));
-        cursedSpruceHangingSignItem = register("item_cursed_spruce_hanging_sign", new ItemNeorism("cursed_spruce_hanging_sign", ModCreativeTabs.tabVampirism));
+        darkSpruceDoorItem = register(
+            "item_dark_spruce_door",
+            new ItemModDoor("dark_spruce_door", ModBlocks.darkSpruceDoor));
+        cursedSpruceDoorItem = register(
+            "item_cursed_spruce_door",
+            new ItemModDoor("cursed_spruce_door", ModBlocks.cursedSpruceDoor));
+        darkSpruceSignItem = register(
+            "item_dark_spruce_sign",
+            new ItemNeorism("dark_spruce_sign", ModCreativeTabs.tabVampirism));
+        cursedSpruceSignItem = register(
+            "item_cursed_spruce_sign",
+            new ItemNeorism("cursed_spruce_sign", ModCreativeTabs.tabVampirism));
+        darkSpruceHangingSignItem = register(
+            "item_dark_spruce_hanging_sign",
+            new ItemNeorism("dark_spruce_hanging_sign", ModCreativeTabs.tabVampirism));
+        cursedSpruceHangingSignItem = register(
+            "item_cursed_spruce_hanging_sign",
+            new ItemNeorism("cursed_spruce_hanging_sign", ModCreativeTabs.tabVampirism));
 
         // Category 2: Hunter & Holy Equipment (tabHunter)
         hunterIntel = register("hunter_intel", new ItemHunterIntel());
@@ -214,10 +237,18 @@ public class ModItems {
         pureSaltWater = register("pure_salt_water", new ItemPureSaltWater());
         alchemicalFire = register("alchemical_fire", new ItemAlchemicalFire());
 
-        hunterMinionEquipment = register("hunter_minion_equipment", new ItemNeorism("hunter_minion_equipment", ModCreativeTabs.tabHunter));
-        hunterMinionUpgradeSimple = register("hunter_minion_upgrade_simple", new ItemMinionUpgrade("hunter_minion_upgrade_simple", 1, 2, ModFactions.HUNTER));
-        hunterMinionUpgradeEnhanced = register("hunter_minion_upgrade_enhanced", new ItemMinionUpgrade("hunter_minion_upgrade_enhanced", 3, 4, ModFactions.HUNTER));
-        hunterMinionUpgradeSpecial = register("hunter_minion_upgrade_special", new ItemMinionUpgrade("hunter_minion_upgrade_special", 5, 6, ModFactions.HUNTER));
+        hunterMinionEquipment = register(
+            "hunter_minion_equipment",
+            new ItemNeorism("hunter_minion_equipment", ModCreativeTabs.tabHunter));
+        hunterMinionUpgradeSimple = register(
+            "hunter_minion_upgrade_simple",
+            new ItemMinionUpgrade("hunter_minion_upgrade_simple", 1, 2, ModFactions.HUNTER));
+        hunterMinionUpgradeEnhanced = register(
+            "hunter_minion_upgrade_enhanced",
+            new ItemMinionUpgrade("hunter_minion_upgrade_enhanced", 3, 4, ModFactions.HUNTER));
+        hunterMinionUpgradeSpecial = register(
+            "hunter_minion_upgrade_special",
+            new ItemMinionUpgrade("hunter_minion_upgrade_special", 5, 6, ModFactions.HUNTER));
         hunterSpawnEgg = register("hunter_spawn_egg", new ItemFactionSpawnEgg(false));
 
         hunterAxe = register("hunter_axe", new ItemHunterAxe());
@@ -256,19 +287,41 @@ public class ModItems {
         bloodBottle = register("blood_bottle", new ItemBloodBottle());
         bloodFlask = register("blood_flask", new ItemBloodFlask());
         sovereignBlood = register("sovereign_blood", new ItemNeorism("sovereign_blood", ModCreativeTabs.tabVampire));
-        vampireBloodBottle = register("vampire_blood_bottle", new ItemNeorism("vampire_blood_bottle", ModCreativeTabs.tabVampire));
+        vampireBloodBottle = register(
+            "vampire_blood_bottle",
+            new ItemNeorism("vampire_blood_bottle", ModCreativeTabs.tabVampire));
 
-        bloodInfusedIron = register("blood_infused_iron_ingot", new ItemNeorism("blood_infused_iron_ingot", ModCreativeTabs.tabVampire));
-        bloodInfusedGold = register("blood_infused_gold_ingot", new ItemNeorism("blood_infused_gold_ingot", ModCreativeTabs.tabVampire));
-        bloodInfusedDiamond = register("blood_infused_diamond", new ItemNeorism("blood_infused_diamond", ModCreativeTabs.tabVampire));
-        bloodInfusedNetherite = register("blood_infused_netherite_ingot", new ItemNeorism("blood_infused_netherite_ingot", ModCreativeTabs.tabVampire));
-        bloodInfusedRawIron = register("blood_infused_raw_iron", new ItemNeorism("blood_infused_raw_iron", ModCreativeTabs.tabVampire));
-        bloodInfusedRawGold = register("blood_infused_raw_gold", new ItemNeorism("blood_infused_raw_gold", ModCreativeTabs.tabVampire));
+        bloodInfusedIron = register(
+            "blood_infused_iron_ingot",
+            new ItemNeorism("blood_infused_iron_ingot", ModCreativeTabs.tabVampire));
+        bloodInfusedGold = register(
+            "blood_infused_gold_ingot",
+            new ItemNeorism("blood_infused_gold_ingot", ModCreativeTabs.tabVampire));
+        bloodInfusedDiamond = register(
+            "blood_infused_diamond",
+            new ItemNeorism("blood_infused_diamond", ModCreativeTabs.tabVampire));
+        bloodInfusedNetherite = register(
+            "blood_infused_netherite_ingot",
+            new ItemNeorism("blood_infused_netherite_ingot", ModCreativeTabs.tabVampire));
+        bloodInfusedRawIron = register(
+            "blood_infused_raw_iron",
+            new ItemNeorism("blood_infused_raw_iron", ModCreativeTabs.tabVampire));
+        bloodInfusedRawGold = register(
+            "blood_infused_raw_gold",
+            new ItemNeorism("blood_infused_raw_gold", ModCreativeTabs.tabVampire));
 
-        vampireMinionBinding = register("vampire_minion_binding", new ItemNeorism("vampire_minion_binding", ModCreativeTabs.tabVampire));
-        vampireMinionUpgradeSimple = register("vampire_minion_upgrade_simple", new ItemMinionUpgrade("vampire_minion_upgrade_simple", 1, 2, ModFactions.VAMPIRE));
-        vampireMinionUpgradeEnhanced = register("vampire_minion_upgrade_enhanced", new ItemMinionUpgrade("vampire_minion_upgrade_enhanced", 3, 4, ModFactions.VAMPIRE));
-        vampireMinionUpgradeSpecial = register("vampire_minion_upgrade_special", new ItemMinionUpgrade("vampire_minion_upgrade_special", 5, 6, ModFactions.VAMPIRE));
+        vampireMinionBinding = register(
+            "vampire_minion_binding",
+            new ItemNeorism("vampire_minion_binding", ModCreativeTabs.tabVampire));
+        vampireMinionUpgradeSimple = register(
+            "vampire_minion_upgrade_simple",
+            new ItemMinionUpgrade("vampire_minion_upgrade_simple", 1, 2, ModFactions.VAMPIRE));
+        vampireMinionUpgradeEnhanced = register(
+            "vampire_minion_upgrade_enhanced",
+            new ItemMinionUpgrade("vampire_minion_upgrade_enhanced", 3, 4, ModFactions.VAMPIRE));
+        vampireMinionUpgradeSpecial = register(
+            "vampire_minion_upgrade_special",
+            new ItemMinionUpgrade("vampire_minion_upgrade_special", 5, 6, ModFactions.VAMPIRE));
 
         fabricFilter = register("fabric_filter", new ItemFabricFilter());
         feedingAdapter = register("feeding_adapter", new ItemFeedingAdapter());

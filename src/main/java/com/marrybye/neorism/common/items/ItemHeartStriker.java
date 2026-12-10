@@ -2,15 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.faction.FactionRestriction;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
@@ -21,6 +12,15 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Canonical Heart Striker corrupted vampire sword with 3 tiers (Normal, Enhanced, Ultimate).
  * Heavy vampiric blade dealing massive damage and siphoning life/blood when charged.
@@ -28,7 +28,7 @@ import net.minecraft.util.StatCollector;
  */
 public class ItemHeartStriker extends ItemVampireSword {
 
-    private static final float[] LIFESTEAL_RATIO = {0.15F, 0.25F, 0.35F};
+    private static final float[] LIFESTEAL_RATIO = { 0.15F, 0.25F, 0.35F };
 
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -57,12 +57,18 @@ public class ItemHeartStriker extends ItemVampireSword {
                 }
 
                 VampirePlayer vp = VampirePlayer.get(player);
-                if (vp != null && vp.getBloodStats() != null && vp.getBloodStats().needsBlood()) {
-                    vp.getBloodStats().addBlood(1, 0.5F);
+                if (vp != null && vp.getBloodStats() != null
+                    && vp.getBloodStats()
+                        .needsBlood()) {
+                    vp.getBloodStats()
+                        .addBlood(1, 0.5F);
                 }
 
-                ModLogger.combat("Heart Striker (Tier %d) siphoned %.1f HP for %s",
-                    tier + 1, heal, player.getCommandSenderName());
+                ModLogger.combat(
+                    "Heart Striker (Tier %d) siphoned %.1f HP for %s",
+                    tier + 1,
+                    heal,
+                    player.getCommandSenderName());
             }
         }
 
@@ -80,15 +86,20 @@ public class ItemHeartStriker extends ItemVampireSword {
         String suffix = tier == 1 ? "enhanced" : (tier == 2 ? "ultimate" : "normal");
         String specificKey = "item.neorism.heart_striker_" + suffix + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String numberedKey = "item.neorism.heart_striker." + tier + ".name";
         if (StatCollector.canTranslate(numberedKey)) {
-            return StatCollector.translateToLocal(numberedKey).trim();
+            return StatCollector.translateToLocal(numberedKey)
+                .trim();
         }
         String baseKey = "item.neorism.heart_striker.name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + (tier + 1) + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + (tier + 1)
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -123,8 +134,11 @@ public class ItemHeartStriker extends ItemVampireSword {
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.heart_striker.desc"));
-        tooltip.add(EnumChatFormatting.DARK_RED + "+" + (int) (LIFESTEAL_RATIO[tier] * 100) + "% " +
-            StatCollector.translateToLocal("tooltip.neorism.lifesteal"));
+        tooltip.add(
+            EnumChatFormatting.DARK_RED + "+"
+                + (int) (LIFESTEAL_RATIO[tier] * 100)
+                + "% "
+                + StatCollector.translateToLocal("tooltip.neorism.lifesteal"));
         super.addInformation(stack, player, tooltip, advanced);
     }
 }

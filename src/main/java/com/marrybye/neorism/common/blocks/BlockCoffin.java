@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.tileentity.TileEntityCoffin;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
@@ -17,6 +12,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.tileentity.TileEntityCoffin;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Vampire Coffin block (2-block multiblock: Foot & Head).
@@ -60,7 +61,6 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
         return net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1.0D, y + 0.5625D, z + 1.0D);
     }
 
-
     @Override
     public boolean hasTileEntity(int metadata) {
         return (metadata & 8) == 0;
@@ -76,12 +76,13 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
         int dir = MathHelper.floor_double((double) (entity.rotationYaw * 4.0F / 360.0F) + 0.5D) & 3;
         int dx = 0;
         int dz = 0;
-        if (dir == 0) dz = 1;       // South
+        if (dir == 0) dz = 1; // South
         else if (dir == 1) dx = -1; // West
         else if (dir == 2) dz = -1; // North
-        else if (dir == 3) dx = 1;  // East
+        else if (dir == 3) dx = 1; // East
 
-        if (world.isAirBlock(x + dx, y, z + dz) || world.getBlock(x + dx, y, z + dz).isReplaceable(world, x + dx, y, z + dz)) {
+        if (world.isAirBlock(x + dx, y, z + dz) || world.getBlock(x + dx, y, z + dz)
+            .isReplaceable(world, x + dx, y, z + dz)) {
             world.setBlockMetadataWithNotify(x, y, z, dir, 3);
             world.setBlock(x + dx, y, z + dz, this, dir | 8, 3);
         } else {
@@ -119,7 +120,8 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         int meta = world.getBlockMetadata(x, y, z);
         int dir = meta & 3;
         boolean isHead = (meta & 8) != 0;
@@ -143,8 +145,13 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
             if (player.isSneaking()) {
                 if (!world.isRemote) {
                     coffin.toggleClosed();
-                    world.playSoundEffect(footX + 0.5D, y + 0.5D, footZ + 0.5D,
-                        com.marrybye.neorism.common.core.ModSounds.COFFIN_LID, 0.8F, 1.0F);
+                    world.playSoundEffect(
+                        footX + 0.5D,
+                        y + 0.5D,
+                        footZ + 0.5D,
+                        com.marrybye.neorism.common.core.ModSounds.COFFIN_LID,
+                        0.8F,
+                        1.0F);
                 }
                 return true;
             }

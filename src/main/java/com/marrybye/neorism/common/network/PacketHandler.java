@@ -1,5 +1,7 @@
 package com.marrybye.neorism.common.network;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.network.packets.SyncFactionPacket;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -9,7 +11,6 @@ import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Network pipeline for Neorism client-server packet communication.
@@ -25,27 +26,66 @@ public class PacketHandler {
 
         // Packet registrations
         registerMessage(SyncFactionPacket.Handler.class, SyncFactionPacket.class, Side.CLIENT);
-        registerMessage(com.marrybye.neorism.common.network.packets.SyncBloodPacket.Handler.class, com.marrybye.neorism.common.network.packets.SyncBloodPacket.class, Side.CLIENT);
-        registerMessage(com.marrybye.neorism.common.network.packets.BiteRequestPacket.Handler.class, com.marrybye.neorism.common.network.packets.BiteRequestPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.ActionKeyPacket.Handler.class, com.marrybye.neorism.common.network.packets.ActionKeyPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.SyncActionsPacket.Handler.class, com.marrybye.neorism.common.network.packets.SyncActionsPacket.class, Side.CLIENT);
-        registerMessage(com.marrybye.neorism.common.network.packets.UnlockSkillPacket.Handler.class, com.marrybye.neorism.common.network.packets.UnlockSkillPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.SyncSkillsPacket.Handler.class, com.marrybye.neorism.common.network.packets.SyncSkillsPacket.class, Side.CLIENT);
-        registerMessage(com.marrybye.neorism.common.network.packets.SelectActionPacket.Handler.class, com.marrybye.neorism.common.network.packets.SelectActionPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.ForgetSkillPacket.Handler.class, com.marrybye.neorism.common.network.packets.ForgetSkillPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.ResetAllSkillsPacket.Handler.class, com.marrybye.neorism.common.network.packets.ResetAllSkillsPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.ToggleActionPacket.Handler.class, com.marrybye.neorism.common.network.packets.ToggleActionPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket.Handler.class, com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.AppearancePacket.ServerHandler.class, com.marrybye.neorism.common.network.packets.AppearancePacket.class, Side.SERVER);
-        registerMessage(com.marrybye.neorism.common.network.packets.AppearancePacket.ClientHandler.class, com.marrybye.neorism.common.network.packets.AppearancePacket.class, Side.CLIENT);
-        registerMessage(com.marrybye.neorism.common.network.packets.ToggleWingsPacket.Handler.class, com.marrybye.neorism.common.network.packets.ToggleWingsPacket.class, Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SyncBloodPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SyncBloodPacket.class,
+            Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.BiteRequestPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.BiteRequestPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.ActionKeyPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.ActionKeyPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SyncActionsPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SyncActionsPacket.class,
+            Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.UnlockSkillPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.UnlockSkillPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SyncSkillsPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SyncSkillsPacket.class,
+            Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SelectActionPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SelectActionPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.ForgetSkillPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.ForgetSkillPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.ResetAllSkillsPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.ResetAllSkillsPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.ToggleActionPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.ToggleActionPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.AppearancePacket.ServerHandler.class,
+            com.marrybye.neorism.common.network.packets.AppearancePacket.class,
+            Side.SERVER);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.AppearancePacket.ClientHandler.class,
+            com.marrybye.neorism.common.network.packets.AppearancePacket.class,
+            Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.ToggleWingsPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.ToggleWingsPacket.class,
+            Side.SERVER);
     }
 
     public static <REQ extends IMessage, REPLY extends IMessage> void registerMessage(
-        Class<? extends IMessageHandler<REQ, REPLY>> handler,
-        Class<REQ> message,
-        Side side
-    ) {
+        Class<? extends IMessageHandler<REQ, REPLY>> handler, Class<REQ> message, Side side) {
         INSTANCE.registerMessage(handler, message, packetId++, side);
     }
 

@@ -1,5 +1,7 @@
 package com.marrybye.neorism.common.network.packets;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.skills.SkillHandler;
 
@@ -8,7 +10,6 @@ import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Sent from client to server when an action hotkey is pressed.
@@ -18,8 +19,7 @@ public class ActionKeyPacket implements IMessage {
     private int slot; // 0 = primary, 1 = secondary, -1 = custom
     private String customActionId;
 
-    public ActionKeyPacket() {
-    }
+    public ActionKeyPacket() {}
 
     public ActionKeyPacket(int slot) {
         this.slot = slot;
@@ -44,6 +44,7 @@ public class ActionKeyPacket implements IMessage {
     }
 
     public static class Handler implements IMessageHandler<ActionKeyPacket, IMessage> {
+
         @Override
         public IMessage onMessage(ActionKeyPacket message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;

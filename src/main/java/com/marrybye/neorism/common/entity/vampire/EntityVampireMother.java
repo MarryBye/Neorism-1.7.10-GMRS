@@ -1,12 +1,5 @@
 package com.marrybye.neorism.common.entity.vampire;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.boss.BossStatus;
@@ -15,6 +8,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Vampire Mother - Ancient progenitor deity boss encounter.
@@ -35,10 +36,14 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(450.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.33D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(10.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.knockbackResistance).setBaseValue(0.75D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(450.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.33D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(10.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.knockbackResistance)
+            .setBaseValue(0.75D);
     }
 
     @Override
@@ -82,7 +87,10 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
         this.worldObj.playSoundAtEntity(this, "mob.ghast.fireball", 1.0F, 1.0F);
         this.swingItem();
 
-        ModLogger.combat("Vampire Mother %s cast Blood Wave at %s", this.getCommandSenderName(), target.getCommandSenderName());
+        ModLogger.combat(
+            "Vampire Mother %s cast Blood Wave at %s",
+            this.getCommandSenderName(),
+            target.getCommandSenderName());
     }
 
     @SideOnly(Side.CLIENT)

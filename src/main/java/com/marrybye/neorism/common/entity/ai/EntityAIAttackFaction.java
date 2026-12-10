@@ -1,21 +1,19 @@
 package com.marrybye.neorism.common.entity.ai;
 
-import com.marrybye.neorism.api.entity.IBiteableEntity;
-import com.marrybye.neorism.api.entity.IFactionEntity;
-import com.marrybye.neorism.api.entity.IHunterEntity;
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.entity.ExtendedCreature;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.command.IEntitySelector;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
 import net.minecraft.entity.player.EntityPlayer;
+
+import com.marrybye.neorism.api.entity.IBiteableEntity;
+import com.marrybye.neorism.api.entity.IHunterEntity;
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.ExtendedCreature;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * AI target selector for faction-based hostility between Vampires, Hunters, and Prey.
@@ -27,6 +25,7 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
 
     public EntityAIAttackFaction(final EntityCreature creature, final IFaction faction, boolean checkSight) {
         super(creature, EntityLivingBase.class, 0, checkSight, false, new IEntitySelector() {
+
             @Override
             public boolean isEntityApplicable(Entity entity) {
                 if (!(entity instanceof EntityLivingBase) || entity == creature) return false;
@@ -58,24 +57,29 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
                     if (living instanceof IHunterEntity) return true;
                     // In vampire-controlled villages, villagers are protected citizens/thralls and must NOT be attacked
                     if (living instanceof net.minecraft.entity.passive.EntityVillager) {
-                        if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(living)) {
+                        if (com.marrybye.neorism.common.tileentity.TileEntityTotem
+                            .isEntityProtectedByVampireVillage(living)) {
                             return false;
                         }
-                        com.marrybye.neorism.common.tileentity.TileEntityTotem totem =
-                            com.marrybye.neorism.common.events.VillageFactionHandler.getNearbyTotem(living.worldObj, living.posX, living.posY, living.posZ, 96.0D);
-                        if (totem != null && totem.getControllingFactionId() == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
+                        com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
+                            .getNearbyTotem(living.worldObj, living.posX, living.posY, living.posZ, 96.0D);
+                        if (totem != null && totem.getControllingFactionId()
+                            == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
                             return false;
                         }
                     }
                     // Canonical BasicVampireEntity: biteable non-vampire creatures when hungry for blood
-                    if (!isBaronOrBoss && creature instanceof IVampireEntity && ((IVampireEntity) creature).wantsBlood()) {
+                    if (!isBaronOrBoss && creature instanceof IVampireEntity
+                        && ((IVampireEntity) creature).wantsBlood()) {
                         if (living instanceof IVampireEntity) return false;
                         ExtendedCreature ext = ExtendedCreature.get(living);
                         if (ext != null && ext.canBeBitten((IVampireEntity) creature)) return true;
-                        if (living instanceof IBiteableEntity && ((IBiteableEntity) living).canBeBitten((IVampireEntity) creature)) return true;
+                        if (living instanceof IBiteableEntity
+                            && ((IBiteableEntity) living).canBeBitten((IVampireEntity) creature)) return true;
                     }
                 } else if (faction == ModFactions.HUNTER) {
-                    if (living instanceof IVampireEntity && !(living instanceof com.marrybye.neorism.common.entity.converted.EntityConvertedVillager)) {
+                    if (living instanceof IVampireEntity
+                        && !(living instanceof com.marrybye.neorism.common.entity.converted.EntityConvertedVillager)) {
                         return true;
                     }
                     if (living instanceof net.minecraft.entity.monster.EntityZombie) {

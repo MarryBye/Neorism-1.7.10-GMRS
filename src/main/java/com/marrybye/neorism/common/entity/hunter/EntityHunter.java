@@ -1,13 +1,12 @@
 package com.marrybye.neorism.common.entity.hunter;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.IEntityLivingData;
-import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Basic vampire hunter patrol mob armed with stakes and hunter axes.
@@ -72,8 +71,13 @@ public class EntityHunter extends EntityHunterBase {
             this.equipmentDropChances[4] = 0.0F;
         }
 
-        ModLogger.spawn("Spawned Hunter patrol %s (skin=%d) at (%.1f, %.1f, %.1f)",
-            this.getCommandSenderName(), this.getSkinType(), this.posX, this.posY, this.posZ);
+        ModLogger.spawn(
+            "Spawned Hunter patrol %s (skin=%d) at (%.1f, %.1f, %.1f)",
+            this.getCommandSenderName(),
+            this.getSkinType(),
+            this.posX,
+            this.posY,
+            this.posZ);
         return data;
     }
 
@@ -83,26 +87,41 @@ public class EntityHunter extends EntityHunterBase {
             ItemStack heldItem = player.getHeldItem();
             if (heldItem != null && heldItem.getItem() == ModItems.hunterMinionEquipment) {
                 if (!this.worldObj.isRemote) {
-                    com.marrybye.neorism.common.faction.FactionPlayerHandler fph = com.marrybye.neorism.common.faction.FactionPlayerHandler.get(player);
+                    com.marrybye.neorism.common.faction.FactionPlayerHandler fph = com.marrybye.neorism.common.faction.FactionPlayerHandler
+                        .get(player);
                     if (fph == null || !fph.isHunter() || fph.getLordLevel() < 1) {
-                        player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.hunter_minion.require_lord"));
+                        player.addChatMessage(
+                            new net.minecraft.util.ChatComponentTranslation(
+                                "dialogue.vampirism.hunter_minion.require_lord"));
                         return true;
                     }
-                    com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData.get(this.worldObj);
+                    com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData
+                        .get(this.worldObj);
                     if (wd != null) {
-                        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd.getOrCreateController(player.getUniqueID());
+                        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd
+                            .getOrCreateController(player.getUniqueID());
                         controller.setMaxMinions(fph.getMaxMinions());
                         if (!controller.hasFreeMinionSlot()) {
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.hunter_minion.no_free_slot"));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation(
+                                    "dialogue.vampirism.hunter_minion.no_free_slot"));
                             return true;
                         }
-                        com.marrybye.neorism.common.entity.minion.MinionData data = new com.marrybye.neorism.common.entity.minion.MinionData("Hunter Minion", this.getSkinType());
+                        com.marrybye.neorism.common.entity.minion.MinionData data = new com.marrybye.neorism.common.entity.minion.MinionData(
+                            "Hunter Minion",
+                            this.getSkinType());
                         int slot = controller.createNewMinionSlot(data);
                         if (slot < 0) {
                             return true;
                         }
-                        com.marrybye.neorism.common.entity.minion.EntityHunterMinion minion = new com.marrybye.neorism.common.entity.minion.EntityHunterMinion(this.worldObj);
-                        minion.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
+                        com.marrybye.neorism.common.entity.minion.EntityHunterMinion minion = new com.marrybye.neorism.common.entity.minion.EntityHunterMinion(
+                            this.worldObj);
+                        minion.setLocationAndAngles(
+                            this.posX,
+                            this.posY,
+                            this.posZ,
+                            this.rotationYaw,
+                            this.rotationPitch);
                         minion.bindMinion(player.getUniqueID(), slot, data);
                         if (!player.capabilities.isCreativeMode) {
                             heldItem.stackSize--;
@@ -112,10 +131,19 @@ public class EntityHunter extends EntityHunterBase {
                         }
                         this.worldObj.spawnEntityInWorld(minion);
                         for (int i = 0; i < 15; i++) {
-                            this.worldObj.spawnParticle("smoke", this.posX + (this.rand.nextDouble() - 0.5D), this.posY + 1.0D, this.posZ + (this.rand.nextDouble() - 0.5D), 0.0D, 0.1D, 0.0D);
+                            this.worldObj.spawnParticle(
+                                "smoke",
+                                this.posX + (this.rand.nextDouble() - 0.5D),
+                                this.posY + 1.0D,
+                                this.posZ + (this.rand.nextDouble() - 0.5D),
+                                0.0D,
+                                0.1D,
+                                0.0D);
                         }
                         this.worldObj.playSoundAtEntity(minion, "random.pop", 1.0F, 1.0F);
-                        player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("dialogue.vampirism.hunter.minion.start_serving1"));
+                        player.addChatMessage(
+                            new net.minecraft.util.ChatComponentTranslation(
+                                "dialogue.vampirism.hunter.minion.start_serving1"));
                         this.setDead();
                     }
                 }

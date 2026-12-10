@@ -1,7 +1,5 @@
 package com.marrybye.neorism.client.model;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
@@ -9,7 +7,11 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
+
 import org.lwjgl.opengl.GL11;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Canonical 3D armor models for Hunter Hats, Vampire Clothing (Crown, Hat, Legs, Boots), and Vampire Cloaks.
@@ -208,7 +210,8 @@ public class ModelVampirismArmor extends ModelBiped {
         return vampireCloak;
     }
 
-    private static void addBox(ModelBiped model, ModelRenderer parent, int texU, int texV, float x, float y, float z, int w, int h, int d, float scale) {
+    private static void addBox(ModelBiped model, ModelRenderer parent, int texU, int texV, float x, float y, float z,
+        int w, int h, int d, float scale) {
         ModelRenderer part = new ModelRenderer(model, texU, texV);
         part.addBox(x, y, z, w, h, d, scale);
         parent.addChild(part);

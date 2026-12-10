@@ -1,9 +1,9 @@
 package de.teamlapen.faction.api.world.entities;
 
+import net.minecraft.util.AxisAlignedBB;
+
 import de.teamlapen.faction.api.factions.IFactionEntity;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
-
-import net.minecraft.util.AxisAlignedBB;
 
 /**
  * Required for entities that participate in attacking or defending villages during capture raids.

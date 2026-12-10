@@ -4,18 +4,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBiomes;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree;
-import com.marrybye.neorism.common.world.gen.WorldGenDraculaCastle;
-import com.marrybye.neorism.common.world.gen.WorldGenGiantRoot;
-import com.marrybye.neorism.common.world.gen.WorldGenMotherTree;
-import com.marrybye.neorism.common.world.gen.WorldGenVampireAltarRuins;
-import com.marrybye.neorism.common.world.gen.WorldGenVampireCrypt;
-import com.marrybye.neorism.common.world.gen.WorldGenVampireHut;
-
 import net.minecraft.block.Block;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
@@ -28,6 +16,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
+
+import com.marrybye.neorism.common.core.ModBiomes;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree;
+import com.marrybye.neorism.common.world.gen.WorldGenDraculaCastle;
+import com.marrybye.neorism.common.world.gen.WorldGenGiantRoot;
+import com.marrybye.neorism.common.world.gen.WorldGenMotherTree;
+import com.marrybye.neorism.common.world.gen.WorldGenVampireAltarRuins;
+import com.marrybye.neorism.common.world.gen.WorldGenVampireCrypt;
+import com.marrybye.neorism.common.world.gen.WorldGenVampireHut;
 
 /**
  * Chunk provider for the Velmorra dimension.
@@ -200,7 +200,8 @@ public class ChunkProviderVelmorra implements IChunkProvider {
 
         // 1. Dense Dark Spruce & Cursed Spruce Forest
         WorldGenDarkSpruceTree darkTree = new WorldGenDarkSpruceTree(false, ModBlocks.darkSpruceLog);
-        WorldGenDarkSpruceTree cursedTree = new WorldGenDarkSpruceTree(false,
+        WorldGenDarkSpruceTree cursedTree = new WorldGenDarkSpruceTree(
+            false,
             ModBlocks.cursedSpruceLog != null ? ModBlocks.cursedSpruceLog : ModBlocks.darkSpruceLog);
         int trees = 5 + chunkRand.nextInt(4);
         for (int i = 0; i < trees; i++) {
@@ -226,8 +227,8 @@ public class ChunkProviderVelmorra implements IChunkProvider {
             if (fy > BLOOD_SEA_LEVEL && worldObj.isAirBlock(fx, fy, fz)) {
                 Block below = worldObj.getBlock(fx, fy - 1, fz);
                 if (below == ModBlocks.cursedGrass || below == ModBlocks.cursedEarth) {
-                    Block flora = (chunkRand.nextInt(3) == 0 && ModBlocks.cursedRoots != null)
-                        ? ModBlocks.cursedRoots : ModBlocks.vampireOrchid;
+                    Block flora = (chunkRand.nextInt(3) == 0 && ModBlocks.cursedRoots != null) ? ModBlocks.cursedRoots
+                        : ModBlocks.vampireOrchid;
                     if (flora != null) {
                         worldObj.setBlock(fx, fy, fz, flora, 0, 2);
                     }
@@ -321,7 +322,8 @@ public class ChunkProviderVelmorra implements IChunkProvider {
     }
 
     public static void placeReturnPortal(World worldObj, int x, int y, int z) {
-        Block frameBlock = ModBlocks.chiseledDarkStoneBricks != null ? ModBlocks.chiseledDarkStoneBricks : Blocks.stonebrick;
+        Block frameBlock = ModBlocks.chiseledDarkStoneBricks != null ? ModBlocks.chiseledDarkStoneBricks
+            : Blocks.stonebrick;
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = 0; dy <= 4; dy++) {
                 boolean frame = (dx == -2 || dx == 2 || dy == 0 || dy == 4);
@@ -368,10 +370,8 @@ public class ChunkProviderVelmorra implements IChunkProvider {
     }
 
     @Override
-    public void recreateStructures(int chunkX, int chunkZ) {
-    }
+    public void recreateStructures(int chunkX, int chunkZ) {}
 
     @Override
-    public void saveExtraData() {
-    }
+    public void saveExtraData() {}
 }

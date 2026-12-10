@@ -15,18 +15,14 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     name = Neorism.NAME,
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:Forge@[10.13.4.1614,)"
-)
+    dependencies = "required-after:Forge@[10.13.4.1614,)")
 public class Neorism {
 
     public static final String MODID = "neorism";
     public static final String NAME = "Neorism: Become a Vampire";
     public static final Logger LOG = LogManager.getLogger(MODID);
 
-    @SidedProxy(
-        clientSide = "com.marrybye.neorism.ClientProxy",
-        serverSide = "com.marrybye.neorism.CommonProxy"
-    )
+    @SidedProxy(clientSide = "com.marrybye.neorism.ClientProxy", serverSide = "com.marrybye.neorism.CommonProxy")
     public static CommonProxy proxy;
 
     @Mod.Instance(MODID)

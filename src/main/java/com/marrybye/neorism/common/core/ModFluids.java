@@ -1,10 +1,5 @@
 package com.marrybye.neorism.common.core;
 
-import com.marrybye.neorism.common.blocks.BlockFluidBlood;
-import com.marrybye.neorism.common.items.ItemNeorism;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,6 +7,12 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+
+import com.marrybye.neorism.common.blocks.BlockFluidBlood;
+import com.marrybye.neorism.common.items.ItemNeorism;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
  * Fluid registry for Neorism blood fluid mechanics.
@@ -23,8 +24,7 @@ public class ModFluids {
     public static Item bloodBucket;
 
     public static void init() {
-        fluidBlood = new Fluid("blood")
-            .setDensity(1100)
+        fluidBlood = new Fluid("blood").setDensity(1100)
             .setViscosity(1500)
             .setLuminosity(0);
 
@@ -42,8 +42,7 @@ public class ModFluids {
         FluidContainerRegistry.registerFluidContainer(
             new FluidStack(fluidBlood, FluidContainerRegistry.BUCKET_VOLUME),
             new ItemStack(bloodBucket),
-            new ItemStack(Items.bucket)
-        );
+            new ItemStack(Items.bucket));
 
         ModLogger.debug("Initialized Neorism blood fluid and bucket container");
     }

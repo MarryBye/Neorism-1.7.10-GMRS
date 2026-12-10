@@ -2,6 +2,22 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.EnumAction;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
@@ -18,21 +34,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumAction;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IIcon;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 
 /**
  * Holy crucifix item (Wooden, Iron, Golden).
@@ -63,9 +64,12 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
     public Tier getVampirismTier(ItemStack stack) {
         int meta = stack != null ? stack.getItemDamage() : 0;
         switch (meta) {
-            case 1: return Tier.ENHANCED;
-            case 2: return Tier.ULTIMATE;
-            default: return Tier.NORMAL;
+            case 1:
+                return Tier.ENHANCED;
+            case 2:
+                return Tier.ULTIMATE;
+            default:
+                return Tier.NORMAL;
         }
     }
 
@@ -137,9 +141,12 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
 
         // 2. Mortal channeling: Repel vampires and undead
         AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
-            player.posX - radius, player.posY - radius, player.posZ - radius,
-            player.posX + radius, player.posY + radius, player.posZ + radius
-        );
+            player.posX - radius,
+            player.posY - radius,
+            player.posZ - radius,
+            player.posX + radius,
+            player.posY + radius,
+            player.posZ + radius);
         List list = world.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
 
         for (Object obj : list) {
@@ -147,9 +154,11 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
                 EntityLivingBase entity = (EntityLivingBase) obj;
                 double dist = entity.getDistanceToEntity(player);
                 if (dist <= radius) {
-                    boolean isVampire = Helper.isVampire(entity) ||
-                        (entity instanceof IVampireEntity) ||
-                        entity.getClass().getName().toLowerCase().contains("vampire");
+                    boolean isVampire = Helper.isVampire(entity) || (entity instanceof IVampireEntity)
+                        || entity.getClass()
+                            .getName()
+                            .toLowerCase()
+                            .contains("vampire");
 
                     if (isVampire || entity.isEntityUndead()) {
                         // Push away from player
@@ -169,8 +178,14 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
                         }
 
                         if (world.isRemote && world.rand.nextInt(3) == 0) {
-                            world.spawnParticle("magicCrit", entity.posX, entity.posY + entity.height * 0.5D, entity.posZ,
-                                (world.rand.nextDouble() - 0.5D) * 0.2D, 0.2D, (world.rand.nextDouble() - 0.5D) * 0.2D);
+                            world.spawnParticle(
+                                "magicCrit",
+                                entity.posX,
+                                entity.posY + entity.height * 0.5D,
+                                entity.posZ,
+                                (world.rand.nextDouble() - 0.5D) * 0.2D,
+                                0.2D,
+                                (world.rand.nextDouble() - 0.5D) * 0.2D);
                         }
                     }
                 }
@@ -179,8 +194,14 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
 
         // Visual sparkles around the wielder
         if (world.isRemote && count % 5 == 0) {
-            world.spawnParticle("enchantmenttable", player.posX, player.posY + 1.2D, player.posZ,
-                (world.rand.nextDouble() - 0.5D) * 0.5D, 0.3D, (world.rand.nextDouble() - 0.5D) * 0.5D);
+            world.spawnParticle(
+                "enchantmenttable",
+                player.posX,
+                player.posY + 1.2D,
+                player.posZ,
+                (world.rand.nextDouble() - 0.5D) * 0.5D,
+                0.3D,
+                (world.rand.nextDouble() - 0.5D) * 0.5D);
         }
 
         if (count % 20 == 0 && !world.isRemote) {
@@ -191,11 +212,12 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         int tier = stack.getItemDamage();
-        String specificKey = tier == 2 ? "item.neorism.crucifix_ultimate.name" :
-            (tier == 1 ? "item.neorism.crucifix_enhanced.name" : "item.neorism.crucifix_normal.name");
+        String specificKey = tier == 2 ? "item.neorism.crucifix_ultimate.name"
+            : (tier == 1 ? "item.neorism.crucifix_enhanced.name" : "item.neorism.crucifix_normal.name");
 
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -247,7 +269,8 @@ public class ItemCrucifix extends ItemNeorism implements IItemWithTier, IFaction
         }
 
         double radius = tier == 2 ? 10.0D : (tier == 1 ? 8.0D : 4.0D);
-        tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.neorism.crucifix", radius));
+        tooltip
+            .add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.neorism.crucifix", radius));
 
         FactionRestriction.addTooltipIfExist(player, stack, tooltip);
     }

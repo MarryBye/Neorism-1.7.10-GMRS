@@ -3,6 +3,11 @@ package com.marrybye.neorism.common.core;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.world.biome.BiomeGenBase;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.entity.EntityHolyWaterBottle;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedCow;
@@ -25,10 +30,6 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampireMother;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.registry.EntityRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
-import net.minecraft.entity.EnumCreatureType;
-import net.minecraft.world.biome.BiomeGenBase;
 
 /**
  * Entity registry for Neorism entities, projectiles, vampires, hunters, and converted mobs.
@@ -40,10 +41,32 @@ public class ModEntities {
 
     public static void init() {
         // Projectiles
-        EntityRegistry.registerModEntity(EntityHolyWaterBottle.class, "holy_water_bottle", ++nextEntityId, Neorism.instance, 64, 10, true);
-        EntityRegistry.registerModEntity(EntityDarkBloodProjectile.class, "dark_blood_projectile", ++nextEntityId, Neorism.instance, 64, 10, true);
-        EntityRegistry.registerModEntity(EntityQuarrel.class, "quarrel", ++nextEntityId, Neorism.instance, 64, 10, true);
-        EntityRegistry.registerModEntity(com.marrybye.neorism.common.entity.EntitySit.class, "sit", ++nextEntityId, Neorism.instance, 64, 10, false);
+        EntityRegistry.registerModEntity(
+            EntityHolyWaterBottle.class,
+            "holy_water_bottle",
+            ++nextEntityId,
+            Neorism.instance,
+            64,
+            10,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityDarkBloodProjectile.class,
+            "dark_blood_projectile",
+            ++nextEntityId,
+            Neorism.instance,
+            64,
+            10,
+            true);
+        EntityRegistry
+            .registerModEntity(EntityQuarrel.class, "quarrel", ++nextEntityId, Neorism.instance, 64, 10, true);
+        EntityRegistry.registerModEntity(
+            com.marrybye.neorism.common.entity.EntitySit.class,
+            "sit",
+            ++nextEntityId,
+            Neorism.instance,
+            64,
+            10,
+            false);
 
         // Vampires
         registerMob(EntityVampire.class, "vampire", 0x3d0000, 0x8b0000);
@@ -53,15 +76,27 @@ public class ModEntities {
         registerMob(EntityBloodBat.class, "blood_bat", 0x200000, 0xdd0000);
         registerMob(EntityDracula.class, "dracula", 0x050000, 0xff0000);
         registerMob(EntityVampireMother.class, "vampire_mother", 0x0a0005, 0xee0055);
-        registerMob(com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster.class, "vampire_taskmaster", 0x2b0000, 0x990000);
-        registerMob(com.marrybye.neorism.common.entity.minion.EntityVampireMinion.class, "vampire_minion", 0x330000, 0x660000);
+        registerMob(
+            com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster.class,
+            "vampire_taskmaster",
+            0x2b0000,
+            0x990000);
+        registerMob(
+            com.marrybye.neorism.common.entity.minion.EntityVampireMinion.class,
+            "vampire_minion",
+            0x330000,
+            0x660000);
 
         // Hunters
         registerMob(EntityHunter.class, "hunter", 0x5a452d, 0x2e6b9e);
         registerMob(EntityAdvancedHunter.class, "advanced_hunter", 0x3d2e1e, 0x1e88e5);
         registerMob(EntityHunterTrainer.class, "hunter_trainer", 0x8d6e63, 0xffb300);
         registerMob(EntityTaskmaster.class, "hunter_taskmaster", 0x546e7a, 0x00acc1);
-        registerMob(com.marrybye.neorism.common.entity.minion.EntityHunterMinion.class, "hunter_minion", 0x4a3c28, 0x1976d2);
+        registerMob(
+            com.marrybye.neorism.common.entity.minion.EntityHunterMinion.class,
+            "hunter_minion",
+            0x4a3c28,
+            0x1976d2);
 
         // Converted Mobs
         registerMob(EntityConvertedCow.class, "converted_cow", 0x443625, 0x8b0000);
@@ -69,11 +104,11 @@ public class ModEntities {
         registerMob(EntityConvertedHorse.class, "converted_horse", 0x6e431f, 0x8b0000);
         registerMob(EntityConvertedVillager.class, "converted_villager", 0x563c24, 0x8b0000);
 
-        // Natural Spawns in Overworld (Canonical ModBiomeTags.NoSpawn: exclude Vampire Forest, Mushroom Island, Nether, End)
+        // Natural Spawns in Overworld (Canonical ModBiomeTags.NoSpawn: exclude Vampire Forest, Mushroom Island, Nether,
+        // End)
         List<BiomeGenBase> overworldBiomes = new ArrayList<BiomeGenBase>();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
-            if (biome != null
-                && biome != ModBiomes.vampireForest
+            if (biome != null && biome != ModBiomes.vampireForest
                 && biome.biomeID != BiomeGenBase.hell.biomeID
                 && biome.biomeID != BiomeGenBase.sky.biomeID
                 && biome.biomeID != BiomeGenBase.mushroomIsland.biomeID
@@ -89,11 +124,14 @@ public class ModEntities {
         EntityRegistry.addSpawn(EntityHunter.class, 10, 1, 3, EnumCreatureType.creature, biomes);
         EntityRegistry.addSpawn(EntityAdvancedHunter.class, 3, 1, 2, EnumCreatureType.creature, biomes);
 
-        ModLogger.debug("Successfully registered all Neorism entities, spawn eggs, and natural world spawns (total: %d entities)", nextEntityId);
+        ModLogger.debug(
+            "Successfully registered all Neorism entities, spawn eggs, and natural world spawns (total: %d entities)",
+            nextEntityId);
     }
 
     @SuppressWarnings("unchecked")
-    private static void registerMob(Class<? extends Entity> entityClass, String name, int primaryEgg, int secondaryEgg) {
+    private static void registerMob(Class<? extends Entity> entityClass, String name, int primaryEgg,
+        int secondaryEgg) {
         int modId = ++nextEntityId;
         EntityRegistry.registerModEntity(entityClass, name, modId, Neorism.instance, 80, 3, true);
 

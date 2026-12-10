@@ -19,14 +19,16 @@ public final class DurabilityHelper {
     public static final String NBT_WEAR = "neorismWear";
     private static final Random RAND = new Random();
 
-    private DurabilityHelper() {
-    }
+    private DurabilityHelper() {}
 
     public static int getWearDamage(ItemStack stack) {
         if (stack == null || !stack.hasTagCompound()) {
             return 0;
         }
-        return Math.max(0, stack.getTagCompound().getInteger(NBT_WEAR));
+        return Math.max(
+            0,
+            stack.getTagCompound()
+                .getInteger(NBT_WEAR));
     }
 
     public static void setWearDamage(ItemStack stack, int wear) {
@@ -35,8 +37,10 @@ public final class DurabilityHelper {
         }
         if (wear <= 0) {
             if (stack.hasTagCompound()) {
-                stack.getTagCompound().removeTag(NBT_WEAR);
-                if (stack.getTagCompound().hasNoTags()) {
+                stack.getTagCompound()
+                    .removeTag(NBT_WEAR);
+                if (stack.getTagCompound()
+                    .hasNoTags()) {
                     stack.setTagCompound(null);
                 }
             }
@@ -45,7 +49,8 @@ public final class DurabilityHelper {
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
         }
-        stack.getTagCompound().setInteger(NBT_WEAR, wear);
+        stack.getTagCompound()
+            .setInteger(NBT_WEAR, wear);
     }
 
     public static double getDurabilityForDisplay(ItemStack stack, int maxDurability) {

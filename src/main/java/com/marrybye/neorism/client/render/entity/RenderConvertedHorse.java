@@ -1,20 +1,22 @@
 package com.marrybye.neorism.client.render.entity;
 
-import com.marrybye.neorism.Neorism;
-
 import net.minecraft.client.model.ModelHorse;
 import net.minecraft.client.renderer.entity.RenderHorse;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+
 import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.Neorism;
 
 /**
  * Renderer for converted horses with glowing red eye overlay pass.
  */
 public class RenderConvertedHorse extends RenderHorse {
 
-    private static final ResourceLocation OVERLAY =
-        new ResourceLocation(Neorism.MODID, "textures/entity/overlay/converted_horse.png");
+    private static final ResourceLocation OVERLAY = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/overlay/converted_horse.png");
 
     public RenderConvertedHorse() {
         super(new ModelHorse(), 0.75F);

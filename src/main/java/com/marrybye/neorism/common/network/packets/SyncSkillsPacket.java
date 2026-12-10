@@ -3,6 +3,8 @@ package com.marrybye.neorism.common.network.packets;
 import java.util.HashSet;
 import java.util.Set;
 
+import net.minecraft.client.Minecraft;
+
 import com.marrybye.neorism.common.skills.SkillHandler;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -10,7 +12,6 @@ import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 
 /**
  * Sent from server to client to synchronize unlocked skills and skill points.
@@ -22,8 +23,7 @@ public class SyncSkillsPacket implements IMessage {
     private String secondaryAction;
     private Set<String> unlockedSkills = new HashSet<String>();
 
-    public SyncSkillsPacket() {
-    }
+    public SyncSkillsPacket() {}
 
     public SyncSkillsPacket(int skillPoints, String primaryAction, String secondaryAction, Set<String> unlockedSkills) {
         this.skillPoints = skillPoints;
@@ -58,13 +58,18 @@ public class SyncSkillsPacket implements IMessage {
     }
 
     public static class Handler implements IMessageHandler<SyncSkillsPacket, IMessage> {
+
         @Override
         public IMessage onMessage(SyncSkillsPacket message, MessageContext ctx) {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.thePlayer != null) {
                 SkillHandler sh = SkillHandler.get(mc.thePlayer);
                 if (sh != null) {
-                    sh.setClientData(message.skillPoints, message.primaryAction, message.secondaryAction, message.unlockedSkills);
+                    sh.setClientData(
+                        message.skillPoints,
+                        message.primaryAction,
+                        message.secondaryAction,
+                        message.unlockedSkills);
                 }
             }
             return null;

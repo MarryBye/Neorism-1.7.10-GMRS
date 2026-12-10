@@ -1,10 +1,10 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+
+import com.marrybye.neorism.common.action.ActionBase;
 
 /**
  * Vampire Night Vision toggle ability.
@@ -23,7 +23,8 @@ public class NightVisionAction extends ActionBase {
 
     @Override
     public void onUpdate(EntityPlayer player, int activeTicksLeft) {
-        if (!player.isPotionActive(Potion.nightVision) || player.getActivePotionEffect(Potion.nightVision).getDuration() < 200) {
+        if (!player.isPotionActive(Potion.nightVision) || player.getActivePotionEffect(Potion.nightVision)
+            .getDuration() < 200) {
             player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 400, 0, true));
         }
     }

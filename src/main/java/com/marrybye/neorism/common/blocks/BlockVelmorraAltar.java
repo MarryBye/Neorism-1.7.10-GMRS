@@ -2,14 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.items.ItemRitualKnife;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -21,6 +13,15 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.items.ItemRitualKnife;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Velmorra Altar block used to sacrifice blood and ignite the Velmorra Gateway.
@@ -60,7 +61,8 @@ public class BlockVelmorraAltar extends Block {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         }
@@ -68,7 +70,8 @@ public class BlockVelmorraAltar extends Block {
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() instanceof ItemRitualKnife) {
             if (!ItemRitualKnife.isCharged(held)) {
-                player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.need_infused_knife"));
+                player.addChatMessage(
+                    new ChatComponentTranslation("message.vampirism.velmorra_altar.need_infused_knife"));
                 return true;
             }
 
@@ -128,11 +131,10 @@ public class BlockVelmorraAltar extends Block {
     }
 
     private boolean isFrameBlock(Block b) {
-        return b == ModBlocks.darkStoneBricks ||
-               b == ModBlocks.darkStoneTiles ||
-               b == ModBlocks.darkStone ||
-               b == Blocks.stonebrick ||
-               b == Blocks.obsidian;
+        return b == ModBlocks.darkStoneBricks || b == ModBlocks.darkStoneTiles
+            || b == ModBlocks.darkStone
+            || b == Blocks.stonebrick
+            || b == Blocks.obsidian;
     }
 
     private boolean isPortalOpeningZ(World world, int x, int y, int z) {

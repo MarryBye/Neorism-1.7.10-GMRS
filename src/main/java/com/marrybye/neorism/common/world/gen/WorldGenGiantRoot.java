@@ -2,13 +2,13 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
 
 /**
  * Giant Dark Stone Root world feature for Vampire Forest.
@@ -38,7 +38,8 @@ public class WorldGenGiantRoot extends WorldGenerator {
         double thickness = (double) (topRadius - MIN_TOP_RADIUS) / (double) (MAX_TOP_RADIUS - MIN_TOP_RADIUS);
         int startY = originY - TOP_OFFSET;
         double lerpedY = MIN_LOWEST_REACH_Y + thickness * (MAX_LOWEST_REACH_Y - MIN_LOWEST_REACH_Y);
-        int bottomY = MathHelper.clamp_int((int) Math.round(lerpedY) + rand.nextInt(5) - 2, MAX_LOWEST_REACH_Y, startY - 4);
+        int bottomY = MathHelper
+            .clamp_int((int) Math.round(lerpedY) + rand.nextInt(5) - 2, MAX_LOWEST_REACH_Y, startY - 4);
         if (startY <= bottomY) {
             return false;
         }
@@ -60,10 +61,14 @@ public class WorldGenGiantRoot extends WorldGenerator {
             }
             double radius = baseRadius + (rand.nextDouble() - 0.5D) * 0.6D;
 
-            centerX = MathHelper.clamp_double(centerX + (rand.nextDouble() - 0.5D) * 0.4D,
-                originX + 0.5D - MAX_HORIZONTAL_OFFSET, originX + 0.5D + MAX_HORIZONTAL_OFFSET);
-            centerZ = MathHelper.clamp_double(centerZ + (rand.nextDouble() - 0.5D) * 0.4D,
-                originZ + 0.5D - MAX_HORIZONTAL_OFFSET, originZ + 0.5D + MAX_HORIZONTAL_OFFSET);
+            centerX = MathHelper.clamp_double(
+                centerX + (rand.nextDouble() - 0.5D) * 0.4D,
+                originX + 0.5D - MAX_HORIZONTAL_OFFSET,
+                originX + 0.5D + MAX_HORIZONTAL_OFFSET);
+            centerZ = MathHelper.clamp_double(
+                centerZ + (rand.nextDouble() - 0.5D) * 0.4D,
+                originZ + 0.5D - MAX_HORIZONTAL_OFFSET,
+                originZ + 0.5D + MAX_HORIZONTAL_OFFSET);
 
             int centerBlockX = MathHelper.floor_double(centerX);
             int centerBlockZ = MathHelper.floor_double(centerZ);
@@ -97,11 +102,19 @@ public class WorldGenGiantRoot extends WorldGenerator {
     private static boolean canReplace(World world, int x, int y, int z) {
         if (y <= 1 || y >= 255) return false;
         Block b = world.getBlock(x, y, z);
-        if (b == Blocks.bedrock || b == Blocks.coal_ore || b == Blocks.iron_ore || b == Blocks.gold_ore
-            || b == Blocks.redstone_ore || b == Blocks.diamond_ore || b == Blocks.emerald_ore || b == Blocks.lapis_ore) {
+        if (b == Blocks.bedrock || b == Blocks.coal_ore
+            || b == Blocks.iron_ore
+            || b == Blocks.gold_ore
+            || b == Blocks.redstone_ore
+            || b == Blocks.diamond_ore
+            || b == Blocks.emerald_ore
+            || b == Blocks.lapis_ore) {
             return false;
         }
-        if (b.isAir(world, x, y, z) || b == Blocks.water || b == Blocks.flowing_water || b == Blocks.lava || b == Blocks.flowing_lava) {
+        if (b.isAir(world, x, y, z) || b == Blocks.water
+            || b == Blocks.flowing_water
+            || b == Blocks.lava
+            || b == Blocks.flowing_lava) {
             return y < world.getTopSolidOrLiquidBlock(x, z);
         }
         if (b == Blocks.dirt || b == Blocks.grass || b == ModBlocks.cursedEarth || b == ModBlocks.cursedGrass) {

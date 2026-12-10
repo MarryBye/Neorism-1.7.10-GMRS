@@ -1,10 +1,5 @@
 package com.marrybye.neorism.common.inventory;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.hunter.HunterLeveling;
-import com.marrybye.neorism.common.hunter.HunterLeveling.HunterTableRequirement;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.init.Items;
@@ -16,6 +11,11 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.hunter.HunterLeveling;
+import com.marrybye.neorism.common.hunter.HunterLeveling.HunterTableRequirement;
+
 /**
  * Container for the Hunter Table workstation.
  * Canonical port of TeamLapen's HunterTableMenu.
@@ -24,6 +24,7 @@ import net.minecraft.world.World;
 public class ContainerHunterTable extends Container {
 
     private final IInventory craftMatrix = new InventoryBasic("HunterTable", false, 4) {
+
         @Override
         public void markDirty() {
             super.markDirty();
@@ -48,6 +49,7 @@ public class ContainerHunterTable extends Container {
         // Input slots
         // Slot 0: Book
         this.addSlotToContainer(new Slot(this.craftMatrix, 0, 15, 28) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == Items.book;
@@ -56,6 +58,7 @@ public class ContainerHunterTable extends Container {
 
         // Slot 1: Vampire Fang
         this.addSlotToContainer(new Slot(this.craftMatrix, 1, 42, 28) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.vampireFang;
@@ -64,6 +67,7 @@ public class ContainerHunterTable extends Container {
 
         // Slot 2: Pure Blood
         this.addSlotToContainer(new Slot(this.craftMatrix, 2, 69, 28) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.pureBlood;
@@ -72,6 +76,7 @@ public class ContainerHunterTable extends Container {
 
         // Slot 3: Vampire Book
         this.addSlotToContainer(new Slot(this.craftMatrix, 3, 96, 28) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.vampireBook;
@@ -80,6 +85,7 @@ public class ContainerHunterTable extends Container {
 
         // Slot 4: Result slot
         this.addSlotToContainer(new Slot(this.craftResult, 0, 146, 28) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return false;
@@ -149,7 +155,8 @@ public class ContainerHunterTable extends Container {
 
         if (req.pureBloodQuantity > 0) {
             ItemStack bloodStack = this.craftMatrix.getStackInSlot(2);
-            if (bloodStack == null || bloodStack.getItem() != ModItems.pureBlood || bloodStack.stackSize < req.pureBloodQuantity) {
+            if (bloodStack == null || bloodStack.getItem() != ModItems.pureBlood
+                || bloodStack.stackSize < req.pureBloodQuantity) {
                 return false;
             }
             if (bloodStack.getItemDamage() < req.pureBloodLevel) {
@@ -159,7 +166,8 @@ public class ContainerHunterTable extends Container {
 
         if (req.vampireBookQuantity > 0) {
             ItemStack vBookStack = this.craftMatrix.getStackInSlot(3);
-            if (vBookStack == null || vBookStack.getItem() != ModItems.vampireBook || vBookStack.stackSize < req.vampireBookQuantity) {
+            if (vBookStack == null || vBookStack.getItem() != ModItems.vampireBook
+                || vBookStack.stackSize < req.vampireBookQuantity) {
                 return false;
             }
         }
@@ -169,7 +177,8 @@ public class ContainerHunterTable extends Container {
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return this.worldObj.getBlock(this.posX, this.posY, this.posZ) == com.marrybye.neorism.common.core.ModBlocks.hunterTable
+        return this.worldObj.getBlock(this.posX, this.posY, this.posZ)
+            == com.marrybye.neorism.common.core.ModBlocks.hunterTable
             && player.getDistanceSq(this.posX + 0.5D, this.posY + 0.5D, this.posZ + 0.5D) <= 64.0D;
     }
 

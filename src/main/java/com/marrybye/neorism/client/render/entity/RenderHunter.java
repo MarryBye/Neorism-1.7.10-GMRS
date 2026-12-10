@@ -1,11 +1,11 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Angelica-compatible renderer for hunter patrols with 64x64 skin variants.
@@ -28,11 +28,11 @@ public class RenderHunter extends RenderBiped64 {
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter13.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter14.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter15.png"),
-        new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter16.png")
-    };
+        new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter16.png") };
 
-    private static final ResourceLocation TRAINER_SKIN =
-        new ResourceLocation(Neorism.MODID, "textures/entity/hunter_trainer.png");
+    private static final ResourceLocation TRAINER_SKIN = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/hunter_trainer.png");
 
     public RenderHunter() {
         super(new ModelBiped64(0.0F, false), new ModelBiped64(0.0F, true), 0.5F);

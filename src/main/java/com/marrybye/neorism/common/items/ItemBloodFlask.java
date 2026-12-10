@@ -1,13 +1,7 @@
 package com.marrybye.neorism.common.items;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
+import java.util.List;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
@@ -17,7 +11,14 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import java.util.List;
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Large blood flask item capable of holding up to 10 blood units (1000 mB).
@@ -43,18 +44,21 @@ public class ItemBloodFlask extends Item {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = this.getUnlocalizedName(stack) + ".name";
         if (net.minecraft.util.StatCollector.canTranslate(key)) {
-            return net.minecraft.util.StatCollector.translateToLocal(key).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(key)
+                .trim();
         }
         String fallback = this.getUnlocalizedName(stack);
         if (net.minecraft.util.StatCollector.canTranslate(fallback)) {
-            return net.minecraft.util.StatCollector.translateToLocal(fallback).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(fallback)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
 
     public static int getBlood(ItemStack stack) {
         if (stack == null || !stack.hasTagCompound()) return 0;
-        return stack.getTagCompound().getInteger("blood");
+        return stack.getTagCompound()
+            .getInteger("blood");
     }
 
     public static void setBlood(ItemStack stack, int blood) {
@@ -62,7 +66,8 @@ public class ItemBloodFlask extends Item {
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
         }
-        stack.getTagCompound().setInteger("blood", Math.max(0, Math.min(blood, CAPACITY)));
+        stack.getTagCompound()
+            .setInteger("blood", Math.max(0, Math.min(blood, CAPACITY)));
     }
 
     @Override
@@ -80,7 +85,8 @@ public class ItemBloodFlask extends Item {
         int blood = getBlood(stack);
         if (blood > 0 && Helper.isVampire(player)) {
             VampirePlayer vp = VampirePlayer.get(player);
-            if (vp != null && vp.getBloodStats().needsBlood()) {
+            if (vp != null && vp.getBloodStats()
+                .needsBlood()) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
             }
         }
@@ -93,7 +99,10 @@ public class ItemBloodFlask extends Item {
             VampirePlayer vp = VampirePlayer.get(player);
             if (vp != null) {
                 int blood = getBlood(stack);
-                int needed = vp.getBloodStats().getMaxBlood() - vp.getBloodStats().getBloodLevel();
+                int needed = vp.getBloodStats()
+                    .getMaxBlood()
+                    - vp.getBloodStats()
+                        .getBloodLevel();
                 int drank = Math.min(blood, Math.max(1, needed));
 
                 vp.drinkBlood(drank, 0.7F);

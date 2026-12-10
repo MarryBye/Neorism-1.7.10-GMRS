@@ -1,5 +1,22 @@
 package com.marrybye.neorism.common.entity.vampire;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.EntityAIAttackOnCollide;
+import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
+import net.minecraft.entity.ai.EntityAISwimming;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.ai.EntityAIWatchClosest;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModDamageSource;
@@ -11,19 +28,8 @@ import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.*;
-import net.minecraft.entity.monster.IMob;
-import net.minecraft.entity.player.EntityPlayer;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.MathHelper;
-import net.minecraft.world.World;
 
 /**
  * Base class for all vampire mobs in Neorism.
@@ -45,7 +51,8 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     }
 
     protected void setupAI() {
-        this.getNavigator().setBreakDoors(true);
+        this.getNavigator()
+            .setBreakDoors(true);
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(1, new EntityAISunFlee(this, 1.25D));
         this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.1D, false));
@@ -55,7 +62,9 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
         this.tasks.addTask(7, new EntityAILookIdle(this));
 
-        this.targetTasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.VAMPIRE));
+        this.targetTasks.addTask(
+            1,
+            new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.VAMPIRE));
         this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.VAMPIRE, true));
     }
@@ -73,9 +82,10 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(target)) {
                 return;
             }
-            com.marrybye.neorism.common.tileentity.TileEntityTotem totem =
-                com.marrybye.neorism.common.events.VillageFactionHandler.getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
-            if (totem != null && totem.getControllingFactionId() == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
+            com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
+                .getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
+            if (totem != null && totem.getControllingFactionId()
+                == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
                 return;
             }
         }
@@ -95,9 +105,10 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(target)) {
                 return;
             }
-            com.marrybye.neorism.common.tileentity.TileEntityTotem totem =
-                com.marrybye.neorism.common.events.VillageFactionHandler.getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
-            if (totem != null && totem.getControllingFactionId() == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
+            com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
+                .getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
+            if (totem != null && totem.getControllingFactionId()
+                == com.marrybye.neorism.common.tileentity.TileEntityTotem.FACTION_VAMPIRE) {
                 return;
             }
         }
@@ -130,7 +141,8 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
 
     public void onDrinkBlood(int amt, float saturationMod) {
         this.bloodLevel = Math.min(this.maxBloodLevel, this.bloodLevel + amt);
-        this.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.regeneration.id, amt * 20, 0));
+        this.addPotionEffect(
+            new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.regeneration.id, amt * 20, 0));
     }
 
     @Override
@@ -141,11 +153,16 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getAttributeMap().registerAttribute(SharedMonsterAttributes.attackDamage);
-        this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(35.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.28D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(4.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(24.0D);
+        this.getAttributeMap()
+            .registerAttribute(SharedMonsterAttributes.attackDamage);
+        this.getEntityAttribute(SharedMonsterAttributes.followRange)
+            .setBaseValue(35.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.28D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(4.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(24.0D);
     }
 
     @Override
@@ -170,11 +187,13 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         int z = MathHelper.floor_double(this.posZ);
 
         // Canonical VampirismBiomes: Vampire Forest has ModEnvironmentAttributes.SUN_DAMAGE = false
-        if (com.marrybye.neorism.common.world.gen.ModWorldGen.isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
+        if (com.marrybye.neorism.common.world.gen.ModWorldGen
+            .isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
             return false;
         }
         if (TileEntityFogDiffuser.isEntityProtected(this)) return false;
-        if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(this)) return false;
+        if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(this))
+            return false;
 
         return this.worldObj.canBlockSeeTheSky(x, y, z);
     }
@@ -206,8 +225,12 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
                 this.setFire(8);
                 this.attackEntityFrom(ModDamageSource.SUN_DAMAGE, 2.0F);
                 if (this.ticksExisted % 40 == 0) {
-                    ModLogger.combat("Vampire entity %s taking sundamage at (%.1f, %.1f, %.1f)",
-                        this.getCommandSenderName(), this.posX, this.posY, this.posZ);
+                    ModLogger.combat(
+                        "Vampire entity %s taking sundamage at (%.1f, %.1f, %.1f)",
+                        this.getCommandSenderName(),
+                        this.posX,
+                        this.posY,
+                        this.posZ);
                 }
             }
         }
@@ -215,7 +238,8 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
+        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .getAttributeValue();
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

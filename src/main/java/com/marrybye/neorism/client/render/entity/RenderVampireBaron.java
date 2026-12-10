@@ -1,29 +1,34 @@
 package com.marrybye.neorism.client.render.entity;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.client.model.ModelBaron;
-import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
-import com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+
 import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.client.model.ModelBaron;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness;
 
 /**
  * Angelica-compatible renderer for Vampire Baron and Baroness minibosses (64x64 with claws).
  */
 public class RenderVampireBaron extends RenderBiped64 {
 
-    private static final ResourceLocation TEXTURE_BARON =
-        new ResourceLocation(Neorism.MODID, "textures/entity/baron/baron.png");
-    private static final ResourceLocation TEXTURE_BARON_ENRAGED =
-        new ResourceLocation(Neorism.MODID, "textures/entity/baron/baron_enraged.png");
-    private static final ResourceLocation TEXTURE_BARONESS =
-        new ResourceLocation(Neorism.MODID, "textures/entity/baron/baroness.png");
-    private static final ResourceLocation TEXTURE_BARONESS_ENRAGED =
-        new ResourceLocation(Neorism.MODID, "textures/entity/baron/baroness_enraged.png");
+    private static final ResourceLocation TEXTURE_BARON = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/baron/baron.png");
+    private static final ResourceLocation TEXTURE_BARON_ENRAGED = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/baron/baron_enraged.png");
+    private static final ResourceLocation TEXTURE_BARONESS = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/baron/baroness.png");
+    private static final ResourceLocation TEXTURE_BARONESS_ENRAGED = new ResourceLocation(
+        Neorism.MODID,
+        "textures/entity/baron/baroness_enraged.png");
 
     public RenderVampireBaron() {
         super(new ModelBaron(false), new ModelBaron(true), 0.6F);

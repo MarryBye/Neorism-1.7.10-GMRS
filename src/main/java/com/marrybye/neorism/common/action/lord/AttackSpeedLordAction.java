@@ -2,19 +2,19 @@ package com.marrybye.neorism.common.action.lord;
 
 import java.util.List;
 
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.core.ModPotions;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
+
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Lord Attack Speed Action. Canonical port of Vampirism AttackSpeedLordAction:
@@ -35,9 +35,12 @@ public class AttackSpeedLordAction extends ActionBase {
 
         double r = 10.0D;
         AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
-            player.posX - r, player.posY - r, player.posZ - r,
-            player.posX + r, player.posY + r, player.posZ + r
-        );
+            player.posX - r,
+            player.posY - r,
+            player.posZ - r,
+            player.posX + r,
+            player.posY + r,
+            player.posZ + r);
         List list = player.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
         IFaction playerFaction = Helper.getFaction(player);
         int applied = 0;
@@ -54,7 +57,8 @@ public class AttackSpeedLordAction extends ActionBase {
                         }
                     }
                 }
-                if (Helper.getFaction(living).equals(playerFaction)) {
+                if (Helper.getFaction(living)
+                    .equals(playerFaction)) {
                     if (ModPotions.lordAttackSpeed != null) {
                         living.addPotionEffect(new PotionEffect(ModPotions.lordAttackSpeed.id, duration, amp));
                     }

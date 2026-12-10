@@ -1,13 +1,15 @@
 package com.marrybye.neorism.client.render.entity;
 
-import com.marrybye.neorism.client.model.ModelBiped64;
-import com.marrybye.neorism.client.model.ModelBipedArmor;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.ResourceLocation;
+
+import com.marrybye.neorism.client.model.ModelBiped64;
+import com.marrybye.neorism.client.model.ModelBipedArmor;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Shared Angelica-compatible base renderer for 64x64 humanoid NPCs supporting wide (4px) and slim (3px) arms,
@@ -45,7 +47,8 @@ public abstract class RenderBiped64 extends RenderBiped {
             return (this.wideModel instanceof ModelBiped64) && ((ModelBiped64) this.wideModel).slim;
         }
         ResourceLocation tex = this.getEntityTexture((net.minecraft.entity.Entity) entity);
-        return tex != null && tex.getResourcePath().endsWith("_slim.png");
+        return tex != null && tex.getResourcePath()
+            .endsWith("_slim.png");
     }
 
     @Override

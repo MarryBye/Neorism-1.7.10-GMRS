@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,6 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Canonical Heart Seeker vampire sword with 3 tiers (Normal, Enhanced, Ultimate).
@@ -43,15 +44,20 @@ public class ItemHeartSeeker extends ItemVampireSword {
         String suffix = tier == 1 ? "enhanced" : (tier == 2 ? "ultimate" : "normal");
         String specificKey = "item.neorism.heart_seeker_" + suffix + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String numberedKey = "item.neorism.heart_seeker." + tier + ".name";
         if (StatCollector.canTranslate(numberedKey)) {
-            return StatCollector.translateToLocal(numberedKey).trim();
+            return StatCollector.translateToLocal(numberedKey)
+                .trim();
         }
         String baseKey = "item.neorism.heart_seeker.name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + (tier + 1) + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + (tier + 1)
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }

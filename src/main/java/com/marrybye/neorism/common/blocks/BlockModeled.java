@@ -1,8 +1,9 @@
 package com.marrybye.neorism.common.blocks;
 
+import net.minecraft.block.material.Material;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.material.Material;
 
 /**
  * Base class for blocks that render using GTNHLib JSON models.
@@ -17,7 +18,8 @@ public class BlockModeled extends BlockNeorism {
         super(name, textureName, material);
     }
 
-    public BlockModeled(String name, String textureName, Material material, net.minecraft.creativetab.CreativeTabs tab) {
+    public BlockModeled(String name, String textureName, Material material,
+        net.minecraft.creativetab.CreativeTabs tab) {
         super(name, textureName, material, tab);
     }
 

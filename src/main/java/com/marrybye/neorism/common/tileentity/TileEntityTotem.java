@@ -6,6 +6,23 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import net.minecraft.block.Block;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.EntityIronGolem;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.EnumDifficulty;
+
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.core.ModBlocks;
@@ -32,22 +49,6 @@ import de.teamlapen.faction.api.factions.villages.ITotem;
 import de.teamlapen.faction.api.factions.villages.IVillageFaction;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
-import net.minecraft.block.Block;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.monster.EntityIronGolem;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.Packet;
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.MathHelper;
-import net.minecraft.world.EnumDifficulty;
 
 /**
  * TileEntity for the Faction Totem multiblock crown.
@@ -121,7 +122,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 if (totem.controllingFactionId == FACTION_VAMPIRE
                     || (totem.isRaidActive && totem.attackingFactionId == FACTION_VAMPIRE)) {
                     AxisAlignedBB area = totem.getVillageArea();
-                    if (area.isVecInside(net.minecraft.util.Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ))) {
+                    if (area.isVecInside(
+                        net.minecraft.util.Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ))) {
                         return true;
                     }
                 }
@@ -244,8 +246,11 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             if (!this.isRaidActive) {
                 return true;
             } else {
-                player.addChatMessage(new ChatComponentTranslation("chat.neorism.totem_raid_in_progress",
-                    getFactionById(this.attackingFactionId).getName(), this.raidProgress));
+                player.addChatMessage(
+                    new ChatComponentTranslation(
+                        "chat.neorism.totem_raid_in_progress",
+                        getFactionById(this.attackingFactionId).getName(),
+                        this.raidProgress));
                 return false;
             }
         } else if (this.isRaidActive && playerFactionId == this.attackingFactionId) {
@@ -288,8 +293,11 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
         if (this.isRaidActive) {
             IPlayableFaction attacking = getFactionById(this.attackingFactionId);
-            player.addChatMessage(new ChatComponentTranslation("chat.neorism.totem_raid_in_progress",
-                attacking.getName(), this.raidProgress));
+            player.addChatMessage(
+                new ChatComponentTranslation(
+                    "chat.neorism.totem_raid_in_progress",
+                    attacking.getName(),
+                    this.raidProgress));
             highlightRaidEnemies(player, playerFactionId);
             return true;
         }
@@ -300,8 +308,11 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         IPlayableFaction current = getFaction();
-        player.addChatMessage(new ChatComponentTranslation("chat.neorism.totem_status",
-            current.getName(), this.controllingFactionId == FACTION_NEUTRAL ? "Neutral" : getVillageName()));
+        player.addChatMessage(
+            new ChatComponentTranslation(
+                "chat.neorism.totem_status",
+                current.getName(),
+                this.controllingFactionId == FACTION_NEUTRAL ? "Neutral" : getVillageName()));
 
         return true;
     }
@@ -325,11 +336,17 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         IPlayableFaction attacking = getFactionById(attackingFaction);
         IPlayableFaction defending = getFaction();
 
-        this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D,
-            "random.anvil_land", 1.5F, 0.8F);
+        this.worldObj.playSoundEffect(
+            this.xCoord + 0.5D,
+            this.yCoord + 0.5D,
+            this.zCoord + 0.5D,
+            "random.anvil_land",
+            1.5F,
+            0.8F);
 
-        notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_started",
-            attacking.getName(), defending.getName()), 64.0D);
+        notifyNearby(
+            new ChatComponentTranslation("chat.neorism.totem_raid_started", attacking.getName(), defending.getName()),
+            64.0D);
 
         // Immediately spawn initial wave of attackers and defenders so the battle starts right away
         spawnCaptureEntity(this.attackingFactionId);
@@ -337,7 +354,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             spawnCaptureEntity(this.controllingFactionId);
         }
 
-        // Canonical makeAggressive: when Vampires attack a Neutral or Hunter village, 1 in 3 villagers mobilize as defenders
+        // Canonical makeAggressive: when Vampires attack a Neutral or Hunter village, 1 in 3 villagers mobilize as
+        // defenders
         if (this.attackingFactionId == FACTION_VAMPIRE
             && (this.controllingFactionId == FACTION_HUNTER || this.controllingFactionId == FACTION_NEUTRAL)) {
             spawnMilitiaDefenders();
@@ -346,10 +364,15 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         this.markDirty();
         this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
 
-        ModLogger.combat("Totem at [%d, %d, %d] (%s) raid initiated by %s (faction %s, phase %d)",
-            this.xCoord, this.yCoord, this.zCoord, getVillageName(),
+        ModLogger.combat(
+            "Totem at [%d, %d, %d] (%s) raid initiated by %s (faction %s, phase %d)",
+            this.xCoord,
+            this.yCoord,
+            this.zCoord,
+            getVillageName(),
             initiator != null ? initiator.getCommandSenderName() : "RandomEvent",
-            attacking.getName(), this.capturePhase);
+            attacking.getName(),
+            this.capturePhase);
     }
 
     @SuppressWarnings("unchecked")
@@ -365,14 +388,18 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             if (playerFactionId == this.attackingFactionId) {
                 // Player is attacking -> enemies are defenders
                 if (entity instanceof IHunterEntity || Helper.isHunter(entity)) isEnemy = true;
-                else if (this.controllingFactionId == FACTION_VAMPIRE && (entity instanceof IVampireEntity || Helper.isVampire(entity))) isEnemy = true;
+                else if (this.controllingFactionId == FACTION_VAMPIRE
+                    && (entity instanceof IVampireEntity || Helper.isVampire(entity))) isEnemy = true;
             } else if (playerFactionId == this.controllingFactionId) {
                 // Player is defending -> enemies are attackers
-                if (this.attackingFactionId == FACTION_VAMPIRE && (entity instanceof IVampireEntity || Helper.isVampire(entity))) isEnemy = true;
-                else if (this.attackingFactionId == FACTION_HUNTER && (entity instanceof IHunterEntity || Helper.isHunter(entity))) isEnemy = true;
+                if (this.attackingFactionId == FACTION_VAMPIRE
+                    && (entity instanceof IVampireEntity || Helper.isVampire(entity))) isEnemy = true;
+                else if (this.attackingFactionId == FACTION_HUNTER
+                    && (entity instanceof IHunterEntity || Helper.isHunter(entity))) isEnemy = true;
             } else {
                 // Neutral player -> show all active raid combatants
-                if (entity instanceof IVillageCaptureEntity || entity instanceof IHunterEntity || entity instanceof IVampireEntity) isEnemy = true;
+                if (entity instanceof IVillageCaptureEntity || entity instanceof IHunterEntity
+                    || entity instanceof IVampireEntity) isEnemy = true;
             }
             if (isEnemy) {
                 enemies.add(entity);
@@ -380,14 +407,17 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         if (enemies.isEmpty()) {
-            player.addChatMessage(new net.minecraft.util.ChatComponentText("§a[Тотем] В зоне деревни врагов не обнаружено!"));
+            player.addChatMessage(
+                new net.minecraft.util.ChatComponentText("§a[Тотем] В зоне деревни врагов не обнаружено!"));
             return;
         }
 
-        player.addChatMessage(new net.minecraft.util.ChatComponentText(
-            String.format("§e[Тотем] Обнаружено врагов: §c%d§e:", enemies.size())));
+        player.addChatMessage(
+            new net.minecraft.util.ChatComponentText(
+                String.format("§e[Тотем] Обнаружено врагов: §c%d§e:", enemies.size())));
 
-        this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, "random.orb", 1.0F, 1.2F);
+        this.worldObj
+            .playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, "random.orb", 1.0F, 1.2F);
 
         int count = 0;
         for (EntityLivingBase enemy : enemies) {
@@ -399,9 +429,16 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
             if (count < 8) {
                 String enemyName = enemy.getCommandSenderName();
-                player.addChatMessage(new net.minecraft.util.ChatComponentText(
-                    String.format(" §c• §f%s §7[x: %d, y: %d, z: %d] §e~%dм §6(%s)",
-                        enemyName, (int) enemy.posX, (int) enemy.posY, (int) enemy.posZ, dist, dirStr)));
+                player.addChatMessage(
+                    new net.minecraft.util.ChatComponentText(
+                        String.format(
+                            " §c• §f%s §7[x: %d, y: %d, z: %d] §e~%dм §6(%s)",
+                            enemyName,
+                            (int) enemy.posX,
+                            (int) enemy.posY,
+                            (int) enemy.posZ,
+                            dist,
+                            dirStr)));
             }
 
             // Spawn vertical particle beam above enemy so it can be spotted easily
@@ -415,8 +452,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             count++;
         }
         if (enemies.size() > 8) {
-            player.addChatMessage(new net.minecraft.util.ChatComponentText(
-                String.format(" §7... и ещё %d противников", enemies.size() - 8)));
+            player.addChatMessage(
+                new net.minecraft.util.ChatComponentText(
+                    String.format(" §7... и ещё %d противников", enemies.size() - 8)));
         }
     }
 
@@ -441,7 +479,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
         // Sync controllingFactionId with block metadata if placed/generated with metadata
         int meta = this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord);
-        if (this.controllingFactionId == FACTION_NEUTRAL && (meta == FACTION_VAMPIRE || meta == FACTION_HUNTER) && !this.isRaidActive) {
+        if (this.controllingFactionId == FACTION_NEUTRAL && (meta == FACTION_VAMPIRE || meta == FACTION_HUNTER)
+            && !this.isRaidActive) {
             this.controllingFactionId = meta;
         }
 
@@ -528,7 +567,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
     /**
      * Canonical port of TotemBlockEntity.serverTickSecondNonCapture:
-     * Every 16 seconds, maintains village population (ConvertedVillager in Vampire villages, garlic-protected Villager in Hunter villages),
+     * Every 16 seconds, maintains village population (ConvertedVillager in Vampire villages, garlic-protected Villager
+     * in Hunter villages),
      * spawns Taskmaster, Hunter Trainer, and up to 6 faction guards, and checks for random raids.
      */
     @SuppressWarnings("unchecked")
@@ -538,13 +578,13 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         // Canonical random raid check: after 12000 ticks (10 minutes) since last raid on non-Peaceful
-        if (this.timeSinceLastRaid > 12000
-            && this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL
+        if (this.timeSinceLastRaid > 12000 && this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL
             && this.worldObj.rand.nextFloat() < 0.0005F) {
-            if (this.worldObj.getClosestPlayer(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, 64.0D) != null) {
-                int raiderFaction = (this.controllingFactionId == FACTION_VAMPIRE)
-                    ? FACTION_HUNTER
-                    : (this.controllingFactionId == FACTION_HUNTER ? FACTION_VAMPIRE : (this.worldObj.rand.nextBoolean() ? FACTION_VAMPIRE : FACTION_HUNTER));
+            if (this.worldObj.getClosestPlayer(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, 64.0D)
+                != null) {
+                int raiderFaction = (this.controllingFactionId == FACTION_VAMPIRE) ? FACTION_HUNTER
+                    : (this.controllingFactionId == FACTION_HUNTER ? FACTION_VAMPIRE
+                        : (this.worldObj.rand.nextBoolean() ? FACTION_VAMPIRE : FACTION_HUNTER));
                 startRaid(raiderFaction, null);
             }
         }
@@ -562,8 +602,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         // Canonical VillageEventHandler.onSpawnVillager: maintain up to 8 villagers
         if (villagers.size() < 8) {
             if (this.controllingFactionId == FACTION_VAMPIRE) {
-                EntityVillager newV = this.worldObj.rand.nextBoolean()
-                    ? new EntityConvertedVillager(this.worldObj)
+                EntityVillager newV = this.worldObj.rand.nextBoolean() ? new EntityConvertedVillager(this.worldObj)
                     : new EntityVillager(this.worldObj);
                 spawnEntityInVillage(newV);
             } else if (this.controllingFactionId == FACTION_HUNTER) {
@@ -613,7 +652,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 spawnCaptureEntity(FACTION_HUNTER);
             }
         } else if (this.controllingFactionId == FACTION_VAMPIRE) {
-            List<EntityVampireTaskmaster> taskmasters = this.worldObj.getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
+            List<EntityVampireTaskmaster> taskmasters = this.worldObj
+                .getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
             if (taskmasters.isEmpty()) {
                 EntityVampireTaskmaster tm = new EntityVampireTaskmaster(this.worldObj);
                 tm.onSpawnWithEgg(null);
@@ -645,7 +685,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
         for (EntityLivingBase entity : entities) {
             if (!entity.isEntityAlive()) continue;
-            if (entity instanceof EntityTaskmaster || entity instanceof EntityHunterTrainer || entity instanceof EntityVampireTaskmaster) continue;
+            if (entity instanceof EntityTaskmaster || entity instanceof EntityHunterTrainer
+                || entity instanceof EntityVampireTaskmaster) continue;
 
             int fId = getEntityFactionId(entity);
             if (fId == FACTION_NEUTRAL) continue;
@@ -685,7 +726,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 this.capturePhase = PHASE_2;
                 this.raidProgress = 80;
             } else {
-                this.raidProgress = Math.min(80, (int) ((float) this.captureTimer / (float) RAID_PHASE_ONE_DURATION * 80.0F));
+                this.raidProgress = Math
+                    .min(80, (int) ((float) this.captureTimer / (float) RAID_PHASE_ONE_DURATION * 80.0F));
                 if (this.captureTimer % 2 == 0 && attackerStrength < 5.0F) {
                     spawnCaptureEntity(this.attackingFactionId);
                 }
@@ -695,10 +737,15 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 this.captureTimer = 1;
                 this.capturePhase = PHASE_2;
                 this.raidProgress = 80;
-                notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_in_progress",
-                    getFactionById(this.attackingFactionId).getName(), 80), 64.0D);
+                notifyNearby(
+                    new ChatComponentTranslation(
+                        "chat.neorism.totem_raid_in_progress",
+                        getFactionById(this.attackingFactionId).getName(),
+                        80),
+                    64.0D);
             } else {
-                this.raidProgress = Math.min(80, (int) ((float) this.captureTimer / (float) RAID_PHASE_ONE_DURATION * 80.0F));
+                this.raidProgress = Math
+                    .min(80, (int) ((float) this.captureTimer / (float) RAID_PHASE_ONE_DURATION * 80.0F));
                 if (this.captureTimer % 2 == 0) {
                     float max = attackerStrength + defenderStrength;
                     if (max <= 0.0F || attackerStrength / max <= this.strengthRatio) {
@@ -748,7 +795,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
     /**
      * Canonical TotemBlockEntity.getStrength:
-     * Players contribute relative faction level (0.5..1.5), ConvertedVillagers contribute 0.5, mobs contribute 1.0 (or 1.5 for Advanced).
+     * Players contribute relative faction level (0.5..1.5), ConvertedVillagers contribute 0.5, mobs contribute 1.0 (or
+     * 1.5 for Advanced).
      */
     private float getEntityCaptureStrength(EntityLivingBase entity) {
         if (entity instanceof EntityPlayer) {
@@ -800,11 +848,14 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         List<EntityVillager> villagers = this.worldObj.getEntitiesWithinAABB(EntityVillager.class, getVillageArea());
         int spawned = 0;
         for (EntityVillager v : villagers) {
-            if (v.getGrowingAge() >= 0 && !(v instanceof EntityConvertedVillager) && this.worldObj.rand.nextInt(3) == 0) {
+            if (v.getGrowingAge() >= 0 && !(v instanceof EntityConvertedVillager)
+                && this.worldObj.rand.nextInt(3) == 0) {
                 EntityHunter militia = new EntityHunter(this.worldObj);
                 militia.setLocationAndAngles(v.posX, v.posY, v.posZ, v.rotationYaw, v.rotationPitch);
                 militia.onSpawnWithEgg(null);
-                militia.setCurrentItemOrArmor(0, new net.minecraft.item.ItemStack(com.marrybye.neorism.common.core.ModItems.pitchfork));
+                militia.setCurrentItemOrArmor(
+                    0,
+                    new net.minecraft.item.ItemStack(com.marrybye.neorism.common.core.ModItems.pitchfork));
                 militia.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
                 militia.defendVillage(this);
                 this.worldObj.spawnEntityInWorld(militia);
@@ -827,8 +878,11 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 by = this.yCoord;
             }
             Block ground = this.worldObj.getBlock(bx, by - 1, bz);
-            if (ground != null && ground.getMaterial().isSolid()
-                && !this.worldObj.getBlock(bx, by, bz).getMaterial().isLiquid()
+            if (ground != null && ground.getMaterial()
+                .isSolid()
+                && !this.worldObj.getBlock(bx, by, bz)
+                    .getMaterial()
+                    .isLiquid()
                 && this.worldObj.isAirBlock(bx, by, bz)
                 && this.worldObj.isAirBlock(bx, by + 1, bz)) {
                 entity.setLocationAndAngles(bx + 0.5D, by, bz + 0.5D, this.worldObj.rand.nextFloat() * 360.0F, 0.0F);
@@ -854,10 +908,16 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     }
 
     private void abortCapture() {
-        this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D,
-            "random.successful_hit", 1.5F, 0.9F);
+        this.worldObj.playSoundEffect(
+            this.xCoord + 0.5D,
+            this.yCoord + 0.5D,
+            this.zCoord + 0.5D,
+            "random.successful_hit",
+            1.5F,
+            0.9F);
         notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_defended"), 64.0D);
-        ModLogger.combat("Totem [%d, %d, %d] (%s) raid repelled", this.xCoord, this.yCoord, this.zCoord, getVillageName());
+        ModLogger
+            .combat("Totem [%d, %d, %d] (%s) raid repelled", this.xCoord, this.yCoord, this.zCoord, getVillageName());
         breakCapture();
     }
 
@@ -870,7 +930,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         this.captureAbortTimer = 0;
         this.timeSinceLastRaid = 0;
 
-        List<IVillageCaptureEntity> captureEntities = this.worldObj.getEntitiesWithinAABB(IVillageCaptureEntity.class, getVillageArea());
+        List<IVillageCaptureEntity> captureEntities = this.worldObj
+            .getEntitiesWithinAABB(IVillageCaptureEntity.class, getVillageArea());
         for (IVillageCaptureEntity ce : captureEntities) {
             ce.stopVillageAttackDefense();
         }
@@ -883,7 +944,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Finds the nearest loaded, valid TileEntityTotem in the given world within maxRadius
      * (or whose village area contains the given coordinates).
      */
-    public static TileEntityTotem getTotemNear(net.minecraft.world.World world, double x, double y, double z, double maxRadius) {
+    public static TileEntityTotem getTotemNear(net.minecraft.world.World world, double x, double y, double z,
+        double maxRadius) {
         if (world == null) return null;
         TileEntityTotem best = null;
         double bestDistSq = maxRadius * maxRadius;
@@ -894,7 +956,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             double dy = (totem.yCoord + 0.5D) - y;
             double dz = (totem.zCoord + 0.5D) - z;
             double distSq = dx * dx + dy * dy + dz * dz;
-            if (distSq <= bestDistSq || totem.getVillageArea().isVecInside(posVec)) {
+            if (distSq <= bestDistSq || totem.getVillageArea()
+                .isVecInside(posVec)) {
                 if (best == null || distSq < bestDistSq) {
                     best = totem;
                     bestDistSq = distSq;
@@ -935,13 +998,18 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             for (EntityHunterTrainer t : trainers) t.setDead();
             List<EntityTaskmaster> taskmasters = this.worldObj.getEntitiesWithinAABB(EntityTaskmaster.class, area);
             for (EntityTaskmaster tm : taskmasters) tm.setDead();
-            List<EntityVampireTaskmaster> vTaskmasters = this.worldObj.getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
+            List<EntityVampireTaskmaster> vTaskmasters = this.worldObj
+                .getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
             for (EntityVampireTaskmaster vtm : vTaskmasters) vtm.setDead();
 
             this.setControllingFactionId(FACTION_NEUTRAL);
             this.breakCapture();
-            ModLogger.combat("Totem [%d, %d, %d] (%s) forced to Neutral",
-                this.xCoord, this.yCoord, this.zCoord, getVillageName());
+            ModLogger.combat(
+                "Totem [%d, %d, %d] (%s) forced to Neutral",
+                this.xCoord,
+                this.yCoord,
+                this.zCoord,
+                getVillageName());
             return;
         }
         this.attackingFactionId = factionId;
@@ -1001,7 +1069,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                     ext.setPoisonousBlood(ExtendedCreature.POISONOUS_BLOOD_DOSE_DURATION);
                 }
             }
-            List<EntityVampireTaskmaster> vTaskmasters = this.worldObj.getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
+            List<EntityVampireTaskmaster> vTaskmasters = this.worldObj
+                .getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
             for (EntityVampireTaskmaster vtm : vTaskmasters) {
                 vtm.setDead();
             }
@@ -1011,15 +1080,25 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         breakCapture();
 
         if (notifyPlayer) {
-            this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D,
-                "ambient.weather.thunder", 2.0F, 1.0F);
+            this.worldObj.playSoundEffect(
+                this.xCoord + 0.5D,
+                this.yCoord + 0.5D,
+                this.zCoord + 0.5D,
+                "ambient.weather.thunder",
+                2.0F,
+                1.0F);
             notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_captured", attacking.getName()), 64.0D);
         }
 
         tickNonCaptureVillageSpawns();
 
-        ModLogger.combat("Totem [%d, %d, %d] (%s) captured by %s",
-            this.xCoord, this.yCoord, this.zCoord, getVillageName(), attacking.getName());
+        ModLogger.combat(
+            "Totem [%d, %d, %d] (%s) captured by %s",
+            this.xCoord,
+            this.yCoord,
+            this.zCoord,
+            getVillageName(),
+            attacking.getName());
     }
 
     private void replaceWithConvertedVillager(EntityVillager villager) {
@@ -1032,11 +1111,15 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
     @SuppressWarnings("unchecked")
     private void notifyNearby(ChatComponentTranslation message, double radius) {
-        List<EntityPlayer> players = this.worldObj.getEntitiesWithinAABB(EntityPlayer.class,
+        List<EntityPlayer> players = this.worldObj.getEntitiesWithinAABB(
+            EntityPlayer.class,
             AxisAlignedBB.getBoundingBox(
-                this.xCoord - radius, this.yCoord - 32, this.zCoord - radius,
-                this.xCoord + radius, this.yCoord + 32, this.zCoord + radius
-            ));
+                this.xCoord - radius,
+                this.yCoord - 32,
+                this.zCoord - radius,
+                this.xCoord + radius,
+                this.yCoord + 32,
+                this.zCoord + radius));
         for (EntityPlayer p : players) {
             p.addChatMessage(message);
         }
@@ -1073,17 +1156,15 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         int cx = this.xCoord;
         int cz = this.zCoord;
         if (this.worldObj != null && this.worldObj.villageCollectionObj != null) {
-            net.minecraft.village.Village v = this.worldObj.villageCollectionObj.findNearestVillage(this.xCoord, this.yCoord, this.zCoord, 64);
+            net.minecraft.village.Village v = this.worldObj.villageCollectionObj
+                .findNearestVillage(this.xCoord, this.yCoord, this.zCoord, 64);
             if (v != null && v.getCenter() != null) {
                 r = Math.max(56.0D, v.getVillageRadius() + 16.0D);
                 cx = v.getCenter().posX;
                 cz = v.getCenter().posZ;
             }
         }
-        return AxisAlignedBB.getBoundingBox(
-            cx - r, this.yCoord - 32.0D, cz - r,
-            cx + r, this.yCoord + 48.0D, cz + r
-        );
+        return AxisAlignedBB.getBoundingBox(cx - r, this.yCoord - 32.0D, cz - r, cx + r, this.yCoord + 48.0D, cz + r);
     }
 
     @Override

@@ -1,11 +1,12 @@
 package com.marrybye.neorism.common.entity.minion;
 
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import de.teamlapen.faction.api.factions.IFaction;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModFactions;
+
+import de.teamlapen.faction.api.factions.IFaction;
 
 /**
  * Hunter minion entity serving Hunter Lords.

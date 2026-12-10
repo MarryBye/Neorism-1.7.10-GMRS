@@ -1,13 +1,13 @@
 package com.marrybye.neorism.common.inventory;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
 
 /**
  * Container menu for the Altar of Infusion.
@@ -22,6 +22,7 @@ public class ContainerAltarInfusion extends Container {
 
         // Slot 0: Pure Blood
         this.addSlotToContainer(new Slot(altar, 0, 44, 34) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.pureBlood;
@@ -30,6 +31,7 @@ public class ContainerAltarInfusion extends Container {
 
         // Slot 1: Human Heart
         this.addSlotToContainer(new Slot(altar, 1, 80, 34) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.humanHeart;
@@ -38,6 +40,7 @@ public class ContainerAltarInfusion extends Container {
 
         // Slot 2: Vampire Book
         this.addSlotToContainer(new Slot(altar, 2, 116, 34) {
+
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return stack != null && stack.getItem() == ModItems.vampireBook;

@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
-import com.marrybye.neorism.common.entity.hunter.EntityHunter;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -14,6 +9,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
+import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 
 /**
  * Procedural Hunter Outpost Tower World Generator.
@@ -30,7 +30,9 @@ public class WorldGenHunterTower extends WorldGenerator {
         }
 
         Block ground = world.getBlock(x, y - 1, z);
-        if (ground != Blocks.grass && ground != Blocks.dirt && ground != Blocks.sand && ground != ModBlocks.cursedGrass) {
+        if (ground != Blocks.grass && ground != Blocks.dirt
+            && ground != Blocks.sand
+            && ground != ModBlocks.cursedGrass) {
             return false;
         }
 
@@ -176,13 +178,16 @@ public class WorldGenHunterTower extends WorldGenerator {
             chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.stake, 2 + rand.nextInt(3)));
         }
         if (ModItems.holyWaterBottle != null) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(2)));
+            chest.setInventorySlotContents(
+                rand.nextInt(size),
+                new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(2)));
         }
         if (ModItems.garlic != null) {
             chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.garlic, 3 + rand.nextInt(5)));
         }
         if (ModItems.hunterIntel != null && rand.nextBoolean()) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterIntel, 1 + rand.nextInt(2)));
+            chest
+                .setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterIntel, 1 + rand.nextInt(2)));
         }
         if (ModItems.hunterHat != null && rand.nextInt(4) == 0) {
             chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterHat));

@@ -1,9 +1,9 @@
 package com.marrybye.neorism.common.util;
 
+import net.minecraft.entity.Entity;
+
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.Neorism;
-
-import net.minecraft.entity.Entity;
 
 /**
  * Diagnostic logger for Neorism development.
@@ -72,10 +72,13 @@ public class ModLogger {
 
     public static String formatEntity(Entity entity) {
         if (entity == null) return "null";
-        return String.format("%s[id=%d, pos=(%.1f, %.1f, %.1f)]",
-            entity.getClass().getSimpleName(),
+        return String.format(
+            "%s[id=%d, pos=(%.1f, %.1f, %.1f)]",
+            entity.getClass()
+                .getSimpleName(),
             entity.getEntityId(),
-            entity.posX, entity.posY, entity.posZ
-        );
+            entity.posX,
+            entity.posY,
+            entity.posZ);
     }
 }

@@ -1,24 +1,25 @@
 package com.marrybye.neorism.common.integration.nei;
 
-import codechicken.lib.gui.GuiDraw;
-import codechicken.nei.NEIServerUtils;
-import codechicken.nei.PositionedStack;
-import codechicken.nei.recipe.TemplateRecipeHandler;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
-
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+
+import codechicken.lib.gui.GuiDraw;
+import codechicken.nei.NEIServerUtils;
+import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.TemplateRecipeHandler;
 
 /**
  * NEI Guide Handler explaining Neorism multiblock structures and rituals.
@@ -26,6 +27,7 @@ import java.util.List;
 public class NeorismStructureInfoHandler extends TemplateRecipeHandler {
 
     public class CachedStructureInfo extends CachedRecipe {
+
         private final List<PositionedStack> components = new ArrayList<PositionedStack>();
         private final List<ItemStack> matchTargets = new ArrayList<ItemStack>();
         public final String titleKey;
@@ -154,50 +156,46 @@ public class NeorismStructureInfoHandler extends TemplateRecipeHandler {
         List<ItemStack> bloodContainers = Arrays.asList(
             new ItemStack(ModItems.bloodBottle, 1, 5),
             new ItemStack(ModItems.bloodFlask),
-            new ItemStack(ModFluids.bloodBucket)
-        );
+            new ItemStack(ModFluids.bloodBucket));
         List<ItemStack> inspirationExtras = new ArrayList<ItemStack>();
         for (int b = 1; b <= 5; b++) inspirationExtras.add(new ItemStack(ModItems.bloodBottle, 1, b));
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.altar_inspiration.title",
-            "nei.neorism.structure.altar_inspiration.desc",
-            Arrays.<Object>asList(new ItemStack(ModBlocks.altarInspiration), bloodContainers),
-            inspirationExtras
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.altar_inspiration.title",
+                "nei.neorism.structure.altar_inspiration.desc",
+                Arrays.<Object>asList(new ItemStack(ModBlocks.altarInspiration), bloodContainers),
+                inspirationExtras));
 
         // 2. Altar of Infusion + Pillars & Tips
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.altar_infusion.title",
-            "nei.neorism.structure.altar_infusion.desc",
-            Arrays.<Object>asList(
-                new ItemStack(ModBlocks.altarInfusion),
-                new ItemStack(ModBlocks.altarPillar),
-                new ItemStack(ModBlocks.altarTip),
-                Arrays.asList(
-                    new ItemStack(Blocks.stonebrick),
-                    new ItemStack(Blocks.quartz_block),
-                    new ItemStack(Blocks.iron_block),
-                    new ItemStack(Blocks.gold_block)
-                )
-            ),
-            null
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.altar_infusion.title",
+                "nei.neorism.structure.altar_infusion.desc",
+                Arrays.<Object>asList(
+                    new ItemStack(ModBlocks.altarInfusion),
+                    new ItemStack(ModBlocks.altarPillar),
+                    new ItemStack(ModBlocks.altarTip),
+                    Arrays.asList(
+                        new ItemStack(Blocks.stonebrick),
+                        new ItemStack(Blocks.quartz_block),
+                        new ItemStack(Blocks.iron_block),
+                        new ItemStack(Blocks.gold_block))),
+                null));
 
         // 3. Velmorra Portal & Velmorra Altar
         List<ItemStack> portalExtras = Arrays.asList(new ItemStack(ModItems.ritualKnife, 1, 0));
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.velmorra_portal.title",
-            "nei.neorism.structure.velmorra_portal.desc",
-            Arrays.<Object>asList(
-                new ItemStack(ModBlocks.velmorraAltar),
-                new ItemStack(ModItems.ritualKnife, 1, 1),
-                new ItemStack(ModBlocks.darkStoneBricks),
-                new ItemStack(ModBlocks.darkStoneTiles),
-                new ItemStack(ModBlocks.darkStone),
-                new ItemStack(Blocks.obsidian)
-            ),
-            portalExtras
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.velmorra_portal.title",
+                "nei.neorism.structure.velmorra_portal.desc",
+                Arrays.<Object>asList(
+                    new ItemStack(ModBlocks.velmorraAltar),
+                    new ItemStack(ModItems.ritualKnife, 1, 1),
+                    new ItemStack(ModBlocks.darkStoneBricks),
+                    new ItemStack(ModBlocks.darkStoneTiles),
+                    new ItemStack(ModBlocks.darkStone),
+                    new ItemStack(Blocks.obsidian)),
+                portalExtras));
 
         // 4. Dracula Blood Chalice Ritual (Velmorra Castle)
         List<ItemStack> chaliceBlood = Arrays.asList(
@@ -205,24 +203,23 @@ public class NeorismStructureInfoHandler extends TemplateRecipeHandler {
             new ItemStack(ModItems.vampireBloodBottle),
             new ItemStack(ModItems.pureBlood, 1, 0),
             new ItemStack(ModItems.pureBlood, 1, 4),
-            new ItemStack(ModItems.sovereignBlood)
-        );
+            new ItemStack(ModItems.sovereignBlood));
         List<ItemStack> chaliceExtras = new ArrayList<ItemStack>();
         for (int t = 0; t < 5; t++) chaliceExtras.add(new ItemStack(ModItems.pureBlood, 1, t));
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.dracula_chalice.title",
-            "nei.neorism.structure.dracula_chalice.desc",
-            Arrays.<Object>asList(new ItemStack(ModBlocks.chalice), chaliceBlood),
-            chaliceExtras
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.dracula_chalice.title",
+                "nei.neorism.structure.dracula_chalice.desc",
+                Arrays.<Object>asList(new ItemStack(ModBlocks.chalice), chaliceBlood),
+                chaliceExtras));
 
         // 5. Faction Totem
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.totem.title",
-            "nei.neorism.structure.totem.desc",
-            Arrays.<Object>asList(new ItemStack(ModBlocks.totem), new ItemStack(ModBlocks.totemTop)),
-            null
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.totem.title",
+                "nei.neorism.structure.totem.desc",
+                Arrays.<Object>asList(new ItemStack(ModBlocks.totem), new ItemStack(ModBlocks.totemTop)),
+                null));
 
         // 6. Coffin
         List<ItemStack> coffinList = new ArrayList<ItemStack>();
@@ -232,37 +229,35 @@ public class NeorismStructureInfoHandler extends TemplateRecipeHandler {
                 if (c != null) coffinList.add(new ItemStack(c));
             }
         }
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.coffin.title",
-            "nei.neorism.structure.coffin.desc",
-            Arrays.<Object>asList(coffinList),
-            null
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.coffin.title",
+                "nei.neorism.structure.coffin.desc",
+                Arrays.<Object>asList(coffinList),
+                null));
 
         // 7. Hunter Tent
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.hunter_tent.title",
-            "nei.neorism.structure.hunter_tent.desc",
-            Arrays.<Object>asList(new ItemStack(ModItems.itemTent), new ItemStack(ModItems.itemTentSpawner)),
-            null
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.hunter_tent.title",
+                "nei.neorism.structure.hunter_tent.desc",
+                Arrays.<Object>asList(new ItemStack(ModItems.itemTent), new ItemStack(ModItems.itemTentSpawner)),
+                null));
 
         // 8. Garlic Diffuser (Normal / Long / Strong)
-        list.add(new CachedStructureInfo(
-            "nei.neorism.structure.garlic_diffuser.title",
-            "nei.neorism.structure.garlic_diffuser.desc",
-            Arrays.<Object>asList(
-                new ItemStack(ModBlocks.garlicDiffuser),
-                new ItemStack(ModBlocks.garlicDiffuserLong),
-                new ItemStack(ModBlocks.garlicDiffuserStrong),
-                new ItemStack(ModItems.purifiedGarlic),
-                new ItemStack(ModItems.garlicDiffuserCore, 1, 0)
-            ),
-            Arrays.asList(
-                new ItemStack(ModItems.garlicDiffuserCore, 1, 1),
-                new ItemStack(ModItems.garlicDiffuserCore, 1, 2)
-            )
-        ));
+        list.add(
+            new CachedStructureInfo(
+                "nei.neorism.structure.garlic_diffuser.title",
+                "nei.neorism.structure.garlic_diffuser.desc",
+                Arrays.<Object>asList(
+                    new ItemStack(ModBlocks.garlicDiffuser),
+                    new ItemStack(ModBlocks.garlicDiffuserLong),
+                    new ItemStack(ModBlocks.garlicDiffuserStrong),
+                    new ItemStack(ModItems.purifiedGarlic),
+                    new ItemStack(ModItems.garlicDiffuserCore, 1, 0)),
+                Arrays.asList(
+                    new ItemStack(ModItems.garlicDiffuserCore, 1, 1),
+                    new ItemStack(ModItems.garlicDiffuserCore, 1, 2))));
 
         return list;
     }

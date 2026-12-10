@@ -1,7 +1,8 @@
 package com.marrybye.neorism.api.entity;
 
-import com.marrybye.neorism.api.faction.IFaction;
 import net.minecraft.entity.EntityLivingBase;
+
+import com.marrybye.neorism.api.faction.IFaction;
 
 /**
  * Interface implemented by entities affiliated with a specific faction.

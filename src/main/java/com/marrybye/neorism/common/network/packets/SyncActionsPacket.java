@@ -3,6 +3,9 @@ package com.marrybye.neorism.common.network.packets;
 import java.util.HashMap;
 import java.util.Map;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+
 import com.marrybye.neorism.common.action.ActionHandler;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -10,8 +13,6 @@ import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
 
 /**
  * Sent from server to client to synchronize action cooldowns and active states.
@@ -22,8 +23,7 @@ public class SyncActionsPacket implements IMessage {
     private Map<String, Integer> cooldowns = new HashMap<String, Integer>();
     private Map<String, Integer> activeActions = new HashMap<String, Integer>();
 
-    public SyncActionsPacket() {
-    }
+    public SyncActionsPacket() {}
 
     public SyncActionsPacket(int entityId, Map<String, Integer> cooldowns, Map<String, Integer> activeActions) {
         this.entityId = entityId;
@@ -72,6 +72,7 @@ public class SyncActionsPacket implements IMessage {
     }
 
     public static class Handler implements IMessageHandler<SyncActionsPacket, IMessage> {
+
         @Override
         public IMessage onMessage(SyncActionsPacket message, MessageContext ctx) {
             Minecraft mc = Minecraft.getMinecraft();
@@ -82,12 +83,13 @@ public class SyncActionsPacket implements IMessage {
                     if (ah != null) {
                         ah.setClientData(message.cooldowns, message.activeActions);
                     }
-                } else if (mc.thePlayer != null && (message.entityId == 0 || message.entityId == mc.thePlayer.getEntityId())) {
-                    ActionHandler ah = ActionHandler.get(mc.thePlayer);
-                    if (ah != null) {
-                        ah.setClientData(message.cooldowns, message.activeActions);
+                } else if (mc.thePlayer != null
+                    && (message.entityId == 0 || message.entityId == mc.thePlayer.getEntityId())) {
+                        ActionHandler ah = ActionHandler.get(mc.thePlayer);
+                        if (ah != null) {
+                            ah.setClientData(message.cooldowns, message.activeActions);
+                        }
                     }
-                }
             }
             return null;
         }

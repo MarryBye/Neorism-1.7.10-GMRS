@@ -4,7 +4,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.lwjgl.input.Mouse;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
@@ -15,20 +24,11 @@ import com.marrybye.neorism.common.network.packets.UnlockSkillPacket;
 import com.marrybye.neorism.common.skills.SkillHandler;
 import com.marrybye.neorism.common.skills.SkillRegistry;
 import com.marrybye.neorism.common.skills.SkillTree;
-import de.teamlapen.faction.api.factions.skills.ISkill;
-import de.teamlapen.faction.api.factions.skills.ISkillTree;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.entity.RenderItem;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
+import de.teamlapen.faction.api.factions.skills.ISkill;
+import de.teamlapen.faction.api.factions.skills.ISkillTree;
 
 /**
  * Interactive DAG Skill Tree Screen for Neorism.
@@ -45,7 +45,9 @@ public class SkillsScreen extends GuiScreen {
     public static final int CANVAS_W = 234;
     public static final int CANVAS_H = 173;
 
-    private static final ResourceLocation WINDOW_TEX = new ResourceLocation("factionapi", "textures/gui/skills/window.png");
+    private static final ResourceLocation WINDOW_TEX = new ResourceLocation(
+        "factionapi",
+        "textures/gui/skills/window.png");
     private static final int UNLOCK_HOLD_TICKS = 8;
     private static final int RESET_HOLD_TICKS = 16;
 
@@ -118,7 +120,13 @@ public class SkillsScreen extends GuiScreen {
             buttonList.add(btnBack);
         }
 
-        btnResetAll = new GuiButton(1, guiLeft + 82, btnY, 82, 20, StatCollector.translateToLocal("gui.factionapi.skills.resetall"));
+        btnResetAll = new GuiButton(
+            1,
+            guiLeft + 82,
+            btnY,
+            82,
+            20,
+            StatCollector.translateToLocal("gui.factionapi.skills.resetall"));
         buttonList.add(btnResetAll);
 
         btnDone = new GuiButton(2, guiLeft + 168, btnY, 76, 20, StatCollector.translateToLocal("gui.done"));
@@ -159,8 +167,17 @@ public class SkillsScreen extends GuiScreen {
         }
 
         if (selectedTab != null) {
-            selectedTab.drawContents(guiLeft, guiTop, CANVAS_X, CANVAS_Y, CANVAS_W, CANVAS_H,
-                mouseX, mouseY, holdProgress, heldComponent);
+            selectedTab.drawContents(
+                guiLeft,
+                guiTop,
+                CANVAS_X,
+                CANVAS_Y,
+                CANVAS_W,
+                CANVAS_H,
+                mouseX,
+                mouseY,
+                holdProgress,
+                heldComponent);
         }
 
         // 3. Draw Window Border & Header
@@ -168,7 +185,8 @@ public class SkillsScreen extends GuiScreen {
         GL11.glEnable(GL11.GL_BLEND);
         OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
         GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-        mc.getTextureManager().bindTexture(WINDOW_TEX);
+        mc.getTextureManager()
+            .bindTexture(WINDOW_TEX);
         func_146110_a(guiLeft, guiTop, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, 256, 256);
         GL11.glDisable(GL11.GL_BLEND);
 
@@ -178,7 +196,9 @@ public class SkillsScreen extends GuiScreen {
 
         // Remaining Skill Points counter
         int pts = skillHandler != null ? skillHandler.getSkillPoints() : 0;
-        String ptsText = StatCollector.translateToLocal("gui.factionapi.skills.points") + ": " + EnumChatFormatting.GOLD + pts;
+        String ptsText = StatCollector.translateToLocal("gui.factionapi.skills.points") + ": "
+            + EnumChatFormatting.GOLD
+            + pts;
         int ptsW = fontRendererObj.getStringWidth(ptsText);
         fontRendererObj.drawString(ptsText, guiLeft + 242 - ptsW, guiTop + 6, 0x404040);
 
@@ -187,7 +207,8 @@ public class SkillsScreen extends GuiScreen {
 
         // 5. Draw Tooltip for hovered node or tab at the very end on top of everything
         if (!isDraggingCanvas && selectedTab != null) {
-            SkillSegmentComponent hovered = selectedTab.getComponentAt(mouseX, mouseY, guiLeft, guiTop, CANVAS_X, CANVAS_Y, CANVAS_W, CANVAS_H);
+            SkillSegmentComponent hovered = selectedTab
+                .getComponentAt(mouseX, mouseY, guiLeft, guiTop, CANVAS_X, CANVAS_Y, CANVAS_W, CANVAS_H);
             if (hovered != null) {
                 hovered.drawTooltip(mouseX, mouseY, fontRendererObj);
             }
@@ -228,7 +249,12 @@ public class SkillsScreen extends GuiScreen {
             if (tab.getDisplayStack() != null) {
                 RenderHelper.enableGUIStandardItemLighting();
                 RenderItem itemRender = new RenderItem();
-                itemRender.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), tab.getDisplayStack(), tabX + 6, tabY + 5);
+                itemRender.renderItemAndEffectIntoGUI(
+                    fontRendererObj,
+                    mc.getTextureManager(),
+                    tab.getDisplayStack(),
+                    tabX + 6,
+                    tabY + 5);
                 RenderHelper.disableStandardItemLighting();
                 GL11.glDisable(GL11.GL_LIGHTING);
             }
@@ -258,7 +284,8 @@ public class SkillsScreen extends GuiScreen {
         // Check node click or canvas drag start
         if (isInsideCanvas(mouseX, mouseY)) {
             if (selectedTab != null) {
-                SkillSegmentComponent comp = selectedTab.getComponentAt(mouseX, mouseY, guiLeft, guiTop, CANVAS_X, CANVAS_Y, CANVAS_W, CANVAS_H);
+                SkillSegmentComponent comp = selectedTab
+                    .getComponentAt(mouseX, mouseY, guiLeft, guiTop, CANVAS_X, CANVAS_Y, CANVAS_W, CANVAS_H);
                 if (comp != null) {
                     this.heldComponent = comp;
                     this.holdingButton = button;
@@ -333,7 +360,8 @@ public class SkillsScreen extends GuiScreen {
     }
 
     private boolean isInsideCanvas(int x, int y) {
-        return x >= guiLeft + CANVAS_X && x <= guiLeft + CANVAS_X + CANVAS_W &&
-               y >= guiTop + CANVAS_Y && y <= guiTop + CANVAS_Y + CANVAS_H;
+        return x >= guiLeft + CANVAS_X && x <= guiLeft + CANVAS_X + CANVAS_W
+            && y >= guiTop + CANVAS_Y
+            && y <= guiTop + CANVAS_Y + CANVAS_H;
     }
 }

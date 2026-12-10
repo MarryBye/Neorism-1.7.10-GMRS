@@ -1,17 +1,16 @@
 package com.marrybye.neorism.common.entity.hunter;
 
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Friendly NPC Hunter Trainer located in camps and villages.
@@ -29,9 +28,12 @@ public class EntityHunterTrainer extends EntityHunterBase {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.maxHealth).setBaseValue(300.0D);
-        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage).setBaseValue(19.0D);
-        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed).setBaseValue(0.17D);
+        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.maxHealth)
+            .setBaseValue(300.0D);
+        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage)
+            .setBaseValue(19.0D);
+        this.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.17D);
     }
 
     @Override
@@ -58,7 +60,9 @@ public class EntityHunterTrainer extends EntityHunterBase {
         if (fph == null) return false;
 
         if (Helper.isVampire(player)) {
-            player.addChatMessage(com.marrybye.neorism.common.faction.FactionRestriction.getFactionRestrictionMessage(ModFactions.HUNTER));
+            player.addChatMessage(
+                com.marrybye.neorism.common.faction.FactionRestriction
+                    .getFactionRestrictionMessage(ModFactions.HUNTER));
             return true;
         }
 
@@ -70,7 +74,8 @@ public class EntityHunterTrainer extends EntityHunterBase {
                 fph.setFaction(ModFactions.HUNTER, 1);
                 this.worldObj.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_joined"));
-                ModLogger.leveling("Player %s inducted into Hunter Faction (Level 1) by Hunter Trainer",
+                ModLogger.leveling(
+                    "Player %s inducted into Hunter Faction (Level 1) by Hunter Trainer",
                     player.getCommandSenderName());
             } else {
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.trainer_initiation_req"));
@@ -92,16 +97,22 @@ public class EntityHunterTrainer extends EntityHunterBase {
                 }
             } else {
                 if (nextLevel <= 4) {
-                    com.marrybye.neorism.common.hunter.HunterLeveling.BasicTrainingRequirement req =
-                        com.marrybye.neorism.common.hunter.HunterLeveling.getBasicRequirement(nextLevel);
+                    com.marrybye.neorism.common.hunter.HunterLeveling.BasicTrainingRequirement req = com.marrybye.neorism.common.hunter.HunterLeveling
+                        .getBasicRequirement(nextLevel);
                     int fangs = req != null ? req.fangsRequired : 0;
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.trainer_req_info", nextLevel, fangs));
+                    player.addChatMessage(
+                        new ChatComponentTranslation("chat.neorism.trainer_req_info", nextLevel, fangs));
                 } else {
-                    com.marrybye.neorism.common.hunter.HunterLeveling.AdvancedTrainingRequirement req =
-                        com.marrybye.neorism.common.hunter.HunterLeveling.getAdvancedRequirement(nextLevel);
+                    com.marrybye.neorism.common.hunter.HunterLeveling.AdvancedTrainingRequirement req = com.marrybye.neorism.common.hunter.HunterLeveling
+                        .getAdvancedRequirement(nextLevel);
                     if (req != null) {
-                        player.addChatMessage(new ChatComponentTranslation("chat.neorism.trainer_intel_req",
-                            nextLevel, req.intelTier + 1, req.ironRequired, req.goldRequired));
+                        player.addChatMessage(
+                            new ChatComponentTranslation(
+                                "chat.neorism.trainer_intel_req",
+                                nextLevel,
+                                req.intelTier + 1,
+                                req.ironRequired,
+                                req.goldRequired));
                     }
                 }
             }

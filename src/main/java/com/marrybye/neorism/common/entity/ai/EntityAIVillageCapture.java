@@ -2,6 +2,14 @@ package com.marrybye.neorism.common.entity.ai;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.EntityAIBase;
+import net.minecraft.entity.monster.EntityIronGolem;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
+
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.core.ModFactions;
@@ -11,13 +19,6 @@ import com.marrybye.neorism.common.util.Helper;
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.monster.EntityIronGolem;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.AxisAlignedBB;
 
 /**
  * Canonical port of TeamLapen's AttackVillageGoal & DefendVillageGoal.
@@ -54,7 +55,8 @@ public class EntityAIVillageCapture extends EntityAIBase {
         if (!this.captureEntity.isAttackingVillage() && !this.captureEntity.isDefendingVillage()) {
             return false;
         }
-        return this.targetMob != null && this.targetMob.isEntityAlive() && this.creature.getDistanceSqToEntity(this.targetMob) <= 2304.0D;
+        return this.targetMob != null && this.targetMob.isEntityAlive()
+            && this.creature.getDistanceSqToEntity(this.targetMob) <= 2304.0D;
     }
 
     @Override
@@ -62,8 +64,10 @@ public class EntityAIVillageCapture extends EntityAIBase {
         this.creature.setAttackTarget(this.targetMob);
         if (this.captureEntity.isAttackingVillage()) {
             ICaptureAttributes info = this.captureEntity.getCaptureInfo();
-            if (info != null && this.creature.getNavigator().noPath()) {
-                this.creature.getNavigator().tryMoveToXYZ(info.getX() + 0.5D, info.getY(), info.getZ() + 0.5D, 1.0D);
+            if (info != null && this.creature.getNavigator()
+                .noPath()) {
+                this.creature.getNavigator()
+                    .tryMoveToXYZ(info.getX() + 0.5D, info.getY(), info.getZ() + 0.5D, 1.0D);
             }
         }
     }
@@ -101,7 +105,8 @@ public class EntityAIVillageCapture extends EntityAIBase {
         return closest;
     }
 
-    private boolean isValidRaidTarget(EntityLivingBase candidate, IPlayableFaction myFaction, ICaptureAttributes info, boolean attacking) {
+    private boolean isValidRaidTarget(EntityLivingBase candidate, IPlayableFaction myFaction, ICaptureAttributes info,
+        boolean attacking) {
         if (myFaction == ModFactions.VAMPIRE) {
             if (candidate instanceof IHunterEntity || Helper.isHunter(candidate)) {
                 return true;

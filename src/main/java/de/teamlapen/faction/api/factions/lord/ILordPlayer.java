@@ -1,8 +1,9 @@
 package de.teamlapen.faction.api.factions.lord;
 
-import de.teamlapen.faction.api.factions.IPlayableFaction;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.IPlayableFaction;
 
 /**
  * Interface representing a faction lord player (Vampire Lord or Hunter General).

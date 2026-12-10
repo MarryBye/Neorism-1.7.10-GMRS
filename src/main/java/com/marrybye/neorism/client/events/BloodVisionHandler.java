@@ -1,5 +1,15 @@
 package com.marrybye.neorism.client.events;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntityAnimal;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.client.gui.overlay.SunOverlay;
@@ -11,16 +21,6 @@ import com.marrybye.neorism.common.util.Helper;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityAnimal;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import net.minecraftforge.client.event.RenderLivingEvent;
 
 /**
  * Client rendering handler for Blood Vision.
@@ -30,7 +30,9 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 @SideOnly(Side.CLIENT)
 public class BloodVisionHandler {
 
-    private static final ResourceLocation AWARENESS_TEXTURE = new ResourceLocation("neorism", "textures/gui/overlay/awareness.png");
+    private static final ResourceLocation AWARENESS_TEXTURE = new ResourceLocation(
+        "neorism",
+        "textures/gui/overlay/awareness.png");
     private boolean visionActive = false;
 
     private boolean isBloodVisionActive() {
@@ -45,7 +47,9 @@ public class BloodVisionHandler {
     private boolean isWarmBlooded(EntityLivingBase entity) {
         if (entity == null || entity.isDead) return false;
         if (Helper.isVampire(entity)) return false;
-        return entity instanceof EntityPlayer || entity instanceof EntityVillager || entity instanceof EntityAnimal || entity instanceof EntityHunter;
+        return entity instanceof EntityPlayer || entity instanceof EntityVillager
+            || entity instanceof EntityAnimal
+            || entity instanceof EntityHunter;
     }
 
     @SubscribeEvent
@@ -83,7 +87,8 @@ public class BloodVisionHandler {
         int height = event.resolution.getScaledHeight();
 
         // Subtle ambient crimson pulse vignette
-        float pulse = 0.35F + (float) Math.sin((Minecraft.getMinecraft().thePlayer.ticksExisted + event.partialTicks) * 0.15F) * 0.1F;
+        float pulse = 0.35F
+            + (float) Math.sin((Minecraft.getMinecraft().thePlayer.ticksExisted + event.partialTicks) * 0.15F) * 0.1F;
         SunOverlay.renderVignette(AWARENESS_TEXTURE, width, height, pulse, 0.9F, 0.15F, 0.15F);
     }
 }

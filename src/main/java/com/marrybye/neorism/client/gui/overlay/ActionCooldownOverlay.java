@@ -1,6 +1,12 @@
 package com.marrybye.neorism.client.gui.overlay;
 
-import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 import org.lwjgl.opengl.GL11;
 
@@ -11,13 +17,6 @@ import com.marrybye.neorism.common.action.ActionRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 /**
  * Action Cooldown & Active Buffs HUD Overlay.
@@ -76,7 +75,8 @@ public class ActionCooldownOverlay {
                 icon = new ResourceLocation("neorism", "textures/actions/" + action.getId() + ".png");
             }
 
-            mc.getTextureManager().bindTexture(icon);
+            mc.getTextureManager()
+                .bindTexture(icon);
             if (active) {
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             } else {
@@ -98,7 +98,8 @@ public class ActionCooldownOverlay {
                     int sec = (leftTicks + 19) / 20;
                     String secText = sec + "s";
                     int textW = mc.fontRenderer.getStringWidth(secText);
-                    mc.fontRenderer.drawStringWithShadow(secText, startX + (iconSize - textW) / 2, curY + 5, 0xFF55FF55);
+                    mc.fontRenderer
+                        .drawStringWithShadow(secText, startX + (iconSize - textW) / 2, curY + 5, 0xFF55FF55);
                 }
             }
 
@@ -107,7 +108,8 @@ public class ActionCooldownOverlay {
 
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        mc.getTextureManager().bindTexture(net.minecraft.client.gui.Gui.icons);
+        mc.getTextureManager()
+            .bindTexture(net.minecraft.client.gui.Gui.icons);
     }
 
     private void drawTexturedRect(int x, int y, int w, int h) {

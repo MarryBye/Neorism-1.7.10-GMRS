@@ -1,12 +1,12 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.tileentity.TileEntityTotem;
-
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 
 /**
  * Lower pedestal block of the Faction Totem multiblock.
@@ -23,7 +23,8 @@ public class BlockTotem extends BlockModeled {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         // If top block exists above, delegate right-click to top
         if (world.getBlock(x, y + 1, z) == ModBlocks.totemTop) {
             TileEntity te = world.getTileEntity(x, y + 1, z);

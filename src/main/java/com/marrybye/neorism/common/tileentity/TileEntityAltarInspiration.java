@@ -1,13 +1,5 @@
 package com.marrybye.neorism.common.tileentity;
 
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -21,6 +13,14 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
 /**
  * Canonical TileEntity for the Altar of Inspiration.
  * Handles early vampire progression (levels 1-4) by consuming consecrated blood.
@@ -30,7 +30,7 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     public static final int CAPACITY = 10000;
     // Canonical requirements from VampireLeveling: Level 2 = 4000 mB, Level 3 = 7000 mB, Level 4 = 10000 mB
-    private static final int[] BLOOD_REQUIREMENTS = {4000, 7000, 10000};
+    private static final int[] BLOOD_REQUIREMENTS = { 4000, 7000, 10000 };
     private static final int RITUAL_TIME = 60;
     private static final int LIGHTNING_TICK = 5;
     private static final int LEVELUP_TICK = 1;
@@ -74,11 +74,25 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
         int reqBlood = (reqIndex >= 0 && reqIndex < BLOOD_REQUIREMENTS.length) ? BLOOD_REQUIREMENTS[reqIndex] : 0;
 
         if (curLevel >= 4) {
-            player.addChatMessage(new ChatComponentTranslation("chat.neorism.altar_inspiration_status_maxed", tank.getFluidAmount(), CAPACITY));
+            player.addChatMessage(
+                new ChatComponentTranslation(
+                    "chat.neorism.altar_inspiration_status_maxed",
+                    tank.getFluidAmount(),
+                    CAPACITY));
         } else if (reqBlood > 0) {
-            player.addChatMessage(new ChatComponentTranslation("chat.neorism.altar_inspiration_status", tank.getFluidAmount(), CAPACITY, reqBlood, nextLevel));
+            player.addChatMessage(
+                new ChatComponentTranslation(
+                    "chat.neorism.altar_inspiration_status",
+                    tank.getFluidAmount(),
+                    CAPACITY,
+                    reqBlood,
+                    nextLevel));
         } else {
-            player.addChatMessage(new ChatComponentTranslation("chat.neorism.altar_inspiration_status_simple", tank.getFluidAmount(), CAPACITY));
+            player.addChatMessage(
+                new ChatComponentTranslation(
+                    "chat.neorism.altar_inspiration_status_simple",
+                    tank.getFluidAmount(),
+                    CAPACITY));
         }
     }
 
@@ -87,7 +101,9 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
         FactionPlayerHandler fph = FactionPlayerHandler.get(player);
         if (fph == null || !Helper.isVampire(player)) {
-            player.addChatMessage(com.marrybye.neorism.common.faction.FactionRestriction.getFactionRestrictionMessage(ModFactions.VAMPIRE));
+            player.addChatMessage(
+                com.marrybye.neorism.common.faction.FactionRestriction
+                    .getFactionRestrictionMessage(ModFactions.VAMPIRE));
             return false;
         }
 
@@ -128,8 +144,8 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
         if (isRunning()) {
             if (!worldObj.isRemote) {
                 EntityPlayer player = getRitualPlayer();
-                if (player == null || player.isDead ||
-                    player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) > 64.0D) {
+                if (player == null || player.isDead
+                    || player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) > 64.0D) {
                     cancelRitual();
                     return;
                 }
@@ -179,13 +195,18 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
         // Refill blood to maximum
         VampirePlayer vp = VampirePlayer.get(player);
         if (vp != null && vp.getBloodStats() != null) {
-            vp.getBloodStats().setBloodLevel(vp.getBloodStats().getMaxBlood());
+            vp.getBloodStats()
+                .setBloodLevel(
+                    vp.getBloodStats()
+                        .getMaxBlood());
         }
 
         ModSounds.playAtEntity(player, ModSounds.LEVEL_UP, 1.2F, 1.0F);
         player.addChatMessage(new ChatComponentTranslation("chat.neorism.vampire_leveled_up", this.targetLevel));
-        ModLogger.leveling("Player %s leveled up to Vampire Level %d at Altar of Inspiration",
-            player.getCommandSenderName(), this.targetLevel);
+        ModLogger.leveling(
+            "Player %s leveled up to Vampire Level %d at Altar of Inspiration",
+            player.getCommandSenderName(),
+            this.targetLevel);
 
         // Visual FX
         worldObj.playAuxSFX(2002, (int) player.posX, (int) player.posY + 1, (int) player.posZ, 0x990000);
@@ -264,12 +285,13 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-        return new FluidTankInfo[]{tank.getInfo()};
+        return new FluidTankInfo[] { tank.getInfo() };
     }
 
     @Override
     @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
     public net.minecraft.util.AxisAlignedBB getRenderBoundingBox() {
-        return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord, yCoord, zCoord, xCoord + 1.0D, yCoord + 1.5D, zCoord + 1.0D);
+        return net.minecraft.util.AxisAlignedBB
+            .getBoundingBox(xCoord, yCoord, zCoord, xCoord + 1.0D, yCoord + 1.5D, zCoord + 1.0D);
     }
 }

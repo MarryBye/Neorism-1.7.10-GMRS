@@ -1,13 +1,13 @@
 package com.marrybye.neorism.common.action.vampire;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
 
 /**
  * Dark Stalker action.
@@ -34,12 +34,14 @@ public class DarkStalkerAction extends ActionBase {
             if (player.ticksExisted % 100 == 0) {
                 VampirePlayer vp = VampirePlayer.get(player);
                 if (vp != null) {
-                    if (vp.getBloodStats().getBloodLevel() <= 1) {
+                    if (vp.getBloodStats()
+                        .getBloodLevel() <= 1) {
                         ActionHandler ah = ActionHandler.get(player);
                         if (ah != null) ah.deactivateAction(this);
                         return;
                     }
-                    vp.getBloodStats().consumeBlood(1);
+                    vp.getBloodStats()
+                        .consumeBlood(1);
                 }
             }
         }

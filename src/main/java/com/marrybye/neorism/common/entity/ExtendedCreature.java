@@ -1,5 +1,29 @@
 package com.marrybye.neorism.common.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityAgeable;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.passive.EntityBat;
+import net.minecraft.entity.passive.EntityChicken;
+import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.passive.EntityHorse;
+import net.minecraft.entity.passive.EntityMooshroom;
+import net.minecraft.entity.passive.EntityOcelot;
+import net.minecraft.entity.passive.EntityPig;
+import net.minecraft.entity.passive.EntitySheep;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.passive.EntityWolf;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
+import net.minecraftforge.common.IExtendedEntityProperties;
+
 import com.marrybye.neorism.api.entity.IBiteableEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.core.ModDamageSource;
@@ -9,21 +33,6 @@ import com.marrybye.neorism.common.entity.converted.EntityConvertedHorse;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedSheep;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedVillager;
 import com.marrybye.neorism.common.util.ModLogger;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityAgeable;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.monster.IMob;
-import net.minecraft.entity.passive.*;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.world.World;
-import net.minecraftforge.common.IExtendedEntityProperties;
 
 /**
  * Extended entity property tracking blood capacity, current blood, and infection state for biteable creatures.
@@ -44,7 +53,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         this.entity = entity;
         this.canBecomeVampire = !(entity instanceof IVampireEntity)
             && (entity instanceof EntityVillager || entity instanceof EntityHorse
-                || entity instanceof EntityCow || entity instanceof EntitySheep);
+                || entity instanceof EntityCow
+                || entity instanceof EntitySheep);
     }
 
     public static ExtendedCreature get(Entity entity) {
@@ -78,8 +88,7 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             if (maxHealth != null && maxHealth.getAttributeValue() > 50.0D) {
                 return 0;
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) {}
 
         if (e instanceof EntityVillager) return 15;
         if (e instanceof EntityCow) return 10;
@@ -108,8 +117,7 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -171,27 +179,39 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
 
         // Hunter resistance to vampire drain
         if (entity instanceof net.minecraft.entity.player.EntityPlayer) {
-            com.marrybye.neorism.common.hunter.HunterPlayer hp =
-                com.marrybye.neorism.common.hunter.HunterPlayer.get((net.minecraft.entity.player.EntityPlayer) entity);
+            com.marrybye.neorism.common.hunter.HunterPlayer hp = com.marrybye.neorism.common.hunter.HunterPlayer
+                .get((net.minecraft.entity.player.EntityPlayer) entity);
             if (hp != null && hp.isHunter()) {
                 float res = hp.getDrainResistance();
                 if (res > 0.0F) {
                     amt = Math.max(1, Math.round(amt * (1.0F - res)));
-                    ModLogger.combat("Hunter %s resisted blood drain (resistance: %.0f%%, actual drain: %d)",
-                        entity.getCommandSenderName(), res * 100.0F, amt);
+                    ModLogger.combat(
+                        "Hunter %s resisted blood drain (resistance: %.0f%%, actual drain: %d)",
+                        entity.getCommandSenderName(),
+                        res * 100.0F,
+                        amt);
                 }
             }
         }
 
-        ModLogger.combat("Vampire %s bit creature %s for %d blood (remaining: %d/%d)",
-            biter != null ? biter.asEntity().getCommandSenderName() : "unknown",
-            entity.getCommandSenderName(), amt, blood, maxBlood);
+        ModLogger.combat(
+            "Vampire %s bit creature %s for %d blood (remaining: %d/%d)",
+            biter != null ? biter.asEntity()
+                .getCommandSenderName() : "unknown",
+            entity.getCommandSenderName(),
+            amt,
+            blood,
+            maxBlood);
 
         if (poisonousBlood > 0 && biter != null) {
-            biter.asEntity().attackEntityFrom(ModDamageSource.GARLIC, 6.0F);
-            biter.asEntity().addPotionEffect(new PotionEffect(ModPotions.garlic.id, 200, 1));
-            ModLogger.combat("Vampire %s bit creature with poisonous blood and suffered garlic burns",
-                biter.asEntity().getCommandSenderName());
+            biter.asEntity()
+                .attackEntityFrom(ModDamageSource.GARLIC, 6.0F);
+            biter.asEntity()
+                .addPotionEffect(new PotionEffect(ModPotions.garlic.id, 200, 1));
+            ModLogger.combat(
+                "Vampire %s bit creature with poisonous blood and suffered garlic burns",
+                biter.asEntity()
+                    .getCommandSenderName());
         }
 
         // Creature starved of blood dies
@@ -240,8 +260,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
     public boolean tryInfect(IVampireEntity vampire) {
         if (canBeInfected(vampire)) {
             entity.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 2400, 0));
-            ModLogger.combat("Creature %s contracted Sanguinare Vampiris from vampire bite",
-                entity.getCommandSenderName());
+            ModLogger
+                .combat("Creature %s contracted Sanguinare Vampiris from vampire bite", entity.getCommandSenderName());
             return true;
         }
         return false;
@@ -251,7 +271,10 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
      * Converts this creature into its canonical converted vampire counterpart when Sanguinare completes.
      */
     public EntityLivingBase makeVampire() {
-        if (!canBecomeVampire || entity == null || entity.worldObj == null || entity.worldObj.isRemote || entity.isDead) {
+        if (!canBecomeVampire || entity == null
+            || entity.worldObj == null
+            || entity.worldObj.isRemote
+            || entity.isDead) {
             return null;
         }
         this.blood = -1;
@@ -265,7 +288,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             EntityConvertedHorse ch = new EntityConvertedHorse(entity.worldObj);
             ch.setHorseVariant(src.getHorseVariant());
             ch.setHorseTamed(src.isTame());
-            if (src.func_152119_ch() != null && !src.func_152119_ch().isEmpty()) {
+            if (src.func_152119_ch() != null && !src.func_152119_ch()
+                .isEmpty()) {
                 ch.func_152120_b(src.func_152119_ch());
             }
             ch.setHorseSaddled(src.isHorseSaddled());
@@ -279,7 +303,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         }
 
         if (converted != null) {
-            converted.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, entity.rotationYaw, entity.rotationPitch);
+            converted
+                .setLocationAndAngles(entity.posX, entity.posY, entity.posZ, entity.rotationYaw, entity.rotationPitch);
             converted.rotationYawHead = entity.rotationYawHead;
             if (entity instanceof EntityAgeable && converted instanceof EntityAgeable) {
                 ((EntityAgeable) converted).setGrowingAge(((EntityAgeable) entity).getGrowingAge());
@@ -292,9 +317,13 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             }
             entity.setDead();
             entity.worldObj.spawnEntityInWorld(converted);
-            ModLogger.spawn("Converted %s into %s at (%.1f, %.1f, %.1f)",
-                entity.getCommandSenderName(), converted.getCommandSenderName(),
-                converted.posX, converted.posY, converted.posZ);
+            ModLogger.spawn(
+                "Converted %s into %s at (%.1f, %.1f, %.1f)",
+                entity.getCommandSenderName(),
+                converted.getCommandSenderName(),
+                converted.posX,
+                converted.posY,
+                converted.posZ);
         }
         return converted;
     }

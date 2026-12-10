@@ -1,13 +1,14 @@
 package com.marrybye.neorism.common.faction.village;
 
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.villages.IVillageFaction;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.world.World;
 
 /**
  * Village territory controlled by a faction or neutral.
@@ -42,8 +43,12 @@ public class FactionVillage implements IVillageFaction {
 
     public void setControllingFaction(IPlayableFaction faction) {
         this.controllingFaction = faction != null ? faction : ModFactions.NEUTRAL;
-        ModLogger.debug("FactionVillage at [%d, %d, %d] control flipped to %s",
-            this.centerX, this.centerY, this.centerZ, this.controllingFaction.getName());
+        ModLogger.debug(
+            "FactionVillage at [%d, %d, %d] control flipped to %s",
+            this.centerX,
+            this.centerY,
+            this.centerZ,
+            this.controllingFaction.getName());
     }
 
     @Override
@@ -78,8 +83,12 @@ public class FactionVillage implements IVillageFaction {
         this.isUnderAttack = true;
         this.captureProgress = 0;
         this.timeSinceLastRaid = 0;
-        ModLogger.debug("Triggered raid on village [%d, %d, %d] by %s",
-            this.centerX, this.centerY, this.centerZ, attackingFaction.getName());
+        ModLogger.debug(
+            "Triggered raid on village [%d, %d, %d] by %s",
+            this.centerX,
+            this.centerY,
+            this.centerZ,
+            attackingFaction.getName());
     }
 
     public void endRaid(boolean captured) {
@@ -93,9 +102,12 @@ public class FactionVillage implements IVillageFaction {
 
     public AxisAlignedBB getArea() {
         return AxisAlignedBB.getBoundingBox(
-            this.centerX - this.radius, this.centerY - 24, this.centerZ - this.radius,
-            this.centerX + this.radius, this.centerY + 32, this.centerZ + this.radius
-        );
+            this.centerX - this.radius,
+            this.centerY - 24,
+            this.centerZ - this.radius,
+            this.centerX + this.radius,
+            this.centerY + 32,
+            this.centerZ + this.radius);
     }
 
     public boolean isInsideVillage(double x, double y, double z) {
@@ -135,7 +147,8 @@ public class FactionVillage implements IVillageFaction {
     public String getVillageName() {
         if (this.villageName == null) {
             if (com.marrybye.neorism.common.integration.IntegrationManager.isVillageNamesLoaded()) {
-                this.villageName = com.marrybye.neorism.common.integration.VillageNamesIntegration.generateGothicName(this.world.rand);
+                this.villageName = com.marrybye.neorism.common.integration.VillageNamesIntegration
+                    .generateGothicName(this.world.rand);
             } else {
                 this.villageName = "Gothic Village";
             }
@@ -152,7 +165,9 @@ public class FactionVillage implements IVillageFaction {
         tag.setInteger("CenterY", this.centerY);
         tag.setInteger("CenterZ", this.centerZ);
         tag.setInteger("Radius", this.radius);
-        tag.setString("ControllingFaction", this.controllingFaction != null ? this.controllingFaction.getName() : "neutral");
+        tag.setString(
+            "ControllingFaction",
+            this.controllingFaction != null ? this.controllingFaction.getName() : "neutral");
         tag.setInteger("CaptureProgress", this.captureProgress);
         tag.setBoolean("IsUnderAttack", this.isUnderAttack);
         tag.setLong("TimeSinceLastRaid", this.timeSinceLastRaid);

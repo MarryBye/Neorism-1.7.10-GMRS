@@ -1,11 +1,11 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.core.ModSounds;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.core.ModSounds;
 
 /**
  * Vampire Teleport ability (blinks forward up to 16 blocks).
@@ -21,7 +21,10 @@ public class TeleportAction extends ActionBase {
         Vec3 start = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
         Vec3 look = player.getLookVec();
         double dist = 14.0D;
-        Vec3 end = Vec3.createVectorHelper(start.xCoord + look.xCoord * dist, start.yCoord + look.yCoord * dist, start.zCoord + look.zCoord * dist);
+        Vec3 end = Vec3.createVectorHelper(
+            start.xCoord + look.xCoord * dist,
+            start.yCoord + look.yCoord * dist,
+            start.zCoord + look.zCoord * dist);
 
         MovingObjectPosition mop = player.worldObj.rayTraceBlocks(start, end);
         double targetX = end.xCoord;

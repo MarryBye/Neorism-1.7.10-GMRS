@@ -83,7 +83,12 @@ public class ModAchievements {
 
         // General exploration
         vampireForest = registerVampire("vampire_forest", 0, -2, new ItemStack(Blocks.sapling), root);
-        domainOfTheDead = registerVampire("domain_of_the_dead", 2, -2, new ItemStack(Blocks.mossy_cobblestone), vampireForest);
+        domainOfTheDead = registerVampire(
+            "domain_of_the_dead",
+            2,
+            -2,
+            new ItemStack(Blocks.mossy_cobblestone),
+            vampireForest);
         ancientKnowledge = registerVampire("ancient_knowledge", 2, 0, new ItemStack(Items.book), root);
         reopeningOldWounds = registerVampire("reopening_old_wounds", 4, 0, new ItemStack(Items.map), ancientKnowledge);
         regicide = registerVampire("regicide", 6, 0, new ItemStack(Items.skull, 1, 1), reopeningOldWounds).setSpecial();
@@ -100,12 +105,20 @@ public class ModAchievements {
         sniped = registerVampire("sniped", 2, 4, new ItemStack(Items.arrow), becomeVampire);
         resurrect = registerVampire("resurrect", 2, 6, new ItemStack(Items.golden_apple), baptismOfBlood);
 
-        vampireMaxLevel = registerVampire("max_level_vampire", 0, 6, new ItemStack(Items.nether_star), baptismOfBlood).setSpecial();
+        vampireMaxLevel = registerVampire("max_level_vampire", 0, 6, new ItemStack(Items.nether_star), baptismOfBlood)
+            .setSpecial();
         vampireBecomeLord = registerVampire("become_lord", 0, 8, new ItemStack(Items.gold_ingot), vampireMaxLevel);
-        vampireMaxLord = registerVampire("max_lord_vampire", 0, 10, new ItemStack(Items.diamond), vampireBecomeLord).setSpecial();
+        vampireMaxLord = registerVampire("max_lord_vampire", 0, 10, new ItemStack(Items.diamond), vampireBecomeLord)
+            .setSpecial();
 
-        defeatDracula = registerVampire("defeat_dracula", 2, 8, new ItemStack(Items.skull), vampireBecomeLord).setSpecial();
-        vampireKillMother = registerVampire("vampire_kill_mother", -2, 8, new ItemStack(Items.ghast_tear), vampireBecomeLord).setSpecial();
+        defeatDracula = registerVampire("defeat_dracula", 2, 8, new ItemStack(Items.skull), vampireBecomeLord)
+            .setSpecial();
+        vampireKillMother = registerVampire(
+            "vampire_kill_mother",
+            -2,
+            8,
+            new ItemStack(Items.ghast_tear),
+            vampireBecomeLord).setSpecial();
         plagueInc = registerVampire("plague_inc", -2, 10, new ItemStack(Items.fermented_spider_eye), vampireMaxLord);
     }
 
@@ -115,17 +128,25 @@ public class ModAchievements {
         hunterTraining = registerHunter("mainline", 0, 2, new ItemStack(Items.iron_helmet), becomeHunter);
         stake = registerHunter("stake", -2, 2, new ItemStack(Items.stick), becomeHunter);
         brochette = registerHunter("brochette", -4, 2, new ItemStack(Items.iron_sword), stake);
-        cureVampireVillager = registerHunter("cure_vampire_villager", 2, 2, new ItemStack(Items.golden_apple), becomeHunter);
+        cureVampireVillager = registerHunter(
+            "cure_vampire_villager",
+            2,
+            2,
+            new ItemStack(Items.golden_apple),
+            becomeHunter);
 
         hunterCrossbow = registerHunter("hunter_crossbow", 0, 4, new ItemStack(Items.bow), hunterTraining);
         enhancedCrossbow = registerHunter("enhanced_crossbow", -2, 4, new ItemStack(Items.bow), hunterCrossbow);
         techCrossbow = registerHunter("tech_crossbow", -4, 4, new ItemStack(Items.repeater), enhancedCrossbow);
         crazedGunman = registerHunter("crazed_gunman", -2, 6, new ItemStack(Items.arrow), hunterCrossbow);
 
-        hunterMaxLevel = registerHunter("max_level_hunter", 0, 6, new ItemStack(Items.nether_star), hunterCrossbow).setSpecial();
-        hunterMaxLord = registerHunter("max_lord_hunter", 0, 8, new ItemStack(Items.diamond), hunterMaxLevel).setSpecial();
+        hunterMaxLevel = registerHunter("max_level_hunter", 0, 6, new ItemStack(Items.nether_star), hunterCrossbow)
+            .setSpecial();
+        hunterMaxLord = registerHunter("max_lord_hunter", 0, 8, new ItemStack(Items.diamond), hunterMaxLevel)
+            .setSpecial();
 
-        hunterKillMother = registerHunter("hunter_kill_mother", -2, 8, new ItemStack(Items.ghast_tear), becomeHunter).setSpecial();
+        hunterKillMother = registerHunter("hunter_kill_mother", -2, 8, new ItemStack(Items.ghast_tear), becomeHunter)
+            .setSpecial();
         killResurrectedVampire = registerHunter("kill_resurrected_vampire", -2, 0, new ItemStack(Items.skull), stake);
         betrayal = registerHunter("betrayal", 2, 0, new ItemStack(Items.bone), becomeHunter);
         worthIt = registerHunter("worth_it", 2, 4, new ItemStack(Items.emerald), hunterTraining).setSpecial();

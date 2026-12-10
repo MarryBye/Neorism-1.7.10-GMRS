@@ -1,5 +1,14 @@
 package com.marrybye.neorism.common.faction;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+import net.minecraftforge.common.IExtendedEntityProperties;
+
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.faction.IFactionPlayer;
 import com.marrybye.neorism.api.faction.IPlayableFaction;
@@ -10,23 +19,14 @@ import com.marrybye.neorism.common.network.packets.SyncFactionPacket;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.network.NetworkRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
-import net.minecraftforge.common.IExtendedEntityProperties;
 
 /**
  * Extended entity property managing player faction membership, levels, lord ranks, and disguise state.
  * Implements both Neorism and TeamLapen FactionAPI interfaces.
  */
-public class FactionPlayerHandler implements IExtendedEntityProperties, IFactionPlayer,
-        de.teamlapen.faction.api.factions.IFactionPlayerHandler,
-        de.teamlapen.faction.api.factions.IFactionPlayer,
-        de.teamlapen.faction.api.factions.lord.ILordPlayer {
+public class FactionPlayerHandler
+    implements IExtendedEntityProperties, IFactionPlayer, de.teamlapen.faction.api.factions.IFactionPlayerHandler,
+    de.teamlapen.faction.api.factions.IFactionPlayer, de.teamlapen.faction.api.factions.lord.ILordPlayer {
 
     public static final String PROPERTY_ID = "neorism:faction_player";
 
@@ -35,15 +35,14 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
     private int currentLevel = 0;
     private int lordLevel = 0;
     private boolean disguised = false;
-    private de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender titleGender =
-        de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.UNKNOWN;
+    private de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender titleGender = de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.UNKNOWN;
 
     // 3 Refinement slots: 0 = Amulet, 1 = Ring, 2 = Obi Belt
     private final net.minecraft.item.ItemStack[] refinements = new net.minecraft.item.ItemStack[3];
 
     // Vampire Appearance Customization
     private int fangType = 0; // 0..6
-    private int eyeType = 0;  // 0..18
+    private int eyeType = 0; // 0..18
     private boolean glowingEyes = false;
     private boolean wings = false;
     private int wingsType = 0; // 0 = normal, 1 = castle contest, 2 = dev
@@ -64,8 +63,7 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -104,12 +102,14 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
             this.lordLevel = tag.getInteger("lordLevel");
             this.disguised = tag.getBoolean("disguised");
             if (tag.hasKey("titleGender")) {
-                this.titleGender = de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.byName(tag.getString("titleGender"));
+                this.titleGender = de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender
+                    .byName(tag.getString("titleGender"));
             }
 
             for (int i = 0; i < 3; i++) {
                 if (tag.hasKey("refinement_" + i)) {
-                    this.refinements[i] = net.minecraft.item.ItemStack.loadItemStackFromNBT(tag.getCompoundTag("refinement_" + i));
+                    this.refinements[i] = net.minecraft.item.ItemStack
+                        .loadItemStackFromNBT(tag.getCompoundTag("refinement_" + i));
                 } else {
                     this.refinements[i] = null;
                 }
@@ -152,20 +152,45 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         }
     }
 
-    public int getFangType() { return fangType; }
-    public void setFangType(int fangType) { this.fangType = Math.max(0, Math.min(6, fangType)); }
+    public int getFangType() {
+        return fangType;
+    }
 
-    public int getEyeType() { return eyeType; }
-    public void setEyeType(int eyeType) { this.eyeType = Math.max(0, Math.min(18, eyeType)); }
+    public void setFangType(int fangType) {
+        this.fangType = Math.max(0, Math.min(6, fangType));
+    }
 
-    public boolean hasGlowingEyes() { return glowingEyes; }
-    public void setGlowingEyes(boolean glowingEyes) { this.glowingEyes = glowingEyes; }
+    public int getEyeType() {
+        return eyeType;
+    }
 
-    public boolean hasWings() { return wings; }
-    public void setWings(boolean wings) { this.wings = wings; }
+    public void setEyeType(int eyeType) {
+        this.eyeType = Math.max(0, Math.min(18, eyeType));
+    }
 
-    public int getWingsType() { return wingsType; }
-    public void setWingsType(int wingsType) { this.wingsType = Math.max(0, Math.min(2, wingsType)); }
+    public boolean hasGlowingEyes() {
+        return glowingEyes;
+    }
+
+    public void setGlowingEyes(boolean glowingEyes) {
+        this.glowingEyes = glowingEyes;
+    }
+
+    public boolean hasWings() {
+        return wings;
+    }
+
+    public void setWings(boolean wings) {
+        this.wings = wings;
+    }
+
+    public int getWingsType() {
+        return wingsType;
+    }
+
+    public void setWingsType(int wingsType) {
+        this.wingsType = Math.max(0, Math.min(2, wingsType));
+    }
 
     public IPlayableFaction getFaction() {
         return currentFaction;
@@ -211,7 +236,8 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
 
     public boolean isInFaction(de.teamlapen.faction.api.factions.IFaction faction) {
         if (faction == null) return false;
-        return currentFaction != null && currentFaction.getId().equalsIgnoreCase(faction.getName());
+        return currentFaction != null && currentFaction.getId()
+            .equalsIgnoreCase(faction.getName());
     }
 
     @Override
@@ -247,8 +273,8 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         this.currentFaction = faction != null ? faction : ModFactions.NEUTRAL;
         this.currentLevel = level;
 
-        com.marrybye.neorism.common.skills.SkillHandler sh =
-            com.marrybye.neorism.common.skills.SkillHandler.get(player);
+        com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+            .get(player);
         if (oldFaction != null && !oldFaction.equals(this.currentFaction) && sh != null) {
             sh.resetSkills();
             sh.setPrimaryAction("");
@@ -260,17 +286,20 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
             this.disguised = false;
         }
         recalculateSkillPoints();
-        ModLogger.leveling("Player %s faction changed to %s (level %d)",
-            player.getCommandSenderName(), this.currentFaction.getId(), this.currentLevel);
-        com.marrybye.neorism.common.vampire.VampirePlayer vp =
-            com.marrybye.neorism.common.vampire.VampirePlayer.get(player);
+        ModLogger.leveling(
+            "Player %s faction changed to %s (level %d)",
+            player.getCommandSenderName(),
+            this.currentFaction.getId(),
+            this.currentLevel);
+        com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
+            .get(player);
         if (vp != null && isVampire()) {
             vp.onLevelChanged(this.currentLevel);
         } else if (!isVampire()) {
             com.marrybye.neorism.common.vampire.LevelAttributeModifier.removeVampireModifiers(player);
         }
-        com.marrybye.neorism.common.hunter.HunterPlayer hp =
-            com.marrybye.neorism.common.hunter.HunterPlayer.get(player);
+        com.marrybye.neorism.common.hunter.HunterPlayer hp = com.marrybye.neorism.common.hunter.HunterPlayer
+            .get(player);
         if (hp != null && isHunter()) {
             hp.onLevelChanged(this.currentLevel);
         } else if (!isHunter()) {
@@ -283,15 +312,18 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         int max = currentFaction.getMaxLevel();
         this.currentLevel = Math.max(0, Math.min(level, max));
         recalculateSkillPoints();
-        ModLogger.leveling("Player %s level updated to %d (faction: %s)",
-            player.getCommandSenderName(), this.currentLevel, this.currentFaction.getId());
-        com.marrybye.neorism.common.vampire.VampirePlayer vp =
-            com.marrybye.neorism.common.vampire.VampirePlayer.get(player);
+        ModLogger.leveling(
+            "Player %s level updated to %d (faction: %s)",
+            player.getCommandSenderName(),
+            this.currentLevel,
+            this.currentFaction.getId());
+        com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
+            .get(player);
         if (vp != null && isVampire()) {
             vp.onLevelChanged(this.currentLevel);
         }
-        com.marrybye.neorism.common.hunter.HunterPlayer hp =
-            com.marrybye.neorism.common.hunter.HunterPlayer.get(player);
+        com.marrybye.neorism.common.hunter.HunterPlayer hp = com.marrybye.neorism.common.hunter.HunterPlayer
+            .get(player);
         if (hp != null && isHunter()) {
             hp.onLevelChanged(this.currentLevel);
         }
@@ -302,10 +334,14 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         int max = getMaxLordLevel();
         this.lordLevel = Math.max(0, Math.min(lordLevel, max));
         recalculateSkillPoints();
-        com.marrybye.neorism.common.util.ScoreboardUtil.updateScore(player, com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_LORD, this.lordLevel);
+        com.marrybye.neorism.common.util.ScoreboardUtil
+            .updateScore(player, com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_LORD, this.lordLevel);
         player.refreshDisplayName();
-        ModLogger.leveling("Player %s lord rank updated to %d (faction: %s)",
-            player.getCommandSenderName(), this.lordLevel, this.currentFaction.getId());
+        ModLogger.leveling(
+            "Player %s lord rank updated to %d (faction: %s)",
+            player.getCommandSenderName(),
+            this.lordLevel,
+            this.currentFaction.getId());
         sync();
     }
 
@@ -314,8 +350,8 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
      * (level - 1) * 2 + (lordLevel - 1) * 2, minus already spent points.
      */
     public void recalculateSkillPoints() {
-        com.marrybye.neorism.common.skills.SkillHandler sh =
-            com.marrybye.neorism.common.skills.SkillHandler.get(player);
+        com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+            .get(player);
         if (sh == null) return;
         int total = 0;
         if (this.currentFaction != null && !this.currentFaction.isNeutral()) {
@@ -324,8 +360,12 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         int spent = sh.getSpentSkillPoints();
         int remaining = Math.max(0, total - spent);
         sh.setSkillPoints(remaining);
-        ModLogger.leveling("Recalculated skill points for %s: total=%d, spent=%d, remaining=%d",
-            player.getCommandSenderName(), total, spent, remaining);
+        ModLogger.leveling(
+            "Recalculated skill points for %s: total=%d, spent=%d, remaining=%d",
+            player.getCommandSenderName(),
+            total,
+            spent,
+            remaining);
     }
 
     public void setDisguised(boolean disguised) {
@@ -339,13 +379,14 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
         setClientData(faction, level, lordLevel, disguised, (byte) 0);
     }
 
-    public void setClientData(IPlayableFaction faction, int level, int lordLevel, boolean disguised, byte genderOrdinal) {
+    public void setClientData(IPlayableFaction faction, int level, int lordLevel, boolean disguised,
+        byte genderOrdinal) {
         this.currentFaction = faction;
         this.currentLevel = level;
         this.lordLevel = lordLevel;
         this.disguised = disguised;
-        de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender[] genders =
-            de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.values();
+        de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender[] genders = de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender
+            .values();
         if (genderOrdinal >= 0 && genderOrdinal < genders.length) {
             this.titleGender = genders[genderOrdinal];
         }
@@ -360,26 +401,24 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
                 currentLevel,
                 lordLevel,
                 disguised,
-                (byte) this.titleGender.ordinal()
-            );
+                (byte) this.titleGender.ordinal());
             // Send to the player
             PacketHandler.sendTo(packet, (EntityPlayerMP) player);
             // Send to tracking players nearby
-            PacketHandler.sendToAllAround(packet, new NetworkRegistry.TargetPoint(
-                player.dimension, player.posX, player.posY, player.posZ, 64.0D
-            ));
+            PacketHandler.sendToAllAround(
+                packet,
+                new NetworkRegistry.TargetPoint(player.dimension, player.posX, player.posY, player.posZ, 64.0D));
             AppearancePacket appPacket = new AppearancePacket(
                 player.getEntityId(),
                 fangType,
                 eyeType,
                 glowingEyes,
                 wings,
-                wingsType
-            );
+                wingsType);
             PacketHandler.sendTo(appPacket, (EntityPlayerMP) player);
-            PacketHandler.sendToAllAround(appPacket, new NetworkRegistry.TargetPoint(
-                player.dimension, player.posX, player.posY, player.posZ, 64.0D
-            ));
+            PacketHandler.sendToAllAround(
+                appPacket,
+                new NetworkRegistry.TargetPoint(player.dimension, player.posX, player.posY, player.posZ, 64.0D));
         }
     }
 
@@ -390,7 +429,8 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
 
     @Override
     public boolean setTitleGender(de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender gender) {
-        this.titleGender = gender != null ? gender : de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.UNKNOWN;
+        this.titleGender = gender != null ? gender
+            : de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.UNKNOWN;
         player.refreshDisplayName();
         sync();
         return true;
@@ -398,8 +438,9 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
 
     @Override
     public boolean setTitleGender(boolean female) {
-        return setTitleGender(female ? de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.FEMALE
-                                     : de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.MALE);
+        return setTitleGender(
+            female ? de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.FEMALE
+                : de.teamlapen.faction.api.factions.IPlayableFaction.TitleGender.MALE);
     }
 
     @Override
@@ -436,11 +477,11 @@ public class FactionPlayerHandler implements IExtendedEntityProperties, IFaction
 
     public com.marrybye.neorism.common.entity.minion.PlayerMinionController getMinionController() {
         if (player == null || player.worldObj == null || player.worldObj.isRemote) return null;
-        com.marrybye.neorism.common.entity.minion.MinionWorldData wd =
-            com.marrybye.neorism.common.entity.minion.MinionWorldData.get(player.worldObj);
+        com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData
+            .get(player.worldObj);
         if (wd != null) {
-            com.marrybye.neorism.common.entity.minion.PlayerMinionController c =
-                wd.getOrCreateController(player.getUniqueID());
+            com.marrybye.neorism.common.entity.minion.PlayerMinionController c = wd
+                .getOrCreateController(player.getUniqueID());
             c.setMaxMinions(getMaxMinions());
             return c;
         }

@@ -1,14 +1,14 @@
 package com.marrybye.neorism.common.entity.hunter;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.ai.EntityAICrossbowAttack;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.ai.EntityAICrossbowAttack;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Advanced Hunter marksman armed with mechanical crossbows and holy water.
@@ -50,8 +50,10 @@ public class EntityAdvancedHunter extends EntityHunterBase {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(40.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.30D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(40.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.30D);
     }
 
     @Override
@@ -65,8 +67,13 @@ public class EntityAdvancedHunter extends EntityHunterBase {
         this.setCurrentItemOrArmor(2, new ItemStack(ModItems.hunterCoatLegs));
         this.setCurrentItemOrArmor(1, new ItemStack(ModItems.hunterCoatFeet));
 
-        ModLogger.spawn("Spawned Advanced Hunter marksman %s (skin=%d) at (%.1f, %.1f, %.1f)",
-            this.getCommandSenderName(), skin, this.posX, this.posY, this.posZ);
+        ModLogger.spawn(
+            "Spawned Advanced Hunter marksman %s (skin=%d) at (%.1f, %.1f, %.1f)",
+            this.getCommandSenderName(),
+            skin,
+            this.posX,
+            this.posY,
+            this.posZ);
         return data;
     }
 

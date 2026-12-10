@@ -6,14 +6,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.achievement.ModAchievements;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.vampire.EntityDracula;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -26,6 +18,12 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSavedData;
 import net.minecraft.world.WorldServer;
+
+import com.marrybye.neorism.common.achievement.ModAchievements;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.vampire.EntityDracula;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Manages the canonical Lord Dracula boss encounter in Velmorra.
@@ -45,6 +43,7 @@ public class DraculaFightManager extends WorldSavedData {
     }
 
     private static class CollapseWarning {
+
         final int tick;
         final String translationKey;
 
@@ -59,8 +58,7 @@ public class DraculaFightManager extends WorldSavedData {
         new CollapseWarning(COLLAPSE_DURATION - 5 * 60 * 20, "message.vampirism.velmorra.collapse.5min"),
         new CollapseWarning(COLLAPSE_DURATION - 2 * 60 * 20, "message.vampirism.velmorra.collapse.2min"),
         new CollapseWarning(COLLAPSE_DURATION - 60 * 20, "message.vampirism.velmorra.crumblin2"),
-        new CollapseWarning(COLLAPSE_DURATION - 30 * 20, "message.vampirism.velmorra.collapse.30s")
-    };
+        new CollapseWarning(COLLAPSE_DURATION - 30 * 20, "message.vampirism.velmorra.collapse.30s") };
 
     private World world;
     private State state = State.NONE;
@@ -80,7 +78,8 @@ public class DraculaFightManager extends WorldSavedData {
 
     public static DraculaFightManager get(World world) {
         if (world == null || world.isRemote) return null;
-        DraculaFightManager data = (DraculaFightManager) world.perWorldStorage.loadData(DraculaFightManager.class, DATA_NAME);
+        DraculaFightManager data = (DraculaFightManager) world.perWorldStorage
+            .loadData(DraculaFightManager.class, DATA_NAME);
         if (data == null) {
             data = new DraculaFightManager(DATA_NAME);
             world.perWorldStorage.setData(DATA_NAME, data);
@@ -105,8 +104,8 @@ public class DraculaFightManager extends WorldSavedData {
         // Count filled chalices
         int filled = 0;
         for (ChunkCoordinates pos : chalicePositions) {
-            if (world.getBlock(pos.posX, pos.posY, pos.posZ) == ModBlocks.chalice &&
-                world.getBlockMetadata(pos.posX, pos.posY, pos.posZ) == 1) {
+            if (world.getBlock(pos.posX, pos.posY, pos.posZ) == ModBlocks.chalice
+                && world.getBlockMetadata(pos.posX, pos.posY, pos.posZ) == 1) {
                 filled++;
             }
         }
@@ -297,10 +296,14 @@ public class DraculaFightManager extends WorldSavedData {
 
         for (EntityPlayerMP player : players) {
             double tx, ty, tz;
-            if (player.getEntityData().hasKey("VelmorraReturnX")) {
-                int rx = player.getEntityData().getInteger("VelmorraReturnX");
-                int ry = player.getEntityData().getInteger("VelmorraReturnY");
-                int rz = player.getEntityData().getInteger("VelmorraReturnZ");
+            if (player.getEntityData()
+                .hasKey("VelmorraReturnX")) {
+                int rx = player.getEntityData()
+                    .getInteger("VelmorraReturnX");
+                int ry = player.getEntityData()
+                    .getInteger("VelmorraReturnY");
+                int rz = player.getEntityData()
+                    .getInteger("VelmorraReturnZ");
                 tx = rx + 0.5D;
                 ty = ry;
                 tz = rz + 1.5D;
@@ -312,8 +315,8 @@ public class DraculaFightManager extends WorldSavedData {
                 ty = sy + 1.0D;
                 tz = sz + 0.5D;
             }
-            server.getConfigurationManager().transferPlayerToDimension(player, 0,
-                new TeleporterVelmorra(overworld, tx, ty, tz));
+            server.getConfigurationManager()
+                .transferPlayerToDimension(player, 0, new TeleporterVelmorra(overworld, tx, ty, tz));
         }
 
         // Reset fight state
@@ -345,7 +348,8 @@ public class DraculaFightManager extends WorldSavedData {
         NBTTagList list = nbt.getTagList("Chalices", 10);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound cTag = list.getCompoundTagAt(i);
-            chalicePositions.add(new ChunkCoordinates(cTag.getInteger("X"), cTag.getInteger("Y"), cTag.getInteger("Z")));
+            chalicePositions
+                .add(new ChunkCoordinates(cTag.getInteger("X"), cTag.getInteger("Y"), cTag.getInteger("Z")));
         }
     }
 

@@ -23,13 +23,10 @@ public class VampireLeveling {
     private static final AltarInfusionRequirement LEVEL_13 = new AltarInfusionRequirement(13, 3, 2, 20, 1);
     private static final AltarInfusionRequirement LEVEL_14 = new AltarInfusionRequirement(14, 4, 2, 25, 1);
 
-    private static final Object[] LEVEL_REQUIREMENTS = {
-        null, null, LEVEL_2, LEVEL_3, LEVEL_4,
-        LEVEL_5, LEVEL_6, LEVEL_7, LEVEL_8, LEVEL_9,
-        LEVEL_10, LEVEL_11, LEVEL_12, LEVEL_13, LEVEL_14
-    };
+    private static final Object[] LEVEL_REQUIREMENTS = { null, null, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5, LEVEL_6,
+        LEVEL_7, LEVEL_8, LEVEL_9, LEVEL_10, LEVEL_11, LEVEL_12, LEVEL_13, LEVEL_14 };
 
-    private static final int[] PASSIVE_LEVELING_BLOOD = {0, 0, 100, 175};
+    private static final int[] PASSIVE_LEVELING_BLOOD = { 0, 0, 100, 175 };
 
     public static boolean canLevelPassively(int currentLevel) {
         return currentLevel > 0 && currentLevel < 3;
@@ -58,6 +55,7 @@ public class VampireLeveling {
      * Requirement for leveling up at the Altar of Inspiration (levels 2-4).
      */
     public static class AltarInspirationRequirement {
+
         private final int targetLevel;
         private final int bloodAmount;
 
@@ -79,13 +77,15 @@ public class VampireLeveling {
      * Requirement for leveling up at the Altar of Infusion (levels 5-14).
      */
     public static class AltarInfusionRequirement {
+
         private final int targetLevel;
         private final int pureBloodLevel;
         private final int pureBloodQuantity;
         private final int humanHeartQuantity;
         private final int vampireBookQuantity;
 
-        public AltarInfusionRequirement(int targetLevel, int pureBloodLevel, int pureBloodQuantity, int humanHeartQuantity, int vampireBookQuantity) {
+        public AltarInfusionRequirement(int targetLevel, int pureBloodLevel, int pureBloodQuantity,
+            int humanHeartQuantity, int vampireBookQuantity) {
             this.targetLevel = targetLevel;
             this.pureBloodLevel = pureBloodLevel;
             this.pureBloodQuantity = pureBloodQuantity;

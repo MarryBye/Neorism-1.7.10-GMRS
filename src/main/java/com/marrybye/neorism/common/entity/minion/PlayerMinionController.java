@@ -1,15 +1,15 @@
 package com.marrybye.neorism.common.entity.minion;
 
-import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 /**
  * Controller managing all minion slots for a specific Lord player.
@@ -81,7 +81,8 @@ public class PlayerMinionController {
         for (MinionData data : minions) {
             IMinionTask.IMinionTaskDesc taskDesc = data.getCurrentTaskDesc();
             if (taskDesc != null && taskDesc.getTask() != null) {
-                taskDesc.getTask().tickBackground(taskDesc, data);
+                taskDesc.getTask()
+                    .tickBackground(taskDesc, data);
             }
         }
     }
@@ -94,7 +95,8 @@ public class PlayerMinionController {
         for (int i = 0; i < minions.size(); i++) {
             NBTTagCompound minionTag = new NBTTagCompound();
             minionTag.setInteger("Slot", i);
-            minions.get(i).writeToNBT(minionTag);
+            minions.get(i)
+                .writeToNBT(minionTag);
             list.appendTag(minionTag);
         }
         tag.setTag("Minions", list);

@@ -1,7 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal;
-
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.item.EntityItem;
@@ -9,6 +7,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal;
 
 public class BlockBloodPedestal extends BlockModeled implements ITileEntityProvider {
 
@@ -30,7 +30,8 @@ public class BlockBloodPedestal extends BlockModeled implements ITileEntityProvi
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) return true;
 
         TileEntity te = world.getTileEntity(x, y, z);
@@ -44,7 +45,8 @@ public class BlockBloodPedestal extends BlockModeled implements ITileEntityProvi
             // Take item from pedestal
             ped.takeStoredItem();
             if (stored.getItem() instanceof com.marrybye.neorism.common.items.ItemVampireSword) {
-                com.marrybye.neorism.common.items.ItemVampireSword sword = (com.marrybye.neorism.common.items.ItemVampireSword) stored.getItem();
+                com.marrybye.neorism.common.items.ItemVampireSword sword = (com.marrybye.neorism.common.items.ItemVampireSword) stored
+                    .getItem();
                 if (sword.isFullyCharged(stored)) {
                     sword.tryName(stored, player);
                 }

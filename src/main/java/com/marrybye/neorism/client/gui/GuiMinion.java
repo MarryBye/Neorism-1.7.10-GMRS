@@ -1,29 +1,33 @@
 package com.marrybye.neorism.client.gui;
 
-import com.marrybye.neorism.common.entity.minion.ContainerMinion;
-import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
-import com.marrybye.neorism.common.entity.minion.MinionData;
-import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
-import com.marrybye.neorism.common.network.PacketHandler;
-import com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket;
-import com.marrybye.neorism.common.network.packets.ToggleMinionTaskLockPacket;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+
 import org.lwjgl.opengl.GL11;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.marrybye.neorism.common.entity.minion.ContainerMinion;
+import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
+import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
+import com.marrybye.neorism.common.network.PacketHandler;
+import com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket;
+import com.marrybye.neorism.common.network.packets.ToggleMinionTaskLockPacket;
+
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 public class GuiMinion extends GuiContainer {
 
-    private static final ResourceLocation BACKGROUND =
-        new ResourceLocation("neorism", "textures/gui/container/minion/inventory.png");
-    private static final ResourceLocation LOCKED_SPRITE =
-        new ResourceLocation("neorism", "textures/gui/sprites/container/minion_inventory/locked.png");
+    private static final ResourceLocation BACKGROUND = new ResourceLocation(
+        "neorism",
+        "textures/gui/container/minion/inventory.png");
+    private static final ResourceLocation LOCKED_SPRITE = new ResourceLocation(
+        "neorism",
+        "textures/gui/sprites/container/minion_inventory/locked.png");
 
     private final EntityMinionBase minion;
     private final ContainerMinion minionContainer;
@@ -38,7 +42,9 @@ public class GuiMinion extends GuiContainer {
         this.xSize = 214;
         this.ySize = 185;
 
-        availableTasks.addAll(ModMinionTasks.getAllTasks().values());
+        availableTasks.addAll(
+            ModMinionTasks.getAllTasks()
+                .values());
     }
 
     @SuppressWarnings("unchecked")
@@ -50,7 +56,9 @@ public class GuiMinion extends GuiContainer {
         String currentTaskName = "Task";
         IMinionTask.IMinionTaskDesc currentDesc = minion.getCurrentTask();
         if (currentDesc != null && currentDesc.getTask() != null) {
-            currentTaskName = currentDesc.getTask().getName().getFormattedText();
+            currentTaskName = currentDesc.getTask()
+                .getName()
+                .getFormattedText();
         }
 
         // Task switch button
@@ -73,7 +81,8 @@ public class GuiMinion extends GuiContainer {
             int nextIndex = (currentIndex + 1) % availableTasks.size();
             IMinionTask nextTask = availableTasks.get(nextIndex);
 
-            taskButton.displayString = nextTask.getName().getFormattedText();
+            taskButton.displayString = nextTask.getName()
+                .getFormattedText();
             PacketHandler.sendToServer(new SelectMinionTaskPacket(minion.getEntityId(), nextTask.getId()));
         } else if (button.id == 1) {
             boolean currentLock = minion.isTaskLocked();
@@ -99,7 +108,8 @@ public class GuiMinion extends GuiContainer {
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(BACKGROUND);
+        this.mc.getTextureManager()
+            .bindTexture(BACKGROUND);
         this.drawTexturedModalRect(this.guiLeft, this.guiTop, 0, 0, this.xSize, this.ySize);
 
         // Draw locked overlay for locked extra slots
@@ -110,7 +120,8 @@ public class GuiMinion extends GuiContainer {
             int slotX = this.guiLeft + 27 + 18 * col;
             int slotY = this.guiTop + 42 + 18 * row;
 
-            this.mc.getTextureManager().bindTexture(LOCKED_SPRITE);
+            this.mc.getTextureManager()
+                .bindTexture(LOCKED_SPRITE);
             net.minecraft.client.renderer.Tessellator tess = net.minecraft.client.renderer.Tessellator.instance;
             tess.startDrawingQuads();
             tess.addVertexWithUV(slotX + 1, slotY + 17, this.zLevel, 0.0D, 1.0D);

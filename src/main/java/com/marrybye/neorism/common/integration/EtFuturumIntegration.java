@@ -1,13 +1,14 @@
 package com.marrybye.neorism.common.integration;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
  * Integration with Et-Futurum-Requiem backport mod.
@@ -34,8 +35,12 @@ public class EtFuturumIntegration {
             // Register Vampire and Hunter banner patterns if BannerPatternHelper is present
             registerBannerPatterns();
 
-            ModLogger.debug("Et-Futurum-Requiem integration loaded: [tippedArrow: %b, spectralArrow: %b, shield: %b, crossbow: %b]",
-                tippedArrow != null, spectralArrow != null, shield != null, crossbow != null);
+            ModLogger.debug(
+                "Et-Futurum-Requiem integration loaded: [tippedArrow: %b, spectralArrow: %b, shield: %b, crossbow: %b]",
+                tippedArrow != null,
+                spectralArrow != null,
+                shield != null,
+                crossbow != null);
         } catch (Throwable t) {
             ModLogger.error("Error during EtFuturum integration: %s", t.getMessage());
         }
@@ -43,8 +48,10 @@ public class EtFuturumIntegration {
 
     private static void registerBannerPatterns() {
         try {
-            ganymedes01.etfuturum.api.BannerPatternHelper.addPattern("vampire", "vam", new ItemStack(ModItems.vampireFang));
-            ganymedes01.etfuturum.api.BannerPatternHelper.addPattern("hunter", "hnt", new ItemStack(ModItems.hunterIntel));
+            ganymedes01.etfuturum.api.BannerPatternHelper
+                .addPattern("vampire", "vam", new ItemStack(ModItems.vampireFang));
+            ganymedes01.etfuturum.api.BannerPatternHelper
+                .addPattern("hunter", "hnt", new ItemStack(ModItems.hunterIntel));
             ModLogger.debug("Registered Et-Futurum Vampire and Hunter banner patterns");
         } catch (Throwable t) {
             ModLogger.debug("BannerPatternHelper not available or patterns already present: %s", t.getMessage());

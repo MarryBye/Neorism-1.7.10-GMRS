@@ -12,6 +12,7 @@ public interface IPlayableFaction extends IFaction {
     boolean canPlayerLeave(net.minecraft.entity.player.EntityPlayer player);
 
     enum TitleGender {
+
         UNKNOWN("unknown"),
         MALE("male"),
         FEMALE("female");

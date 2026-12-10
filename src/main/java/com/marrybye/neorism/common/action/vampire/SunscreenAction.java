@@ -1,10 +1,10 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.core.ModPotions;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
+
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.core.ModPotions;
 
 /**
  * Vampire Sunscreen ability granting temporary sunlight immunity.

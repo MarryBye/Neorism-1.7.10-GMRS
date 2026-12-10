@@ -1,8 +1,9 @@
 package de.teamlapen.faction.api;
 
+import net.minecraft.entity.player.EntityPlayer;
+
 import de.teamlapen.faction.api.factions.IFactionPlayerHandler;
 import de.teamlapen.faction.api.services.IFactionServices;
-import net.minecraft.entity.player.EntityPlayer;
 
 /**
  * Global entry point for the FactionAPI framework (Backported from TeamLapen / Vampirism 2.0+).

@@ -2,15 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -19,6 +10,13 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Blood Finder / Baron Dowsing Instrument.
@@ -46,8 +44,10 @@ public class ItemBloodFinder extends ItemNeorism {
     }
 
     public static int getTargetLevel(ItemStack stack) {
-        if (stack.hasTagCompound() && stack.getTagCompound().hasKey("targetLevel")) {
-            return stack.getTagCompound().getInteger("targetLevel");
+        if (stack.hasTagCompound() && stack.getTagCompound()
+            .hasKey("targetLevel")) {
+            return stack.getTagCompound()
+                .getInteger("targetLevel");
         }
         return -1; // -1 = Any Level
     }
@@ -56,7 +56,8 @@ public class ItemBloodFinder extends ItemNeorism {
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
         }
-        stack.getTagCompound().setInteger("targetLevel", level);
+        stack.getTagCompound()
+            .setInteger("targetLevel", level);
     }
 
     @Override
@@ -71,9 +72,15 @@ public class ItemBloodFinder extends ItemNeorism {
             int next = (current + 2) % 6 - 1; // cycles -1, 0, 1, 2, 3, 4
             setTargetLevel(stack, next);
 
-            String levelName = next < 0 ? "Любой (1-5)" : String.format("Уровень %d (Чистая кровь %d ур.)", next + 1, next + 1);
-            player.addChatMessage(new ChatComponentText(
-                EnumChatFormatting.DARK_RED + "[Blood Finder] " + EnumChatFormatting.YELLOW + "Целевой ранг: " + EnumChatFormatting.GOLD + levelName));
+            String levelName = next < 0 ? "Любой (1-5)"
+                : String.format("Уровень %d (Чистая кровь %d ур.)", next + 1, next + 1);
+            player.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.DARK_RED + "[Blood Finder] "
+                        + EnumChatFormatting.YELLOW
+                        + "Целевой ранг: "
+                        + EnumChatFormatting.GOLD
+                        + levelName));
             world.playSoundAtEntity(player, "random.click", 0.6F, 1.4F);
             return stack;
         }
@@ -82,9 +89,12 @@ public class ItemBloodFinder extends ItemNeorism {
         int targetLvl = getTargetLevel(stack);
         double searchRadius = 160.0D;
         AxisAlignedBB searchBox = AxisAlignedBB.getBoundingBox(
-            player.posX - searchRadius, player.posY - 48.0D, player.posZ - searchRadius,
-            player.posX + searchRadius, player.posY + 64.0D, player.posZ + searchRadius
-        );
+            player.posX - searchRadius,
+            player.posY - 48.0D,
+            player.posZ - searchRadius,
+            player.posX + searchRadius,
+            player.posY + 64.0D,
+            player.posZ + searchRadius);
 
         @SuppressWarnings("unchecked")
         List<EntityVampireBaron> barons = world.getEntitiesWithinAABB(EntityVampireBaron.class, searchBox);
@@ -109,12 +119,26 @@ public class ItemBloodFinder extends ItemNeorism {
             double dz = best.posZ - player.posZ;
             String direction = getDirectionString(dx, dz);
 
-            player.addChatMessage(new ChatComponentText(
-                String.format(EnumChatFormatting.RED + "[Blood Finder] " + EnumChatFormatting.WHITE + "Барон вампиров " +
-                    EnumChatFormatting.GOLD + "(Ранг %d)" + EnumChatFormatting.WHITE + ": ~" +
-                    EnumChatFormatting.YELLOW + "%dм " + EnumChatFormatting.AQUA + "[%s] " +
-                    EnumChatFormatting.GRAY + "(Y=%d)",
-                    bLevel, dist, direction, (int) best.posY)));
+            player.addChatMessage(
+                new ChatComponentText(
+                    String.format(
+                        EnumChatFormatting.RED + "[Blood Finder] "
+                            + EnumChatFormatting.WHITE
+                            + "Барон вампиров "
+                            + EnumChatFormatting.GOLD
+                            + "(Ранг %d)"
+                            + EnumChatFormatting.WHITE
+                            + ": ~"
+                            + EnumChatFormatting.YELLOW
+                            + "%dм "
+                            + EnumChatFormatting.AQUA
+                            + "[%s] "
+                            + EnumChatFormatting.GRAY
+                            + "(Y=%d)",
+                        bLevel,
+                        dist,
+                        direction,
+                        (int) best.posY)));
 
             world.playSoundAtEntity(player, "random.orb", 1.0F, 0.7F);
 
@@ -127,9 +151,15 @@ public class ItemBloodFinder extends ItemNeorism {
                 }
             }
         } else {
-            String targetDesc = targetLvl < 0 ? "баронов любого уровня" : String.format("баронов ранга %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
-            player.addChatMessage(new ChatComponentText(
-                EnumChatFormatting.DARK_GRAY + "[Blood Finder] " + EnumChatFormatting.GRAY + "Поблизости не обнаружено " + targetDesc + " (продолжайте поиски в вампирском лесу)."));
+            String targetDesc = targetLvl < 0 ? "баронов любого уровня"
+                : String.format("баронов ранга %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
+            player.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.DARK_GRAY + "[Blood Finder] "
+                        + EnumChatFormatting.GRAY
+                        + "Поблизости не обнаружено "
+                        + targetDesc
+                        + " (продолжайте поиски в вампирском лесу)."));
             world.playSoundAtEntity(player, "mob.fizz", 0.4F, 1.2F);
         }
 
@@ -153,7 +183,8 @@ public class ItemBloodFinder extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         int targetLvl = getTargetLevel(stack);
-        String levelName = targetLvl < 0 ? "Любой (1-5)" : String.format("Ранг %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
+        String levelName = targetLvl < 0 ? "Любой (1-5)"
+            : String.format("Ранг %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
         list.add(EnumChatFormatting.GRAY + "Отслеживание: " + EnumChatFormatting.GOLD + levelName);
         list.add(EnumChatFormatting.DARK_GRAY + "ПКМ: Сканировать местность в радиусе 160м");
         list.add(EnumChatFormatting.DARK_GRAY + "Shift + ПКМ: Сменить искомый ранг Барона");

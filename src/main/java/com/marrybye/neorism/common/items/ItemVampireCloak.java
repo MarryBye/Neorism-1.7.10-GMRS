@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -15,19 +10,24 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.ISpecialArmor;
 
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.util.Helper;
-import net.minecraft.potion.PotionEffect;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Vampire Cloak wearable armor in 16 dye colors (metadata 0 to 15).
@@ -35,10 +35,8 @@ import net.minecraft.potion.PotionEffect;
  */
 public class ItemVampireCloak extends ItemArmor implements IFactionRestriction, ISpecialArmor {
 
-    public static final String[] COLORS = {
-        "black", "red", "green", "brown", "blue", "purple", "cyan", "light_gray",
-        "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
-    };
+    public static final String[] COLORS = { "black", "red", "green", "brown", "blue", "purple", "cyan", "light_gray",
+        "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white" };
 
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -81,7 +79,8 @@ public class ItemVampireCloak extends ItemArmor implements IFactionRestriction, 
     }
 
     @Override
-    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage, int slot) {
+    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage,
+        int slot) {
         if (source != null && source.isUnblockable()) {
             return new ArmorProperties(0, 0.0D, 0);
         }
@@ -107,7 +106,8 @@ public class ItemVampireCloak extends ItemArmor implements IFactionRestriction, 
 
     @Override
     @SideOnly(Side.CLIENT)
-    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving, ItemStack itemStack, int armorSlot) {
+    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving,
+        ItemStack itemStack, int armorSlot) {
         return com.marrybye.neorism.client.model.ModelVampirismArmor.getVampireCloakModel(entityLiving);
     }
 
@@ -127,15 +127,20 @@ public class ItemVampireCloak extends ItemArmor implements IFactionRestriction, 
         int meta = Math.max(0, Math.min(stack.getItemDamage(), COLORS.length - 1));
         String key = "item.neorism.vampire_cloak_" + COLORS[meta] + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         String fallbackKey = "item.vampirism.vampire_cloak_" + COLORS[meta] + ".name";
         if (StatCollector.canTranslate(fallbackKey)) {
-            return StatCollector.translateToLocal(fallbackKey).trim();
+            return StatCollector.translateToLocal(fallbackKey)
+                .trim();
         }
         String baseKey = "item.neorism.vampire_cloak.name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + COLORS[meta] + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + COLORS[meta]
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }

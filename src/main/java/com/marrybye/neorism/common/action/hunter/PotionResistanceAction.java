@@ -1,11 +1,11 @@
 package com.marrybye.neorism.common.action.hunter;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.Potion;
+
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
-
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.Potion;
 
 /**
  * Hunter Potion Resistance active ability cleansing harmful debuffs and healing slightly.

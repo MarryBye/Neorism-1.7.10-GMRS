@@ -54,4 +54,3 @@ public interface IFaction extends de.teamlapen.faction.api.factions.IFaction {
         return false;
     }
 }
-

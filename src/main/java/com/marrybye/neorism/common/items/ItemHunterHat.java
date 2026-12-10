@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -14,17 +9,22 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.faction.FactionRestriction;
-import com.marrybye.neorism.common.faction.IFactionRestriction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
+import com.marrybye.neorism.common.faction.FactionRestriction;
+import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.util.Helper;
-import net.minecraft.potion.PotionEffect;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Hunter Hat headwear with Broad (meta 0) and Tall (meta 1) variants.
@@ -47,14 +47,14 @@ public class ItemHunterHat extends ItemArmor implements IFactionRestriction {
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) {
-        return stack.getItemDamage() == 1
-            ? "neorism:textures/entity/equipment/humanoid/hunter_hat_tall.png"
+        return stack.getItemDamage() == 1 ? "neorism:textures/entity/equipment/humanoid/hunter_hat_tall.png"
             : "neorism:textures/entity/equipment/humanoid/hunter_hat_broad.png";
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving, ItemStack itemStack, int armorSlot) {
+    public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase entityLiving,
+        ItemStack itemStack, int armorSlot) {
         int meta = itemStack != null ? itemStack.getItemDamage() : 0;
         return com.marrybye.neorism.client.model.ModelVampirismArmor.getHunterHatModel(meta, entityLiving);
     }
@@ -68,7 +68,8 @@ public class ItemHunterHat extends ItemArmor implements IFactionRestriction {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = getUnlocalizedName(stack) + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         return stack.getItemDamage() == 1 ? "Tall Hunter Hat" : "Hunter Hat";
     }

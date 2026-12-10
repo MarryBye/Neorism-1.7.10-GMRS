@@ -1,8 +1,7 @@
 package com.marrybye.neorism.common.integration.nei;
 
-import codechicken.nei.api.API;
-import codechicken.nei.api.IConfigureNEI;
-import codechicken.nei.recipe.DefaultOverlayHandler;
+import net.minecraft.item.ItemStack;
+
 import com.marrybye.neorism.client.gui.GuiAlchemicalCauldron;
 import com.marrybye.neorism.client.gui.GuiAltarInfusion;
 import com.marrybye.neorism.client.gui.GuiHunterTable;
@@ -10,7 +9,10 @@ import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModFluids;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.util.ModLogger;
-import net.minecraft.item.ItemStack;
+
+import codechicken.nei.api.API;
+import codechicken.nei.api.IConfigureNEI;
+import codechicken.nei.recipe.DefaultOverlayHandler;
 
 /**
  * Standard IConfigureNEI plugin for NotEnoughItems.
@@ -34,7 +36,10 @@ public class NEIConfig implements IConfigureNEI {
         API.registerUsageHandler(cauldronHandler);
         API.addRecipeCatalyst(new ItemStack(ModBlocks.alchemicalCauldron), cauldronHandler.getOverlayIdentifier());
         API.registerGuiOverlay(GuiAlchemicalCauldron.class, cauldronHandler.getOverlayIdentifier());
-        API.registerGuiOverlayHandler(GuiAlchemicalCauldron.class, new DefaultOverlayHandler(), cauldronHandler.getOverlayIdentifier());
+        API.registerGuiOverlayHandler(
+            GuiAlchemicalCauldron.class,
+            new DefaultOverlayHandler(),
+            cauldronHandler.getOverlayIdentifier());
 
         // 2. Hunter Table
         HunterTableRecipeHandler hunterTableHandler = new HunterTableRecipeHandler();
@@ -42,7 +47,10 @@ public class NEIConfig implements IConfigureNEI {
         API.registerUsageHandler(hunterTableHandler);
         API.addRecipeCatalyst(new ItemStack(ModBlocks.hunterTable), hunterTableHandler.getOverlayIdentifier());
         API.registerGuiOverlay(GuiHunterTable.class, hunterTableHandler.getOverlayIdentifier());
-        API.registerGuiOverlayHandler(GuiHunterTable.class, new DefaultOverlayHandler(), hunterTableHandler.getOverlayIdentifier());
+        API.registerGuiOverlayHandler(
+            GuiHunterTable.class,
+            new DefaultOverlayHandler(),
+            hunterTableHandler.getOverlayIdentifier());
 
         // 3. Altar of Infusion
         AltarInfusionRecipeHandler infusionHandler = new AltarInfusionRecipeHandler();
@@ -50,7 +58,10 @@ public class NEIConfig implements IConfigureNEI {
         API.registerUsageHandler(infusionHandler);
         API.addRecipeCatalyst(new ItemStack(ModBlocks.altarInfusion), infusionHandler.getOverlayIdentifier());
         API.registerGuiOverlay(GuiAltarInfusion.class, infusionHandler.getOverlayIdentifier());
-        API.registerGuiOverlayHandler(GuiAltarInfusion.class, new DefaultOverlayHandler(), infusionHandler.getOverlayIdentifier());
+        API.registerGuiOverlayHandler(
+            GuiAltarInfusion.class,
+            new DefaultOverlayHandler(),
+            infusionHandler.getOverlayIdentifier());
 
         // 4. Altar of Inspiration
         AltarInspirationRecipeHandler inspirationHandler = new AltarInspirationRecipeHandler();

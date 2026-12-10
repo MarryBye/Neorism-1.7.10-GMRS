@@ -3,16 +3,6 @@ package com.marrybye.neorism.client.gui.skills;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.lwjgl.opengl.GL11;
-
-import com.marrybye.neorism.common.skills.SkillHandler;
-import com.marrybye.neorism.common.skills.SkillSegment;
-import com.marrybye.neorism.common.util.Helper;
-import de.teamlapen.faction.api.factions.skills.ISkill;
-import de.teamlapen.faction.api.factions.skills.ISkillSegment;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -21,16 +11,35 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
+import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.common.skills.SkillHandler;
+import com.marrybye.neorism.common.skills.SkillSegment;
+import com.marrybye.neorism.common.util.Helper;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import de.teamlapen.faction.api.factions.skills.ISkill;
+import de.teamlapen.faction.api.factions.skills.ISkillSegment;
+
 /**
  * Visual node representation of a skill segment on the interactive skill tree canvas.
  */
 @SideOnly(Side.CLIENT)
 public class SkillSegmentComponent {
 
-    private static final ResourceLocation TEX_NODE = new ResourceLocation("factionapi", "textures/gui/sprites/skills_screen/node.png");
-    private static final ResourceLocation TEX_START_NODE = new ResourceLocation("factionapi", "textures/gui/sprites/skills_screen/start_node.png");
-    private static final ResourceLocation TEX_UNLOCK = new ResourceLocation("factionapi", "textures/gui/sprites/skills_screen/node_unlock.png");
-    private static final ResourceLocation TEX_RESET = new ResourceLocation("factionapi", "textures/gui/sprites/skills_screen/node_reset.png");
+    private static final ResourceLocation TEX_NODE = new ResourceLocation(
+        "factionapi",
+        "textures/gui/sprites/skills_screen/node.png");
+    private static final ResourceLocation TEX_START_NODE = new ResourceLocation(
+        "factionapi",
+        "textures/gui/sprites/skills_screen/start_node.png");
+    private static final ResourceLocation TEX_UNLOCK = new ResourceLocation(
+        "factionapi",
+        "textures/gui/sprites/skills_screen/node_unlock.png");
+    private static final ResourceLocation TEX_RESET = new ResourceLocation(
+        "factionapi",
+        "textures/gui/sprites/skills_screen/node_reset.png");
 
     private final SkillSegment segment;
     private final SkillHandler skillHandler;
@@ -150,7 +159,8 @@ public class SkillSegmentComponent {
 
         // 1. Draw node frame
         ResourceLocation frameTex = segment.isRoot() ? TEX_START_NODE : TEX_NODE;
-        mc.getTextureManager().bindTexture(frameTex);
+        mc.getTextureManager()
+            .bindTexture(frameTex);
 
         if (unlocked) {
             GL11.glColor4f(0.3f, 1.0f, 0.3f, 1.0f); // Bright green tint
@@ -168,7 +178,8 @@ public class SkillSegmentComponent {
             if (icon == null) {
                 icon = new ResourceLocation("neorism", "textures/skills/vampire.png");
             }
-            mc.getTextureManager().bindTexture(icon);
+            mc.getTextureManager()
+                .bindTexture(icon);
             if (unlocked || available) {
                 GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             } else {
@@ -183,9 +194,8 @@ public class SkillSegmentComponent {
             float angle = holdProgress * 360.0f;
             GL11.glColor4f(1.0f, 1.0f, 0.2f, 0.6f);
             // Draw radial ring around node
-            com.marrybye.neorism.client.gui.radial.GuiRadialMenu.drawSlice(
-                drawX + 13, drawY + 13, 0, 13, 16, -90, -90 + angle, 255, 220, 40, 180
-            );
+            com.marrybye.neorism.client.gui.radial.GuiRadialMenu
+                .drawSlice(drawX + 13, drawY + 13, 0, 13, 16, -90, -90 + angle, 255, 220, 40, 180);
         }
 
         GL11.glDisable(GL11.GL_BLEND);
@@ -206,28 +216,48 @@ public class SkillSegmentComponent {
 
         if (unlocked) {
             lines.add(EnumChatFormatting.GREEN + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(EnumChatFormatting.DARK_GREEN + "✔ " + StatCollector.translateToLocal("gui.factionapi.skills.unlocked"));
+            lines.add(
+                EnumChatFormatting.DARK_GREEN + "✔ "
+                    + StatCollector.translateToLocal("gui.factionapi.skills.unlocked"));
             lines.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.factionapi.skills.refund"));
         } else if (exclusive) {
             lines.add(EnumChatFormatting.GRAY + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(EnumChatFormatting.RED + StatCollector.translateToLocal("gui.factionapi.skills.locked_exclusive"));
+            lines
+                .add(EnumChatFormatting.RED + StatCollector.translateToLocal("gui.factionapi.skills.locked_exclusive"));
         } else if (!prereq) {
             lines.add(EnumChatFormatting.GRAY + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(EnumChatFormatting.RED + StatCollector.translateToLocal("gui.factionapi.skills.unlock_parent_first"));
-            lines.add(EnumChatFormatting.GOLD + String.format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
+            lines.add(
+                EnumChatFormatting.RED + StatCollector.translateToLocal("gui.factionapi.skills.unlock_parent_first"));
+            lines.add(
+                EnumChatFormatting.GOLD + String
+                    .format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
         } else if (!levelMet) {
             lines.add(EnumChatFormatting.YELLOW + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(EnumChatFormatting.RED + String.format(StatCollector.translateToLocal("gui.factionapi.skills.requires_level"), skill.getRequiredLevel()));
-            lines.add(EnumChatFormatting.GOLD + String.format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
+            lines.add(
+                EnumChatFormatting.RED + String.format(
+                    StatCollector.translateToLocal("gui.factionapi.skills.requires_level"),
+                    skill.getRequiredLevel()));
+            lines.add(
+                EnumChatFormatting.GOLD + String
+                    .format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
         } else if (!pointsMet) {
             lines.add(EnumChatFormatting.YELLOW + EnumChatFormatting.BOLD.toString() + name);
             int currentPts = skillHandler != null ? skillHandler.getSkillPoints() : 0;
-            lines.add(EnumChatFormatting.RED + String.format(StatCollector.translateToLocal("gui.factionapi.skills.not_enough_points"), currentPts, skill.getSkillPointCost()));
-            lines.add(EnumChatFormatting.GOLD + String.format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
+            lines.add(
+                EnumChatFormatting.RED + String.format(
+                    StatCollector.translateToLocal("gui.factionapi.skills.not_enough_points"),
+                    currentPts,
+                    skill.getSkillPointCost()));
+            lines.add(
+                EnumChatFormatting.GOLD + String
+                    .format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
         } else {
             lines.add(EnumChatFormatting.YELLOW + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(EnumChatFormatting.GOLD + String.format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
-            lines.add(EnumChatFormatting.YELLOW + StatCollector.translateToLocal("gui.factionapi.skills.hold_to_unlock"));
+            lines.add(
+                EnumChatFormatting.GOLD + String
+                    .format(StatCollector.translateToLocal("gui.factionapi.skills.cost"), skill.getSkillPointCost()));
+            lines.add(
+                EnumChatFormatting.YELLOW + StatCollector.translateToLocal("gui.factionapi.skills.hold_to_unlock"));
         }
 
         // Description

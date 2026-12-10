@@ -2,6 +2,11 @@ package com.marrybye.neorism.common.entity.ai;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.EntityAITarget;
+import net.minecraft.util.AxisAlignedBB;
+
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
@@ -11,11 +16,6 @@ import com.marrybye.neorism.common.entity.hunter.EntityHunterTrainer;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireBase;
 import com.marrybye.neorism.common.util.Helper;
-
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAITarget;
-import net.minecraft.util.AxisAlignedBB;
 
 /**
  * Canonical port of HunterHurtByTargetGoal and VampireHurtByTargetGoal.
@@ -79,8 +79,12 @@ public class EntityAIHurtByTargetFaction extends EntityAITarget {
         this.taskOwner.setAttackTarget(attacker);
         double dist = this.getTargetDistance();
         AxisAlignedBB alertBox = AxisAlignedBB.getBoundingBox(
-            this.taskOwner.posX - dist, this.taskOwner.posY - 10.0D, this.taskOwner.posZ - dist,
-            this.taskOwner.posX + dist, this.taskOwner.posY + 10.0D, this.taskOwner.posZ + dist);
+            this.taskOwner.posX - dist,
+            this.taskOwner.posY - 10.0D,
+            this.taskOwner.posZ - dist,
+            this.taskOwner.posX + dist,
+            this.taskOwner.posY + 10.0D,
+            this.taskOwner.posZ + dist);
 
         if (this.faction == ModFactions.HUNTER) {
             if (Helper.isHunter(attacker)) {
@@ -88,10 +92,10 @@ public class EntityAIHurtByTargetFaction extends EntityAITarget {
                 return;
             }
             // Canonical HunterHurtByTargetGoal: alert all Basic and Advanced Hunters (excluding HunterTrainer)
-            List<EntityHunterBase> allies = this.taskOwner.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, alertBox);
+            List<EntityHunterBase> allies = this.taskOwner.worldObj
+                .getEntitiesWithinAABB(EntityHunterBase.class, alertBox);
             for (EntityHunterBase ally : allies) {
-                if (ally != this.taskOwner
-                    && !(ally instanceof EntityHunterTrainer)
+                if (ally != this.taskOwner && !(ally instanceof EntityHunterTrainer)
                     && ally.getAttackTarget() == null
                     && !isSameFactionMob(ally, attacker, this.faction)) {
                     ally.setAttackTarget(attacker);
@@ -103,10 +107,10 @@ public class EntityAIHurtByTargetFaction extends EntityAITarget {
                 return;
             }
             // Canonical VampireHurtByTargetGoal: alert all Basic and Advanced Vampires (excluding Barons)
-            List<EntityVampireBase> allies = this.taskOwner.worldObj.getEntitiesWithinAABB(EntityVampireBase.class, alertBox);
+            List<EntityVampireBase> allies = this.taskOwner.worldObj
+                .getEntitiesWithinAABB(EntityVampireBase.class, alertBox);
             for (EntityVampireBase ally : allies) {
-                if (ally != this.taskOwner
-                    && !(ally instanceof EntityVampireBaron)
+                if (ally != this.taskOwner && !(ally instanceof EntityVampireBaron)
                     && ally.getAttackTarget() == null
                     && !isSameFactionMob(ally, attacker, this.faction)) {
                     ally.setAttackTarget(attacker);

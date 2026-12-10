@@ -1,11 +1,11 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Angelica-compatible renderer for advanced vampires with 64x64 skins.
@@ -32,8 +32,7 @@ public class RenderAdvancedVampire extends RenderBiped64 {
         new ResourceLocation(Neorism.MODID, "textures/entity/advanced/the_rebel_t.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/advanced/volqonah.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/advanced/wildbill.png"),
-        new ResourceLocation(Neorism.MODID, "textures/entity/advanced/zinny.png")
-    };
+        new ResourceLocation(Neorism.MODID, "textures/entity/advanced/zinny.png") };
 
     public RenderAdvancedVampire() {
         super(new ModelBiped64(0.0F, false), new ModelBiped64(0.0F, true), 0.5F);

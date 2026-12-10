@@ -1,5 +1,11 @@
 package com.marrybye.neorism.common.util;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.api.entity.IFactionEntity;
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
@@ -7,13 +13,6 @@ import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.faction.IPlayableFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
-import net.minecraft.world.World;
 
 /**
  * General utility and query helper for Neorism factions, entities, day-night cycles, and items.
@@ -124,7 +123,8 @@ public class Helper {
     public static boolean isVampireBiome(net.minecraft.world.biome.BiomeGenBase biome) {
         if (biome == null) return false;
         return biome == com.marrybye.neorism.common.core.ModBiomes.vampireForest
-            || (biome.biomeName != null && biome.biomeName.toLowerCase().contains("vampire"));
+            || (biome.biomeName != null && biome.biomeName.toLowerCase()
+                .contains("vampire"));
     }
 
     /**
@@ -173,7 +173,11 @@ public class Helper {
     public static boolean handleHeldNonVampireItem(ItemStack stack, Entity entity, boolean isSelected) {
         if (entity instanceof net.minecraft.entity.EntityLivingBase && isSelected && entity.ticksExisted % 16 == 8) {
             if (Helper.isVampire(entity)) {
-                ((net.minecraft.entity.EntityLivingBase) entity).addPotionEffect(new net.minecraft.potion.PotionEffect(com.marrybye.neorism.common.core.ModPotions.garlic.id, 20, 1));
+                ((net.minecraft.entity.EntityLivingBase) entity).addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(
+                        com.marrybye.neorism.common.core.ModPotions.garlic.id,
+                        20,
+                        1));
                 if (entity instanceof EntityPlayer) {
                     EntityPlayer player = (EntityPlayer) entity;
                     player.dropPlayerItemWithRandomChoice(stack, true);
@@ -190,7 +194,11 @@ public class Helper {
      */
     public static ItemStack shrinkItemStack(ItemStack stack, EntityPlayer player) {
         if (stack == null) return null;
-        ItemStack containerItem = stack.getItem().hasContainerItem(stack) ? stack.getItem().getContainerItem(stack) : null;
+        ItemStack containerItem = stack.getItem()
+            .hasContainerItem(stack)
+                ? stack.getItem()
+                    .getContainerItem(stack)
+                : null;
         stack.stackSize--;
         if (containerItem != null) {
             if (stack.stackSize <= 0) {
@@ -209,7 +217,11 @@ public class Helper {
      */
     public static void applyGarlicBurn(EntityLivingBase entity, float multiplier) {
         if (entity != null && isVampire(entity)) {
-            entity.addPotionEffect(new net.minecraft.potion.PotionEffect(com.marrybye.neorism.common.core.ModPotions.garlic.id, (int) (multiplier * 20), 1));
+            entity.addPotionEffect(
+                new net.minecraft.potion.PotionEffect(
+                    com.marrybye.neorism.common.core.ModPotions.garlic.id,
+                    (int) (multiplier * 20),
+                    1));
             entity.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.GARLIC, multiplier);
         }
     }
@@ -252,7 +264,8 @@ public class Helper {
         net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
         player.capabilities.writeCapabilitiesToNBT(tag);
         if (tag.hasKey("abilities")) {
-            tag.getCompoundTag("abilities").setFloat("flySpeed", speed);
+            tag.getCompoundTag("abilities")
+                .setFloat("flySpeed", speed);
             player.capabilities.readCapabilitiesFromNBT(tag);
         }
     }
@@ -270,10 +283,12 @@ public class Helper {
         if (entity.boundingBox != null) {
             float f = width / 2.0F;
             entity.boundingBox.setBounds(
-                entity.posX - (double) f, entity.posY - (double) entity.yOffset + (double) entity.ySize, entity.posZ - (double) f,
-                entity.posX + (double) f, entity.posY - (double) entity.yOffset + (double) entity.ySize + (double) height, entity.posZ + (double) f
-            );
+                entity.posX - (double) f,
+                entity.posY - (double) entity.yOffset + (double) entity.ySize,
+                entity.posZ - (double) f,
+                entity.posX + (double) f,
+                entity.posY - (double) entity.yOffset + (double) entity.ySize + (double) height,
+                entity.posZ + (double) f);
         }
     }
 }
-

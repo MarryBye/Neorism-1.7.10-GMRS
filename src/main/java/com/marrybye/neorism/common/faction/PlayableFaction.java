@@ -16,15 +16,8 @@ public class PlayableFaction implements IPlayableFaction {
     private final int maxLordLevel;
     private final boolean isNeutral;
 
-    public PlayableFaction(
-        String id,
-        String unlocalizedName,
-        int color,
-        String chatColor,
-        int maxLevel,
-        int maxLordLevel,
-        boolean isNeutral
-    ) {
+    public PlayableFaction(String id, String unlocalizedName, int color, String chatColor, int maxLevel,
+        int maxLordLevel, boolean isNeutral) {
         this.id = id;
         this.unlocalizedName = unlocalizedName;
         this.color = color;

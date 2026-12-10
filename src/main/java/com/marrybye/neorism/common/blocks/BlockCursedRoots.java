@@ -1,16 +1,17 @@
 package com.marrybye.neorism.common.blocks;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockBush;
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.IIcon;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBush;
-import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.IIcon;
 
 /**
  * Cursed Roots vegetation growing on vampire ground and trees.
@@ -32,7 +33,10 @@ public class BlockCursedRoots extends BlockBush {
 
     @Override
     protected boolean canPlaceBlockOn(Block ground) {
-        return ground == ModBlocks.cursedGrass || ground == ModBlocks.cursedEarth || ground == ModBlocks.darkStone || ground == Blocks.grass || ground == Blocks.dirt;
+        return ground == ModBlocks.cursedGrass || ground == ModBlocks.cursedEarth
+            || ground == ModBlocks.darkStone
+            || ground == Blocks.grass
+            || ground == Blocks.dirt;
     }
 
     @Override

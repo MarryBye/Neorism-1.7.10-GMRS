@@ -21,21 +21,31 @@ public class BlockAltarPillar extends BlockModeled {
 
     public static float getPillarValue(int meta) {
         switch (meta & 7) {
-            case 1: return 1.0F; // Stone
-            case 2: return 1.5F; // Bone / Quartz
-            case 3: return 2.0F; // Iron
-            case 4: return 3.0F; // Gold
-            default: return 0.0F;
+            case 1:
+                return 1.0F; // Stone
+            case 2:
+                return 1.5F; // Bone / Quartz
+            case 3:
+                return 2.0F; // Iron
+            case 4:
+                return 3.0F; // Gold
+            default:
+                return 0.0F;
         }
     }
 
     public static ItemStack getFillerItem(int meta) {
         switch (meta & 7) {
-            case 1: return new ItemStack(Blocks.stonebrick);
-            case 2: return new ItemStack(Blocks.quartz_block);
-            case 3: return new ItemStack(Blocks.iron_block);
-            case 4: return new ItemStack(Blocks.gold_block);
-            default: return null;
+            case 1:
+                return new ItemStack(Blocks.stonebrick);
+            case 2:
+                return new ItemStack(Blocks.quartz_block);
+            case 3:
+                return new ItemStack(Blocks.iron_block);
+            case 4:
+                return new ItemStack(Blocks.gold_block);
+            default:
+                return null;
         }
     }
 
@@ -44,7 +54,8 @@ public class BlockAltarPillar extends BlockModeled {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         int rawMeta = world.getBlockMetadata(x, y, z);
         int fillType = rawMeta & 7;
         boolean glued = (rawMeta & 8) != 0;
@@ -84,13 +95,14 @@ public class BlockAltarPillar extends BlockModeled {
             Block heldBlock = Block.getBlockFromItem(held.getItem());
             if (heldBlock == Blocks.stonebrick) {
                 newMeta = 1;
-            } else if (heldBlock == Blocks.quartz_block || (heldBlock != null && heldBlock.getUnlocalizedName().contains("bone"))) {
-                newMeta = 2;
-            } else if (heldBlock == Blocks.iron_block) {
-                newMeta = 3;
-            } else if (heldBlock == Blocks.gold_block) {
-                newMeta = 4;
-            }
+            } else if (heldBlock == Blocks.quartz_block || (heldBlock != null && heldBlock.getUnlocalizedName()
+                .contains("bone"))) {
+                    newMeta = 2;
+                } else if (heldBlock == Blocks.iron_block) {
+                    newMeta = 3;
+                } else if (heldBlock == Blocks.gold_block) {
+                    newMeta = 4;
+                }
 
             if (newMeta > 0) {
                 if (!world.isRemote) {
@@ -132,11 +144,16 @@ public class BlockAltarPillar extends BlockModeled {
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
         int fillType = world.getBlockMetadata(x, y, z) & 7;
         switch (fillType) {
-            case 1: return 1; // Stone
-            case 2: return 2; // Bone / Quartz
-            case 3: return 4; // Iron
-            case 4: return 5; // Gold
-            default: return 0;
+            case 1:
+                return 1; // Stone
+            case 2:
+                return 2; // Bone / Quartz
+            case 3:
+                return 4; // Iron
+            case 4:
+                return 5; // Gold
+            default:
+                return 0;
         }
     }
 

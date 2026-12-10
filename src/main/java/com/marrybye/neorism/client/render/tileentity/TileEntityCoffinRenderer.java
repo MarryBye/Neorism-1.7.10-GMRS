@@ -1,15 +1,15 @@
 package com.marrybye.neorism.client.render.tileentity;
 
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.blocks.BlockCoffin;
 import com.marrybye.neorism.common.tileentity.TileEntityCoffin;
-
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Canonical TESR for the Vampire Coffin.
@@ -20,10 +20,12 @@ import net.minecraft.util.ResourceLocation;
  */
 public class TileEntityCoffinRenderer extends TileEntitySpecialRenderer {
 
-    public static final ResourceLocation TEXTURE_BASE =
-        new ResourceLocation(Neorism.MODID, "textures/blocks/coffin_base.png");
-    public static final ResourceLocation TEXTURE_INNER =
-        new ResourceLocation(Neorism.MODID, "textures/blocks/coffin/coffin_inner_red.png");
+    public static final ResourceLocation TEXTURE_BASE = new ResourceLocation(
+        Neorism.MODID,
+        "textures/blocks/coffin_base.png");
+    public static final ResourceLocation TEXTURE_INNER = new ResourceLocation(
+        Neorism.MODID,
+        "textures/blocks/coffin/coffin_inner_red.png");
 
     @Override
     public void renderTileEntityAt(TileEntity te, double x, double y, double z, float partialTick) {
@@ -65,12 +67,15 @@ public class TileEntityCoffinRenderer extends TileEntitySpecialRenderer {
         // 2. Render Inner Colored Velvet Lining
         String color = "red";
         if (te.hasWorldObj()) {
-            net.minecraft.block.Block b = te.getWorldObj().getBlock(te.xCoord, te.yCoord, te.zCoord);
+            net.minecraft.block.Block b = te.getWorldObj()
+                .getBlock(te.xCoord, te.yCoord, te.zCoord);
             if (b instanceof BlockCoffin) {
                 color = ((BlockCoffin) b).color;
             }
         }
-        ResourceLocation innerTex = new ResourceLocation(Neorism.MODID, "textures/blocks/coffin/coffin_inner_" + color + ".png");
+        ResourceLocation innerTex = new ResourceLocation(
+            Neorism.MODID,
+            "textures/blocks/coffin/coffin_inner_" + color + ".png");
         bindTexture(innerTex);
         tess.startDrawingQuads();
         renderInnerVelvet(tess);

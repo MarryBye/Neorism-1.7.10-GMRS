@@ -1,5 +1,13 @@
 package com.marrybye.neorism.client.render;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.client.gui.VampirePlayerAppearanceScreen;
@@ -8,13 +16,6 @@ import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderPlayerEvent;
 
 /**
  * Renders vampire facial features (eyes, glowing eyes, fangs) on the player model.
@@ -52,7 +53,8 @@ public class VampireAppearanceRenderHandler {
         EntityPlayer player = event.entityPlayer;
         if (player == null || player.deathTime > 0) return;
 
-        com.marrybye.neorism.common.action.ActionHandler handler = com.marrybye.neorism.common.action.ActionHandler.get(player);
+        com.marrybye.neorism.common.action.ActionHandler handler = com.marrybye.neorism.common.action.ActionHandler
+            .get(player);
         if (handler != null) {
             // Invisibility Action: completely conceal player entity rendering
             if (handler.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("vampire_invisibility"))) {
@@ -76,13 +78,21 @@ public class VampireAppearanceRenderHandler {
                 }
 
                 float partialTicks = event.partialRenderTick;
-                double renderX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks - net.minecraft.client.renderer.entity.RenderManager.renderPosX;
-                double renderY = (player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks - (double) player.yOffset) - net.minecraft.client.renderer.entity.RenderManager.renderPosY;
-                double renderZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks - net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
+                double renderX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks
+                    - net.minecraft.client.renderer.entity.RenderManager.renderPosX;
+                double renderY = (player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks
+                    - (double) player.yOffset) - net.minecraft.client.renderer.entity.RenderManager.renderPosY;
+                double renderZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks
+                    - net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
 
                 // Sync all rotation, animation, and hurt state to dummy bat.
                 // Sync body yaw to rotationYaw so the bat always turns with the player crosshair.
-                dummyBat.setLocationAndAngles(player.posX, player.posY - player.yOffset, player.posZ, player.rotationYaw, player.rotationPitch);
+                dummyBat.setLocationAndAngles(
+                    player.posX,
+                    player.posY - player.yOffset,
+                    player.posZ,
+                    player.rotationYaw,
+                    player.rotationPitch);
                 dummyBat.prevRotationYaw = player.prevRotationYaw;
                 dummyBat.rotationYaw = player.rotationYaw;
                 dummyBat.prevRotationPitch = player.prevRotationPitch;
@@ -103,8 +113,12 @@ public class VampireAppearanceRenderHandler {
                 GL11.glDisable(GL11.GL_CULL_FACE);
                 GL11.glEnable(GL11.GL_ALPHA_TEST);
                 net.minecraft.client.renderer.entity.RenderManager.instance.renderEntityWithPosYaw(
-                    dummyBat, renderX, renderY + 0.1D, renderZ, player.rotationYaw, partialTicks
-                );
+                    dummyBat,
+                    renderX,
+                    renderY + 0.1D,
+                    renderZ,
+                    player.rotationYaw,
+                    partialTicks);
                 GL11.glEnable(GL11.GL_CULL_FACE);
                 GL11.glPopMatrix();
             }
@@ -116,11 +130,12 @@ public class VampireAppearanceRenderHandler {
         EntityPlayer player = event.entityPlayer;
         if (player == null) return;
 
-        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler.get(player);
+        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+            .get(player);
         if (ah != null) {
             // Cancel equipment and nametag rendering in bat form or invisibility
-            if (ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("bat_form")) ||
-                ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("vampire_invisibility"))) {
+            if (ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("bat_form"))
+                || ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("vampire_invisibility"))) {
                 event.setCanceled(true);
             }
         }
@@ -130,7 +145,8 @@ public class VampireAppearanceRenderHandler {
     public void onRenderHand(net.minecraftforge.client.event.RenderHandEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer != null) {
-            com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler.get(mc.thePlayer);
+            com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+                .get(mc.thePlayer);
             if (ah != null && ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("bat_form"))) {
                 event.setCanceled(true);
             }
@@ -152,7 +168,8 @@ public class VampireAppearanceRenderHandler {
         FactionPlayerHandler fph = FactionPlayerHandler.get(player);
         if (fph == null) return;
 
-        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler.get(player);
+        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+            .get(player);
         if (ah != null && ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("bat_form"))) {
             return;
         }
@@ -197,7 +214,9 @@ public class VampireAppearanceRenderHandler {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         }
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(EYE_TEXTURES[eyeIdx]);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(EYE_TEXTURES[eyeIdx]);
         headModel.render(0.0625F);
 
         // Restore lighting for fangs if eyes were glowing
@@ -214,7 +233,9 @@ public class VampireAppearanceRenderHandler {
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(FANG_TEXTURES[fangIdx]);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(FANG_TEXTURES[fangIdx]);
         headModel.render(0.0625F);
 
         GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);

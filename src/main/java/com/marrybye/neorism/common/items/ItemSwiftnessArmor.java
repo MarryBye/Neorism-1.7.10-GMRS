@@ -2,14 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.google.common.collect.Multimap;
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.util.Helper;
-import net.minecraft.world.World;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -20,20 +12,28 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraftforge.common.ISpecialArmor;
 
+import com.google.common.collect.Multimap;
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IItemWithTier;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
+import com.marrybye.neorism.common.util.Helper;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Armor of Swiftness set (head, chest, legs, feet) with 3 tiers (Normal, Enhanced, Ultimate).
@@ -42,7 +42,7 @@ import net.minecraft.potion.PotionEffect;
 public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFactionRestriction, ISpecialArmor {
 
     public static final int TIERS = 3;
-    private static final String[] SUFFIXES = {"normal", "enhanced", "ultimate"};
+    private static final String[] SUFFIXES = { "normal", "enhanced", "ultimate" };
 
     private final String partName;
 
@@ -89,7 +89,8 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
     }
 
     @Override
-    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage, int slot) {
+    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage,
+        int slot) {
         if (source != null && source.isUnblockable()) {
             return new ArmorProperties(0, 0.0D, 0);
         }
@@ -123,7 +124,8 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         // Canonical speed bonuses: Normal 0.035, Enhanced 0.075, Ultimate 0.10
         double speedBonus = tier == 2 ? 0.10D : (tier == 1 ? 0.075D : 0.035D);
-        multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
+        multimap.put(
+            SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
             new AttributeModifier(field_111210_e, "Swiftness Armor Speed", speedBonus, 1));
         return multimap;
     }
@@ -138,15 +140,20 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         String specificKey = "item.neorism.armor_of_swiftness_" + partName + "_" + SUFFIXES[tier] + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String numberedKey = "item.neorism.armor_of_swiftness_" + partName + "." + tier + ".name";
         if (StatCollector.canTranslate(numberedKey)) {
-            return StatCollector.translateToLocal(numberedKey).trim();
+            return StatCollector.translateToLocal(numberedKey)
+                .trim();
         }
         String baseKey = "item.neorism.armor_of_swiftness_" + partName + ".name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + (tier + 1) + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + (tier + 1)
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }

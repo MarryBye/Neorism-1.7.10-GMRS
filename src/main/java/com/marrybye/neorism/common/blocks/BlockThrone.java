@@ -2,12 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.entity.EntitySit;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -16,8 +10,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
-import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.entity.EntitySit;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Grand Vampire Lord Throne.
@@ -54,7 +54,8 @@ public class BlockThrone extends Block {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         }
@@ -69,10 +70,18 @@ public class BlockThrone extends Block {
         int meta = world.getBlockMetadata(x, y, z);
         float sitYaw = 0.0F;
         switch (meta) {
-            case 0: sitYaw = 0.0F; break;   // South
-            case 1: sitYaw = 90.0F; break;  // West
-            case 2: sitYaw = 180.0F; break; // North
-            case 3: sitYaw = 270.0F; break; // East
+            case 0:
+                sitYaw = 0.0F;
+                break; // South
+            case 1:
+                sitYaw = 90.0F;
+                break; // West
+            case 2:
+                sitYaw = 180.0F;
+                break; // North
+            case 3:
+                sitYaw = 270.0F;
+                break; // East
         }
 
         EntitySit sit = new EntitySit(world, x + 0.5D, y + 0.4D, z + 0.5D, sitYaw);

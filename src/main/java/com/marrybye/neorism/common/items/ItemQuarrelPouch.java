@@ -2,12 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModItems;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -16,6 +10,13 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModItems;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Quarrel Pouch that holds quarrel ammunition for crossbows.
@@ -35,8 +36,11 @@ public class ItemQuarrelPouch extends ItemNeorism {
     }
 
     public static int getAmmoCount(ItemStack stack) {
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("ammoCount")) {
-            return stack.getTagCompound().getInteger("ammoCount");
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("ammoCount")) {
+            return stack.getTagCompound()
+                .getInteger("ammoCount");
         }
         return 0;
     }
@@ -44,7 +48,8 @@ public class ItemQuarrelPouch extends ItemNeorism {
     public static void setAmmoCount(ItemStack stack, int count) {
         if (stack == null) return;
         if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
-        stack.getTagCompound().setInteger("ammoCount", Math.max(0, Math.min(count, MAX_QUARRELS)));
+        stack.getTagCompound()
+            .setInteger("ammoCount", Math.max(0, Math.min(count, MAX_QUARRELS)));
     }
 
     public static int[] getQuarrelCounts(ItemStack stack) {
@@ -129,7 +134,9 @@ public class ItemQuarrelPouch extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         int count = getAmmoCount(stack);
-        list.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.quarrel_pouch.ammo") + ": " + EnumChatFormatting.YELLOW + count + "/" + MAX_QUARRELS);
+        list.add(
+            EnumChatFormatting.GRAY + StatCollector.translateToLocal(
+                "tooltip.neorism.quarrel_pouch.ammo") + ": " + EnumChatFormatting.YELLOW + count + "/" + MAX_QUARRELS);
         list.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("tooltip.neorism.quarrel_pouch.hint"));
     }
 }

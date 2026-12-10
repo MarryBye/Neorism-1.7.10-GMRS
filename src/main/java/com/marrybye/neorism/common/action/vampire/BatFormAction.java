@@ -2,6 +2,14 @@ package com.marrybye.neorism.common.action.vampire;
 
 import java.util.UUID;
 
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ChatComponentTranslation;
+
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.action.ActionRegistry;
@@ -11,14 +19,6 @@ import com.marrybye.neorism.common.events.PlayerCapabilityEventHandler;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.vampire.SundamageRegistry;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 
 /**
  * Bat Form transformation ability granting agile flight.
@@ -38,13 +38,15 @@ public class BatFormAction extends ActionBase {
     public boolean canUse(EntityPlayer player) {
         if (!super.canUse(player)) return false;
 
-        if (SundamageRegistry.instance().isGettingSundamage(player)) {
+        if (SundamageRegistry.instance()
+            .isGettingSundamage(player)) {
             if (!player.worldObj.isRemote) {
                 player.addChatMessage(new ChatComponentTranslation("message.vampirism.action.bat.in_sun"));
             }
             return false;
         }
-        if (SundamageRegistry.instance().isHoldingUmbrella(player)) {
+        if (SundamageRegistry.instance()
+            .isHoldingUmbrella(player)) {
             if (!player.worldObj.isRemote) {
                 player.addChatMessage(new ChatComponentTranslation("message.vampirism.action.bat.has_umbrella"));
             }
@@ -114,9 +116,12 @@ public class BatFormAction extends ActionBase {
         }
 
         // Drop out if conditions violated
-        if (player.isInWater() || SundamageRegistry.instance().isGettingSundamage(player) ||
-            SundamageRegistry.instance().isHoldingUmbrella(player) || player.isPotionActive(ModPotions.garlic) ||
-            player.ridingEntity != null) {
+        if (player.isInWater() || SundamageRegistry.instance()
+            .isGettingSundamage(player)
+            || SundamageRegistry.instance()
+                .isHoldingUmbrella(player)
+            || player.isPotionActive(ModPotions.garlic)
+            || player.ridingEntity != null) {
             ActionHandler ah = ActionHandler.get(player);
             if (ah != null) ah.deactivateAction(this);
             return;
@@ -126,12 +131,14 @@ public class BatFormAction extends ActionBase {
         if (!player.worldObj.isRemote && player.ticksExisted % 60 == 0) {
             VampirePlayer vp = VampirePlayer.get(player);
             if (vp != null) {
-                if (vp.getBloodStats().getBloodLevel() <= 1) {
+                if (vp.getBloodStats()
+                    .getBloodLevel() <= 1) {
                     ActionHandler ah = ActionHandler.get(player);
                     if (ah != null) ah.deactivateAction(this);
                     return;
                 }
-                vp.getBloodStats().consumeBlood(1);
+                vp.getBloodStats()
+                    .consumeBlood(1);
             }
         }
     }
@@ -159,9 +166,12 @@ public class BatFormAction extends ActionBase {
         if (player.boundingBox != null) {
             float f = 0.6F / 2.0F;
             player.boundingBox.setBounds(
-                player.posX - (double) f, player.boundingBox.minY, player.posZ - (double) f,
-                player.posX + (double) f, player.boundingBox.minY + 1.8D, player.posZ + (double) f
-            );
+                player.posX - (double) f,
+                player.boundingBox.minY,
+                player.posZ - (double) f,
+                player.posX + (double) f,
+                player.boundingBox.minY + 1.8D,
+                player.posZ + (double) f);
         }
 
         // Safe landing resistance if reverting mid-air

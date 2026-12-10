@@ -2,6 +2,13 @@ package com.marrybye.neorism.client.gui;
 
 import java.util.Collections;
 
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
@@ -10,23 +17,24 @@ import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
 import com.marrybye.neorism.common.vampire.VampireLeveling;
 import com.marrybye.neorism.common.vampire.VampireLeveling.AltarInfusionRequirement;
 
-import net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Slot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
-
 /**
  * Screen for the Altar of Infusion.
  * Ported from TeamLapen's AltarInfusionScreen.java.
  */
 public class GuiAltarInfusion extends GuiContainer {
 
-    private static final ResourceLocation BACKGROUND_LOCATION = new ResourceLocation("neorism", "textures/gui/container/altar_of_infusion.png");
-    private static final ResourceLocation GHOST_PURE_BLOOD = new ResourceLocation("neorism", "textures/gui/sprites/container/slot/pure_blood_bottle.png");
-    private static final ResourceLocation GHOST_HUMAN_HEART = new ResourceLocation("neorism", "textures/gui/sprites/container/slot/human_heart.png");
-    private static final ResourceLocation GHOST_VAMPIRE_BOOK = new ResourceLocation("neorism", "textures/gui/sprites/container/slot/vampire_book.png");
+    private static final ResourceLocation BACKGROUND_LOCATION = new ResourceLocation(
+        "neorism",
+        "textures/gui/container/altar_of_infusion.png");
+    private static final ResourceLocation GHOST_PURE_BLOOD = new ResourceLocation(
+        "neorism",
+        "textures/gui/sprites/container/slot/pure_blood_bottle.png");
+    private static final ResourceLocation GHOST_HUMAN_HEART = new ResourceLocation(
+        "neorism",
+        "textures/gui/sprites/container/slot/human_heart.png");
+    private static final ResourceLocation GHOST_VAMPIRE_BOOK = new ResourceLocation(
+        "neorism",
+        "textures/gui/sprites/container/slot/vampire_book.png");
 
     private final TileEntityAltarInfusion altar;
 
@@ -40,14 +48,17 @@ public class GuiAltarInfusion extends GuiContainer {
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         String title = StatCollector.translateToLocal("container.neorism.altar_infusion");
-        this.fontRendererObj.drawString(title, this.xSize / 2 - this.fontRendererObj.getStringWidth(title) / 2, 6, 4210752);
-        this.fontRendererObj.drawString(StatCollector.translateToLocal("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
+        this.fontRendererObj
+            .drawString(title, this.xSize / 2 - this.fontRendererObj.getStringWidth(title) / 2, 6, 4210752);
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(BACKGROUND_LOCATION);
+        this.mc.getTextureManager()
+            .bindTexture(BACKGROUND_LOCATION);
         int k = (this.width - this.xSize) / 2;
         int l = (this.height - this.ySize) / 2;
         this.drawTexturedModalRect(k, l, 0, 0, this.xSize, this.ySize);
@@ -57,15 +68,18 @@ public class GuiAltarInfusion extends GuiContainer {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.45F);
 
         if (altar.getStackInSlot(0) == null) {
-            this.mc.getTextureManager().bindTexture(GHOST_PURE_BLOOD);
+            this.mc.getTextureManager()
+                .bindTexture(GHOST_PURE_BLOOD);
             func_146110_a(k + 44, l + 34, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
         }
         if (altar.getStackInSlot(1) == null) {
-            this.mc.getTextureManager().bindTexture(GHOST_HUMAN_HEART);
+            this.mc.getTextureManager()
+                .bindTexture(GHOST_HUMAN_HEART);
             func_146110_a(k + 80, l + 34, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
         }
         if (altar.getStackInSlot(2) == null) {
-            this.mc.getTextureManager().bindTexture(GHOST_VAMPIRE_BOOK);
+            this.mc.getTextureManager()
+                .bindTexture(GHOST_VAMPIRE_BOOK);
             func_146110_a(k + 116, l + 34, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
         }
 
@@ -102,10 +116,15 @@ public class GuiAltarInfusion extends GuiContainer {
                     int reqPurity = req.getPureBloodLevel();
                     if (reqQty > 0) {
                         if (stack != null && stack.getItemDamage() < reqPurity) {
-                            tooltip = StatCollector.translateToLocalFormatted("gui.neorism.altar_infusion.ritual_wrong_purity", reqPurity + 1);
+                            tooltip = StatCollector.translateToLocalFormatted(
+                                "gui.neorism.altar_infusion.ritual_wrong_purity",
+                                reqPurity + 1);
                         } else if (stack == null || stack.stackSize < reqQty) {
                             int missing = reqQty - (stack != null ? stack.stackSize : 0);
-                            tooltip = StatCollector.translateToLocalFormatted("gui.neorism.altar_infusion.ritual_missing_pure_blood", missing, reqPurity + 1);
+                            tooltip = StatCollector.translateToLocalFormatted(
+                                "gui.neorism.altar_infusion.ritual_missing_pure_blood",
+                                missing,
+                                reqPurity + 1);
                         }
                     }
                 } else if (slotIndex == 1) {
@@ -113,7 +132,9 @@ public class GuiAltarInfusion extends GuiContainer {
                     if (reqQty > 0) {
                         if (stack == null || stack.stackSize < reqQty) {
                             int missing = reqQty - (stack != null ? stack.stackSize : 0);
-                            tooltip = StatCollector.translateToLocalFormatted("gui.neorism.altar_infusion.ritual_missing_human_heart", missing);
+                            tooltip = StatCollector.translateToLocalFormatted(
+                                "gui.neorism.altar_infusion.ritual_missing_human_heart",
+                                missing);
                         }
                     }
                 } else if (slotIndex == 2) {
@@ -121,7 +142,9 @@ public class GuiAltarInfusion extends GuiContainer {
                     if (reqQty > 0) {
                         if (stack == null || stack.stackSize < reqQty) {
                             int missing = reqQty - (stack != null ? stack.stackSize : 0);
-                            tooltip = StatCollector.translateToLocalFormatted("gui.neorism.altar_infusion.ritual_missing_vampire_book", missing);
+                            tooltip = StatCollector.translateToLocalFormatted(
+                                "gui.neorism.altar_infusion.ritual_missing_vampire_book",
+                                missing);
                         }
                     }
                 }
@@ -136,7 +159,8 @@ public class GuiAltarInfusion extends GuiContainer {
     private boolean isMouseOverSlot(Slot slot, int mouseX, int mouseY) {
         int k = (this.width - this.xSize) / 2;
         int l = (this.height - this.ySize) / 2;
-        return mouseX >= k + slot.xDisplayPosition && mouseX <= k + slot.xDisplayPosition + 16 &&
-               mouseY >= l + slot.yDisplayPosition && mouseY <= l + slot.yDisplayPosition + 16;
+        return mouseX >= k + slot.xDisplayPosition && mouseX <= k + slot.xDisplayPosition + 16
+            && mouseY >= l + slot.yDisplayPosition
+            && mouseY <= l + slot.yDisplayPosition + 16;
     }
 }

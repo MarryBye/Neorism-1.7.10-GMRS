@@ -5,15 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.lwjgl.opengl.GL11;
-
-import com.marrybye.neorism.common.items.ItemCrossbow;
-import com.marrybye.neorism.common.items.ItemQuarrel;
-import com.marrybye.neorism.common.items.ItemQuarrelPouch;
-import com.marrybye.neorism.common.core.ModItems;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.settings.KeyBinding;
@@ -22,6 +13,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
+
+import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.items.ItemCrossbow;
+import com.marrybye.neorism.common.items.ItemQuarrel;
+import com.marrybye.neorism.common.items.ItemQuarrelPouch;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Radial screen for selecting quarrel ammo type for equipped crossbow ([C] key).
@@ -34,6 +35,7 @@ public class SelectAmmoScreen extends GuiRadialMenu {
     private final List<AmmoEntry> ammoEntries;
 
     public static class AmmoEntry implements IRadialMenuSlot {
+
         public final int quarrelType; // -1 for no restriction / default
         public final ItemStack displayStack;
         public final int count;
@@ -127,7 +129,8 @@ public class SelectAmmoScreen extends GuiRadialMenu {
             if (entry.displayStack != null) {
                 GL11.glPushMatrix();
                 GL11.glEnable(GL11.GL_DEPTH_TEST);
-                itemRender.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), entry.displayStack, x, y);
+                itemRender
+                    .renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), entry.displayStack, x, y);
                 GL11.glDisable(GL11.GL_DEPTH_TEST);
                 GL11.glPopMatrix();
             }
@@ -146,7 +149,8 @@ public class SelectAmmoScreen extends GuiRadialMenu {
                 ItemStack held = mc.thePlayer.getHeldItem();
                 if (held != null && held.getItem() instanceof ItemCrossbow) {
                     if (!held.hasTagCompound()) held.setTagCompound(new NBTTagCompound());
-                    held.getTagCompound().setInteger("selectedAmmoType", chosen.quarrelType);
+                    held.getTagCompound()
+                        .setInteger("selectedAmmoType", chosen.quarrelType);
                     mc.thePlayer.addChatMessage(new ChatComponentTranslation("Selected ammo: " + chosen.name));
                 }
             }

@@ -1,6 +1,16 @@
 package com.marrybye.neorism.common.skills;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
 import de.teamlapen.faction.api.factions.skills.ISkillSegment;
 
 /**
@@ -19,6 +29,7 @@ public class SkillTreeLayout {
     private static final double PIN_WEIGHT = 1000;
 
     public static class Placement {
+
         public final SkillSegment segment;
         public int x;
         public int y;
@@ -33,8 +44,10 @@ public class SkillTreeLayout {
     }
 
     private static class Target {
+
         final double value;
         final double weight;
+
         Target(double value, double weight) {
             this.value = value;
             this.weight = weight;
@@ -67,9 +80,11 @@ public class SkillTreeLayout {
         for (Map.Entry<Integer, List<SkillSegment>> entry : rows.entrySet()) {
             List<SkillSegment> r = entry.getValue();
             Collections.sort(r, new Comparator<SkillSegment>() {
+
                 @Override
                 public int compare(SkillSegment a, SkillSegment b) {
-                    return a.getId().compareTo(b.getId());
+                    return a.getId()
+                        .compareTo(b.getId());
                 }
             });
             entry.setValue(orderByPlacement(r));
@@ -79,12 +94,14 @@ public class SkillTreeLayout {
             List<SkillSegment> row = entry.getValue();
             final Map<SkillSegment, Placement> placeMap = layout.placements;
             Collections.sort(row, new Comparator<SkillSegment>() {
+
                 @Override
                 public int compare(SkillSegment a, SkillSegment b) {
                     int pa = primaryParentX(a, placeMap);
                     int pb = primaryParentX(b, placeMap);
                     if (pa != pb) return Integer.compare(pa, pb);
-                    return a.getId().compareTo(b.getId());
+                    return a.getId()
+                        .compareTo(b.getId());
                 }
             });
 
@@ -173,6 +190,7 @@ public class SkillTreeLayout {
         }
 
         PriorityQueue<SkillSegment> queue = new PriorityQueue<SkillSegment>(row.size(), new Comparator<SkillSegment>() {
+
             @Override
             public int compare(SkillSegment a, SkillSegment b) {
                 return Integer.compare(indices.get(a), indices.get(b));
@@ -203,11 +221,13 @@ public class SkillTreeLayout {
         return ordered.size() == row.size() ? ordered : row;
     }
 
-    private static Map<SkillSegment, Integer> spreadFirstBranches(SkillTree tree, Map<SkillSegment, Placement> placements) {
+    private static Map<SkillSegment, Integer> spreadFirstBranches(SkillTree tree,
+        Map<SkillSegment, Placement> placements) {
         Map<SkillSegment, Integer> pinned = new LinkedHashMap<SkillSegment, Integer>();
         for (ISkillSegment iseg : tree.getAllSegments()) {
             SkillSegment entry = (SkillSegment) iseg;
-            if (entry.getChildren().size() < 2 || !onStraightStem(entry)) continue;
+            if (entry.getChildren()
+                .size() < 2 || !onStraightStem(entry)) continue;
 
             List<SkillSegment> children = new ArrayList<SkillSegment>();
             for (ISkillSegment c : entry.getChildren()) {
@@ -215,6 +235,7 @@ public class SkillTreeLayout {
             }
             final Map<SkillSegment, Placement> placeMap = placements;
             Collections.sort(children, new Comparator<SkillSegment>() {
+
                 @Override
                 public int compare(SkillSegment a, SkillSegment b) {
                     Placement pa = placeMap.get(a);
@@ -246,16 +267,24 @@ public class SkillTreeLayout {
 
     private static boolean onStraightStem(SkillSegment entry) {
         SkillSegment current = entry;
-        while (!current.getParents().isEmpty()) {
-            if (current.getParents().size() != 1 || current.getParents().get(0).getChildren().size() != 1) {
+        while (!current.getParents()
+            .isEmpty()) {
+            if (current.getParents()
+                .size() != 1
+                || current.getParents()
+                    .get(0)
+                    .getChildren()
+                    .size() != 1) {
                 return false;
             }
-            current = (SkillSegment) current.getParents().get(0);
+            current = (SkillSegment) current.getParents()
+                .get(0);
         }
         return true;
     }
 
-    private static void relax(List<List<SkillSegment>> rows, Map<SkillSegment, Placement> placements, Map<SkillSegment, Integer> pinned) {
+    private static void relax(List<List<SkillSegment>> rows, Map<SkillSegment, Placement> placements,
+        Map<SkillSegment, Integer> pinned) {
         for (int pass = 0; pass < RELAX_PASSES; pass++) {
             for (List<SkillSegment> row : rows) {
                 align(row, placements, true, pinned);
@@ -266,7 +295,8 @@ public class SkillTreeLayout {
         }
     }
 
-    private static void align(List<SkillSegment> row, Map<SkillSegment, Placement> placements, boolean useParents, Map<SkillSegment, Integer> pinned) {
+    private static void align(List<SkillSegment> row, Map<SkillSegment, Placement> placements, boolean useParents,
+        Map<SkillSegment, Integer> pinned) {
         if (row.isEmpty()) return;
 
         final Map<SkillSegment, Integer> desired = new HashMap<SkillSegment, Integer>();
@@ -294,6 +324,7 @@ public class SkillTreeLayout {
         }
 
         Collections.sort(row, new Comparator<SkillSegment>() {
+
             @Override
             public int compare(SkillSegment a, SkillSegment b) {
                 Integer da = desired.get(a);
@@ -347,7 +378,8 @@ public class SkillTreeLayout {
         double[] resolved = new double[targets.size()];
         int index = 0;
         for (int i = 0; i < blocks.size(); i++) {
-            for (int j = 0; j < blocks.get(i).size(); j++) {
+            for (int j = 0; j < blocks.get(i)
+                .size(); j++) {
                 resolved[index++] = medians.get(i);
             }
         }
@@ -357,6 +389,7 @@ public class SkillTreeLayout {
     private static double median(List<Target> values) {
         List<Target> sorted = new ArrayList<Target>(values);
         Collections.sort(sorted, new Comparator<Target>() {
+
             @Override
             public int compare(Target a, Target b) {
                 return Double.compare(a.value, b.value);
@@ -394,7 +427,8 @@ public class SkillTreeLayout {
     }
 
     private static int segmentWidth(SkillSegment entry) {
-        int count = entry.getSkills().size();
+        int count = entry.getSkills()
+            .size();
         return count * SKILL_SIZE + (count - 1) * SKILL_GAP;
     }
 

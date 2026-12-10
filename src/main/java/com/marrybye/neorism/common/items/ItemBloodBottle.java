@@ -1,13 +1,7 @@
 package com.marrybye.neorism.common.items;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
+import java.util.List;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -18,7 +12,14 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import java.util.List;
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Blood bottle item capable of storing 0 to 5 blood units.
@@ -90,11 +91,13 @@ public class ItemBloodBottle extends Item {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = this.getUnlocalizedName(stack) + ".name";
         if (net.minecraft.util.StatCollector.canTranslate(key)) {
-            return net.minecraft.util.StatCollector.translateToLocal(key).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(key)
+                .trim();
         }
         String fallback = this.getUnlocalizedName(stack);
         if (net.minecraft.util.StatCollector.canTranslate(fallback)) {
-            return net.minecraft.util.StatCollector.translateToLocal(fallback).trim();
+            return net.minecraft.util.StatCollector.translateToLocal(fallback)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -113,7 +116,8 @@ public class ItemBloodBottle extends Item {
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (stack.getItemDamage() > 0 && Helper.isVampire(player)) {
             VampirePlayer vp = VampirePlayer.get(player);
-            if (vp != null && vp.getBloodStats().needsBlood()) {
+            if (vp != null && vp.getBloodStats()
+                .needsBlood()) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
             }
         }
@@ -126,7 +130,10 @@ public class ItemBloodBottle extends Item {
             VampirePlayer vp = VampirePlayer.get(player);
             if (vp != null) {
                 int bloodInBottle = stack.getItemDamage();
-                int needed = vp.getBloodStats().getMaxBlood() - vp.getBloodStats().getBloodLevel();
+                int needed = vp.getBloodStats()
+                    .getMaxBlood()
+                    - vp.getBloodStats()
+                        .getBloodLevel();
                 int drank = Math.min(bloodInBottle, Math.max(1, needed));
 
                 vp.drinkBlood(drank, 0.5F);

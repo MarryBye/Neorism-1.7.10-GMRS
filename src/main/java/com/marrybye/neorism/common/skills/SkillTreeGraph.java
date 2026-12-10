@@ -1,8 +1,15 @@
 package com.marrybye.neorism.common.skills;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
 
 import com.marrybye.neorism.common.util.ModLogger;
+
 import de.teamlapen.faction.api.factions.skills.ISkillSegment;
 
 /**
@@ -34,8 +41,13 @@ public class SkillTreeGraph {
             buildTree(tree);
             SkillTreeLayout layout = SkillTreeLayout.layout(tree);
             layouts.put(tree.getTreeId(), layout);
-            ModLogger.debug("Built skill tree graph '%s' with %d segments (width: %d, height: %d)",
-                tree.getTreeId(), tree.getAllSegments().size(), layout.getWidth(), layout.getHeight());
+            ModLogger.debug(
+                "Built skill tree graph '%s' with %d segments (width: %d, height: %d)",
+                tree.getTreeId(),
+                tree.getAllSegments()
+                    .size(),
+                layout.getWidth(),
+                layout.getHeight());
         }
     }
 
@@ -47,24 +59,30 @@ public class SkillTreeGraph {
 
         // Link parents and children
         for (SkillSegment seg : segmentMap.values()) {
-            seg.getParents().clear();
-            seg.getChildren().clear();
+            seg.getParents()
+                .clear();
+            seg.getChildren()
+                .clear();
             for (String parentKey : seg.getParentKeys()) {
                 SkillSegment parent = segmentMap.get(parentKey);
                 if (parent != null) {
-                    seg.getParents().add(parent);
-                    parent.getChildren().add(seg);
+                    seg.getParents()
+                        .add(parent);
+                    parent.getChildren()
+                        .add(seg);
                 } else {
                     ModLogger.warn("Skill segment '%s' references unknown parent '%s'", seg.getId(), parentKey);
                 }
             }
 
             // Link exclusive/locking segments
-            seg.getExclusiveSegments().clear();
+            seg.getExclusiveSegments()
+                .clear();
             for (String lockKey : seg.getLockingKeys()) {
                 SkillSegment other = segmentMap.get(lockKey);
                 if (other != null) {
-                    seg.getExclusiveSegments().add(other);
+                    seg.getExclusiveSegments()
+                        .add(other);
                 }
             }
         }

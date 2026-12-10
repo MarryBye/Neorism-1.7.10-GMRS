@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.common.world.dimensions.velmorra.TeleporterVelmorra;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockBreakable;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -15,6 +10,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.world.dimensions.velmorra.TeleporterVelmorra;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Gothic Gateway to Velmorra, Dracula's realm.
@@ -54,7 +55,9 @@ public class BlockVelmorraPortal extends BlockBreakable {
 
     @Override
     public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
-        if (!world.isRemote && entity instanceof EntityPlayerMP && entity.ridingEntity == null && entity.riddenByEntity == null) {
+        if (!world.isRemote && entity instanceof EntityPlayerMP
+            && entity.ridingEntity == null
+            && entity.riddenByEntity == null) {
             EntityPlayerMP player = (EntityPlayerMP) entity;
 
             if (player.timeUntilPortal > 0) {
@@ -74,26 +77,39 @@ public class BlockVelmorraPortal extends BlockBreakable {
 
             if (targetDim == Config.dimensionVelmorraId) {
                 // Save entry portal coordinates in Overworld so the player returns to the exact location
-                player.getEntityData().setInteger("VelmorraReturnX", x);
-                player.getEntityData().setInteger("VelmorraReturnY", y);
-                player.getEntityData().setInteger("VelmorraReturnZ", z);
+                player.getEntityData()
+                    .setInteger("VelmorraReturnX", x);
+                player.getEntityData()
+                    .setInteger("VelmorraReturnY", y);
+                player.getEntityData()
+                    .setInteger("VelmorraReturnZ", z);
 
-                server.getConfigurationManager().transferPlayerToDimension(player, targetDim,
-                    new TeleporterVelmorra(targetWorld, 0.5D, 65.0D, -34.0D));
+                server.getConfigurationManager()
+                    .transferPlayerToDimension(
+                        player,
+                        targetDim,
+                        new TeleporterVelmorra(targetWorld, 0.5D, 65.0D, -34.0D));
                 targetWorld.playSoundAtEntity(player, "portal.travel", 0.7F, 1.0F);
             } else {
                 // Return to Overworld: retrieve saved portal coordinates or fall back to bed/spawn
                 double tx, ty, tz;
-                if (player.getEntityData().hasKey("VelmorraReturnX")) {
-                    int rx = player.getEntityData().getInteger("VelmorraReturnX");
-                    int ry = player.getEntityData().getInteger("VelmorraReturnY");
-                    int rz = player.getEntityData().getInteger("VelmorraReturnZ");
+                if (player.getEntityData()
+                    .hasKey("VelmorraReturnX")) {
+                    int rx = player.getEntityData()
+                        .getInteger("VelmorraReturnX");
+                    int ry = player.getEntityData()
+                        .getInteger("VelmorraReturnY");
+                    int rz = player.getEntityData()
+                        .getInteger("VelmorraReturnZ");
                     tx = rx + 0.5D;
                     ty = ry;
                     tz = rz + (targetWorld.isAirBlock(rx, ry, rz + 2) ? 1.5D : -1.5D);
                 } else {
                     net.minecraft.util.ChunkCoordinates bed = player.getBedLocation(0);
-                    net.minecraft.util.ChunkCoordinates coords = bed != null ? net.minecraft.entity.player.EntityPlayer.verifyRespawnCoordinates(targetWorld, bed, player.isSpawnForced(0)) : null;
+                    net.minecraft.util.ChunkCoordinates coords = bed != null
+                        ? net.minecraft.entity.player.EntityPlayer
+                            .verifyRespawnCoordinates(targetWorld, bed, player.isSpawnForced(0))
+                        : null;
                     if (coords != null) {
                         tx = coords.posX + 0.5D;
                         ty = coords.posY + 0.1D;
@@ -107,8 +123,8 @@ public class BlockVelmorraPortal extends BlockBreakable {
                         tz = sz + 0.5D;
                     }
                 }
-                server.getConfigurationManager().transferPlayerToDimension(player, targetDim,
-                    new TeleporterVelmorra(targetWorld, tx, ty, tz));
+                server.getConfigurationManager()
+                    .transferPlayerToDimension(player, targetDim, new TeleporterVelmorra(targetWorld, tx, ty, tz));
                 targetWorld.playSoundAtEntity(player, "portal.travel", 0.7F, 1.0F);
             }
         }

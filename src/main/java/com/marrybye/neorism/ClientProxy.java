@@ -12,137 +12,111 @@ public class ClientProxy extends CommonProxy {
         com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry.registerModid(Neorism.MODID);
         com.marrybye.neorism.client.input.KeyBindings.init();
         com.marrybye.neorism.client.input.KeyBindings keyHandler = new com.marrybye.neorism.client.input.KeyBindings();
-        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(keyHandler);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(keyHandler);
     }
 
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.gui.overlay.BloodBarOverlay(mc)
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.gui.overlay.SunOverlay(mc)
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.gui.overlay.RageOverlay(mc)
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.gui.overlay.BatOverlay(mc)
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.gui.overlay.ActionCooldownOverlay(mc)
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.events.BloodVisionHandler()
-        );
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.BloodBarOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.SunOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.RageOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.BatOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.ActionCooldownOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.events.BloodVisionHandler());
         com.marrybye.neorism.client.events.VampireAtmosphereHandler atmosphereHandler = new com.marrybye.neorism.client.events.VampireAtmosphereHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(atmosphereHandler);
-        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(atmosphereHandler);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.render.VampireAppearanceRenderHandler()
-        );
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-            new com.marrybye.neorism.client.events.TooltipEventHandler()
-        );
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(atmosphereHandler);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.render.VampireAppearanceRenderHandler());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.events.TooltipEventHandler());
 
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.EntityHolyWaterBottle.class,
-            new com.marrybye.neorism.client.render.entity.RenderHolyWaterBottle()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderHolyWaterBottle());
 
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile.class,
-            new com.marrybye.neorism.client.render.entity.RenderDarkBloodProjectile()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderDarkBloodProjectile());
 
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.projectile.EntityQuarrel.class,
-            new com.marrybye.neorism.client.render.entity.RenderQuarrel()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderQuarrel());
 
         // Mobs & Bosses
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityVampire.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampire()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampire());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire.class,
-            new com.marrybye.neorism.client.render.entity.RenderAdvancedVampire()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderAdvancedVampire());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityVampireBaron.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampireBaron()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampireBaron());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampireBaron()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampireBaron());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityBloodBat.class,
-            new com.marrybye.neorism.client.render.entity.RenderBloodBat()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderBloodBat());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityDracula.class,
-            new com.marrybye.neorism.client.render.entity.RenderDracula()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderDracula());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityVampireMother.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampireMother()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampireMother());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampire()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampire());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.EntitySit.class,
-            new com.marrybye.neorism.client.render.entity.RenderSit()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderSit());
 
         // Hunters
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.hunter.EntityHunter.class,
-            new com.marrybye.neorism.client.render.entity.RenderHunter()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderHunter());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter.class,
-            new com.marrybye.neorism.client.render.entity.RenderAdvancedHunter()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderAdvancedHunter());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.hunter.EntityHunterTrainer.class,
-            new com.marrybye.neorism.client.render.entity.RenderHunter()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderHunter());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.hunter.EntityTaskmaster.class,
-            new com.marrybye.neorism.client.render.entity.RenderHunter()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderHunter());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.minion.EntityVampireMinion.class,
-            new com.marrybye.neorism.client.render.entity.RenderVampireMinion()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderVampireMinion());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.minion.EntityHunterMinion.class,
-            new com.marrybye.neorism.client.render.entity.RenderHunterMinion()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderHunterMinion());
 
         // Converted Mobs
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.converted.EntityConvertedCow.class,
-            new com.marrybye.neorism.client.render.entity.RenderConvertedCow()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderConvertedCow());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.converted.EntityConvertedSheep.class,
-            new com.marrybye.neorism.client.render.entity.RenderConvertedSheep()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderConvertedSheep());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.converted.EntityConvertedHorse.class,
-            new com.marrybye.neorism.client.render.entity.RenderConvertedHorse()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderConvertedHorse());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.converted.EntityConvertedVillager.class,
-            new com.marrybye.neorism.client.render.entity.RenderConvertedVillager()
-        );
+            new com.marrybye.neorism.client.render.entity.RenderConvertedVillager());
 
         java.util.List<net.minecraft.block.Block> modeledList = new java.util.ArrayList<net.minecraft.block.Block>();
         modeledList.add(com.marrybye.neorism.common.core.ModBlocks.bloodPedestal);
@@ -194,9 +168,8 @@ public class ClientProxy extends CommonProxy {
             if (block != null) {
                 net.minecraft.item.Item item = net.minecraft.item.Item.getItemFromBlock(block);
                 if (item != null) {
-                    net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
-                        item, com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.INSTANCE.get()
-                    );
+                    net.minecraftforge.client.MinecraftForgeClient
+                        .registerItemRenderer(item, com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.INSTANCE.get());
                 }
             }
         }
@@ -205,24 +178,19 @@ public class ClientProxy extends CommonProxy {
 
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion.class,
-            new com.marrybye.neorism.client.render.tileentity.TileEntityAltarInfusionRenderer()
-        );
+            new com.marrybye.neorism.client.render.tileentity.TileEntityAltarInfusionRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityAltarInspiration.class,
-            new com.marrybye.neorism.client.render.tileentity.TileEntityAltarInspirationRenderer()
-        );
+            new com.marrybye.neorism.client.render.tileentity.TileEntityAltarInspirationRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal.class,
-            new com.marrybye.neorism.client.render.tileentity.TileEntityBloodPedestalRenderer()
-        );
+            new com.marrybye.neorism.client.render.tileentity.TileEntityBloodPedestalRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityCoffin.class,
-            new com.marrybye.neorism.client.render.tileentity.TileEntityCoffinRenderer()
-        );
+            new com.marrybye.neorism.client.render.tileentity.TileEntityCoffinRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityTotem.class,
-            new com.marrybye.neorism.client.render.tileentity.TileEntityTotemRenderer()
-        );
+            new com.marrybye.neorism.client.render.tileentity.TileEntityTotemRenderer());
     }
 
     private void registerItemRenderers() {
@@ -231,111 +199,125 @@ public class ClientProxy extends CommonProxy {
             com.marrybye.neorism.common.core.ModItems.umbrella,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 "/assets/neorism/models/item/umbrella.json",
-                new net.minecraft.util.ResourceLocation("neorism", "textures/item/umbrella.png")
-            )
-        );
+                new net.minecraft.util.ResourceLocation("neorism", "textures/item/umbrella.png")));
 
         // Pitchfork - 3D JSON model
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.pitchfork,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 "/assets/neorism/models/item/pitchfork.json",
-                new net.minecraft.util.ResourceLocation("neorism", "textures/item/pitchfork.png")
-            )
-        );
+                new net.minecraft.util.ResourceLocation("neorism", "textures/item/pitchfork.png")));
 
         // Crucifixes (Wooden, Iron, Golden) - 3D JSON models
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.crucifix,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 new com.marrybye.neorism.client.render.item.JsonModelItemRenderer.IModelResolver() {
+
                     @Override
                     public String resolveModel(net.minecraft.item.ItemStack stack) {
                         int dmg = stack != null ? stack.getItemDamage() : 0;
                         switch (dmg) {
-                            case 1: return "/assets/neorism/models/item/crucifix_enhanced.json";
-                            case 2: return "/assets/neorism/models/item/crucifix_ultimate.json";
-                            default: return "/assets/neorism/models/item/crucifix_normal.json";
+                            case 1:
+                                return "/assets/neorism/models/item/crucifix_enhanced.json";
+                            case 2:
+                                return "/assets/neorism/models/item/crucifix_ultimate.json";
+                            default:
+                                return "/assets/neorism/models/item/crucifix_normal.json";
                         }
                     }
-                }, null
-            )
-        );
+                },
+                null));
 
         // Hunter Axes (Normal, Enhanced, Ultimate) - 3D JSON models
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.hunterAxe,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 new com.marrybye.neorism.client.render.item.JsonModelItemRenderer.IModelResolver() {
+
                     @Override
                     public String resolveModel(net.minecraft.item.ItemStack stack) {
                         int dmg = stack != null ? stack.getItemDamage() : 0;
                         switch (dmg) {
-                            case 1: return "/assets/neorism/models/item/hunter_axe_enhanced.json";
-                            case 2: return "/assets/neorism/models/item/hunter_axe_ultimate.json";
-                            default: return "/assets/neorism/models/item/hunter_axe_normal.json";
+                            case 1:
+                                return "/assets/neorism/models/item/hunter_axe_enhanced.json";
+                            case 2:
+                                return "/assets/neorism/models/item/hunter_axe_ultimate.json";
+                            default:
+                                return "/assets/neorism/models/item/hunter_axe_normal.json";
                         }
                     }
-                }, null
-            )
-        );
+                },
+                null));
 
         // Heart Striker (Normal, Enhanced, Ultimate) - 3D JSON models
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.heartStriker,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 new com.marrybye.neorism.client.render.item.JsonModelItemRenderer.IModelResolver() {
+
                     @Override
                     public String resolveModel(net.minecraft.item.ItemStack stack) {
                         int dmg = stack != null ? stack.getItemDamage() : 0;
                         switch (dmg) {
-                            case 1: return "/assets/neorism/models/item/diamond_heart_striker.json";
-                            case 2: return "/assets/neorism/models/item/netherite_heart_striker.json";
-                            default: return "/assets/neorism/models/item/iron_heart_striker.json";
+                            case 1:
+                                return "/assets/neorism/models/item/diamond_heart_striker.json";
+                            case 2:
+                                return "/assets/neorism/models/item/netherite_heart_striker.json";
+                            default:
+                                return "/assets/neorism/models/item/iron_heart_striker.json";
                         }
                     }
-                }, null
-            )
-        );
+                },
+                null));
 
         // Heart Seeker (Normal, Enhanced, Ultimate) - 3D JSON models
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.heartSeeker,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 new com.marrybye.neorism.client.render.item.JsonModelItemRenderer.IModelResolver() {
+
                     @Override
                     public String resolveModel(net.minecraft.item.ItemStack stack) {
                         int dmg = stack != null ? stack.getItemDamage() : 0;
                         switch (dmg) {
-                            case 1: return "/assets/neorism/models/item/diamond_heart_seeker.json";
-                            case 2: return "/assets/neorism/models/item/netherite_heart_seeker.json";
-                            default: return "/assets/neorism/models/item/iron_heart_seeker.json";
+                            case 1:
+                                return "/assets/neorism/models/item/diamond_heart_seeker.json";
+                            case 2:
+                                return "/assets/neorism/models/item/netherite_heart_seeker.json";
+                            default:
+                                return "/assets/neorism/models/item/iron_heart_seeker.json";
                         }
                     }
-                }, null
-            )
-        );
+                },
+                null));
 
         // Crossbows (6 variants) - 3D JSON models
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.crossbow,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
                 new com.marrybye.neorism.client.render.item.JsonModelItemRenderer.IModelResolver() {
+
                     @Override
                     public String resolveModel(net.minecraft.item.ItemStack stack) {
                         int dmg = stack != null ? stack.getItemDamage() : 0;
                         switch (dmg) {
-                            case 1: return "/assets/neorism/models/item/basic_double_crossbow.json";
-                            case 2: return "/assets/neorism/models/item/enhanced_crossbow.json";
-                            case 3: return "/assets/neorism/models/item/enhanced_double_crossbow.json";
-                            case 4: return "/assets/neorism/models/item/basic_tech_crossbow.json";
-                            case 5: return "/assets/neorism/models/item/enhanced_tech_crossbow.json";
-                            default: return "/assets/neorism/models/item/basic_crossbow.json";
+                            case 1:
+                                return "/assets/neorism/models/item/basic_double_crossbow.json";
+                            case 2:
+                                return "/assets/neorism/models/item/enhanced_crossbow.json";
+                            case 3:
+                                return "/assets/neorism/models/item/enhanced_double_crossbow.json";
+                            case 4:
+                                return "/assets/neorism/models/item/basic_tech_crossbow.json";
+                            case 5:
+                                return "/assets/neorism/models/item/enhanced_tech_crossbow.json";
+                            default:
+                                return "/assets/neorism/models/item/basic_crossbow.json";
                         }
                     }
-                }, null
-            )
-        );
+                },
+                null));
     }
 
     @Override

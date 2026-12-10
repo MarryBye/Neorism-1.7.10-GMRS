@@ -2,19 +2,19 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.vampire.BloodStats;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Feeding Adapter allowing vampires to drink directly from blood containers in their inventory.
@@ -42,7 +42,8 @@ public class ItemFeedingAdapter extends ItemNeorism {
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (Helper.isVampire(player)) {
             VampirePlayer vp = VampirePlayer.get(player);
-            if (vp != null && vp.getBloodStats().needsBlood() && findBloodContainer(player) != null) {
+            if (vp != null && vp.getBloodStats()
+                .needsBlood() && findBloodContainer(player) != null) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
             }
         }
@@ -55,12 +56,14 @@ public class ItemFeedingAdapter extends ItemNeorism {
             ItemStack container = findBloodContainer(player);
             if (container != null) {
                 VampirePlayer vp = VampirePlayer.get(player);
-                if (vp != null && vp.getBloodStats().needsBlood()) {
+                if (vp != null && vp.getBloodStats()
+                    .needsBlood()) {
                     int blood = ItemBloodBottle.getBlood(container);
                     if (blood > 0) {
                         int drink = Math.min(blood, 4);
                         ItemBloodBottle.setBlood(container, blood - drink);
-                        vp.getBloodStats().addBlood(drink);
+                        vp.getBloodStats()
+                            .addBlood(drink);
                         world.playSoundAtEntity(player, "random.burp", 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
                     }
                 }
@@ -82,6 +85,7 @@ public class ItemFeedingAdapter extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     @SuppressWarnings("unchecked")
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
-        com.marrybye.neorism.client.events.TooltipEventHandler.addWrappedTranslation(tooltip, "tooltip.neorism.feeding_adapter", EnumChatFormatting.GRAY);
+        com.marrybye.neorism.client.events.TooltipEventHandler
+            .addWrappedTranslation(tooltip, "tooltip.neorism.feeding_adapter", EnumChatFormatting.GRAY);
     }
 }

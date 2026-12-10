@@ -1,8 +1,6 @@
 package com.marrybye.neorism.common.entity.ai;
 
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
-import com.marrybye.neorism.common.util.ModLogger;
+import java.util.Random;
 
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.ai.EntityAIBase;
@@ -10,7 +8,8 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
-import java.util.Random;
+import com.marrybye.neorism.api.entity.IVampireEntity;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * AI task that causes vampires to run away from direct sunlight into shade, caves, or water.
@@ -42,9 +41,10 @@ public class EntityAISunFlee extends EntityAIBase {
             if (v.isIgnoringSundamage() || !v.isGettingSundamage()) {
                 return false;
             }
-        } else if (!com.marrybye.neorism.common.vampire.SundamageRegistry.instance().isGettingSundamage(this.theCreature)) {
-            return false;
-        }
+        } else if (!com.marrybye.neorism.common.vampire.SundamageRegistry.instance()
+            .isGettingSundamage(this.theCreature)) {
+                return false;
+            }
 
         int x = MathHelper.floor_double(this.theCreature.posX);
         int y = (int) (this.theCreature.posY + 0.5D);
@@ -67,14 +67,20 @@ public class EntityAISunFlee extends EntityAIBase {
 
     @Override
     public boolean continueExecuting() {
-        return !this.theCreature.getNavigator().noPath();
+        return !this.theCreature.getNavigator()
+            .noPath();
     }
 
     @Override
     public void startExecuting() {
-        this.theCreature.getNavigator().tryMoveToXYZ(this.shelterX, this.shelterY, this.shelterZ, this.movementSpeed);
-        ModLogger.ai("Vampire %s fleeing sunlight towards shelter at (%.1f, %.1f, %.1f)",
-            this.theCreature.getCommandSenderName(), this.shelterX, this.shelterY, this.shelterZ);
+        this.theCreature.getNavigator()
+            .tryMoveToXYZ(this.shelterX, this.shelterY, this.shelterZ, this.movementSpeed);
+        ModLogger.ai(
+            "Vampire %s fleeing sunlight towards shelter at (%.1f, %.1f, %.1f)",
+            this.theCreature.getCommandSenderName(),
+            this.shelterX,
+            this.shelterY,
+            this.shelterZ);
     }
 
     private Vec3 findShelter() {
@@ -89,8 +95,8 @@ public class EntityAISunFlee extends EntityAIBase {
             int targetZ = originZ + rand.nextInt(17) - 8;
 
             if (targetY >= 1 && targetY < 255) {
-                if (!this.theWorld.canBlockSeeTheSky(targetX, targetY, targetZ) &&
-                    this.theCreature.getBlockPathWeight(targetX, targetY, targetZ) >= 0.0F) {
+                if (!this.theWorld.canBlockSeeTheSky(targetX, targetY, targetZ)
+                    && this.theCreature.getBlockPathWeight(targetX, targetY, targetZ) >= 0.0F) {
                     return Vec3.createVectorHelper(targetX + 0.5D, targetY, targetZ + 0.5D);
                 }
             }

@@ -3,6 +3,17 @@ package com.marrybye.neorism.common.command;
 import java.util.Arrays;
 import java.util.List;
 
+import net.minecraft.command.CommandBase;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.command.WrongUsageException;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.api.faction.IPlayableFaction;
 import com.marrybye.neorism.common.entity.vampire.EntityDracula;
@@ -14,17 +25,6 @@ import com.marrybye.neorism.common.vampire.BloodStats;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
 import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
 import com.marrybye.neorism.common.world.dimensions.velmorra.TeleporterVelmorra;
-
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.command.WrongUsageException;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 
 /**
  * Canonical /vampirism (aliases /v, /neorism) command.
@@ -138,7 +138,8 @@ public class CommandVampirism extends CommandBase {
         }
 
         if (faction == null || faction.isNeutral() || faction.getMaxLordLevel() <= 0) {
-            throw new CommandException("command.neorism.lord.no_faction",
+            throw new CommandException(
+                "command.neorism.lord.no_faction",
                 target != null ? target.getCommandSenderName() : sender.getCommandSenderName());
         }
         CommandFactions.applyLordLevel(sender, cmd, target, faction, lordLevel, null);
@@ -180,11 +181,20 @@ public class CommandVampirism extends CommandBase {
         stats.setBloodLevel(clamped);
         vp.syncBlood();
 
-        ModLogger.leveling("Command /vampirism bloodBar %s executed by %s for %s (blood=%d/%d)",
-            mode, sender.getCommandSenderName(), target.getCommandSenderName(),
-            stats.getBloodLevel(), stats.getMaxBlood());
-        func_152373_a(sender, this, "command.neorism.bloodbar.success",
-            target.func_145748_c_(), Integer.valueOf(stats.getBloodLevel()), Integer.valueOf(stats.getMaxBlood()));
+        ModLogger.leveling(
+            "Command /vampirism bloodBar %s executed by %s for %s (blood=%d/%d)",
+            mode,
+            sender.getCommandSenderName(),
+            target.getCommandSenderName(),
+            stats.getBloodLevel(),
+            stats.getMaxBlood());
+        func_152373_a(
+            sender,
+            this,
+            "command.neorism.bloodbar.success",
+            target.func_145748_c_(),
+            Integer.valueOf(stats.getBloodLevel()),
+            Integer.valueOf(stats.getMaxBlood()));
     }
 
     private void handleAppearance(ICommandSender sender, String[] args) {
@@ -203,24 +213,35 @@ public class CommandVampirism extends CommandBase {
             int clamped = Math.max(0, Math.min(18, raw));
             fph.setEyeType(clamped);
             fph.sync();
-            ModLogger.debug("Command /vampirism appearance eye %d executed by %s for %s",
-                clamped, sender.getCommandSenderName(), target.getCommandSenderName());
+            ModLogger.debug(
+                "Command /vampirism appearance eye %d executed by %s for %s",
+                clamped,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
             func_152373_a(sender, this, "command.vampirism.base.eye.success", Integer.valueOf(clamped));
         } else if ("fang".equals(feature)) {
             int raw = parseInt(sender, args[2]);
             int clamped = Math.max(0, Math.min(6, raw));
             fph.setFangType(clamped);
             fph.sync();
-            ModLogger.debug("Command /vampirism appearance fang %d executed by %s for %s",
-                clamped, sender.getCommandSenderName(), target.getCommandSenderName());
+            ModLogger.debug(
+                "Command /vampirism appearance fang %d executed by %s for %s",
+                clamped,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
             func_152373_a(sender, this, "command.vampirism.base.fang.success", Integer.valueOf(clamped));
         } else if ("glowingeye".equals(feature)) {
             boolean on = parseBoolean(sender, args[2]);
             fph.setGlowingEyes(on);
             fph.sync();
-            ModLogger.debug("Command /vampirism appearance glowingEye %b executed by %s for %s",
-                on, sender.getCommandSenderName(), target.getCommandSenderName());
-            func_152373_a(sender, this,
+            ModLogger.debug(
+                "Command /vampirism appearance glowingEye %b executed by %s for %s",
+                on,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
+            func_152373_a(
+                sender,
+                this,
                 on ? "command.vampirism.base.glowing_eyes.enabled" : "command.vampirism.base.glowing_eyes.disabled");
         } else {
             throw new WrongUsageException(getCommandUsage(sender));
@@ -242,8 +263,7 @@ public class CommandVampirism extends CommandBase {
         ItemStack held = target.getHeldItem();
 
         if (held == null || !(held.getItem() instanceof ItemVampireSword)) {
-            String key = "charge".equals(mode)
-                ? "command.vampirism.test.swordcharged.nosword"
+            String key = "charge".equals(mode) ? "command.vampirism.test.swordcharged.nosword"
                 : "command.vampirism.test.swordtrained.nosword";
             throw new CommandException(key);
         }
@@ -253,17 +273,29 @@ public class CommandVampirism extends CommandBase {
             sword.setChargePercentage(held, clamped);
             target.inventory.markDirty();
             target.inventoryContainer.detectAndSendChanges();
-            ModLogger.debug("Command /vampirism sword charge %.2f executed by %s for %s",
-                clamped, sender.getCommandSenderName(), target.getCommandSenderName());
-            func_152373_a(sender, this, "command.neorism.sword.charge.success",
+            ModLogger.debug(
+                "Command /vampirism sword charge %.2f executed by %s for %s",
+                clamped,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
+            func_152373_a(
+                sender,
+                this,
+                "command.neorism.sword.charge.success",
                 Integer.valueOf(Math.round(clamped * 100.0F)));
         } else {
             sword.setTrained(held, target, clamped);
             target.inventory.markDirty();
             target.inventoryContainer.detectAndSendChanges();
-            ModLogger.debug("Command /vampirism sword trained %.2f executed by %s for %s",
-                clamped, sender.getCommandSenderName(), target.getCommandSenderName());
-            func_152373_a(sender, this, "command.neorism.sword.trained.success",
+            ModLogger.debug(
+                "Command /vampirism sword trained %.2f executed by %s for %s",
+                clamped,
+                sender.getCommandSenderName(),
+                target.getCommandSenderName());
+            func_152373_a(
+                sender,
+                this,
+                "command.neorism.sword.trained.success",
                 Integer.valueOf(Math.round(clamped * 100.0F)));
         }
     }
@@ -271,19 +303,25 @@ public class CommandVampirism extends CommandBase {
     private void handleHeal(ICommandSender sender, String[] args) {
         EntityPlayerMP target = CommandFactions.resolveTargetPlayer(sender, args, 1);
         target.setHealth(target.getMaxHealth());
-        target.getFoodStats().addStats(20, 20.0F);
+        target.getFoodStats()
+            .addStats(20, 20.0F);
         target.extinguish();
 
         if (Helper.isVampire(target)) {
             VampirePlayer vp = VampirePlayer.get(target);
             if (vp != null) {
-                vp.getBloodStats().setBloodLevel(vp.getBloodStats().getMaxBlood());
+                vp.getBloodStats()
+                    .setBloodLevel(
+                        vp.getBloodStats()
+                            .getMaxBlood());
                 vp.syncBlood();
             }
         }
 
-        ModLogger.debug("Command /vampirism heal executed by %s for %s",
-            sender.getCommandSenderName(), target.getCommandSenderName());
+        ModLogger.debug(
+            "Command /vampirism heal executed by %s for %s",
+            sender.getCommandSenderName(),
+            target.getCommandSenderName());
         func_152373_a(sender, this, "command.neorism.heal.success", target.func_145748_c_());
     }
 
@@ -301,18 +339,26 @@ public class CommandVampirism extends CommandBase {
             }
 
             if (target.dimension != Config.dimensionVelmorraId) {
-                target.getEntityData().setInteger("VelmorraReturnX", (int) Math.floor(target.posX));
-                target.getEntityData().setInteger("VelmorraReturnY", (int) Math.floor(target.posY));
-                target.getEntityData().setInteger("VelmorraReturnZ", (int) Math.floor(target.posZ));
-                server.getConfigurationManager().transferPlayerToDimension(
-                    target, Config.dimensionVelmorraId, new TeleporterVelmorra(velmorra, 0.5D, 65.0D, -34.0D)
-                );
+                target.getEntityData()
+                    .setInteger("VelmorraReturnX", (int) Math.floor(target.posX));
+                target.getEntityData()
+                    .setInteger("VelmorraReturnY", (int) Math.floor(target.posY));
+                target.getEntityData()
+                    .setInteger("VelmorraReturnZ", (int) Math.floor(target.posZ));
+                server.getConfigurationManager()
+                    .transferPlayerToDimension(
+                        target,
+                        Config.dimensionVelmorraId,
+                        new TeleporterVelmorra(velmorra, 0.5D, 65.0D, -34.0D));
             } else {
                 target.playerNetServerHandler.setPlayerLocation(0.5D, 65.0D, -34.0D, target.rotationYaw, 0.0F);
             }
 
-            ModLogger.debug("Command /vampirism velmorra tp executed by %s for %s (dim=%d)",
-                sender.getCommandSenderName(), target.getCommandSenderName(), Config.dimensionVelmorraId);
+            ModLogger.debug(
+                "Command /vampirism velmorra tp executed by %s for %s (dim=%d)",
+                sender.getCommandSenderName(),
+                target.getCommandSenderName(),
+                Config.dimensionVelmorraId);
             func_152373_a(sender, this, "command.neorism.velmorra.tp.success", target.func_145748_c_());
             return;
         }
@@ -330,7 +376,8 @@ public class CommandVampirism extends CommandBase {
             if ("start".equals(fightOp)) {
                 DraculaFightManager mgr = DraculaFightManager.get(world);
                 if (mgr != null && mgr.debugStartFight()) {
-                    ModLogger.debug("Command /vampirism velmorra fight start executed by %s", sender.getCommandSenderName());
+                    ModLogger
+                        .debug("Command /vampirism velmorra fight start executed by %s", sender.getCommandSenderName());
                     func_152373_a(sender, this, "command.neorism.velmorra.fight.started");
                 } else {
                     throw new CommandException("command.neorism.velmorra.fight.start_failed");
@@ -345,8 +392,10 @@ public class CommandVampirism extends CommandBase {
                     throw new CommandException("command.neorism.velmorra.fight.no_dracula");
                 }
                 dracula.debugSetPhase(phase);
-                ModLogger.debug("Command /vampirism velmorra fight phase %d executed by %s",
-                    phase, sender.getCommandSenderName());
+                ModLogger.debug(
+                    "Command /vampirism velmorra fight phase %d executed by %s",
+                    phase,
+                    sender.getCommandSenderName());
                 func_152373_a(sender, this, "command.neorism.velmorra.fight.phase", Integer.valueOf(phase));
             } else {
                 throw new WrongUsageException(getCommandUsage(sender));
@@ -372,7 +421,15 @@ public class CommandVampirism extends CommandBase {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
-            return getListOfStringsMatchingLastWord(args, "level", "lord", "bloodBar", "appearance", "sword", "heal", "velmorra");
+            return getListOfStringsMatchingLastWord(
+                args,
+                "level",
+                "lord",
+                "bloodBar",
+                "appearance",
+                "sword",
+                "heal",
+                "velmorra");
         }
         String sub = args[0].toLowerCase();
         if ("level".equals(sub)) {
@@ -445,10 +502,12 @@ public class CommandVampirism extends CommandBase {
             java.util.Collections.addAll(options, CommandFactions.getOnlinePlayerNames());
             return getListOfStringsFromIterableMatchingLastWord(args, options);
         }
-        if (rel == 2 && (CommandFactions.parseFaction(args[startIdx]) != null || CommandFactions.isInteger(args[startIdx]))) {
+        if (rel == 2
+            && (CommandFactions.parseFaction(args[startIdx]) != null || CommandFactions.isInteger(args[startIdx]))) {
             return getListOfStringsMatchingLastWord(args, CommandFactions.getOnlinePlayerNames());
         }
-        if (rel == 3 && CommandFactions.parseFaction(args[startIdx]) != null && CommandFactions.isInteger(args[startIdx + 1])) {
+        if (rel == 3 && CommandFactions.parseFaction(args[startIdx]) != null
+            && CommandFactions.isInteger(args[startIdx + 1])) {
             return getListOfStringsMatchingLastWord(args, CommandFactions.getOnlinePlayerNames());
         }
         return null;
@@ -470,9 +529,11 @@ public class CommandVampirism extends CommandBase {
         if (args.length < 1) return false;
         String sub = args[0].toLowerCase();
         if ("heal".equals(sub)) return index == 1;
-        if ("level".equals(sub)) return (args.length > 2 && !CommandFactions.isInteger(args[2])) ? index == 2 : index == 3;
+        if ("level".equals(sub))
+            return (args.length > 2 && !CommandFactions.isInteger(args[2])) ? index == 2 : index == 3;
         if ("lord".equals(sub)) return index == getLordUsernameIndex(args, 1);
-        if ("bloodbar".equals(sub)) return args.length >= 2 && ("set".equalsIgnoreCase(args[1]) ? index == 3 : index == 2);
+        if ("bloodbar".equals(sub))
+            return args.length >= 2 && ("set".equalsIgnoreCase(args[1]) ? index == 3 : index == 2);
         if ("appearance".equals(sub)) return index == 3;
         if ("sword".equals(sub)) return index == 3;
         if ("velmorra".equals(sub) && args.length >= 2 && "tp".equalsIgnoreCase(args[1])) return index == 2;

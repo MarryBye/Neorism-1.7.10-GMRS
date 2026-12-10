@@ -1,14 +1,14 @@
 package com.marrybye.neorism.common.entity.minion;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSavedData;
 import net.minecraftforge.common.util.Constants;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * WorldSavedData storage for all Lord minion controllers.
@@ -63,8 +63,7 @@ public class MinionWorldData extends WorldSavedData {
                 PlayerMinionController c = new PlayerMinionController(uuid);
                 c.readFromNBT(cTag);
                 controllers.put(uuid, c);
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
     }
 
@@ -73,7 +72,8 @@ public class MinionWorldData extends WorldSavedData {
         NBTTagList list = new NBTTagList();
         for (Map.Entry<UUID, PlayerMinionController> entry : controllers.entrySet()) {
             NBTTagCompound cTag = new NBTTagCompound();
-            entry.getValue().writeToNBT(cTag);
+            entry.getValue()
+                .writeToNBT(cTag);
             list.appendTag(cTag);
         }
         tag.setTag("Controllers", list);

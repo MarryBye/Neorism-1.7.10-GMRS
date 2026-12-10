@@ -43,6 +43,5 @@ public class TeleporterVelmorra extends Teleporter {
     }
 
     @Override
-    public void removeStalePortalLocations(long worldTime) {
-    }
+    public void removeStalePortalLocations(long worldTime) {}
 }

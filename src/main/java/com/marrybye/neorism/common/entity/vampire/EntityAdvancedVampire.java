@@ -1,14 +1,14 @@
 package com.marrybye.neorism.common.entity.vampire;
 
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Advanced vampire elite mob equipped with vampiric weaponry and teleportation dash.
@@ -45,9 +45,12 @@ public class EntityAdvancedVampire extends EntityVampireBase {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(45.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.32D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(6.5D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(45.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.32D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(6.5D);
     }
 
     @Override
@@ -56,10 +59,16 @@ public class EntityAdvancedVampire extends EntityVampireBase {
         int skin = this.rand.nextInt(SKIN_TYPES);
         this.setSkinType(skin);
         if (this.rand.nextBoolean()) {
-            this.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
+            this.addPotionEffect(
+                new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
         }
-        ModLogger.spawn("Spawned Advanced Vampire %s (skin=%d) at (%.1f, %.1f, %.1f)",
-            this.getCommandSenderName(), skin, this.posX, this.posY, this.posZ);
+        ModLogger.spawn(
+            "Spawned Advanced Vampire %s (skin=%d) at (%.1f, %.1f, %.1f)",
+            this.getCommandSenderName(),
+            skin,
+            this.posX,
+            this.posY,
+            this.posZ);
         return data;
     }
 
@@ -82,10 +91,18 @@ public class EntityAdvancedVampire extends EntityVampireBase {
     public boolean attackEntityFrom(net.minecraft.util.DamageSource source, float amount) {
         boolean flag = super.attackEntityFrom(source, amount);
         if (flag && !this.worldObj.isRemote) {
-            // Canonical AdvancedVampireEntity.hurtServer: 1-in-4 chance when hit by a Player to cast Sunscreen (150 ticks, amp 2)
-            if (source != null && source.getEntity() instanceof net.minecraft.entity.player.EntityPlayer && this.rand.nextInt(4) == 0) {
-                this.addPotionEffect(new net.minecraft.potion.PotionEffect(com.marrybye.neorism.common.core.ModPotions.sunscreen.id, 150, 2));
-                ModLogger.combat("Advanced Vampire %s activated Sunscreen after player attack!", this.getCommandSenderName());
+            // Canonical AdvancedVampireEntity.hurtServer: 1-in-4 chance when hit by a Player to cast Sunscreen (150
+            // ticks, amp 2)
+            if (source != null && source.getEntity() instanceof net.minecraft.entity.player.EntityPlayer
+                && this.rand.nextInt(4) == 0) {
+                this.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(
+                        com.marrybye.neorism.common.core.ModPotions.sunscreen.id,
+                        150,
+                        2));
+                ModLogger.combat(
+                    "Advanced Vampire %s activated Sunscreen after player attack!",
+                    this.getCommandSenderName());
             }
             // Canonical leader behavior: rally nearby basic vampires to defend their Advanced Vampire leader
             if (source != null && source.getEntity() instanceof EntityLivingBase) {

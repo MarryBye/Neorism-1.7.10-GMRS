@@ -3,10 +3,17 @@ package com.marrybye.neorism.common.core;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
-import com.marrybye.neorism.common.potion.*;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.potion.Potion;
+
+import com.marrybye.neorism.common.potion.PotionBleeding;
+import com.marrybye.neorism.common.potion.PotionFreeze;
+import com.marrybye.neorism.common.potion.PotionGarlic;
+import com.marrybye.neorism.common.potion.PotionLordAttackSpeed;
+import com.marrybye.neorism.common.potion.PotionLordSpeed;
+import com.marrybye.neorism.common.potion.PotionNoBlood;
+import com.marrybye.neorism.common.potion.PotionSanguinare;
+import com.marrybye.neorism.common.potion.PotionSunscreen;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Registry and management of custom Potion effects in Neorism.
@@ -34,8 +41,14 @@ public class ModPotions {
         lordSpeed = new PotionLordSpeed(getNextFreePotionId());
         lordAttackSpeed = new PotionLordAttackSpeed(getNextFreePotionId());
 
-        ModLogger.debug("Registered Neorism potion effects: Sanguinare(id=%d), Sunscreen(id=%d), Garlic(id=%d), NoBlood(id=%d), Freeze(id=%d), Bleeding(id=%d)",
-            sanguinare.id, sunscreen.id, garlic.id, noBlood.id, freeze.id, bleeding.id);
+        ModLogger.debug(
+            "Registered Neorism potion effects: Sanguinare(id=%d), Sunscreen(id=%d), Garlic(id=%d), NoBlood(id=%d), Freeze(id=%d), Bleeding(id=%d)",
+            sanguinare.id,
+            sunscreen.id,
+            garlic.id,
+            noBlood.id,
+            freeze.id,
+            bleeding.id);
     }
 
     private static int getNextFreePotionId() {
@@ -52,7 +65,11 @@ public class ModPotions {
             try {
                 Field potionTypesField = null;
                 for (Field field : Potion.class.getDeclaredFields()) {
-                    if (field.getType().isArray() && field.getType().getComponentType().equals(Potion.class)) {
+                    if (field.getType()
+                        .isArray()
+                        && field.getType()
+                            .getComponentType()
+                            .equals(Potion.class)) {
                         potionTypesField = field;
                         break;
                     }
@@ -66,7 +83,10 @@ public class ModPotions {
                     Potion[] newPotionTypes = new Potion[targetSize];
                     System.arraycopy(Potion.potionTypes, 0, newPotionTypes, 0, Potion.potionTypes.length);
                     potionTypesField.set(null, newPotionTypes);
-                    ModLogger.debug("Expanded Potion.potionTypes array from %d to %d", Potion.potionTypes.length, targetSize);
+                    ModLogger.debug(
+                        "Expanded Potion.potionTypes array from %d to %d",
+                        Potion.potionTypes.length,
+                        targetSize);
                 }
             } catch (Exception e) {
                 ModLogger.debug("Note: Potion array expansion bypassed: %s", e.getMessage());

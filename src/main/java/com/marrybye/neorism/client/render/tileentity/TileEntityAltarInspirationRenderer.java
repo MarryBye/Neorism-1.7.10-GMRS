@@ -1,5 +1,12 @@
 package com.marrybye.neorism.client.render.tileentity;
 
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IIcon;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.core.ModFluids;
@@ -7,12 +14,6 @@ import com.marrybye.neorism.common.tileentity.TileEntityAltarInspiration;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.texture.TextureMap;
-import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.IIcon;
 
 /**
  * TESR for the Altar of Inspiration.

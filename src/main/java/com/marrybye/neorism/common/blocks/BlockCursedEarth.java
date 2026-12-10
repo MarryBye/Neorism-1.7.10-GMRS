@@ -2,12 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -16,6 +10,12 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Cursed Earth corrupting surrounding soil and shielding vampires from below.
@@ -47,7 +47,8 @@ public class BlockCursedEarth extends BlockNeorism {
                 int targetZ = z + rand.nextInt(3) - 1;
                 Block targetBlock = world.getBlock(targetX, targetY, targetZ);
 
-                if ((targetBlock == Blocks.dirt || targetBlock == Blocks.grass) && world.isAirBlock(targetX, targetY + 1, targetZ)) {
+                if ((targetBlock == Blocks.dirt || targetBlock == Blocks.grass)
+                    && world.isAirBlock(targetX, targetY + 1, targetZ)) {
                     world.setBlock(targetX, targetY, targetZ, this, 0, 3);
                     break;
                 }
@@ -56,12 +57,14 @@ public class BlockCursedEarth extends BlockNeorism {
     }
 
     @Override
-    public boolean canSustainPlant(net.minecraft.world.IBlockAccess world, int x, int y, int z, net.minecraftforge.common.util.ForgeDirection direction, net.minecraftforge.common.IPlantable plantable) {
+    public boolean canSustainPlant(net.minecraft.world.IBlockAccess world, int x, int y, int z,
+        net.minecraftforge.common.util.ForgeDirection direction, net.minecraftforge.common.IPlantable plantable) {
         return true;
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() instanceof com.marrybye.neorism.common.items.ItemHolyWater) {
             if (!world.isRemote) {

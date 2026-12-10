@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.hunter.EntityHunterTrainer;
-import com.marrybye.neorism.common.tileentity.TileEntityTent;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -14,6 +9,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.hunter.EntityHunterTrainer;
+import com.marrybye.neorism.common.tileentity.TileEntityTent;
 
 /**
  * Procedural Hunter Camp and Outpost World Generator.
@@ -31,7 +31,9 @@ public class WorldGenHunterCamp extends WorldGenerator {
         }
 
         Block ground = world.getBlock(x, y - 1, z);
-        if (ground != Blocks.grass && ground != Blocks.dirt && ground != ModBlocks.cursedGrass && ground != Blocks.sand) {
+        if (ground != Blocks.grass && ground != Blocks.dirt
+            && ground != ModBlocks.cursedGrass
+            && ground != Blocks.sand) {
             return false;
         }
 
@@ -72,14 +74,15 @@ public class WorldGenHunterCamp extends WorldGenerator {
             world.setBlock(x, y - 1, z, Blocks.netherrack, 0, 2);
             world.setBlock(x, y, z, Blocks.fire, 0, 2);
         }
-        int[][] fireSurround = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int[][] fireSurround = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
         for (int[] p : fireSurround) {
             world.setBlock(x + p[0], y, z + p[1], Blocks.stone_slab, 3, 2); // Cobble slab
         }
 
-        // Canonical HunterCampPieces.Fireplace: 1-in-3 chance of advanced camp (1 advanced tent + 1 normal tent + 0..2 extra),
+        // Canonical HunterCampPieces.Fireplace: 1-in-3 chance of advanced camp (1 advanced tent + 1 normal tent + 0..2
+        // extra),
         // otherwise normal camp (1 normal tent + 50% 1 extra)
-        int[][] tentOffsets = { {-3, -3, 2}, {3, -3, 3}, {-3, 3, 1}, {3, 3, 0} };
+        int[][] tentOffsets = { { -3, -3, 2 }, { 3, -3, 3 }, { -3, 3, 1 }, { 3, 3, 0 } };
         boolean advancedCamp = rand.nextInt(3) == 0;
 
         if (advancedCamp) {
@@ -100,8 +103,20 @@ public class WorldGenHunterCamp extends WorldGenerator {
         }
 
         // Workstation Area (Hunter Weapon Table + Alchemical Cauldron + Garlic Diffuser + Chest)
-        world.setBlock(x + 4, y, z, ModBlocks.hunterWeaponTable != null ? ModBlocks.hunterWeaponTable : Blocks.crafting_table, 0, 2);
-        world.setBlock(x + 4, y, z + 1, ModBlocks.alchemicalCauldron != null ? ModBlocks.alchemicalCauldron : Blocks.furnace, 0, 2);
+        world.setBlock(
+            x + 4,
+            y,
+            z,
+            ModBlocks.hunterWeaponTable != null ? ModBlocks.hunterWeaponTable : Blocks.crafting_table,
+            0,
+            2);
+        world.setBlock(
+            x + 4,
+            y,
+            z + 1,
+            ModBlocks.alchemicalCauldron != null ? ModBlocks.alchemicalCauldron : Blocks.furnace,
+            0,
+            2);
         if (ModBlocks.garlicDiffuser != null) {
             world.setBlock(x + 4, y, z + 2, ModBlocks.garlicDiffuser, 0, 2);
         }
@@ -110,22 +125,36 @@ public class WorldGenHunterCamp extends WorldGenerator {
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x + 4, y, z - 1);
         if (chest != null) {
             if (ModItems.stake != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.stake, 4 + rand.nextInt(5)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.stake, 4 + rand.nextInt(5)));
             }
             if (ModItems.holyWaterBottle != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(3)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(3)));
             }
             if (ModItems.garlic != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.garlic, 3 + rand.nextInt(6)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.garlic, 3 + rand.nextInt(6)));
             }
             if (ModItems.quarrel != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.quarrel, 8 + rand.nextInt(12)));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.quarrel, 8 + rand.nextInt(12)));
             }
             if (ModItems.hunterHat != null && rand.nextBoolean()) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.hunterHat));
+                chest.setInventorySlotContents(
+                    rand.nextInt(chest.getSizeInventory()),
+                    new ItemStack(ModItems.hunterHat));
             }
-            chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.bread, 3 + rand.nextInt(4)));
-            chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(Items.iron_ingot, 2 + rand.nextInt(4)));
+            chest.setInventorySlotContents(
+                rand.nextInt(chest.getSizeInventory()),
+                new ItemStack(Items.bread, 3 + rand.nextInt(4)));
+            chest.setInventorySlotContents(
+                rand.nextInt(chest.getSizeInventory()),
+                new ItemStack(Items.iron_ingot, 2 + rand.nextInt(4)));
         }
 
         // Perimeter Log Posts / Torches
@@ -138,7 +167,8 @@ public class WorldGenHunterCamp extends WorldGenerator {
             placePerimeterPost(world, x + 6, y, z + dz);
         }
 
-        // Canonical HunterOutpostPools.TRAINER: Spawn Hunter Trainer NPC in advanced camps / outposts (50% in normal camps)
+        // Canonical HunterOutpostPools.TRAINER: Spawn Hunter Trainer NPC in advanced camps / outposts (50% in normal
+        // camps)
         if (advancedCamp || rand.nextBoolean()) {
             EntityHunterTrainer trainer = new EntityHunterTrainer(world);
             trainer.setLocationAndAngles(x + 1.5D, y, z + 1.5D, rand.nextFloat() * 360.0F, 0.0F);

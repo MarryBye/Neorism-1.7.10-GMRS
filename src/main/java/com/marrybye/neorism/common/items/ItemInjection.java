@@ -2,7 +2,14 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.common.core.ModDamageSource;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
@@ -13,13 +20,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.world.World;
 
 /**
  * Injection syringes used for direct biological faction induction and vaccination.
@@ -66,7 +66,9 @@ public class ItemInjection extends ItemNeorism {
                 player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 60, 0));
                 ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 1.0F, 1.0F);
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_sanguinare_success"));
-                ModLogger.leveling("Player %s inoculated with Sanguinare Vampiris via Injection", player.getCommandSenderName());
+                ModLogger.leveling(
+                    "Player %s inoculated with Sanguinare Vampiris via Injection",
+                    player.getCommandSenderName());
 
             } else if (type == Type.GARLIC) {
                 if (Helper.isVampire(player)) {
@@ -75,14 +77,17 @@ public class ItemInjection extends ItemNeorism {
                     player.clearActivePotions();
                     world.playSoundAtEntity(player, "random.fizz", 1.0F, 1.2F);
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_cured_vampire"));
-                    ModLogger.leveling("Player %s cured of Vampirism via Garlic Injection", player.getCommandSenderName());
+                    ModLogger
+                        .leveling("Player %s cured of Vampirism via Garlic Injection", player.getCommandSenderName());
                 } else if (fph.isNeutral()) {
                     // Induct into Hunter Level 1 + toxicant reaction
                     fph.setFaction(ModFactions.HUNTER, 1);
                     player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 200, 1));
                     world.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_joined"));
-                    ModLogger.leveling("Player %s inducted into Hunter Faction (Level 1) via Garlic Injection", player.getCommandSenderName());
+                    ModLogger.leveling(
+                        "Player %s inducted into Hunter Faction (Level 1) via Garlic Injection",
+                        player.getCommandSenderName());
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_already_hunter"));
                     return stack;
@@ -107,7 +112,8 @@ public class ItemInjection extends ItemNeorism {
                     if (!player.capabilities.isCreativeMode) {
                         stack.stackSize--;
                     }
-                    ModLogger.combat("Creature %s vaccinated with garlic (poisonous blood active for 10 minutes)",
+                    ModLogger.combat(
+                        "Creature %s vaccinated with garlic (poisonous blood active for 10 minutes)",
                         target.getCommandSenderName());
                 }
                 return true;
@@ -120,7 +126,9 @@ public class ItemInjection extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     @SuppressWarnings("unchecked")
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
-        String key = (type == Type.GARLIC) ? "tooltip.vampirism.injection_garlic" : "tooltip.vampirism.injection_sanguinare";
-        com.marrybye.neorism.client.events.TooltipEventHandler.addWrappedTranslation(tooltip, key, EnumChatFormatting.GRAY);
+        String key = (type == Type.GARLIC) ? "tooltip.vampirism.injection_garlic"
+            : "tooltip.vampirism.injection_sanguinare";
+        com.marrybye.neorism.client.events.TooltipEventHandler
+            .addWrappedTranslation(tooltip, key, EnumChatFormatting.GRAY);
     }
 }

@@ -1,12 +1,12 @@
 package com.marrybye.neorism.common.tileentity;
 
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
+
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * TileEntity for the Vampire Coffin.
@@ -79,12 +79,21 @@ public class TileEntityCoffin extends TileEntityNeorism {
 
         // Heal vampire
         player.heal(player.getMaxHealth());
-        worldObj.playSoundEffect(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D,
-            com.marrybye.neorism.common.core.ModSounds.COFFIN_LID, 0.9F, 1.0F);
+        worldObj.playSoundEffect(
+            xCoord + 0.5D,
+            yCoord + 0.5D,
+            zCoord + 0.5D,
+            com.marrybye.neorism.common.core.ModSounds.COFFIN_LID,
+            0.9F,
+            1.0F);
 
         player.addChatMessage(new ChatComponentTranslation("chat.neorism.coffin_woke_up"));
-        ModLogger.combat("Vampire %s slept in coffin at [%d,%d,%d] until dusk",
-            player.getCommandSenderName(), xCoord, yCoord, zCoord);
+        ModLogger.combat(
+            "Vampire %s slept in coffin at [%d,%d,%d] until dusk",
+            player.getCommandSenderName(),
+            xCoord,
+            yCoord,
+            zCoord);
 
         markForUpdate();
         return true;

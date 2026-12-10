@@ -1,8 +1,10 @@
 package com.marrybye.neorism.common.entity.minion;
 
-import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 import net.minecraft.nbt.NBTTagCompound;
+
+import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
+
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 /**
  * Persistent data model for a minion.
@@ -46,7 +48,8 @@ public class MinionData {
     }
 
     public void setName(String name) {
-        this.name = (name != null && !name.trim().isEmpty()) ? name.trim() : "Minion";
+        this.name = (name != null && !name.trim()
+            .isEmpty()) ? name.trim() : "Minion";
     }
 
     public float getHealth() {
@@ -106,7 +109,8 @@ public class MinionData {
 
     public void setCurrentTaskDesc(IMinionTask.IMinionTaskDesc taskDesc) {
         if (this.currentTaskDesc != null && this.currentTaskDesc.getTask() != null) {
-            this.currentTaskDesc.getTask().deactivateTask(this.currentTaskDesc);
+            this.currentTaskDesc.getTask()
+                .deactivateTask(this.currentTaskDesc);
         }
         this.currentTaskDesc = taskDesc;
     }

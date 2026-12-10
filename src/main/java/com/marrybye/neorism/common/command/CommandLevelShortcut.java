@@ -2,12 +2,12 @@ package com.marrybye.neorism.common.command;
 
 import java.util.List;
 
-import com.marrybye.neorism.api.faction.IPlayableFaction;
-
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
+
+import com.marrybye.neorism.api.faction.IPlayableFaction;
 
 /**
  * Canonical /level <vampire|hunter|neutral> [level] [player] dev/admin shortcut.

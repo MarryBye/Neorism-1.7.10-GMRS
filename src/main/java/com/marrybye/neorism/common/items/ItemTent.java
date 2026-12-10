@@ -2,6 +2,14 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.blocks.BlockTent;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
@@ -10,13 +18,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.MathHelper;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 
 /**
  * Tent item for placing the 2x2 hunter tent multiblock structure.
@@ -53,7 +54,8 @@ public class ItemTent extends ItemNeorism {
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
         if (side != 1) {
             return false;
         }
@@ -62,7 +64,8 @@ public class ItemTent extends ItemNeorism {
         }
 
         int targetY = y + 1;
-        int dir = player == null ? 2 : (MathHelper.floor_double((double) (player.rotationYaw * 4.0F / 360.0F) + 0.5D) & 3);
+        int dir = player == null ? 2
+            : (MathHelper.floor_double((double) (player.rotationYaw * 4.0F / 360.0F) + 0.5D) & 3);
 
         if (BlockTent.canPlaceTent(world, x, targetY, z, dir)) {
             BlockTent.placeTent(world, x, targetY, z, dir);

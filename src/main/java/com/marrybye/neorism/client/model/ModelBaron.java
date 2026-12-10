@@ -1,8 +1,9 @@
 package com.marrybye.neorism.client.model;
 
+import net.minecraft.client.model.ModelRenderer;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.model.ModelRenderer;
 
 /**
  * Canonical port of TeamLapen's BaronModel and BaronessModel (64x64 with claws at texOffs 24, 0).

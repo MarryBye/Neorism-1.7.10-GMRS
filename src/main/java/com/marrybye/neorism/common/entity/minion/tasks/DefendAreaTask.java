@@ -1,12 +1,13 @@
 package com.marrybye.neorism.common.entity.minion.tasks;
 
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
-import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
+import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 public class DefendAreaTask implements IMinionTask {
 
@@ -30,7 +31,11 @@ public class DefendAreaTask implements IMinionTask {
     @Override
     public IMinionTaskDesc activateTask(EntityPlayer lord, IMinionEntity minion, Object minionData) {
         if (minion != null) {
-            return new Desc((int) minion.asEntity().posX, (int) minion.asEntity().posY, (int) minion.asEntity().posZ, 12);
+            return new Desc(
+                (int) minion.asEntity().posX,
+                (int) minion.asEntity().posY,
+                (int) minion.asEntity().posZ,
+                12);
         } else if (lord != null) {
             return new Desc((int) lord.posX, (int) lord.posY, (int) lord.posZ, 12);
         }
@@ -38,24 +43,20 @@ public class DefendAreaTask implements IMinionTask {
     }
 
     @Override
-    public void deactivateTask(IMinionTaskDesc desc) {
-    }
+    public void deactivateTask(IMinionTaskDesc desc) {}
 
     @Override
-    public void tickActive(IMinionTaskDesc desc, IMinionEntity minion, Object minionData) {
-    }
+    public void tickActive(IMinionTaskDesc desc, IMinionEntity minion, Object minionData) {}
 
     @Override
-    public void tickBackground(IMinionTaskDesc desc, Object minionData) {
-    }
+    public void tickBackground(IMinionTaskDesc desc, Object minionData) {}
 
     public class Desc implements IMinionTaskDesc {
 
         public int centerX, centerY, centerZ;
         public int radius = 12;
 
-        public Desc() {
-        }
+        public Desc() {}
 
         public Desc(int x, int y, int z, int radius) {
             this.centerX = x;

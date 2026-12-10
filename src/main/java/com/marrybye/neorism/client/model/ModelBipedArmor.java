@@ -1,14 +1,16 @@
 package com.marrybye.neorism.client.model;
 
-import com.marrybye.neorism.common.items.ItemCrossbow;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+
+import com.marrybye.neorism.common.items.ItemCrossbow;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * 64x32 humanoid armor model supporting both wide (4px) and slim (3px) arms,
@@ -39,7 +41,8 @@ public class ModelBipedArmor extends ModelBiped {
     }
 
     @Override
-    public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entity) {
+    public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
+        float headPitch, float scaleFactor, Entity entity) {
         if (entity instanceof EntityLivingBase && !(entity instanceof EntityPlayer)) {
             ItemStack held = ((EntityLivingBase) entity).getHeldItem();
             this.aimedBow = (held != null && held.getItem() instanceof ItemCrossbow);

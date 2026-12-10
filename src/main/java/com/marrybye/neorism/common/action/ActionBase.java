@@ -1,12 +1,12 @@
 package com.marrybye.neorism.common.action;
 
+import net.minecraft.entity.player.EntityPlayer;
+
 import com.marrybye.neorism.api.action.IAction;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.skills.SkillHandler;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import net.minecraft.entity.player.EntityPlayer;
 
 /**
  * Base implementation of IAction with common validation and timing logic.
@@ -60,11 +60,15 @@ public abstract class ActionBase implements IAction {
     }
 
     public boolean isVampireAction() {
-        return this.getClass().getName().contains(".vampire.");
+        return this.getClass()
+            .getName()
+            .contains(".vampire.");
     }
 
     public boolean isHunterAction() {
-        return this.getClass().getName().contains(".hunter.");
+        return this.getClass()
+            .getName()
+            .contains(".hunter.");
     }
 
     @Override
@@ -88,7 +92,8 @@ public abstract class ActionBase implements IAction {
                 return false;
             }
             VampirePlayer vp = VampirePlayer.get(player);
-            if (vp == null || vp.getBloodStats().getBloodLevel() < bloodCost) {
+            if (vp == null || vp.getBloodStats()
+                .getBloodLevel() < bloodCost) {
                 return false;
             }
         }
@@ -103,8 +108,7 @@ public abstract class ActionBase implements IAction {
     }
 
     @Override
-    public void onDeactivated(EntityPlayer player) {
-    }
+    public void onDeactivated(EntityPlayer player) {}
 
     @Override
     public net.minecraft.util.ResourceLocation getIcon() {
@@ -112,6 +116,5 @@ public abstract class ActionBase implements IAction {
     }
 
     @Override
-    public void onUpdate(EntityPlayer player, int activeTicksLeft) {
-    }
+    public void onUpdate(EntityPlayer player, int activeTicksLeft) {}
 }

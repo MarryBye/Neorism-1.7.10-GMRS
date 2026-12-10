@@ -1,7 +1,8 @@
 package com.marrybye.neorism.client.gui.radial;
 
-import com.marrybye.neorism.api.action.IAction;
 import net.minecraft.util.ResourceLocation;
+
+import com.marrybye.neorism.api.action.IAction;
 
 /**
  * Concrete slot in the Radial Menu.

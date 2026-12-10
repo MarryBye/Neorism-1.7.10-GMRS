@@ -2,7 +2,14 @@ package com.marrybye.neorism.common.items;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Facing;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
@@ -14,14 +21,6 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster;
 
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Facing;
-import net.minecraft.world.World;
-
 /**
  * Custom Faction Spawn Eggs that spawn a random entity of the faction:
  * - Vampire Spawn Egg: spawns random Vampire, Advanced Vampire, or Vampire Baron/Baroness
@@ -30,6 +29,7 @@ import net.minecraft.world.World;
 public class ItemFactionSpawnEgg extends ItemNeorism {
 
     public enum Type {
+
         VAMPIRE("vampire_spawn_egg"),
         HUNTER("vampire_hunter_spawn_egg");
 
@@ -55,7 +55,8 @@ public class ItemFactionSpawnEgg extends ItemNeorism {
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         } else {
@@ -71,7 +72,12 @@ public class ItemFactionSpawnEgg extends ItemNeorism {
 
             Entity entity = createRandomEntity(world, eggType);
             if (entity != null) {
-                entity.setLocationAndAngles(x + 0.5D, y + spawnY, z + 0.5D, Math.max(0.0F, rand.nextFloat() * 360.0F), 0.0F);
+                entity.setLocationAndAngles(
+                    x + 0.5D,
+                    y + spawnY,
+                    z + 0.5D,
+                    Math.max(0.0F, rand.nextFloat() * 360.0F),
+                    0.0F);
                 if (entity instanceof EntityLiving) {
                     ((EntityLiving) entity).onSpawnWithEgg(null);
                 }

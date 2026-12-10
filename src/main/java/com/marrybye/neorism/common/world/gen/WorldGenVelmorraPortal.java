@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
 
 /**
  * Procedural Velmorra Portal Ruins in the Vampire Forest.
@@ -51,12 +51,15 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
         }
 
         Block ground = world.getBlock(x, y - 1, z);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth && ground != Blocks.grass && ground != Blocks.dirt) {
+        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
+            && ground != Blocks.grass
+            && ground != Blocks.dirt) {
             return false;
         }
 
         Block bricks = ModBlocks.darkStoneBricks != null ? ModBlocks.darkStoneBricks : Blocks.stonebrick;
-        Block chiseled = ModBlocks.chiseledDarkStoneBricks != null ? ModBlocks.chiseledDarkStoneBricks : Blocks.stonebrick;
+        Block chiseled = ModBlocks.chiseledDarkStoneBricks != null ? ModBlocks.chiseledDarkStoneBricks
+            : Blocks.stonebrick;
         Block cracked = ModBlocks.crackedDarkStoneBricks != null ? ModBlocks.crackedDarkStoneBricks : Blocks.stonebrick;
 
         // 1. Level foundation (7x7)
@@ -77,7 +80,7 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
         }
 
         // 2. Corner Weathered Pillars
-        int[][] corners = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}};
+        int[][] corners = { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } };
         for (int[] c : corners) {
             int pillarH = 2 + rand.nextInt(3);
             for (int py = 0; py < pillarH; py++) {

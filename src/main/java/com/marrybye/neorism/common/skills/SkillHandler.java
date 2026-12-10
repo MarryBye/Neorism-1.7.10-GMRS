@@ -3,15 +3,6 @@ package com.marrybye.neorism.common.skills;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.network.PacketHandler;
-import com.marrybye.neorism.common.network.packets.SyncSkillsPacket;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import de.teamlapen.faction.api.factions.skills.ISkill;
-import de.teamlapen.faction.api.factions.skills.ISkillSegment;
-import de.teamlapen.faction.api.factions.skills.ISkillTree;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -21,6 +12,16 @@ import net.minecraft.nbt.NBTTagString;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
 import net.minecraftforge.common.util.Constants;
+
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.network.PacketHandler;
+import com.marrybye.neorism.common.network.packets.SyncSkillsPacket;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import de.teamlapen.faction.api.factions.skills.ISkill;
+import de.teamlapen.faction.api.factions.skills.ISkillSegment;
+import de.teamlapen.faction.api.factions.skills.ISkillTree;
 
 /**
  * Extended entity property managing player skill points, unlocked skill nodes, and action bindings.
@@ -52,8 +53,7 @@ public class SkillHandler implements IExtendedEntityProperties {
     }
 
     @Override
-    public void init(Entity entity, World world) {
-    }
+    public void init(Entity entity, World world) {}
 
     @Override
     public void saveNBTData(NBTTagCompound compound) {
@@ -159,7 +159,9 @@ public class SkillHandler implements IExtendedEntityProperties {
         ISkill skill = SkillRegistry.getSkill(skillId);
         if (skill != null && skill.getFaction() != null) {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
-            if (fph == null || fph.getCurrentFaction() == null || !fph.getCurrentFaction().equals(skill.getFaction())) {
+            if (fph == null || fph.getCurrentFaction() == null
+                || !fph.getCurrentFaction()
+                    .equals(skill.getFaction())) {
                 return false;
             }
         }
@@ -170,7 +172,8 @@ public class SkillHandler implements IExtendedEntityProperties {
         if (skill == null) return false;
         FactionPlayerHandler fph = FactionPlayerHandler.get(player);
         if (fph == null) return false;
-        if (skill.getFaction() != null && !skill.getFaction().equals(fph.getCurrentFaction())) {
+        if (skill.getFaction() != null && !skill.getFaction()
+            .equals(fph.getCurrentFaction())) {
             return false;
         }
         if (isSkillUnlocked(skill.getSkillId())) return false;
@@ -181,7 +184,8 @@ public class SkillHandler implements IExtendedEntityProperties {
             for (ISkillSegment iseg : tree.getAllSegments()) {
                 SkillSegment seg = (SkillSegment) iseg;
                 for (ISkill s : seg.getSkills()) {
-                    if (s.getSkillId().equals(skill.getSkillId())) {
+                    if (s.getSkillId()
+                        .equals(skill.getSkillId())) {
                         // Check exclusive segments
                         for (ISkillSegment ex : seg.getExclusiveSegments()) {
                             for (ISkill exSkill : ex.getSkills()) {
@@ -222,7 +226,9 @@ public class SkillHandler implements IExtendedEntityProperties {
                 return isSkillUnlocked("vampire_regen") || isSkillUnlocked("vampire_regeneration");
             }
             if ("bat".equals(actionId) || "bat_form".equals(actionId)) {
-                return isSkillUnlocked("no_longer_fledgling") || isSkillUnlocked("fledgling") || isSkillUnlocked("bat") || isSkillUnlocked("bat_form");
+                return isSkillUnlocked("no_longer_fledgling") || isSkillUnlocked("fledgling")
+                    || isSkillUnlocked("bat")
+                    || isSkillUnlocked("bat_form");
             }
             if ("disguise_vampire".equals(actionId) || "vampire_disguise".equals(actionId)) {
                 return isSkillUnlocked("vampire_disguise") || isSkillUnlocked("disguise_vampire");
@@ -243,10 +249,12 @@ public class SkillHandler implements IExtendedEntityProperties {
                 return isSkillUnlocked("no_longer_fledgling") || isSkillUnlocked("fledgling");
             }
             if ("lord_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0 && (isSkillUnlocked("vampire_lord_speed") || isSkillUnlocked("lord_speed"));
+                return Helper.getLordLevel(player) > 0
+                    && (isSkillUnlocked("vampire_lord_speed") || isSkillUnlocked("lord_speed"));
             }
             if ("lord_attack_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0 && (isSkillUnlocked("vampire_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
+                return Helper.getLordLevel(player) > 0
+                    && (isSkillUnlocked("vampire_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
             }
             if ("blood_vision".equals(actionId)) {
                 return isSkillUnlocked("blood_vision");
@@ -273,10 +281,12 @@ public class SkillHandler implements IExtendedEntityProperties {
                 return isSkillUnlocked("hunter_disguise") || isSkillUnlocked("disguise_hunter");
             }
             if ("lord_attack_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0 && (isSkillUnlocked("hunter_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
+                return Helper.getLordLevel(player) > 0
+                    && (isSkillUnlocked("hunter_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
             }
             if ("lord_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0 && (isSkillUnlocked("hunter_lord_speed") || isSkillUnlocked("lord_speed"));
+                return Helper.getLordLevel(player) > 0
+                    && (isSkillUnlocked("hunter_lord_speed") || isSkillUnlocked("lord_speed"));
             }
             return isSkillUnlocked(actionId);
         }
@@ -344,8 +354,12 @@ public class SkillHandler implements IExtendedEntityProperties {
 
         unlockedSkills.add(skillId);
         skillPoints -= cost;
-        ModLogger.leveling("Player %s unlocked skill '%s' (cost: %d, remaining points: %d)",
-            player.getCommandSenderName(), skillId, cost, skillPoints);
+        ModLogger.leveling(
+            "Player %s unlocked skill '%s' (cost: %d, remaining points: %d)",
+            player.getCommandSenderName(),
+            skillId,
+            cost,
+            skillPoints);
         sync();
         return true;
     }
@@ -367,15 +381,15 @@ public class SkillHandler implements IExtendedEntityProperties {
         if (skill == null) return false;
         FactionPlayerHandler fph = FactionPlayerHandler.get(player);
         if (fph == null) return false;
-        if (skill.getFaction() != null && !skill.getFaction().equals(fph.getCurrentFaction())) {
+        if (skill.getFaction() != null && !skill.getFaction()
+            .equals(fph.getCurrentFaction())) {
             return false;
         }
         if (isSkillUnlocked(skillId)) return false;
 
         unlockedSkills.add(skillId);
         forceUnlockedSkills.add(skillId);
-        ModLogger.leveling("Player %s force-unlocked skill '%s'",
-            player.getCommandSenderName(), skillId);
+        ModLogger.leveling("Player %s force-unlocked skill '%s'", player.getCommandSenderName(), skillId);
         if (doSync) {
             sync();
         }
@@ -408,8 +422,12 @@ public class SkillHandler implements IExtendedEntityProperties {
             refund = skill != null ? skill.getSkillPointCost() : 1;
             skillPoints += refund;
         }
-        ModLogger.leveling("Player %s forgot skill '%s' (refund: %d, total points: %d)",
-            player.getCommandSenderName(), skillId, refund, skillPoints);
+        ModLogger.leveling(
+            "Player %s forgot skill '%s' (refund: %d, total points: %d)",
+            player.getCommandSenderName(),
+            skillId,
+            refund,
+            skillPoints);
         sync();
         return true;
     }
@@ -425,8 +443,11 @@ public class SkillHandler implements IExtendedEntityProperties {
         unlockedSkills.clear();
         forceUnlockedSkills.clear();
         skillPoints += refund;
-        ModLogger.leveling("Player %s reset skills (refunded %d points, total: %d)",
-            player.getCommandSenderName(), refund, skillPoints);
+        ModLogger.leveling(
+            "Player %s reset skills (refunded %d points, total: %d)",
+            player.getCommandSenderName(),
+            refund,
+            skillPoints);
         sync();
     }
 
@@ -478,8 +499,7 @@ public class SkillHandler implements IExtendedEntityProperties {
                 skillPoints,
                 getPrimaryAction(),
                 getSecondaryAction(),
-                unlockedSkills
-            );
+                unlockedSkills);
             PacketHandler.sendTo(packet, (EntityPlayerMP) player);
         }
     }

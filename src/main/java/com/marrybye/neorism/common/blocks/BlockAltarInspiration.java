@@ -1,9 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.tileentity.TileEntityAltarInspiration;
-
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
@@ -11,10 +7,15 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-import com.marrybye.neorism.common.items.ItemBloodBottle;
-import com.marrybye.neorism.common.items.ItemBloodFlask;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
+
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.items.ItemBloodBottle;
+import com.marrybye.neorism.common.items.ItemBloodFlask;
+import com.marrybye.neorism.common.tileentity.TileEntityAltarInspiration;
+
 public class BlockAltarInspiration extends BlockModeled implements ITileEntityProvider {
 
     public BlockAltarInspiration() {
@@ -35,7 +36,8 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) return true;
 
         TileEntity te = world.getTileEntity(x, y, z);
@@ -57,18 +59,19 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                 world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "game.potion.smash", 0.8F, 1.0F);
                 altar.sendBloodStatus(player);
                 return true;
-            } else if (held.getItem() == ModFluids.bloodBucket && altar.getBloodAmount() <= altar.getCapacity() - 1000) {
-                altar.fill(ForgeDirection.UNKNOWN, new FluidStack(ModFluids.fluidBlood, 1000), true);
-                if (!player.capabilities.isCreativeMode) {
-                    held.stackSize--;
-                    if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
-                        player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
+            } else
+                if (held.getItem() == ModFluids.bloodBucket && altar.getBloodAmount() <= altar.getCapacity() - 1000) {
+                    altar.fill(ForgeDirection.UNKNOWN, new FluidStack(ModFluids.fluidBlood, 1000), true);
+                    if (!player.capabilities.isCreativeMode) {
+                        held.stackSize--;
+                        if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
+                            player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
+                        }
                     }
+                    world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
+                    altar.sendBloodStatus(player);
+                    return true;
                 }
-                world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
-                altar.sendBloodStatus(player);
-                return true;
-            }
 
             // 2. Empty vanilla glass bottle -> fill from altar (up to 5 units = 500 mB)
             if (held.getItem() == Items.glass_bottle && altar.getBloodAmount() >= 100) {

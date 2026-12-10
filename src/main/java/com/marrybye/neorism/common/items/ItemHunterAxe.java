@@ -2,6 +2,20 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.block.Block;
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
@@ -17,19 +31,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
-import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IIcon;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 
 /**
  * Canonical Hunter Axe weapon with 3 tiers (Normal, Enhanced, Ultimate).
@@ -39,8 +40,8 @@ import net.minecraft.world.World;
 public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionRestriction {
 
     public static final int TIERS = 3;
-    private static final int[] MAX_DURABILITY = {250, 1561, 2031};
-    private static final float[] VAMPIRE_MULT = {1.2F, 1.3F, 1.4F};
+    private static final int[] MAX_DURABILITY = { 250, 1561, 2031 };
+    private static final float[] VAMPIRE_MULT = { 1.2F, 1.3F, 1.4F };
 
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -96,9 +97,12 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
     public Tier getVampirismTier(ItemStack stack) {
         int meta = stack != null ? stack.getItemDamage() : 0;
         switch (meta) {
-            case 1: return Tier.ENHANCED;
-            case 2: return Tier.ULTIMATE;
-            default: return Tier.NORMAL;
+            case 1:
+                return Tier.ENHANCED;
+            case 2:
+                return Tier.ULTIMATE;
+            default:
+                return Tier.NORMAL;
         }
     }
 
@@ -111,9 +115,12 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
     public int getMinLevel(ItemStack stack) {
         Tier tier = getVampirismTier(stack);
         switch (tier) {
-            case ULTIMATE: return 14;
-            case ENHANCED: return 9;
-            default: return 4;
+            case ULTIMATE:
+                return 14;
+            case ENHANCED:
+                return 9;
+            default:
+                return 4;
         }
     }
 
@@ -138,17 +145,23 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
 
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
 
-        boolean isVampire = Helper.isVampire(target) ||
-            (target instanceof IVampireEntity) ||
-            target.getClass().getName().toLowerCase().contains("vampire");
+        boolean isVampire = Helper.isVampire(target) || (target instanceof IVampireEntity)
+            || target.getClass()
+                .getName()
+                .toLowerCase()
+                .contains("vampire");
 
         if (isVampire && !target.worldObj.isRemote) {
             float mult = VAMPIRE_MULT[tier];
             float extraDamage = 6.0F * (mult - 1.0F);
             target.attackEntityFrom(DamageSource.causeIndirectMagicDamage(attacker, attacker), extraDamage);
             ModSounds.playAtEntity(target, ModSounds.STAKE, 1.0F, 0.8F);
-            ModLogger.combat("Hunter Axe (Tier %d) dealt %.1f extra damage to vampire %s (mult: %.1fx)",
-                tier + 1, extraDamage, target.getCommandSenderName(), mult);
+            ModLogger.combat(
+                "Hunter Axe (Tier %d) dealt %.1f extra damage to vampire %s (mult: %.1fx)",
+                tier + 1,
+                extraDamage,
+                target.getCommandSenderName(),
+                mult);
 
             // Drop vampire soul on kill
             if (target.getHealth() <= 0.0F && ModItems.soulOrbVampire != null) {
@@ -161,7 +174,8 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
     }
 
     @Override
-    public boolean onBlockDestroyed(ItemStack stack, World world, Block block, int x, int y, int z, EntityLivingBase entity) {
+    public boolean onBlockDestroyed(ItemStack stack, World world, Block block, int x, int y, int z,
+        EntityLivingBase entity) {
         if (block != null && block.getBlockHardness(world, x, y, z) != 0.0F) {
             DurabilityHelper.damageStack(stack, 2, entity, getTierMaxDamage(stack));
         }
@@ -179,15 +193,20 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
         String suffix = tier == 1 ? "enhanced" : (tier == 2 ? "ultimate" : "normal");
         String specificKey = "item.neorism.hunter_axe_" + suffix + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String numberedKey = "item.neorism.hunter_axe." + tier + ".name";
         if (StatCollector.canTranslate(numberedKey)) {
-            return StatCollector.translateToLocal(numberedKey).trim();
+            return StatCollector.translateToLocal(numberedKey)
+                .trim();
         }
         String baseKey = "item.neorism.hunter_axe.name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + (tier + 1) + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + (tier + 1)
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -228,8 +247,11 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
         }
 
         tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.hunter_axe.desc"));
-        tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("tooltip.vampirism.more_damage_against",
-            Math.round((VAMPIRE_MULT[tier] - 1.0F) * 100), StatCollector.translateToLocal("text.neorism.vampires")));
+        tooltip.add(
+            EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                "tooltip.vampirism.more_damage_against",
+                Math.round((VAMPIRE_MULT[tier] - 1.0F) * 100),
+                StatCollector.translateToLocal("text.neorism.vampires")));
 
         FactionRestriction.addTooltipIfExist(player, stack, tooltip);
     }

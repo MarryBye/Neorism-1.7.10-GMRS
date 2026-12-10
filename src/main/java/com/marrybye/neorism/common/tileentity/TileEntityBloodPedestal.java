@@ -1,8 +1,5 @@
 package com.marrybye.neorism.common.tileentity;
 
-import com.marrybye.neorism.api.items.IBloodChargeable;
-import com.marrybye.neorism.common.core.ModFluids;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
@@ -11,6 +8,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidHandler;
+
+import com.marrybye.neorism.api.items.IBloodChargeable;
+import com.marrybye.neorism.common.core.ModFluids;
 
 /**
  * TileEntity for the Blood Pedestal holding ritual catalysts and charging vampire equipment.
@@ -62,8 +62,14 @@ public class TileEntityBloodPedestal extends TileEntityNeorism implements IInven
         if (worldObj.isRemote) {
             // Client particles
             if (chargingTicks > 0 && worldObj.rand.nextInt(4) == 0) {
-                worldObj.spawnParticle("reddust", xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 0.4D,
-                    yCoord + 0.8D, zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 0.4D, 0.0D, 0.2D, 0.0D);
+                worldObj.spawnParticle(
+                    "reddust",
+                    xCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 0.4D,
+                    yCoord + 0.8D,
+                    zCoord + 0.5D + (worldObj.rand.nextDouble() - 0.5D) * 0.4D,
+                    0.0D,
+                    0.2D,
+                    0.0D);
             }
             return;
         }
@@ -192,8 +198,8 @@ public class TileEntityBloodPedestal extends TileEntityNeorism implements IInven
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this &&
-            player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
+        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+            && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
     }
 
     @Override

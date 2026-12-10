@@ -2,14 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.faction.IFactionRestriction;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,24 +16,30 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.faction.IFactionRestriction;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Alchemical Oil Bottles crafted in the cauldron and applied to hunter weapons, armor, or tools.
  * Ported from TeamLapen's ModOils.java and OilBottleItem.java.
  */
 public class ItemOilBottle extends Item {
 
-    public static final String[] OIL_NAMES = {
-        "plant", "vampire_blood", "sovereign_blood", "poison", "weakness", "slowness",
-        "healing", "fire_resistance", "swiftness", "regeneration", "night_vision", "strength",
-        "jump", "water_breathing", "invisibility", "slow_falling", "luck", "harm",
-        "smelt", "teleport", "evasion", "garlic", "spitfire", "vampire_killer", "bleeding"
-    };
+    public static final String[] OIL_NAMES = { "plant", "vampire_blood", "sovereign_blood", "poison", "weakness",
+        "slowness", "healing", "fire_resistance", "swiftness", "regeneration", "night_vision", "strength", "jump",
+        "water_breathing", "invisibility", "slow_falling", "luck", "harm", "smelt", "teleport", "evasion", "garlic",
+        "spitfire", "vampire_killer", "bleeding" };
 
     public static final int TYPES = OIL_NAMES.length;
     public static final int CHARGES_PER_BOTTLE = 32;
 
-    public static final int[] OIL_COLORS = {
-        0x7E6D27, // plant
+    public static final int[] OIL_COLORS = { 0x7E6D27, // plant
         0xB1096B, // vampire_blood
         0xFF1785, // sovereign_blood
         0x4E9331, // poison
@@ -65,7 +63,7 @@ public class ItemOilBottle extends Item {
         0xFFFFFF, // garlic
         0xFF2211, // spitfire
         0x7A0073, // vampire_killer
-        0xAA0000  // bleeding
+        0xAA0000 // bleeding
     };
 
     public static int getOilColor(int meta) {
@@ -148,7 +146,8 @@ public class ItemOilBottle extends Item {
             return (item instanceof ItemSword || item instanceof ItemHunterAxe) && !(item instanceof ItemVampireSword);
         }
         if (isToolOil(oilMeta)) {
-            return item instanceof ItemPickaxe || item.getToolClasses(target).contains("pickaxe");
+            return item instanceof ItemPickaxe || item.getToolClasses(target)
+                .contains("pickaxe");
         }
         if (isArmorOil(oilMeta)) {
             return item instanceof ItemArmor;
@@ -157,15 +156,21 @@ public class ItemOilBottle extends Item {
     }
 
     public static String getAppliedOilType(ItemStack stack) {
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("appliedOil")) {
-            return stack.getTagCompound().getString("appliedOil");
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("appliedOil")) {
+            return stack.getTagCompound()
+                .getString("appliedOil");
         }
         return null;
     }
 
     public static int getAppliedOilCharges(ItemStack stack) {
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("oilCharges")) {
-            return stack.getTagCompound().getInteger("oilCharges");
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("oilCharges")) {
+            return stack.getTagCompound()
+                .getInteger("oilCharges");
         }
         return 0;
     }
@@ -175,35 +180,41 @@ public class ItemOilBottle extends Item {
         if (!target.hasTagCompound()) {
             target.setTagCompound(new NBTTagCompound());
         }
-        target.getTagCompound().setString("appliedOil", getOilType(oilMeta));
-        target.getTagCompound().setInteger("oilCharges", CHARGES_PER_BOTTLE);
+        target.getTagCompound()
+            .setString("appliedOil", getOilType(oilMeta));
+        target.getTagCompound()
+            .setInteger("oilCharges", CHARGES_PER_BOTTLE);
     }
 
     public static void consumeOilCharge(ItemStack stack) {
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("oilCharges")) {
-            int charges = stack.getTagCompound().getInteger("oilCharges") - 1;
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("oilCharges")) {
+            int charges = stack.getTagCompound()
+                .getInteger("oilCharges") - 1;
             if (charges <= 0) {
-                stack.getTagCompound().removeTag("appliedOil");
-                stack.getTagCompound().removeTag("oilCharges");
-                if (stack.getTagCompound().hasNoTags()) {
+                stack.getTagCompound()
+                    .removeTag("appliedOil");
+                stack.getTagCompound()
+                    .removeTag("oilCharges");
+                if (stack.getTagCompound()
+                    .hasNoTags()) {
                     stack.setTagCompound(null);
                 }
             } else {
-                stack.getTagCompound().setInteger("oilCharges", charges);
+                stack.getTagCompound()
+                    .setInteger("oilCharges", charges);
             }
         }
     }
 
     public static String getLocalizedOilName(String type) {
         if (type == null || type.isEmpty()) return "";
-        String[] keys = {
-            "oil.neorism." + type,
-            "oil.vampirism." + type,
-            "item.neorism.oil." + type + ".name"
-        };
+        String[] keys = { "oil.neorism." + type, "oil.vampirism." + type, "item.neorism.oil." + type + ".name" };
         for (String key : keys) {
             if (StatCollector.canTranslate(key)) {
-                return StatCollector.translateToLocal(key).trim();
+                return StatCollector.translateToLocal(key)
+                    .trim();
             }
         }
         return "Oil of " + type;
@@ -211,14 +222,12 @@ public class ItemOilBottle extends Item {
 
     public static String getLocalizedOilDesc(String type) {
         if (type == null || type.isEmpty()) return null;
-        String[] keys = {
-            "oil.neorism." + type + ".desc",
-            "oil.vampirism." + type + ".desc",
-            "item.neorism.oil." + type + ".desc"
-        };
+        String[] keys = { "oil.neorism." + type + ".desc", "oil.vampirism." + type + ".desc",
+            "item.neorism.oil." + type + ".desc" };
         for (String key : keys) {
             if (StatCollector.canTranslate(key)) {
-                return StatCollector.translateToLocal(key).trim();
+                return StatCollector.translateToLocal(key)
+                    .trim();
             }
         }
         return null;
@@ -288,7 +297,10 @@ public class ItemOilBottle extends Item {
             list.add(EnumChatFormatting.GRAY + desc);
         }
         if (isApplicableOil(meta)) {
-            list.add(EnumChatFormatting.GOLD + StatCollector.translateToLocal("tooltip.neorism.oil.charges") + ": " + CHARGES_PER_BOTTLE);
+            list.add(
+                EnumChatFormatting.GOLD + StatCollector.translateToLocal("tooltip.neorism.oil.charges")
+                    + ": "
+                    + CHARGES_PER_BOTTLE);
             list.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("tooltip.neorism.oil.apply_hint"));
         }
     }

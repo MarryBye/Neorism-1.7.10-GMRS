@@ -1,5 +1,12 @@
 package com.marrybye.neorism.common.action.vampire;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
@@ -8,18 +15,11 @@ import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
 
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.MovingObjectPosition;
-import net.minecraft.util.Vec3;
-
 /**
  * Vampire Infect ability.
  * Canonical port of TeamLapen's InfectAction:
- * Allows a vampire to directly infect a peaceful creature or villager with Sanguinare Vampiris without entering full feeding.
+ * Allows a vampire to directly infect a peaceful creature or villager with Sanguinare Vampiris without entering full
+ * feeding.
  */
 public class InfectAction extends ActionBase {
 
@@ -85,8 +85,9 @@ public class InfectAction extends ActionBase {
         }
 
         java.util.List list = player.worldObj.getEntitiesWithinAABBExcludingEntity(
-            player, player.boundingBox.addCoord(look.xCoord * dist, look.yCoord * dist, look.zCoord * dist).expand(1.0D, 1.0D, 1.0D)
-        );
+            player,
+            player.boundingBox.addCoord(look.xCoord * dist, look.yCoord * dist, look.zCoord * dist)
+                .expand(1.0D, 1.0D, 1.0D));
         EntityLivingBase closest = null;
         double minDist = Double.MAX_VALUE;
 

@@ -5,6 +5,7 @@ package com.marrybye.neorism.common.world.garlic;
  * Ported from modern Vampirism EnumStrength.
  */
 public enum EnumStrength {
+
     NONE("none", 0),
     WEAK("weak", 1),
     MEDIUM("medium", 2),

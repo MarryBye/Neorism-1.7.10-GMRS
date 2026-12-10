@@ -3,7 +3,10 @@ package com.marrybye.neorism.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumChatFormatting;
 
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
@@ -14,20 +17,17 @@ import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 /**
  * Interactive Gothic Skill Tree GUI for Neorism.
- * Allows viewing faction progression, unlocking abilities with skill points, and binding actions to hotkeys [R] and [Z].
+ * Allows viewing faction progression, unlocking abilities with skill points, and binding actions to hotkeys [R] and
+ * [Z].
  */
 @SideOnly(Side.CLIENT)
 public class GuiSkillTree extends GuiScreen {
 
     public static class SkillEntry {
+
         public final String id;
         public final String name;
         public final String desc;
@@ -57,19 +57,75 @@ public class GuiSkillTree extends GuiScreen {
         if (player == null) return;
 
         if (Helper.isVampire(player)) {
-            availableSkills.add(new SkillEntry("night_vision", "Ночное зрение", "Позволяет четко видеть в полной темноте без искажений.", 1));
-            availableSkills.add(new SkillEntry("regen", "Вампирская регенерация", "Мгновенная вспышка исцеления за счет насыщения крови.", 2));
-            availableSkills.add(new SkillEntry("vampire_rage", "Вампирская ярость", "Увеличивает скорость и урон ценой повышенного расхода крови.", 4));
-            availableSkills.add(new SkillEntry("dark_blood_projectile", "Кровавый снаряд", "Дальний сгусток тёмной крови, крадущий здоровье цели.", 5));
-            availableSkills.add(new SkillEntry("bat", "Облик летучей мыши", "Превращение в маленькую летучую мышь со свободой полёта.", 6));
-            availableSkills.add(new SkillEntry("sunscreen", "Солнцезащитная аура", "Временное сопротивление палящим лучам дневного солнца.", 7));
-            availableSkills.add(new SkillEntry("teleport", "Теневой скачок", "Мгновенное перемещение вперед сквозь воздух и решетки.", 8));
-            availableSkills.add(new SkillEntry("vampire_invisibility", "Теневая невидимость", "Полное сокрытие от глаз мобов и вражеских игроков.", 9));
-            availableSkills.add(new SkillEntry("freeze", "Ледяная хватка", "Замораживает противников в радиусе вокруг вампира.", 10));
-            availableSkills.add(new SkillEntry("summon_bats", "Призыв стаи мышей", "Призывает кровожадную стаю мышей, терзающих жертву.", 11));
+            availableSkills.add(
+                new SkillEntry(
+                    "night_vision",
+                    "Ночное зрение",
+                    "Позволяет четко видеть в полной темноте без искажений.",
+                    1));
+            availableSkills.add(
+                new SkillEntry(
+                    "regen",
+                    "Вампирская регенерация",
+                    "Мгновенная вспышка исцеления за счет насыщения крови.",
+                    2));
+            availableSkills.add(
+                new SkillEntry(
+                    "vampire_rage",
+                    "Вампирская ярость",
+                    "Увеличивает скорость и урон ценой повышенного расхода крови.",
+                    4));
+            availableSkills.add(
+                new SkillEntry(
+                    "dark_blood_projectile",
+                    "Кровавый снаряд",
+                    "Дальний сгусток тёмной крови, крадущий здоровье цели.",
+                    5));
+            availableSkills.add(
+                new SkillEntry(
+                    "bat",
+                    "Облик летучей мыши",
+                    "Превращение в маленькую летучую мышь со свободой полёта.",
+                    6));
+            availableSkills.add(
+                new SkillEntry(
+                    "sunscreen",
+                    "Солнцезащитная аура",
+                    "Временное сопротивление палящим лучам дневного солнца.",
+                    7));
+            availableSkills.add(
+                new SkillEntry(
+                    "teleport",
+                    "Теневой скачок",
+                    "Мгновенное перемещение вперед сквозь воздух и решетки.",
+                    8));
+            availableSkills.add(
+                new SkillEntry(
+                    "vampire_invisibility",
+                    "Теневая невидимость",
+                    "Полное сокрытие от глаз мобов и вражеских игроков.",
+                    9));
+            availableSkills.add(
+                new SkillEntry("freeze", "Ледяная хватка", "Замораживает противников в радиусе вокруг вампира.", 10));
+            availableSkills.add(
+                new SkillEntry(
+                    "summon_bats",
+                    "Призыв стаи мышей",
+                    "Призывает кровожадную стаю мышей, терзающих жертву.",
+                    11));
         } else if (Helper.isHunter(player)) {
-            availableSkills.add(new SkillEntry("awareness_hunter", "Обострённые чувства", "Подсвечивает ближайших вампиров сквозь стены и блоки.", 1));
-            availableSkills.add(new SkillEntry("potion_resistance_hunter", "Стойкость охотника", "Дарует иммунитет к слабости и ядам нечисти.", 4));
+            availableSkills.add(
+                new SkillEntry(
+                    "awareness_hunter",
+                    "Обострённые чувства",
+                    "Подсвечивает ближайших вампиров сквозь стены и блоки.",
+                    1));
+            availableSkills.add(
+                new SkillEntry(
+                    "potion_resistance_hunter",
+                    "Стойкость охотника",
+                    "Дарует иммунитет к слабости и ядам нечисти.",
+                    4));
         }
     }
 
@@ -109,8 +165,14 @@ public class GuiSkillTree extends GuiScreen {
                 this.buttonList.add(btnZ);
             } else {
                 // Unlock button
-                GuiButton btnUnlock = new GuiButton(buttonId++, centerX + 70, y + 2, 105, 16,
-                    canUnlock ? "Изучить (1 очк)" : (playerLevel < entry.requiredLevel ? "С ур. " + entry.requiredLevel : "Нет очков"));
+                GuiButton btnUnlock = new GuiButton(
+                    buttonId++,
+                    centerX + 70,
+                    y + 2,
+                    105,
+                    16,
+                    canUnlock ? "Изучить (1 очк)"
+                        : (playerLevel < entry.requiredLevel ? "С ур. " + entry.requiredLevel : "Нет очков"));
                 btnUnlock.enabled = canUnlock;
                 this.buttonList.add(btnUnlock);
             }
@@ -183,16 +245,24 @@ public class GuiSkillTree extends GuiScreen {
         if (player != null) {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
             SkillHandler sh = SkillHandler.get(player);
-            String factionName = fph != null && fph.isVampire() ? "Вампир" : (fph != null && fph.isHunter() ? "Охотник на вампиров" : "Человек");
+            String factionName = fph != null && fph.isVampire() ? "Вампир"
+                : (fph != null && fph.isHunter() ? "Охотник на вампиров" : "Человек");
             int level = fph != null ? fph.getCurrentLevel() : 0;
             int points = sh != null ? sh.getSkillPoints() : 0;
 
-            String status = EnumChatFormatting.GOLD + factionName + " (Уровень " + level + ")" +
-                EnumChatFormatting.GRAY + " | Доступно очков: " + EnumChatFormatting.GREEN + points;
+            String status = EnumChatFormatting.GOLD + factionName
+                + " (Уровень "
+                + level
+                + ")"
+                + EnumChatFormatting.GRAY
+                + " | Доступно очков: "
+                + EnumChatFormatting.GREEN
+                + points;
             drawCenteredString(fontRendererObj, status, centerX, 32, 0xFFFFFF);
 
             // Hotkeys hint
-            String hint = EnumChatFormatting.DARK_GRAY + "Активация способностей в игре: [R] — Первичная, [Z] — Вторичная";
+            String hint = EnumChatFormatting.DARK_GRAY
+                + "Активация способностей в игре: [R] — Первичная, [Z] — Вторичная";
             drawCenteredString(fontRendererObj, hint, centerX, 44, 0xAAAAAA);
 
             // Skill items
@@ -210,7 +280,12 @@ public class GuiSkillTree extends GuiScreen {
             }
 
             if (availableSkills.isEmpty()) {
-                drawCenteredString(fontRendererObj, EnumChatFormatting.YELLOW + "Вы нейтральны. Вступите в ряды Вампиров или Охотников!", centerX, 100, 0xFFFFFF);
+                drawCenteredString(
+                    fontRendererObj,
+                    EnumChatFormatting.YELLOW + "Вы нейтральны. Вступите в ряды Вампиров или Охотников!",
+                    centerX,
+                    100,
+                    0xFFFFFF);
             }
         }
 

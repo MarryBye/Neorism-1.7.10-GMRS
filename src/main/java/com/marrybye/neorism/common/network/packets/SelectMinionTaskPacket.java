@@ -1,16 +1,18 @@
 package com.marrybye.neorism.common.network.packets;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
 import com.marrybye.neorism.common.entity.minion.MinionData;
 import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
+
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Serverbound packet when Lord selects a new task for a minion.
@@ -20,8 +22,7 @@ public class SelectMinionTaskPacket implements IMessage {
     private int entityId;
     private String taskId;
 
-    public SelectMinionTaskPacket() {
-    }
+    public SelectMinionTaskPacket() {}
 
     public SelectMinionTaskPacket(int entityId, String taskId) {
         this.entityId = entityId;

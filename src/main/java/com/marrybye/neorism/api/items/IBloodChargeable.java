@@ -32,7 +32,8 @@ public interface IBloodChargeable {
      */
     default float getChargePercentage(ItemStack stack) {
         if (stack == null || !stack.hasTagCompound()) return 0.0F;
-        return stack.getTagCompound().getFloat("blood_charge");
+        return stack.getTagCompound()
+            .getFloat("blood_charge");
     }
 
     /**
@@ -44,6 +45,7 @@ public interface IBloodChargeable {
             stack.setTagCompound(new NBTTagCompound());
         }
         float clamped = Math.max(0.0F, Math.min(1.0F, value));
-        stack.getTagCompound().setFloat("blood_charge", clamped);
+        stack.getTagCompound()
+            .setFloat("blood_charge", clamped);
     }
 }

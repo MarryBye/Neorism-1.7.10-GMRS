@@ -2,16 +2,6 @@ package com.marrybye.neorism.common.blocks;
 
 import java.util.Random;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.tileentity.TileEntityTent;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
@@ -33,6 +23,17 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.tileentity.TileEntityTent;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Hunter Tent Block.
  * Canonical port of TeamLapen's TentBlock & TentMainBlock.
@@ -48,26 +49,24 @@ public class BlockTent extends BlockContainer {
     // Offsets from pos 0 (Front-Right) for pos 1 (Front-Left), pos 2 (Back-Left), pos 3 (Back-Right): {dx, dz}
     private static final int[][][] OFFSETS_FROM_ZERO = new int[][][] {
         // SOUTH (0):
-        { {1, 0}, {1, 1}, {0, 1} },
+        { { 1, 0 }, { 1, 1 }, { 0, 1 } },
         // WEST (1):
-        { {0, 1}, {-1, 1}, {-1, 0} },
+        { { 0, 1 }, { -1, 1 }, { -1, 0 } },
         // NORTH (2):
-        { {-1, 0}, {-1, -1}, {0, -1} },
+        { { -1, 0 }, { -1, -1 }, { 0, -1 } },
         // EAST (3):
-        { {0, -1}, {1, -1}, {1, 0} }
-    };
+        { { 0, -1 }, { 1, -1 }, { 1, 0 } } };
 
     // Canonical sleep position offsets from TentBlock.offsets: [position][facing] -> {dx, dz}
     private static final double[][][] SLEEP_OFFSETS = new double[][][] {
         // position 0: SOUTH (0), WEST (1), NORTH (2), EAST (3)
-        { {0.0D, -0.6D}, {1.6D, 0.0D}, {1.0D, 1.6D}, {-0.6D, 1.0D} },
+        { { 0.0D, -0.6D }, { 1.6D, 0.0D }, { 1.0D, 1.6D }, { -0.6D, 1.0D } },
         // position 1: SOUTH (0), WEST (1), NORTH (2), EAST (3)
-        { {0.0D, 1.6D}, {-0.6D, 0.0D}, {1.0D, -0.6D}, {1.6D, 1.0D} },
+        { { 0.0D, 1.6D }, { -0.6D, 0.0D }, { 1.0D, -0.6D }, { 1.6D, 1.0D } },
         // position 2: SOUTH (0), WEST (1), NORTH (2), EAST (3)
-        { {0.0D, 0.6D}, {0.4D, 0.0D}, {1.0D, 0.4D}, {0.6D, 1.0D} },
+        { { 0.0D, 0.6D }, { 0.4D, 0.0D }, { 1.0D, 0.4D }, { 0.6D, 1.0D } },
         // position 3: SOUTH (0), WEST (1), NORTH (2), EAST (3)
-        { {0.0D, 0.4D}, {0.6D, 0.0D}, {1.0D, 0.6D}, {0.4D, 1.0D} }
-    };
+        { { 0.0D, 0.4D }, { 0.6D, 0.0D }, { 1.0D, 0.6D }, { 0.4D, 1.0D } } };
 
     @SideOnly(Side.CLIENT)
     private IIcon iconBack;
@@ -121,10 +120,9 @@ public class BlockTent extends BlockContainer {
 
     public static boolean canPlaceTent(World world, int x, int y, int z, int dir) {
         int[][] offs = OFFSETS_FROM_ZERO[dir];
-        return canReplaceAt(world, x, y, z) &&
-               canReplaceAt(world, x + offs[0][0], y, z + offs[0][1]) &&
-               canReplaceAt(world, x + offs[1][0], y, z + offs[1][1]) &&
-               canReplaceAt(world, x + offs[2][0], y, z + offs[2][1]);
+        return canReplaceAt(world, x, y, z) && canReplaceAt(world, x + offs[0][0], y, z + offs[0][1])
+            && canReplaceAt(world, x + offs[1][0], y, z + offs[1][1])
+            && canReplaceAt(world, x + offs[2][0], y, z + offs[2][1]);
     }
 
     public static void placeTent(World world, int x, int y, int z, int dir) {
@@ -137,7 +135,8 @@ public class BlockTent extends BlockContainer {
     }
 
     private static boolean canReplaceAt(World world, int x, int y, int z) {
-        return world.isAirBlock(x, y, z) || world.getBlock(x, y, z).isReplaceable(world, x, y, z);
+        return world.isAirBlock(x, y, z) || world.getBlock(x, y, z)
+            .isReplaceable(world, x, y, z);
     }
 
     private static int getPlacementDir(int pos, int facing) {
@@ -151,10 +150,7 @@ public class BlockTent extends BlockContainer {
             return new int[] { x, z };
         }
         int tentDir = getPlacementDir(pos, facing);
-        return new int[] {
-            x - OFFSETS_FROM_ZERO[tentDir][pos - 1][0],
-            z - OFFSETS_FROM_ZERO[tentDir][pos - 1][1]
-        };
+        return new int[] { x - OFFSETS_FROM_ZERO[tentDir][pos - 1][0], z - OFFSETS_FROM_ZERO[tentDir][pos - 1][1] };
     }
 
     @Override
@@ -182,8 +178,15 @@ public class BlockTent extends BlockContainer {
                 }
                 dropBlockAsItem(world, x0, y, z0, bonus);
             }
-            ModLogger.debug("Hunter tent harvested by %s at [%d, %d, %d] (main=[%d, %d, %d])",
-                player.getCommandSenderName(), x, y, z, x0, y, z0);
+            ModLogger.debug(
+                "Hunter tent harvested by %s at [%d, %d, %d] (main=[%d, %d, %d])",
+                player.getCommandSenderName(),
+                x,
+                y,
+                z,
+                x0,
+                y,
+                z0);
         }
         super.onBlockHarvested(world, x, y, z, meta, player);
     }
@@ -200,12 +203,10 @@ public class BlockTent extends BlockContainer {
                 int x0 = mainCoords[0];
                 int z0 = mainCoords[1];
 
-                int[][] allPos = new int[][] {
-                    { x0, z0 },
+                int[][] allPos = new int[][] { { x0, z0 },
                     { x0 + OFFSETS_FROM_ZERO[tentDir][0][0], z0 + OFFSETS_FROM_ZERO[tentDir][0][1] },
                     { x0 + OFFSETS_FROM_ZERO[tentDir][1][0], z0 + OFFSETS_FROM_ZERO[tentDir][1][1] },
-                    { x0 + OFFSETS_FROM_ZERO[tentDir][2][0], z0 + OFFSETS_FROM_ZERO[tentDir][2][1] }
-                };
+                    { x0 + OFFSETS_FROM_ZERO[tentDir][2][0], z0 + OFFSETS_FROM_ZERO[tentDir][2][1] } };
 
                 for (int[] p : allPos) {
                     if (p[0] == x && p[1] == z) continue;
@@ -267,7 +268,8 @@ public class BlockTent extends BlockContainer {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) {
             return true;
         }
@@ -300,10 +302,10 @@ public class BlockTent extends BlockContainer {
 
         for (Object obj : world.playerEntities) {
             EntityPlayer otherPlayer = (EntityPlayer) obj;
-            if (otherPlayer.isPlayerSleeping() && otherPlayer.playerLocation != null &&
-                otherPlayer.playerLocation.posX == targetX &&
-                otherPlayer.playerLocation.posY == y &&
-                otherPlayer.playerLocation.posZ == targetZ) {
+            if (otherPlayer.isPlayerSleeping() && otherPlayer.playerLocation != null
+                && otherPlayer.playerLocation.posX == targetX
+                && otherPlayer.playerLocation.posY == y
+                && otherPlayer.playerLocation.posZ == targetZ) {
                 player.addChatComponentMessage(new ChatComponentTranslation("message.vampirism.tent.occupied"));
                 return true;
             }
@@ -314,8 +316,14 @@ public class BlockTent extends BlockContainer {
             int finalPos = (targetMeta >> 2) & 3;
             int finalFacing = targetMeta & 3;
             setTentSleepPosition(player, targetX, y, targetZ, finalPos, finalFacing);
-            ModLogger.debug("Hunter %s sleeping in tent at [%d, %d, %d] (pos=%d, facing=%d)",
-                player.getCommandSenderName(), targetX, y, targetZ, finalPos, finalFacing);
+            ModLogger.debug(
+                "Hunter %s sleeping in tent at [%d, %d, %d] (pos=%d, facing=%d)",
+                player.getCommandSenderName(),
+                targetX,
+                y,
+                targetZ,
+                finalPos,
+                finalFacing);
         } else if (status == EntityPlayer.EnumStatus.NOT_POSSIBLE_NOW) {
             player.addChatComponentMessage(new ChatComponentTranslation("message.vampirism.tent.night_only"));
         } else if (status == EntityPlayer.EnumStatus.TOO_FAR_AWAY) {

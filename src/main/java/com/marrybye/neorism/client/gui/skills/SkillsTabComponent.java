@@ -1,6 +1,17 @@
 package com.marrybye.neorism.client.gui.skills;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -9,18 +20,10 @@ import com.marrybye.neorism.common.skills.SkillRegistry;
 import com.marrybye.neorism.common.skills.SkillSegment;
 import com.marrybye.neorism.common.skills.SkillTree;
 import com.marrybye.neorism.common.skills.SkillTreeLayout;
-import de.teamlapen.faction.api.factions.skills.ISkillSegment;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.MathHelper;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
+import de.teamlapen.faction.api.factions.skills.ISkillSegment;
 
 /**
  * Controller for a single Skill Tree tab canvas (panning, background, DAG nodes and connections).
@@ -40,7 +43,8 @@ public class SkillsTabComponent {
     public SkillsTabComponent(SkillTree tree, SkillHandler skillHandler) {
         this.tree = tree;
         this.skillHandler = skillHandler;
-        this.layout = SkillRegistry.getGraph().getLayout(tree.getTreeId());
+        this.layout = SkillRegistry.getGraph()
+            .getLayout(tree.getTreeId());
 
         Map<String, SkillSegmentComponent> compMap = new HashMap<String, SkillSegmentComponent>();
         for (ISkillSegment iseg : tree.getAllSegments()) {
@@ -52,11 +56,14 @@ public class SkillsTabComponent {
 
         // Link parent and child components
         for (SkillSegmentComponent comp : components) {
-            for (ISkillSegment pSeg : comp.getSegment().getParents()) {
+            for (ISkillSegment pSeg : comp.getSegment()
+                .getParents()) {
                 SkillSegmentComponent pComp = compMap.get(pSeg.getId());
                 if (pComp != null) {
-                    comp.getParents().add(pComp);
-                    pComp.getChildren().add(comp);
+                    comp.getParents()
+                        .add(pComp);
+                    pComp.getChildren()
+                        .add(comp);
                 }
             }
         }
@@ -91,14 +98,16 @@ public class SkillsTabComponent {
             minAllowedX = -layout.getMaxX() - 40 + halfW;
             maxAllowedX = -layout.getMinX() + 40 + halfW;
         }
-        scrollX = MathHelper.clamp_float(scrollX, Math.min(minAllowedX, maxAllowedX), Math.max(minAllowedX, maxAllowedX));
+        scrollX = MathHelper
+            .clamp_float(scrollX, Math.min(minAllowedX, maxAllowedX), Math.max(minAllowedX, maxAllowedX));
         int minAllowedY = layout != null ? Math.min(20, viewH - layout.getHeight() - 40) : -300;
         int maxAllowedY = 40;
-        scrollY = MathHelper.clamp_float(scrollY, Math.min(minAllowedY, maxAllowedY), Math.max(minAllowedY, maxAllowedY));
+        scrollY = MathHelper
+            .clamp_float(scrollY, Math.min(minAllowedY, maxAllowedY), Math.max(minAllowedY, maxAllowedY));
     }
 
-    public void drawContents(int guiLeft, int guiTop, int viewX, int viewY, int viewW, int viewH,
-                             int mouseX, int mouseY, float holdProgress, SkillSegmentComponent holdingComp) {
+    public void drawContents(int guiLeft, int guiTop, int viewX, int viewY, int viewW, int viewH, int mouseX,
+        int mouseY, float holdProgress, SkillSegmentComponent holdingComp) {
         Minecraft mc = Minecraft.getMinecraft();
         ScaledResolution sr = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
         int scale = sr.getScaleFactor();
@@ -139,7 +148,8 @@ public class SkillsTabComponent {
         if (bg == null) {
             bg = new ResourceLocation("factionapi", "textures/gui/skills/backgrounds/level.png");
         }
-        mc.getTextureManager().bindTexture(bg);
+        mc.getTextureManager()
+            .bindTexture(bg);
         GL11.glColor4f(0.5f, 0.5f, 0.5f, 1.0f); // Balanced dimming so nodes pop out
 
         Tessellator tess = Tessellator.instance;
@@ -156,9 +166,11 @@ public class SkillsTabComponent {
         GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    public SkillSegmentComponent getComponentAt(int mouseX, int mouseY, int guiLeft, int guiTop, int viewX, int viewY, int viewW, int viewH) {
-        if (mouseX < guiLeft + viewX || mouseX > guiLeft + viewX + viewW ||
-            mouseY < guiTop + viewY || mouseY > guiTop + viewY + viewH) {
+    public SkillSegmentComponent getComponentAt(int mouseX, int mouseY, int guiLeft, int guiTop, int viewX, int viewY,
+        int viewW, int viewH) {
+        if (mouseX < guiLeft + viewX || mouseX > guiLeft + viewX + viewW
+            || mouseY < guiTop + viewY
+            || mouseY > guiTop + viewY + viewH) {
             return null;
         }
 

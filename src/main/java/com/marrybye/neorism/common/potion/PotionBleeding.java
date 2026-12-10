@@ -1,8 +1,8 @@
 package com.marrybye.neorism.common.potion;
 
-import com.marrybye.neorism.common.core.ModDamageSource;
-
 import net.minecraft.entity.EntityLivingBase;
+
+import com.marrybye.neorism.common.core.ModDamageSource;
 
 /**
  * Bleeding effect - inflicts continuous bleed damage.

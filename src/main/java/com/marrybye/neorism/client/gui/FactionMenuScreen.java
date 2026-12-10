@@ -1,5 +1,16 @@
 package com.marrybye.neorism.client.gui;
 
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -13,16 +24,6 @@ import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.inventory.GuiInventory;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.entity.RenderItem;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
 
 /**
  * Full Faction Dashboard & Character Sheet (opened with [P]).
@@ -42,14 +43,18 @@ public class FactionMenuScreen extends GuiScreen {
     public static final int MENU_WIDTH = 234;
     public static final int MENU_HEIGHT = 205;
 
-    private static final ResourceLocation BACKGROUND_REFINEMENTS =
-        new ResourceLocation(Neorism.MODID, "textures/gui/container/faction_menu_refinements.png");
-    private static final ResourceLocation SKILLS_ICON =
-        new ResourceLocation(Neorism.MODID, "textures/gui/sprites/widget/skills.png");
-    private static final ResourceLocation APPEARANCE_ICON =
-        new ResourceLocation(Neorism.MODID, "textures/gui/sprites/widget/appearance.png");
-    private static final ResourceLocation SETTINGS_ICON =
-        new ResourceLocation(Neorism.MODID, "textures/gui/sprites/widget/settings.png");
+    private static final ResourceLocation BACKGROUND_REFINEMENTS = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/container/faction_menu_refinements.png");
+    private static final ResourceLocation SKILLS_ICON = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/skills.png");
+    private static final ResourceLocation APPEARANCE_ICON = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/appearance.png");
+    private static final ResourceLocation SETTINGS_ICON = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/settings.png");
 
     private static final RenderItem itemRender = new RenderItem();
 
@@ -94,6 +99,7 @@ public class FactionMenuScreen extends GuiScreen {
     }
 
     private static class CustomImageButton extends GuiButton {
+
         private final ResourceLocation icon;
 
         public CustomImageButton(int id, int x, int y, int w, int h, ResourceLocation icon) {
@@ -104,11 +110,13 @@ public class FactionMenuScreen extends GuiScreen {
         @Override
         public void drawButton(net.minecraft.client.Minecraft mc, int mouseX, int mouseY) {
             if (this.visible) {
-                mc.getTextureManager().bindTexture(icon);
+                mc.getTextureManager()
+                    .bindTexture(icon);
                 GL11.glEnable(GL11.GL_BLEND);
                 OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-                boolean hovered = mouseX >= this.xPosition && mouseY >= this.yPosition &&
-                                  mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
+                boolean hovered = mouseX >= this.xPosition && mouseY >= this.yPosition
+                    && mouseX < this.xPosition + this.width
+                    && mouseY < this.yPosition + this.height;
                 if (hovered) {
                     GL11.glColor4f(1.0f, 0.9f, 0.4f, 1.0f);
                 } else {
@@ -138,17 +146,22 @@ public class FactionMenuScreen extends GuiScreen {
         drawDefaultBackground();
 
         // 1. Draw Menu Background (with refinement accessory slots)
-        mc.getTextureManager().bindTexture(BACKGROUND_REFINEMENTS);
+        mc.getTextureManager()
+            .bindTexture(BACKGROUND_REFINEMENTS);
         GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         func_146110_a(guiLeft, guiTop, 0, 0, MENU_WIDTH, MENU_HEIGHT, 256, 256);
 
         // 2. Draw 3D Player Avatar
         int modelX = guiLeft + 31;
         int modelY = guiTop + 72;
-        GuiInventory.func_147046_a(modelX, modelY, 28, (float) (modelX) - mouseX, (float) (modelY - 45) - mouseY, player);
+        GuiInventory
+            .func_147046_a(modelX, modelY, 28, (float) (modelX) - mouseX, (float) (modelY - 45) - mouseY, player);
 
         // 3. Draw Level Label under Player Avatar (canonical FactionMenuScreen.extractLabels: centered at x=31, y=80)
-        String factionName = factionPlayer != null ? StatCollector.translateToLocal(factionPlayer.getCurrentFaction().getTranslationKey()) : "Neutral";
+        String factionName = factionPlayer != null ? StatCollector.translateToLocal(
+            factionPlayer.getCurrentFaction()
+                .getTranslationKey())
+            : "Neutral";
         int curLevel = factionPlayer != null ? factionPlayer.getCurrentLevel() : 0;
         int maxLevel = 14;
 
@@ -183,7 +196,7 @@ public class FactionMenuScreen extends GuiScreen {
 
         // 4. Render 3 Accessory Refinement Items (Amulet, Ring, Obi Belt)
         if (factionPlayer != null) {
-            int[][] slotPos = {{58, 8}, {58, 26}, {58, 44}};
+            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
             for (int i = 0; i < 3; i++) {
                 ItemStack refStack = factionPlayer.getRefinement(i);
                 int sx = guiLeft + slotPos[i][0];
@@ -205,40 +218,124 @@ public class FactionMenuScreen extends GuiScreen {
         int maxRightW = 132;
         int maxRightY = guiTop + 96;
 
-        String headerText = EnumChatFormatting.DARK_RED + EnumChatFormatting.BOLD.toString() +
-            fontRendererObj.trimStringToWidth(factionName + " (" + curLevel + "/" + maxLevel + ")", maxRightW);
+        String headerText = EnumChatFormatting.DARK_RED + EnumChatFormatting.BOLD.toString()
+            + fontRendererObj.trimStringToWidth(factionName + " (" + curLevel + "/" + maxLevel + ")", maxRightW);
         fontRendererObj.drawString(headerText, rightX, rightY, 0x440000);
 
         int lineY = rightY + 13;
         int lordLvl = factionPlayer != null ? factionPlayer.getLordLevel() : 0;
-        lineY = drawBoundedLine(EnumChatFormatting.DARK_GRAY + "Lord Rank: " + EnumChatFormatting.BLACK + (lordLvl > 0 ? "Rank " + lordLvl : "None"), rightX, lineY, maxRightW, maxRightY, 0x222222);
+        lineY = drawBoundedLine(
+            EnumChatFormatting.DARK_GRAY + "Lord Rank: "
+                + EnumChatFormatting.BLACK
+                + (lordLvl > 0 ? "Rank " + lordLvl : "None"),
+            rightX,
+            lineY,
+            maxRightW,
+            maxRightY,
+            0x222222);
 
         if (Helper.isVampire(player)) {
-            com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer.get(player);
-            int blood = vp != null ? vp.getBloodStats().getBloodLevel() : 0;
-            int maxBlood = vp != null ? vp.getBloodStats().getMaxBlood() : 20;
-            lineY = drawBoundedLine(EnumChatFormatting.DARK_GRAY + "Blood: " + EnumChatFormatting.RED + blood + "/" + maxBlood, rightX, lineY, maxRightW, maxRightY, 0x222222);
+            com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
+                .get(player);
+            int blood = vp != null ? vp.getBloodStats()
+                .getBloodLevel() : 0;
+            int maxBlood = vp != null ? vp.getBloodStats()
+                .getMaxBlood() : 20;
+            lineY = drawBoundedLine(
+                EnumChatFormatting.DARK_GRAY + "Blood: " + EnumChatFormatting.RED + blood + "/" + maxBlood,
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x222222);
 
-            String nextAltar = curLevel < 4 ? "Altar of Inspiration" : (curLevel < 14 ? "Altar of Infusion" : "Max Level");
-            lineY = drawBoundedLine(EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.DARK_PURPLE + nextAltar, rightX, lineY, maxRightW, maxRightY, 0x222222);
+            String nextAltar = curLevel < 4 ? "Altar of Inspiration"
+                : (curLevel < 14 ? "Altar of Infusion" : "Max Level");
+            lineY = drawBoundedLine(
+                EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.DARK_PURPLE + nextAltar,
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x222222);
             lineY += 3;
 
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Bite prey for blood", rightX, lineY, maxRightW, maxRightY, 0x555555);
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Avoid direct sunlight", rightX, lineY, maxRightW, maxRightY, 0x555555);
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Infuse at vampire altar", rightX, lineY, maxRightW, maxRightY, 0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Bite prey for blood",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Avoid direct sunlight",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Infuse at vampire altar",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
         } else if (Helper.isHunter(player)) {
             String nextTier = curLevel < 4 ? "Basic Hunter" : (curLevel < 14 ? "Hunter Table" : "Max Level");
-            lineY = drawBoundedLine(EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.BLUE + nextTier, rightX, lineY, maxRightW, maxRightY, 0x222222);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.BLUE + nextTier,
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x222222);
             lineY += 3;
 
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Slay night vampires", rightX, lineY, maxRightW, maxRightY, 0x555555);
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Research at hunter table", rightX, lineY, maxRightW, maxRightY, 0x555555);
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Craft stakes & crossbows", rightX, lineY, maxRightW, maxRightY, 0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Slay night vampires",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Research at hunter table",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Craft stakes & crossbows",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
         } else {
-            lineY = drawBoundedLine(EnumChatFormatting.DARK_GRAY + "Faction: " + EnumChatFormatting.DARK_GREEN + "Neutral", rightX, lineY, maxRightW, maxRightY, 0x222222);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.DARK_GRAY + "Faction: " + EnumChatFormatting.DARK_GREEN + "Neutral",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x222222);
             lineY += 3;
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Get bitten by vampire", rightX, lineY, maxRightW, maxRightY, 0x555555);
-            lineY = drawBoundedLine(EnumChatFormatting.GRAY + "- Or train with hunter", rightX, lineY, maxRightW, maxRightY, 0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Get bitten by vampire",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
+            lineY = drawBoundedLine(
+                EnumChatFormatting.GRAY + "- Or train with hunter",
+                rightX,
+                lineY,
+                maxRightW,
+                maxRightY,
+                0x555555);
         }
 
         // 6. Draw Buttons
@@ -261,8 +358,8 @@ public class FactionMenuScreen extends GuiScreen {
 
         // 8. Refinement Slot Tooltips
         if (factionPlayer != null) {
-            int[][] slotPos = {{58, 8}, {58, 26}, {58, 44}};
-            String[] slotNames = {"Amulet Slot", "Ring Slot", "Obi Belt Slot"};
+            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
+            String[] slotNames = { "Amulet Slot", "Ring Slot", "Obi Belt Slot" };
             for (int i = 0; i < 3; i++) {
                 int sx = guiLeft + slotPos[i][0];
                 int sy = guiTop + slotPos[i][1];
@@ -289,12 +386,9 @@ public class FactionMenuScreen extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         // Refinement slot click to equip/unequip
         if (button == 0 && factionPlayer != null) {
-            int[][] slotPos = {{58, 8}, {58, 26}, {58, 44}};
-            ItemRefinement.Type[] expectedTypes = {
-                ItemRefinement.Type.AMULET,
-                ItemRefinement.Type.RING,
-                ItemRefinement.Type.OBI_BELT
-            };
+            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
+            ItemRefinement.Type[] expectedTypes = { ItemRefinement.Type.AMULET, ItemRefinement.Type.RING,
+                ItemRefinement.Type.OBI_BELT };
 
             for (int i = 0; i < 3; i++) {
                 int sx = guiLeft + slotPos[i][0];
@@ -329,7 +423,8 @@ public class FactionMenuScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE || (KeyBindings.keyFactionMenu != null && keyCode == KeyBindings.keyFactionMenu.getKeyCode())) {
+        if (keyCode == Keyboard.KEY_ESCAPE
+            || (KeyBindings.keyFactionMenu != null && keyCode == KeyBindings.keyFactionMenu.getKeyCode())) {
             mc.displayGuiScreen(null);
             return;
         }

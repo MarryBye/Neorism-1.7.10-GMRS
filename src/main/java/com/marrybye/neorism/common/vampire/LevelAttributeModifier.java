@@ -2,14 +2,14 @@ package com.marrybye.neorism.common.vampire;
 
 import java.util.UUID;
 
-import com.marrybye.neorism.common.core.ModAttributes;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
+
+import com.marrybye.neorism.common.core.ModAttributes;
 
 /**
  * Manages player level-scaled EntityAttribute modifiers.
@@ -25,10 +25,10 @@ public class LevelAttributeModifier {
     /**
      * Calculates the modifier value using modern Vampirism's exponential curve formula.
      *
-     * @param level   The player's current faction level
-     * @param lcap    The maximum level cap for this modifier
-     * @param maxMod  The maximum modifier effect at lcap
-     * @param type    The exponent (e.g. 0.5 for square root scaling, 1.0 for linear)
+     * @param level  The player's current faction level
+     * @param lcap   The maximum level cap for this modifier
+     * @param maxMod The maximum modifier effect at lcap
+     * @param type   The exponent (e.g. 0.5 for square root scaling, 1.0 for linear)
      * @return scaled modifier value between 0 and maxMod
      */
     public static double calculateModifierValue(int level, int lcap, double maxMod, double type) {
@@ -40,7 +40,7 @@ public class LevelAttributeModifier {
      * Applies a modifier to an attribute on an entity.
      */
     public static void applyModifier(EntityLivingBase entity, IAttribute attribute, UUID modifierId, String name,
-                                     int level, int lcap, double maxMod, double type, int operation, boolean evenIntOnly) {
+        int level, int lcap, double maxMod, double type, int operation, boolean evenIntOnly) {
         if (entity == null || attribute == null) return;
         IAttributeInstance instance = entity.getEntityAttribute(attribute);
         if (instance != null) {
@@ -67,9 +67,19 @@ public class LevelAttributeModifier {
     public static void applyVampireModifiers(EntityPlayer player, int level, int maxLevel) {
         if (player == null) return;
 
-        // Max Health boost: up to +20.0 HP (10 hearts) with square root curve, rounded to full hearts (even half-hearts)
-        applyModifier(player, SharedMonsterAttributes.maxHealth, HEALTH_MOD_UUID, "Vampire Level Health",
-            level, maxLevel, 20.0D, 0.5D, 0, true);
+        // Max Health boost: up to +20.0 HP (10 hearts) with square root curve, rounded to full hearts (even
+        // half-hearts)
+        applyModifier(
+            player,
+            SharedMonsterAttributes.maxHealth,
+            HEALTH_MOD_UUID,
+            "Vampire Level Health",
+            level,
+            maxLevel,
+            20.0D,
+            0.5D,
+            0,
+            true);
 
         // Attack damage boost: level 7+ gives +1, level 14 gives +2
         IAttributeInstance dmgInstance = player.getEntityAttribute(SharedMonsterAttributes.attackDamage);
@@ -80,17 +90,36 @@ public class LevelAttributeModifier {
             }
             int bonusDamage = level >= 14 ? 2 : (level >= 7 ? 1 : 0);
             if (bonusDamage > 0) {
-                dmgInstance.applyModifier(new AttributeModifier(DAMAGE_MOD_UUID, "Vampire Level Damage", bonusDamage, 0));
+                dmgInstance
+                    .applyModifier(new AttributeModifier(DAMAGE_MOD_UUID, "Vampire Level Damage", bonusDamage, 0));
             }
         }
 
         // Movement Speed boost: up to +30% (0.3)
-        applyModifier(player, SharedMonsterAttributes.movementSpeed, SPEED_MOD_UUID, "Vampire Level Speed",
-            level, maxLevel, 0.3D, 0.5D, 2, false);
+        applyModifier(
+            player,
+            SharedMonsterAttributes.movementSpeed,
+            SPEED_MOD_UUID,
+            "Vampire Level Speed",
+            level,
+            maxLevel,
+            0.3D,
+            0.5D,
+            2,
+            false);
 
         // Blood Exhaustion reduction: up to -50% (-0.5)
-        applyModifier(player, ModAttributes.BLOOD_EXHAUSTION, EXHAUSTION_MOD_UUID, "Vampire Level Exhaustion",
-            level, maxLevel, -0.5D, 0.5D, 2, false);
+        applyModifier(
+            player,
+            ModAttributes.BLOOD_EXHAUSTION,
+            EXHAUSTION_MOD_UUID,
+            "Vampire Level Exhaustion",
+            level,
+            maxLevel,
+            -0.5D,
+            0.5D,
+            2,
+            false);
     }
 
     /**

@@ -2,12 +2,12 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
+
+import com.marrybye.neorism.common.core.ModBlocks;
 
 /**
  * World generator for canonical Vampirism Dark Spruce Trees.
@@ -39,7 +39,9 @@ public class WorldGenDarkSpruceTree extends WorldGenAbstractTree {
 
         // Check ground block
         Block ground = world.getBlock(x, y - 1, z);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth && ground != Blocks.grass && ground != Blocks.dirt) {
+        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
+            && ground != Blocks.grass
+            && ground != Blocks.dirt) {
             return false;
         }
 
@@ -106,8 +108,8 @@ public class WorldGenDarkSpruceTree extends WorldGenAbstractTree {
 
         // Decorate tree trunk base with cursed roots
         if (rand.nextFloat() < 0.6F) {
-            int[] ox = {-1, 1, 0, 0};
-            int[] oz = {0, 0, -1, 1};
+            int[] ox = { -1, 1, 0, 0 };
+            int[] oz = { 0, 0, -1, 1 };
             for (int i = 0; i < 4; i++) {
                 if (rand.nextBoolean() && world.isAirBlock(x + ox[i], y, z + oz[i])) {
                     setBlockAndNotifyAdequately(world, x + ox[i], y, z + oz[i], ModBlocks.cursedRoots, 0);

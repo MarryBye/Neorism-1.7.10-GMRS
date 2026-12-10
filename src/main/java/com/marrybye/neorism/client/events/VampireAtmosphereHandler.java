@@ -1,5 +1,13 @@
 package com.marrybye.neorism.client.events;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
+
 import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.core.ModBiomes;
@@ -10,14 +18,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
-import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.biome.BiomeGenBase;
-import net.minecraftforge.client.event.EntityViewRenderEvent;
 
 /**
  * Client atmosphere and ambient renderer for Vampire Forest, fog diffusers, and gothic structures.
@@ -46,10 +46,11 @@ public class VampireAtmosphereHandler {
 
         EntityPlayer player = mc.thePlayer;
         BiomeGenBase biome = mc.theWorld.getBiomeGenForCoords((int) player.posX, (int) player.posZ);
-        boolean inVampireFog = (biome == ModBiomes.vampireForest)
-            || (biome == ModBiomes.velmorra)
+        boolean inVampireFog = (biome == ModBiomes.vampireForest) || (biome == ModBiomes.velmorra)
             || (player.dimension == com.marrybye.neorism.Config.dimensionVelmorraId)
-            || (biome != null && biome.biomeName != null && biome.biomeName.toLowerCase().contains("vampire"))
+            || (biome != null && biome.biomeName != null
+                && biome.biomeName.toLowerCase()
+                    .contains("vampire"))
             || com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser.isEntityProtected(player)
             || com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(player);
 
@@ -71,19 +72,25 @@ public class VampireAtmosphereHandler {
         }
 
         // Canonical Vampire Forest background music/ambient (vampire_forest.json: 12000..24000 tick delay)
-        boolean inVampireForest = (biome == ModBiomes.vampireForest)
-            || (biome != null && biome.biomeName != null && biome.biomeName.toLowerCase().contains("vampire"));
+        boolean inVampireForest = (biome == ModBiomes.vampireForest) || (biome != null && biome.biomeName != null
+            && biome.biomeName.toLowerCase()
+                .contains("vampire"));
         if (inVampireForest && !mc.isGamePaused()) {
-            if (currentForestAmbient == null || !mc.getSoundHandler().isSoundPlaying(currentForestAmbient)) {
+            if (currentForestAmbient == null || !mc.getSoundHandler()
+                .isSoundPlaying(currentForestAmbient)) {
                 if (--forestAmbientCooldown <= 0) {
-                    currentForestAmbient = PositionedSoundRecord.func_147673_a(new ResourceLocation(ModSounds.VAMPIRE_FOREST_AMBIENT));
-                    mc.getSoundHandler().playSound(currentForestAmbient);
+                    currentForestAmbient = PositionedSoundRecord
+                        .func_147673_a(new ResourceLocation(ModSounds.VAMPIRE_FOREST_AMBIENT));
+                    mc.getSoundHandler()
+                        .playSound(currentForestAmbient);
                     forestAmbientCooldown = 12000 + mc.theWorld.rand.nextInt(12001);
                 }
             }
         } else {
-            if (currentForestAmbient != null && mc.getSoundHandler().isSoundPlaying(currentForestAmbient)) {
-                mc.getSoundHandler().stopSound(currentForestAmbient);
+            if (currentForestAmbient != null && mc.getSoundHandler()
+                .isSoundPlaying(currentForestAmbient)) {
+                mc.getSoundHandler()
+                    .stopSound(currentForestAmbient);
             }
             currentForestAmbient = null;
             if (forestAmbientCooldown > 200) {
@@ -134,16 +141,20 @@ public class VampireAtmosphereHandler {
     @SubscribeEvent
     public void onFOVUpdate(net.minecraftforge.client.event.FOVUpdateEvent event) {
         if (event.entity == null) return;
-        net.minecraft.entity.ai.attributes.IAttributeInstance speedAttr = event.entity.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed);
+        net.minecraft.entity.ai.attributes.IAttributeInstance speedAttr = event.entity
+            .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed);
         if (speedAttr != null) {
             // Prevent extreme 2x sniper zoom during Altar of Infusion ritual (-1.0 movement slowdown).
-            // In 1.7.10, vanilla multiplies base fov by 0.5 when speed is 0. Multiplying by 2.0F cancels this slowdown zoom completely.
-            if (speedAttr.getModifier(com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion.ID_MOVEMENT_SLOWDOWN) != null) {
+            // In 1.7.10, vanilla multiplies base fov by 0.5 when speed is 0. Multiplying by 2.0F cancels this slowdown
+            // zoom completely.
+            if (speedAttr.getModifier(
+                com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion.ID_MOVEMENT_SLOWDOWN) != null) {
                 event.newfov = event.fov * 2.0F;
                 return;
             }
             // Canonical FOV normalization for Vampire movement speed boost
-            net.minecraft.entity.ai.attributes.AttributeModifier vampSpeed = speedAttr.getModifier(com.marrybye.neorism.common.vampire.LevelAttributeModifier.SPEED_MOD_UUID);
+            net.minecraft.entity.ai.attributes.AttributeModifier vampSpeed = speedAttr
+                .getModifier(com.marrybye.neorism.common.vampire.LevelAttributeModifier.SPEED_MOD_UUID);
             if (vampSpeed != null && vampSpeed.getAmount() > 0) {
                 double mult = 1.0D + vampSpeed.getAmount() * 0.65D;
                 event.newfov = (float) (event.fov / ((mult + 1.0D) / 2.0D));

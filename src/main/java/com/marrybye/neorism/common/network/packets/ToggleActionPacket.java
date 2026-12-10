@@ -1,5 +1,7 @@
 package com.marrybye.neorism.common.network.packets;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.common.action.ActionHandler;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -7,7 +9,6 @@ import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Sent from client to server to trigger/toggle an action directly (e.g. from the Radial Menu).
@@ -16,8 +17,7 @@ public class ToggleActionPacket implements IMessage {
 
     private String actionId;
 
-    public ToggleActionPacket() {
-    }
+    public ToggleActionPacket() {}
 
     public ToggleActionPacket(String actionId) {
         this.actionId = actionId != null ? actionId : "";
@@ -34,6 +34,7 @@ public class ToggleActionPacket implements IMessage {
     }
 
     public static class Handler implements IMessageHandler<ToggleActionPacket, IMessage> {
+
         @Override
         public IMessage onMessage(ToggleActionPacket message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;

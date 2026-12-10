@@ -2,21 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.api.faction.IFaction;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
-import com.marrybye.neorism.common.faction.FactionRestriction;
-import com.marrybye.neorism.common.faction.IFactionRestriction;
-import com.marrybye.neorism.common.skills.SkillHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -28,6 +13,20 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.api.faction.IFaction;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
+import com.marrybye.neorism.common.faction.FactionRestriction;
+import com.marrybye.neorism.common.faction.IFactionRestriction;
+import com.marrybye.neorism.common.skills.SkillHandler;
+import com.marrybye.neorism.common.util.ModLogger;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Hunter Crossbow with all 6 canonical variants:
@@ -42,18 +41,12 @@ import net.minecraft.world.World;
 public class ItemCrossbow extends ItemBow implements IFactionRestriction {
 
     public static final int TYPES = 6;
-    private static final int[] DURABILITY = {465, 465, 930, 930, 930, 1860};
-    private static final int[] DRAW_TICKS = {20, 20, 15, 15, 40, 30};
-    private static final float[] VELOCITY = {2.8F, 2.8F, 3.5F, 3.5F, 3.2F, 3.6F};
+    private static final int[] DURABILITY = { 465, 465, 930, 930, 930, 1860 };
+    private static final int[] DRAW_TICKS = { 20, 20, 15, 15, 40, 30 };
+    private static final float[] VELOCITY = { 2.8F, 2.8F, 3.5F, 3.5F, 3.2F, 3.6F };
 
-    public static final String[] NAMES = {
-        "basic_crossbow",
-        "basic_double_crossbow",
-        "enhanced_crossbow",
-        "enhanced_double_crossbow",
-        "basic_tech_crossbow",
-        "enhanced_tech_crossbow"
-    };
+    public static final String[] NAMES = { "basic_crossbow", "basic_double_crossbow", "enhanced_crossbow",
+        "enhanced_double_crossbow", "basic_tech_crossbow", "enhanced_tech_crossbow" };
 
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -113,8 +106,11 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
     }
 
     public static int getClipAmmo(ItemStack stack) {
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("clipAmmo")) {
-            return stack.getTagCompound().getInteger("clipAmmo");
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("clipAmmo")) {
+            return stack.getTagCompound()
+                .getInteger("clipAmmo");
         }
         return 0;
     }
@@ -122,12 +118,16 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
     public static void setClipAmmo(ItemStack stack, int ammo, boolean heavy) {
         if (stack == null) return;
         if (!stack.hasTagCompound()) stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
-        stack.getTagCompound().setInteger("clipAmmo", Math.max(0, ammo));
-        stack.getTagCompound().setBoolean("clipHeavy", heavy);
+        stack.getTagCompound()
+            .setInteger("clipAmmo", Math.max(0, ammo));
+        stack.getTagCompound()
+            .setBoolean("clipHeavy", heavy);
     }
 
     public static boolean isClipHeavy(ItemStack stack) {
-        return stack != null && stack.hasTagCompound() && stack.getTagCompound().getBoolean("clipHeavy");
+        return stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .getBoolean("clipHeavy");
     }
 
     public static boolean isTech(int meta) {
@@ -175,8 +175,11 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
                 if (!world.isRemote) {
                     EntityQuarrel bolt = new EntityQuarrel(world, player, vel, isHeavy);
                     world.spawnEntityInWorld(bolt);
-                    ModLogger.combat("Player %s semi-auto fired Tech Crossbow (remaining clip: %d, heavy: %b)",
-                        player.getCommandSenderName(), clipAmmo - 1, isHeavy);
+                    ModLogger.combat(
+                        "Player %s semi-auto fired Tech Crossbow (remaining clip: %d, heavy: %b)",
+                        player.getCommandSenderName(),
+                        clipAmmo - 1,
+                        isHeavy);
                 }
 
                 world.playSoundAtEntity(player, "random.bow", 0.9F, 1.4F / (itemRand.nextFloat() * 0.2F + 0.9F));
@@ -245,8 +248,12 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
                     world.spawnEntityInWorld(bolt);
                 }
 
-                ModLogger.combat("Player %s fired Crossbow (type=%d, vel=%.1f, heavy=%b)",
-                    player.getCommandSenderName(), meta, vel, isHeavy);
+                ModLogger.combat(
+                    "Player %s fired Crossbow (type=%d, vel=%.1f, heavy=%b)",
+                    player.getCommandSenderName(),
+                    meta,
+                    vel,
+                    isHeavy);
             }
 
             world.playSoundAtEntity(player, "random.bow", 1.0F, 1.2F / (itemRand.nextFloat() * 0.2F + 0.9F));
@@ -291,11 +298,13 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
         int meta = Math.max(0, Math.min(stack != null ? stack.getItemDamage() : 0, TYPES - 1));
         String specificKey = "item.neorism." + NAMES[meta] + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String vampKey = "item.vampirism." + NAMES[meta] + ".name";
         if (StatCollector.canTranslate(vampKey)) {
-            return StatCollector.translateToLocal(vampKey).trim();
+            return StatCollector.translateToLocal(vampKey)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -351,17 +360,28 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int meta = Math.max(0, Math.min(stack.getItemDamage(), TYPES - 1));
         tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.crossbow.desc"));
-        tooltip.add(EnumChatFormatting.DARK_GREEN + StatCollector.translateToLocalFormatted("tooltip.neorism.crossbow.velocity", VELOCITY[meta]));
+        tooltip.add(
+            EnumChatFormatting.DARK_GREEN
+                + StatCollector.translateToLocalFormatted("tooltip.neorism.crossbow.velocity", VELOCITY[meta]));
         if (isTech(meta)) {
             int clipAmmo = getClipAmmo(stack);
             boolean heavy = isClipHeavy(stack);
             if (clipAmmo > 0) {
                 String typeStr = heavy ? StatCollector.translateToLocal("item.neorism.quarrel.heavy.name")
-                                       : StatCollector.translateToLocal("item.neorism.quarrel.normal.name");
-                tooltip.add(EnumChatFormatting.GOLD + StatCollector.translateToLocal("tooltip.neorism.tech_crossbow.loaded") + ": " 
-                    + EnumChatFormatting.YELLOW + clipAmmo + "/" + ItemQuarrelClip.MAX_AMMO + " (" + typeStr + ")");
+                    : StatCollector.translateToLocal("item.neorism.quarrel.normal.name");
+                tooltip.add(
+                    EnumChatFormatting.GOLD + StatCollector.translateToLocal("tooltip.neorism.tech_crossbow.loaded")
+                        + ": "
+                        + EnumChatFormatting.YELLOW
+                        + clipAmmo
+                        + "/"
+                        + ItemQuarrelClip.MAX_AMMO
+                        + " ("
+                        + typeStr
+                        + ")");
             } else {
-                tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("tooltip.neorism.tech_crossbow.empty"));
+                tooltip.add(
+                    EnumChatFormatting.RED + StatCollector.translateToLocal("tooltip.neorism.tech_crossbow.empty"));
             }
         }
         FactionRestriction.addTooltipIfExist(player, stack, tooltip);
@@ -382,13 +402,20 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
         if (stack == null) return null;
         int meta = Math.max(0, Math.min(stack.getItemDamage(), TYPES - 1));
         switch (meta) {
-            case 0: return "weapon_table";
-            case 1: return "double_it";
-            case 2: return "master_craftsmanship";
-            case 3: return "double_it";
-            case 4: return "master_craftsmanship";
-            case 5: return "artisan_craftsmanship";
-            default: return null;
+            case 0:
+                return "weapon_table";
+            case 1:
+                return "double_it";
+            case 2:
+                return "master_craftsmanship";
+            case 3:
+                return "double_it";
+            case 4:
+                return "master_craftsmanship";
+            case 5:
+                return "artisan_craftsmanship";
+            default:
+                return null;
         }
     }
 

@@ -1,11 +1,11 @@
 package com.marrybye.neorism.common.action.vampire;
 
-import com.marrybye.neorism.common.action.ActionBase;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+
+import com.marrybye.neorism.common.action.ActionBase;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Vampire Rage ability granting increased speed, strength, and attack rate.

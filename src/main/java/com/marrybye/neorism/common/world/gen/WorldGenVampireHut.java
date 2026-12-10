@@ -2,11 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.entity.vampire.EntityVampire;
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -15,6 +10,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
+
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.vampire.EntityVampire;
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Vampire Hut stilt cabin world generator.
@@ -30,7 +30,9 @@ public class WorldGenVampireHut extends WorldGenerator {
         }
 
         Block ground = world.getBlock(x, baseY - 1, z);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth && ground != Blocks.grass && ground != Blocks.dirt) {
+        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
+            && ground != Blocks.grass
+            && ground != Blocks.dirt) {
             return false;
         }
 
@@ -52,7 +54,7 @@ public class WorldGenVampireHut extends WorldGenerator {
         int floorY = baseY + 1;
 
         // Canonical VampireHutPieces "log" data marker: 4 corner support pillars extending down to solid ground
-        int[][] corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+        int[][] corners = { { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 } };
         for (int[] c : corners) {
             int px = x + c[0];
             int pz = z + c[1];
@@ -60,7 +62,8 @@ public class WorldGenVampireHut extends WorldGenerator {
                 world.setBlock(px, py, pz, log, 0, 2);
             }
             int downY = floorY - 1;
-            while (downY > 4 && world.getBlock(px, downY, pz).isReplaceable(world, px, downY, pz)) {
+            while (downY > 4 && world.getBlock(px, downY, pz)
+                .isReplaceable(world, px, downY, pz)) {
                 world.setBlock(px, downY, pz, log, 0, 2);
                 downY--;
             }
@@ -153,7 +156,9 @@ public class WorldGenVampireHut extends WorldGenerator {
 
         // Pool 2: 0..1 vampire_book (weight 70)
         if (rand.nextInt(100) < 70 && ModItems.vampireBook != null) {
-            chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ModItems.vampireBook, 1, 0));
+            chest.setInventorySlotContents(
+                rand.nextInt(chest.getSizeInventory()),
+                new ItemStack(ModItems.vampireBook, 1, 0));
         }
 
         // Pool 3: 2 rolls — amulet / ring / obi_belt

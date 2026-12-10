@@ -1,14 +1,14 @@
 package com.marrybye.neorism.common.entity.ai;
 
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.EntityAIBase;
+
 import com.marrybye.neorism.api.entity.IBiteableEntity;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.entity.ExtendedCreature;
 import com.marrybye.neorism.common.util.ModLogger;
-
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAIBase;
 
 /**
  * AI task that allows vampires to latch onto living creatures and drain their blood to heal.
@@ -34,8 +34,7 @@ public class EntityAIBiteLiving extends EntityAIBase {
         }
 
         EntityLivingBase target = attacker.getAttackTarget();
-        if (!target.isEntityAlive()
-            || target instanceof net.minecraft.entity.player.EntityPlayer
+        if (!target.isEntityAlive() || target instanceof net.minecraft.entity.player.EntityPlayer
             || target instanceof com.marrybye.neorism.api.entity.IHunterEntity
             || target instanceof IVampireEntity) {
             return false;
@@ -63,10 +62,11 @@ public class EntityAIBiteLiving extends EntityAIBase {
         }
 
         ExtendedCreature ext = ExtendedCreature.get(target);
-        boolean hasBlood = ext != null ? ext.canBeBitten(vampire) :
-            (target instanceof IBiteableEntity && ((IBiteableEntity) target).canBeBitten(vampire));
+        boolean hasBlood = ext != null ? ext.canBeBitten(vampire)
+            : (target instanceof IBiteableEntity && ((IBiteableEntity) target).canBeBitten(vampire));
 
-        return hasBlood && !attacker.getNavigator().noPath();
+        return hasBlood && !attacker.getNavigator()
+            .noPath();
     }
 
     @Override
@@ -74,7 +74,8 @@ public class EntityAIBiteLiving extends EntityAIBase {
         EntityLivingBase target = attacker.getAttackTarget();
         if (target == null) return;
 
-        attacker.getLookHelper().setLookPositionWithEntity(target, 30.0F, 30.0F);
+        attacker.getLookHelper()
+            .setLookPositionWithEntity(target, 30.0F, 30.0F);
         double distSq = attacker.getDistanceSq(target.posX, target.boundingBox.minY, target.posZ);
 
         if (biteCooldown > 0) {
@@ -82,7 +83,8 @@ public class EntityAIBiteLiving extends EntityAIBase {
         }
 
         if (distSq <= 4.0D) {
-            attacker.getNavigator().clearPathEntity();
+            attacker.getNavigator()
+                .clearPathEntity();
             if (biteCooldown <= 0) {
                 biteCooldown = 25; // 1.25s between bites
 
@@ -99,25 +101,33 @@ public class EntityAIBiteLiving extends EntityAIBase {
                 if (bloodGained > 0) {
                     attacker.heal(bloodGained * 1.5F);
                     if (attacker instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireBase) {
-                        ((com.marrybye.neorism.common.entity.vampire.EntityVampireBase) attacker).onDrinkBlood(bloodGained, 1.0F);
+                        ((com.marrybye.neorism.common.entity.vampire.EntityVampireBase) attacker)
+                            .onDrinkBlood(bloodGained, 1.0F);
                     }
                     attacker.swingItem();
                     ModSounds.playAtEntity(attacker, ModSounds.BITE, 1.0F, 1.0F);
 
                     // Spawn blood drip particles
                     for (int i = 0; i < 7; ++i) {
-                        double px = target.posX + (attacker.getRNG().nextDouble() - 0.5D) * target.width;
+                        double px = target.posX + (attacker.getRNG()
+                            .nextDouble() - 0.5D) * target.width;
                         double py = target.posY + target.getEyeHeight() - 0.2D;
-                        double pz = target.posZ + (attacker.getRNG().nextDouble() - 0.5D) * target.width;
+                        double pz = target.posZ + (attacker.getRNG()
+                            .nextDouble() - 0.5D) * target.width;
                         attacker.worldObj.spawnParticle("reddust", px, py, pz, 0.0D, 0.0D, 0.0D);
                     }
 
-                    ModLogger.combat("Vampire mob %s bit %s, gained %d blood (healed +%.1f HP)",
-                        attacker.getCommandSenderName(), target.getCommandSenderName(), bloodGained, bloodGained * 1.5F);
+                    ModLogger.combat(
+                        "Vampire mob %s bit %s, gained %d blood (healed +%.1f HP)",
+                        attacker.getCommandSenderName(),
+                        target.getCommandSenderName(),
+                        bloodGained,
+                        bloodGained * 1.5F);
                 }
             }
         } else {
-            attacker.getNavigator().tryMoveToEntityLiving(target, speedTowardsTarget);
+            attacker.getNavigator()
+                .tryMoveToEntityLiving(target, speedTowardsTarget);
         }
     }
 }

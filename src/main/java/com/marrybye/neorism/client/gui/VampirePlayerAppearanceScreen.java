@@ -1,7 +1,13 @@
 package com.marrybye.neorism.client.gui;
 
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
@@ -9,12 +15,6 @@ import com.marrybye.neorism.common.network.packets.AppearancePacket;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.inventory.GuiInventory;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 /**
  * Vampire Player Appearance Customization Screen.
@@ -34,7 +34,7 @@ public class VampirePlayerAppearanceScreen extends GuiScreen {
     private boolean wings;
     private int wingsType;
 
-    private static final String[] WINGS_STYLES = {"Default", "Castle Contest", "Developer"};
+    private static final String[] WINGS_STYLES = { "Default", "Castle Contest", "Developer" };
 
     public VampirePlayerAppearanceScreen(EntityPlayer player, GuiScreen parentScreen) {
         this.player = player;
@@ -78,7 +78,8 @@ public class VampirePlayerAppearanceScreen extends GuiScreen {
         buttonList.add(new GuiButton(5, centerX + 10, centerY + 40, 140, 20, getWingsStyleText()));
 
         // Done / Save Button (ID 6)
-        buttonList.add(new GuiButton(6, centerX - 60, centerY + 75, 120, 20, StatCollector.translateToLocal("gui.done")));
+        buttonList
+            .add(new GuiButton(6, centerX - 60, centerY + 75, 120, 20, StatCollector.translateToLocal("gui.done")));
     }
 
     private String getFangText() {
@@ -151,12 +152,18 @@ public class VampirePlayerAppearanceScreen extends GuiScreen {
         // Title
         String title = StatCollector.translateToLocal("gui.vampirism.appearance");
         if (title.equals("gui.vampirism.appearance")) title = "Vampire Appearance Customization";
-        drawCenteredString(fontRendererObj, EnumChatFormatting.GOLD + EnumChatFormatting.BOLD.toString() + title, centerX, centerY - 85, 0xFFFFFF);
+        drawCenteredString(
+            fontRendererObj,
+            EnumChatFormatting.GOLD + EnumChatFormatting.BOLD.toString() + title,
+            centerX,
+            centerY - 85,
+            0xFFFFFF);
 
         // 3D Player Model on Left
         int modelX = centerX - 80;
         int modelY = centerY + 55;
-        GuiInventory.func_147046_a(modelX, modelY, 45, (float) (modelX) - mouseX, (float) (modelY - 70) - mouseY, player);
+        GuiInventory
+            .func_147046_a(modelX, modelY, 45, (float) (modelX) - mouseX, (float) (modelY - 70) - mouseY, player);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
     }

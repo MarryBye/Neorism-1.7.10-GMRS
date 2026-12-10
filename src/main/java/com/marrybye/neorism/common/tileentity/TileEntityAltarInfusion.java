@@ -6,18 +6,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-import com.marrybye.neorism.common.blocks.BlockAltarPillar;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampireLeveling;
-import com.marrybye.neorism.common.vampire.VampireLeveling.AltarInfusionRequirement;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
 import net.minecraft.block.Block;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -33,7 +21,17 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.blocks.BlockAltarPillar;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampireLeveling;
+import com.marrybye.neorism.common.vampire.VampireLeveling.AltarInfusionRequirement;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 /**
  * Canonical TileEntity for the Altar of Infusion.
@@ -139,6 +137,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         }
 
         Collections.sort(valuedTips, new Comparator<ValuedTip>() {
+
             @Override
             public int compare(ValuedTip o1, ValuedTip o2) {
                 return Integer.compare(o2.value, o1.value);
@@ -184,9 +183,9 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         // Slot 0: Pure Blood
         if (req.getPureBloodQuantity() > 0) {
             ItemStack blood = items[0];
-            if (blood == null || blood.getItem() != ModItems.pureBlood ||
-                blood.getItemDamage() < req.getPureBloodLevel() ||
-                blood.stackSize < req.getPureBloodQuantity()) {
+            if (blood == null || blood.getItem() != ModItems.pureBlood
+                || blood.getItemDamage() < req.getPureBloodLevel()
+                || blood.stackSize < req.getPureBloodQuantity()) {
                 return false;
             }
         }
@@ -194,8 +193,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         // Slot 1: Human Hearts
         if (req.getHumanHeartQuantity() > 0) {
             ItemStack hearts = items[1];
-            if (hearts == null || hearts.getItem() != ModItems.humanHeart ||
-                hearts.stackSize < req.getHumanHeartQuantity()) {
+            if (hearts == null || hearts.getItem() != ModItems.humanHeart
+                || hearts.stackSize < req.getHumanHeartQuantity()) {
                 return false;
             }
         }
@@ -203,8 +202,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         // Slot 2: Vampire Books
         if (req.getVampireBookQuantity() > 0) {
             ItemStack books = items[2];
-            if (books == null || books.getItem() != ModItems.vampireBook ||
-                books.stackSize < req.getVampireBookQuantity()) {
+            if (books == null || books.getItem() != ModItems.vampireBook
+                || books.stackSize < req.getVampireBookQuantity()) {
                 return false;
             }
         }
@@ -240,7 +239,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         this.runTime = DURATION_TICK;
         this.activatingPlayerName = player.getCommandSenderName();
         this.playerUUID = player.getUniqueID();
-        this.targetLevel = FactionPlayerHandler.get(player).getCurrentLevel() + 1;
+        this.targetLevel = FactionPlayerHandler.get(player)
+            .getCurrentLevel() + 1;
 
         // Apply resistance and 100% movement slowdown
         player.addPotionEffect(new PotionEffect(Potion.resistance.id, DURATION_TICK, 4, false));
@@ -251,8 +251,13 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         }
 
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 1.0F, 0.8F);
-        ModLogger.rituals("Infusion ritual started at [%d,%d,%d] for %s (target lvl: %d)",
-            xCoord, yCoord, zCoord, activatingPlayerName, targetLevel);
+        ModLogger.rituals(
+            "Infusion ritual started at [%d,%d,%d] for %s (target lvl: %d)",
+            xCoord,
+            yCoord,
+            zCoord,
+            activatingPlayerName,
+            targetLevel);
 
         markForUpdate();
         markDirty();
@@ -265,8 +270,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         if (isRunning()) {
             if (!worldObj.isRemote) {
                 EntityPlayer player = getPlayer();
-                if (player == null || player.isDead ||
-                    player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) > MAX_PLAYER_DISTANCE_SQ) {
+                if (player == null || player.isDead
+                    || player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) > MAX_PLAYER_DISTANCE_SQ) {
                     endRitual();
                     return;
                 }
@@ -284,7 +289,14 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         if (worldObj.isRemote) {
             tickSphereAnimation();
             if (isRunning() && (this.runTime == DURATION_TICK - 1 || this.runTime % 40 == 0)) {
-                worldObj.playSound(xCoord + 0.5D, yCoord + 1.0D, zCoord + 0.5D, ModSounds.SPHERE_SPINNING, 0.75F, 1.0F, false);
+                worldObj.playSound(
+                    xCoord + 0.5D,
+                    yCoord + 1.0D,
+                    zCoord + 0.5D,
+                    ModSounds.SPHERE_SPINNING,
+                    0.75F,
+                    1.0F,
+                    false);
             }
         }
     }
@@ -313,7 +325,14 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
                 double dy = (yCoord + 1.0D) - ty;
                 double dz = (zCoord + 0.5D) - tz;
                 for (int i = 0; i < 4; i++) {
-                    worldObj.spawnParticle("reddust", tx + dx * 0.25D * i, ty + dy * 0.25D * i, tz + dz * 0.25D * i, 0, 0, 0);
+                    worldObj.spawnParticle(
+                        "reddust",
+                        tx + dx * 0.25D * i,
+                        ty + dy * 0.25D * i,
+                        tz + dz * 0.25D * i,
+                        0,
+                        0,
+                        0);
                 }
             }
         }
@@ -321,7 +340,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         if (this.runTime == DURATION_TICK - 200) {
             EntityPlayer player = getPlayer();
             if (player != null) {
-                worldObj.playSound(player.posX, player.posY, player.posZ, ModSounds.BEAM_ENTER_PLAYER, 1.0F, 1.0F, false);
+                worldObj
+                    .playSound(player.posX, player.posY, player.posZ, ModSounds.BEAM_ENTER_PLAYER, 1.0F, 1.0F, false);
             }
         }
     }
@@ -386,11 +406,10 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
     @Override
     @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
     public net.minecraft.util.AxisAlignedBB getRenderBoundingBox() {
-        // Finite generous bounding box so Angelica/Sodium occlusion/frustum culler never drops the rising sphere or beam visuals
-        return net.minecraft.util.AxisAlignedBB.getBoundingBox(
-            xCoord - 8.0D, yCoord - 1.0D, zCoord - 8.0D,
-            xCoord + 9.0D, yCoord + 12.0D, zCoord + 9.0D
-        );
+        // Finite generous bounding box so Angelica/Sodium occlusion/frustum culler never drops the rising sphere or
+        // beam visuals
+        return net.minecraft.util.AxisAlignedBB
+            .getBoundingBox(xCoord - 8.0D, yCoord - 1.0D, zCoord - 8.0D, xCoord + 9.0D, yCoord + 12.0D, zCoord + 9.0D);
     }
 
     @Override
@@ -527,8 +546,8 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this &&
-               player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
+        return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+            && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
     }
 
     @Override
@@ -613,10 +632,18 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
     }
 
     public enum Phase {
-        NOT_RUNNING, PARTICLE_SPREAD, BEAM_CONNECT, BEAM_PLAYER, WAITING, LEVELUP, ENDING, CLEAN_UP
+        NOT_RUNNING,
+        PARTICLE_SPREAD,
+        BEAM_CONNECT,
+        BEAM_PLAYER,
+        WAITING,
+        LEVELUP,
+        ENDING,
+        CLEAN_UP
     }
 
     public enum Result {
+
         SUCCESS("success"),
         STILL_RUNNING("still_running"),
         LEVEL_WRONG("level_wrong"),
@@ -636,6 +663,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
     }
 
     private static class ValuedTip {
+
         final ChunkCoordinates pos;
         final int value;
 

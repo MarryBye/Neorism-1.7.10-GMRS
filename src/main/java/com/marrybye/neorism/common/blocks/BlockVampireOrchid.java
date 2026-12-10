@@ -1,16 +1,17 @@
 package com.marrybye.neorism.common.blocks;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockBush;
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.IIcon;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBush;
-import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.IIcon;
 
 /**
  * Vampire Orchid flower growing in vampire biomes.
@@ -30,7 +31,9 @@ public class BlockVampireOrchid extends BlockBush {
 
     @Override
     protected boolean canPlaceBlockOn(Block ground) {
-        return ground == ModBlocks.cursedGrass || ground == ModBlocks.cursedEarth || ground == Blocks.grass || ground == Blocks.dirt;
+        return ground == ModBlocks.cursedGrass || ground == ModBlocks.cursedEarth
+            || ground == Blocks.grass
+            || ground == Blocks.dirt;
     }
 
     @Override

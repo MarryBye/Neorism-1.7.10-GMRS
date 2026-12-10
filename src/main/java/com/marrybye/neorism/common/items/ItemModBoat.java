@@ -1,17 +1,16 @@
 package com.marrybye.neorism.common.items;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
 import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBoat;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 /**
  * Custom wood boats (Dark Spruce & Cursed Spruce, standard and chest variants).
@@ -19,6 +18,7 @@ import net.minecraft.world.World;
 public class ItemModBoat extends ItemBoat {
 
     public enum BoatType {
+
         DARK_SPRUCE("dark_spruce_boat"),
         CURSED_SPRUCE("cursed_spruce_boat"),
         DARK_SPRUCE_CHEST("dark_spruce_chest_boat"),
@@ -43,7 +43,9 @@ public class ItemModBoat extends ItemBoat {
     }
 
     public ItemModBoat(String name, boolean cursed, boolean chest) {
-        this(cursed ? (chest ? BoatType.CURSED_SPRUCE_CHEST : BoatType.CURSED_SPRUCE) : (chest ? BoatType.DARK_SPRUCE_CHEST : BoatType.DARK_SPRUCE));
+        this(
+            cursed ? (chest ? BoatType.CURSED_SPRUCE_CHEST : BoatType.CURSED_SPRUCE)
+                : (chest ? BoatType.DARK_SPRUCE_CHEST : BoatType.DARK_SPRUCE));
     }
 
     public BoatType getBoatType() {

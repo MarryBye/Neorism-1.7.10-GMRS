@@ -1,15 +1,16 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockRotatedPillar;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.util.IIcon;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 public class BlockNeorismLog extends BlockRotatedPillar {
 
@@ -60,7 +61,8 @@ public class BlockNeorismLog extends BlockRotatedPillar {
     }
 
     @Override
-    public void breakBlock(net.minecraft.world.World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+    public void breakBlock(net.minecraft.world.World world, int x, int y, int z, net.minecraft.block.Block block,
+        int meta) {
         byte b0 = 4;
         int i1 = b0 + 1;
         if (world.checkChunksExist(x - i1, y - i1, z - i1, x + i1, y + i1, z + i1)) {

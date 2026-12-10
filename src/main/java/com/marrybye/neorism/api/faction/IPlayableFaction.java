@@ -24,4 +24,3 @@ public interface IPlayableFaction extends IFaction, de.teamlapen.faction.api.fac
         return true;
     }
 }
-

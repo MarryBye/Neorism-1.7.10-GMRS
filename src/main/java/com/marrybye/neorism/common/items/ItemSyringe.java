@@ -1,30 +1,27 @@
 package com.marrybye.neorism.common.items;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.ExtendedCreature;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.BloodStats;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
 import java.util.List;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.ExtendedCreature;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.BloodStats;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Syringes for blood extraction and vampire nourishment.
@@ -39,6 +36,7 @@ public class ItemSyringe extends ItemNeorism {
     }
 
     public static final class Type {
+
         public static final SyringeType EMPTY = SyringeType.EMPTY;
         public static final SyringeType BLOOD = SyringeType.BLOOD;
         public static final SyringeType SERUM = SyringeType.SERUM;
@@ -93,8 +91,10 @@ public class ItemSyringe extends ItemNeorism {
                             }
                         }
                         target.attackEntityFrom(net.minecraft.util.DamageSource.generic, 1.0F);
-                        ModLogger.combat("Player %s extracted blood from %s using empty syringe",
-                            player.getCommandSenderName(), target.getCommandSenderName());
+                        ModLogger.combat(
+                            "Player %s extracted blood from %s using empty syringe",
+                            player.getCommandSenderName(),
+                            target.getCommandSenderName());
                     }
                 }
                 return true;
@@ -157,6 +157,7 @@ public class ItemSyringe extends ItemNeorism {
         } else {
             key = "tooltip.neorism.serum_injection";
         }
-        com.marrybye.neorism.client.events.TooltipEventHandler.addWrappedTranslation(tooltip, key, EnumChatFormatting.GRAY);
+        com.marrybye.neorism.client.events.TooltipEventHandler
+            .addWrappedTranslation(tooltip, key, EnumChatFormatting.GRAY);
     }
 }

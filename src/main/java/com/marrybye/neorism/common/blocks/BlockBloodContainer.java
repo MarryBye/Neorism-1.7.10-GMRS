@@ -1,13 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.items.ItemBloodBottle;
-import com.marrybye.neorism.common.items.ItemBloodFlask;
-import com.marrybye.neorism.common.tileentity.TileEntityBloodContainer;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
@@ -16,6 +8,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.items.ItemBloodBottle;
+import com.marrybye.neorism.common.items.ItemBloodFlask;
+import com.marrybye.neorism.common.tileentity.TileEntityBloodContainer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Blood Container multiblock storage block.
@@ -42,7 +43,8 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         if (world.isRemote) return true;
 
         TileEntity te = world.getTileEntity(x, y, z);
@@ -63,17 +65,18 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                 }
                 world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "game.potion.smash", 0.8F, 1.0F);
                 return true;
-            } else if (held.getItem() == ModFluids.bloodBucket && container.getBloodAmount() <= container.getCapacity() - 1000) {
-                container.addBlood(1000);
-                if (!player.capabilities.isCreativeMode) {
-                    held.stackSize--;
-                    if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
-                        player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
+            } else if (held.getItem() == ModFluids.bloodBucket
+                && container.getBloodAmount() <= container.getCapacity() - 1000) {
+                    container.addBlood(1000);
+                    if (!player.capabilities.isCreativeMode) {
+                        held.stackSize--;
+                        if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
+                            player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
+                        }
                     }
+                    world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
+                    return true;
                 }
-                world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
-                return true;
-            }
 
             // 2. Empty vanilla glass bottle -> fill from container
             if (held.getItem() == Items.glass_bottle && container.getBloodAmount() >= 200) {
@@ -145,8 +148,11 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
         }
 
         // Status check
-        player.addChatMessage(new ChatComponentTranslation("chat.neorism.blood_container_status",
-            container.getBloodAmount(), container.getCapacity()));
+        player.addChatMessage(
+            new ChatComponentTranslation(
+                "chat.neorism.blood_container_status",
+                container.getBloodAmount(),
+                container.getCapacity()));
         return true;
     }
 
@@ -167,12 +173,17 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
     }
 
     @Override
-    public void onBlockPlacedBy(World world, int x, int y, int z, net.minecraft.entity.EntityLivingBase placer, ItemStack stack) {
+    public void onBlockPlacedBy(World world, int x, int y, int z, net.minecraft.entity.EntityLivingBase placer,
+        ItemStack stack) {
         super.onBlockPlacedBy(world, x, y, z, placer, stack);
-        if (stack != null && stack.hasTagCompound() && stack.getTagCompound().hasKey("FluidAmount")) {
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("FluidAmount")) {
             TileEntity te = world.getTileEntity(x, y, z);
             if (te instanceof TileEntityBloodContainer) {
-                ((TileEntityBloodContainer) te).addBlood(stack.getTagCompound().getInteger("FluidAmount"));
+                ((TileEntityBloodContainer) te).addBlood(
+                    stack.getTagCompound()
+                        .getInteger("FluidAmount"));
             }
         }
     }

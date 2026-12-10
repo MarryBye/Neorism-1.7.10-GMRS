@@ -2,6 +2,11 @@ package com.marrybye.neorism.common.world.biomes;
 
 import java.util.Random;
 
+import net.minecraft.world.World;
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.gen.feature.WorldGenAbstractTree;
+import net.minecraft.world.gen.feature.WorldGenMinable;
+
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedCow;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedHorse;
@@ -15,10 +20,6 @@ import com.marrybye.neorism.common.world.gen.WorldGenGiantRoot;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeGenBase;
-import net.minecraft.world.gen.feature.WorldGenAbstractTree;
-import net.minecraft.world.gen.feature.WorldGenMinable;
 
 /**
  * Vampire Forest Biome.
@@ -107,7 +108,8 @@ public class BiomeGenVampireForest extends BiomeGenBase {
             darkStoneGen.generate(world, rand, ox, oy, oz);
         }
 
-        // Canonical Giant Dark Stone Root (rarity_filter chance = 3); keep origin inside [chunkX+12..chunkX+19] so +-10 drift/radius stays in [chunkX..chunkX+31]
+        // Canonical Giant Dark Stone Root (rarity_filter chance = 3); keep origin inside [chunkX+12..chunkX+19] so +-10
+        // drift/radius stays in [chunkX..chunkX+31]
         if (rand.nextInt(3) == 0) {
             int gx = chunkX + 12 + rand.nextInt(8);
             int gz = chunkZ + 12 + rand.nextInt(8);

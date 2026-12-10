@@ -2,13 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.google.common.collect.Multimap;
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.util.Helper;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -26,12 +19,17 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ISpecialArmor;
 
+import com.google.common.collect.Multimap;
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IItemWithTier;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Hunter Coat armor set (head, chest, legs, feet) with 3 tiers (Normal, Enhanced, Ultimate).
@@ -41,8 +39,8 @@ import com.marrybye.neorism.common.faction.IFactionRestriction;
 public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactionRestriction, ISpecialArmor {
 
     public static final int TIERS = 3;
-    private static final String[] SLOTS = {"head", "chest", "legs", "feet"};
-    private static final String[] SUFFIXES = {"normal", "enhanced", "ultimate"};
+    private static final String[] SLOTS = { "head", "chest", "legs", "feet" };
+    private static final String[] SUFFIXES = { "normal", "enhanced", "ultimate" };
 
     private final String partName;
 
@@ -89,7 +87,8 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
     }
 
     @Override
-    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage, int slot) {
+    public ArmorProperties getProperties(EntityLivingBase player, ItemStack armor, DamageSource source, double damage,
+        int slot) {
         if (source != null && source.isUnblockable()) {
             return new ArmorProperties(0, 0.0D, 0);
         }
@@ -125,9 +124,12 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
     public Tier getVampirismTier(ItemStack stack) {
         int meta = stack != null ? stack.getItemDamage() : 0;
         switch (meta) {
-            case 1: return Tier.ENHANCED;
-            case 2: return Tier.ULTIMATE;
-            default: return Tier.NORMAL;
+            case 1:
+                return Tier.ENHANCED;
+            case 2:
+                return Tier.ULTIMATE;
+            default:
+                return Tier.NORMAL;
         }
     }
 
@@ -145,9 +147,12 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
     public String getRequiredSkill(ItemStack stack) {
         Tier tier = getVampirismTier(stack);
         switch (tier) {
-            case ULTIMATE: return "artisan_craftsmanship";
-            case ENHANCED: return "master_craftsmanship";
-            default: return "weapon_table";
+            case ULTIMATE:
+                return "artisan_craftsmanship";
+            case ENHANCED:
+                return "master_craftsmanship";
+            default:
+                return "weapon_table";
         }
     }
 
@@ -161,7 +166,11 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
         if (!world.isRemote && player.ticksExisted % 16 == 8) {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
             if (fph == null || !fph.isHunter()) {
-                player.addPotionEffect(new net.minecraft.potion.PotionEffect(com.marrybye.neorism.common.core.ModPotions.garlic.id, 20, 1));
+                player.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(
+                        com.marrybye.neorism.common.core.ModPotions.garlic.id,
+                        20,
+                        1));
             }
         }
     }
@@ -171,7 +180,8 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
         Multimap multimap = super.getAttributeModifiers(stack);
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         double speedBonus = (tier + 1) * 0.03D; // +3% / +6% / +9% speed per piece
-        multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
+        multimap.put(
+            SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
             new AttributeModifier(field_111210_e, "Hunter Armor Speed", speedBonus, 1));
         return multimap;
     }
@@ -186,15 +196,20 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         String specificKey = "item.neorism.hunter_coat_" + partName + "_" + SUFFIXES[tier] + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
         String numberedKey = "item.neorism.hunter_coat_" + partName + "." + tier + ".name";
         if (StatCollector.canTranslate(numberedKey)) {
-            return StatCollector.translateToLocal(numberedKey).trim();
+            return StatCollector.translateToLocal(numberedKey)
+                .trim();
         }
         String baseKey = "item.neorism.hunter_coat_" + partName + ".name";
         if (StatCollector.canTranslate(baseKey)) {
-            return StatCollector.translateToLocal(baseKey).trim() + " (" + (tier + 1) + ")";
+            return StatCollector.translateToLocal(baseKey)
+                .trim() + " ("
+                + (tier + 1)
+                + ")";
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -229,8 +244,12 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
         tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.hunter_armor.desc"));
-        tooltip.add(EnumChatFormatting.BLUE + "+" + ((tier + 1) * 3) + "% " +
-            StatCollector.translateToLocal("tooltip.neorism.movement_speed"));
-        tooltip.add(EnumChatFormatting.BLUE + StatCollector.translateToLocal("tooltip.neorism.faction_restriction.hunter"));
+        tooltip.add(
+            EnumChatFormatting.BLUE + "+"
+                + ((tier + 1) * 3)
+                + "% "
+                + StatCollector.translateToLocal("tooltip.neorism.movement_speed"));
+        tooltip.add(
+            EnumChatFormatting.BLUE + StatCollector.translateToLocal("tooltip.neorism.faction_restriction.hunter"));
     }
 }

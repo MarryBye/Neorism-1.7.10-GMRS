@@ -1,9 +1,9 @@
 package com.marrybye.neorism.common.integration;
 
-import com.marrybye.neorism.common.util.ModLogger;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Integration with Hodgepodge mod.

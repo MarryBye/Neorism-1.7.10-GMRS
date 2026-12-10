@@ -1,5 +1,12 @@
 package com.marrybye.neorism.common.items;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.EnumAction;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.world.World;
+
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModItems;
@@ -9,12 +16,6 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumAction;
-import net.minecraft.item.ItemStack;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
 
 /**
  * Pure Salt Water item which can be blessed into Holy Water at an Altar of Cleansing.
@@ -47,8 +48,10 @@ public class ItemPureSaltWater extends ItemNeorism {
     }
 
     @Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
-        if (ModBlocks.altarCleansing != null && world.getBlock(x, y, z) == ModBlocks.altarCleansing && Helper.isHunter(player)) {
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
+        if (ModBlocks.altarCleansing != null && world.getBlock(x, y, z) == ModBlocks.altarCleansing
+            && Helper.isHunter(player)) {
             player.setItemInUse(stack, this.getMaxItemUseDuration(stack));
             if (!world.isRemote) {
                 player.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 40, 2));
@@ -70,9 +73,14 @@ public class ItemPureSaltWater extends ItemNeorism {
                     double ox = (player.worldObj.rand.nextFloat() - 0.5F) * 0.4F;
                     double oy = (player.worldObj.rand.nextFloat() - 0.3F) * 0.9F;
                     double oz = (player.worldObj.rand.nextFloat() - 0.5F) * 0.4F;
-                    player.worldObj.spawnParticle("enchantmenttable",
-                        player.posX + ox, player.posY + 1.0D + oy, player.posZ + oz,
-                        0.0D, 0.2D, 0.0D);
+                    player.worldObj.spawnParticle(
+                        "enchantmenttable",
+                        player.posX + ox,
+                        player.posY + 1.0D + oy,
+                        player.posZ + oz,
+                        0.0D,
+                        0.2D,
+                        0.0D);
                 }
             }
             if (!player.worldObj.isRemote && count > 21) {
@@ -85,7 +93,8 @@ public class ItemPureSaltWater extends ItemNeorism {
     @Override
     public ItemStack onEaten(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            ModLogger.ritual("Hunter %s blessed Pure Salt Water into Holy Water at Altar of Cleansing",
+            ModLogger.ritual(
+                "Hunter %s blessed Pure Salt Water into Holy Water at Altar of Cleansing",
                 player.getCommandSenderName());
         }
         return new ItemStack(ModItems.holyWaterBottle, stack.stackSize, 0);

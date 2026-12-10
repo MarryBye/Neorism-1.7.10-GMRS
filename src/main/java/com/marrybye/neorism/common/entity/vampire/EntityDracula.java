@@ -4,27 +4,12 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.api.entity.IVampireEntity;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.entity.boss.IBossDisplayData;
-import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -35,12 +20,24 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Lord Dracula - Ancient Vampire Lord and 3-Phase Legendary Boss Encounter in Velmorra.
  * Canonical port of TeamLapen's Dracula boss fight:
  * - Phase 1: 50 HP * scale, arrow reflection, vampire minion adds, 40% damage resistance.
  * - Phase 2: 100 HP * scale, blood bat swarms, dark blood barrages, 50% projectile resistance.
- * - Phase 3: 200 HP * scale, blood siphon channel, mist form upon taking heavy burst damage, 150% projectile vulnerability.
+ * - Phase 3: 200 HP * scale, blood siphon channel, mist form upon taking heavy burst damage, 150% projectile
+ * vulnerability.
  * - Transitions: 100 ticks of invulnerability, health regeneration, and concussive shockwave knockback.
  */
 public class EntityDracula extends EntityVampireBase implements IBossDisplayData {
@@ -65,13 +62,16 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     // Damage tracking for burst threshold
     private static class DamageRecord {
+
         final long time;
         final float amount;
+
         DamageRecord(long time, float amount) {
             this.time = time;
             this.amount = amount;
         }
     }
+
     private final List<DamageRecord> recentDamage = new ArrayList<DamageRecord>();
 
     public EntityDracula(World world) {
@@ -109,10 +109,14 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(50.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.35D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(10.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.knockbackResistance).setBaseValue(1.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(50.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.35D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(10.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.knockbackResistance)
+            .setBaseValue(1.0D);
     }
 
     public void startFight(int playerCount) {
@@ -120,10 +124,14 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         this.fightScale = 1.0F + 0.5F * (playerCount - 1);
         this.phase = 1;
         this.dataWatcher.updateObject(DATA_PHASE, Byte.valueOf((byte) 1));
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(50.0D * this.fightScale);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(50.0D * this.fightScale);
         this.setHealth(this.getMaxHealth());
-        ModLogger.combat("Dracula started fight scaled for %d players (scale: %.1f, HP: %.0f)",
-            playerCount, this.fightScale, this.getMaxHealth());
+        ModLogger.combat(
+            "Dracula started fight scaled for %d players (scale: %.1f, HP: %.0f)",
+            playerCount,
+            this.fightScale,
+            this.getMaxHealth());
     }
 
     @SideOnly(Side.CLIENT)
@@ -162,7 +170,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                 this.setAttackTarget(null);
                 EntityPlayer nearest = this.worldObj.getClosestPlayerToEntity(this, 16.0D);
                 if (nearest != null) {
-                    this.getLookHelper().setLookPositionWithEntity(nearest, 30.0F, 30.0F);
+                    this.getLookHelper()
+                        .setLookPositionWithEntity(nearest, 30.0F, 30.0F);
                 }
                 return;
             }
@@ -211,10 +220,14 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                 } else if (phase == 3) {
                     // Phase 3: Blood Rage particles, Multi-target Blood Siphon & Ring Projectiles
                     if (this.ticksExisted % 10 == 0) {
-                        this.worldObj.spawnParticle("flame",
+                        this.worldObj.spawnParticle(
+                            "flame",
                             this.posX + (this.rand.nextDouble() - 0.5D) * 1.5D,
                             this.posY + this.rand.nextDouble() * 2.0D,
-                            this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D, 0, 0.05, 0);
+                            this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D,
+                            0,
+                            0.05,
+                            0);
                     }
 
                     // Passive regeneration in Phase 3 if injured
@@ -262,14 +275,16 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         this.targetPhase = nextPhase;
 
         double nextHp = (nextPhase == 2 ? 100.0D : 200.0D) * this.fightScale;
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(nextHp);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(nextHp);
 
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, ModSounds.DRACULA_TRANSFORM, 2.0F, 1.0F);
 
         // Broadcast transformation message to all players in dimension
         for (Object pObj : this.worldObj.playerEntities) {
             if (pObj instanceof EntityPlayer) {
-                ((EntityPlayer) pObj).addChatMessage(new ChatComponentTranslation("message.vampirism.dracula.transformation"));
+                ((EntityPlayer) pObj)
+                    .addChatMessage(new ChatComponentTranslation("message.vampirism.dracula.transformation"));
             }
         }
 
@@ -287,7 +302,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         this.worldObj.spawnParticle("hugeexplosion", this.posX, this.posY + 1.0D, this.posZ, 0, 0, 0);
 
         // Knockback nearby entities
-        List<?> entities = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(10.0D, 4.0D, 10.0D));
+        List<?> entities = this.worldObj
+            .getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(10.0D, 4.0D, 10.0D));
         for (Object obj : entities) {
             if (obj != this && obj instanceof EntityLivingBase) {
                 EntityLivingBase living = (EntityLivingBase) obj;
@@ -298,18 +314,22 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         }
 
         if (this.phase == 2) {
-            this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(15.0D);
+            this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+                .setBaseValue(15.0D);
             // Spawn bat swarms
             for (int i = 0; i < 4; ++i) {
                 EntityBloodBat bat = new EntityBloodBat(this.worldObj);
-                bat.setPosition(this.posX + (this.rand.nextDouble() - 0.5D) * 3.0D,
-                                this.posY + 2.0D,
-                                this.posZ + (this.rand.nextDouble() - 0.5D) * 3.0D);
+                bat.setPosition(
+                    this.posX + (this.rand.nextDouble() - 0.5D) * 3.0D,
+                    this.posY + 2.0D,
+                    this.posZ + (this.rand.nextDouble() - 0.5D) * 3.0D);
                 this.worldObj.spawnEntityInWorld(bat);
             }
         } else if (this.phase == 3) {
-            this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(22.0D);
-            this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.42D);
+            this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+                .setBaseValue(22.0D);
+            this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+                .setBaseValue(0.42D);
             this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.enderdragon.growl", 2.0F, 0.8F);
         }
 
@@ -320,10 +340,14 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         mistTicks--;
 
         for (int i = 0; i < 4; ++i) {
-            this.worldObj.spawnParticle("largesmoke",
+            this.worldObj.spawnParticle(
+                "largesmoke",
                 this.posX + (this.rand.nextDouble() - 0.5D) * 1.5D,
                 this.posY + this.rand.nextDouble() * 2.2D,
-                this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D, 0, 0.05, 0);
+                this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D,
+                0,
+                0.05,
+                0);
         }
 
         if (mistTicks <= 0) {
@@ -342,9 +366,10 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     private void summonVampireMinion() {
         EntityVampire minion = new EntityVampire(this.worldObj);
-        minion.setPosition(this.posX + (this.rand.nextDouble() - 0.5D) * 4.0D,
-                           this.posY + 0.5D,
-                           this.posZ + (this.rand.nextDouble() - 0.5D) * 4.0D);
+        minion.setPosition(
+            this.posX + (this.rand.nextDouble() - 0.5D) * 4.0D,
+            this.posY + 0.5D,
+            this.posZ + (this.rand.nextDouble() - 0.5D) * 4.0D);
         minion.onSpawnWithEgg(null);
         this.worldObj.spawnEntityInWorld(minion);
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.zombie.infect", 1.5F, 0.8F);
@@ -406,8 +431,10 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         }
 
         // Damage and blind entities along path
-        List<?> victims = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class,
-                this.boundingBox.addCoord(dx + dirX * 3.5D, 0.0D, dz + dirZ * 3.5D).expand(1.5D, 1.5D, 1.5D));
+        List<?> victims = this.worldObj.getEntitiesWithinAABB(
+            EntityLivingBase.class,
+            this.boundingBox.addCoord(dx + dirX * 3.5D, 0.0D, dz + dirZ * 3.5D)
+                .expand(1.5D, 1.5D, 1.5D));
         for (Object obj : victims) {
             if (obj != this && obj instanceof EntityLivingBase) {
                 EntityLivingBase victim = (EntityLivingBase) obj;
@@ -442,7 +469,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     private void channelBloodSiphon(EntityLivingBase target) {
         // Drains blood from living non-vampires within 12 blocks, heals Dracula
-        List<?> victims = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(12.0D, 4.0D, 12.0D));
+        List<?> victims = this.worldObj
+            .getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(12.0D, 4.0D, 12.0D));
         float totalDrained = 0.0F;
 
         for (Object obj : victims) {
@@ -597,8 +625,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     public int getPhase() {
-        return this.worldObj != null && this.worldObj.isRemote
-            ? this.dataWatcher.getWatchableObjectByte(DATA_PHASE)
+        return this.worldObj != null && this.worldObj.isRemote ? this.dataWatcher.getWatchableObjectByte(DATA_PHASE)
             : this.phase;
     }
 
@@ -632,9 +659,12 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             dmg = 22.0D;
             speed = 0.42D;
         }
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(hp);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(dmg);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(speed);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(hp);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(dmg);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(speed);
         this.setHealth(this.getMaxHealth());
         ModLogger.combat("Debug: Lord Dracula switched to Phase %d (HP: %.0f)", clamped, this.getMaxHealth());
     }
@@ -690,4 +720,3 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         return false;
     }
 }
-

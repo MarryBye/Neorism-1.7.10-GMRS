@@ -2,15 +2,6 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.util.Helper;
-import com.marrybye.neorism.common.util.ModLogger;
-import com.marrybye.neorism.common.vampire.VampirePlayer;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,6 +15,16 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 /**
  * Pure Blood item in 5 tiers (metadata 0 to 4).
  * Drops from high-tier vampires, vampire barons, and blood infusions.
@@ -32,8 +33,8 @@ import net.minecraft.world.World;
 public class ItemPureBlood extends ItemNeorism {
 
     public static final int TIERS = 5;
-    private static final int[] BLOOD_VALUES = {4, 8, 12, 16, 20};
-    private static final float[] SATURATION_VALUES = {1.0F, 1.5F, 2.0F, 2.5F, 3.0F};
+    private static final int[] BLOOD_VALUES = { 4, 8, 12, 16, 20 };
+    private static final float[] SATURATION_VALUES = { 1.0F, 1.5F, 2.0F, 2.5F, 3.0F };
 
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -72,26 +73,50 @@ public class ItemPureBlood extends ItemNeorism {
             if (Helper.isVampire(player)) {
                 VampirePlayer vp = VampirePlayer.get(player);
                 if (vp != null && vp.getBloodStats() != null) {
-                    vp.getBloodStats().addBlood(bloodAmount, sat);
-                    ModLogger.combat("Vampire %s drank Pure Blood Tier %d (+%d blood)",
-                        player.getCommandSenderName(), tier + 1, bloodAmount);
+                    vp.getBloodStats()
+                        .addBlood(bloodAmount, sat);
+                    ModLogger.combat(
+                        "Vampire %s drank Pure Blood Tier %d (+%d blood)",
+                        player.getCommandSenderName(),
+                        tier + 1,
+                        bloodAmount);
 
                     if (Helper.getLordLevel(player) >= 1) {
-                        net.minecraft.util.ChunkCoordinates portalPos = com.marrybye.neorism.common.world.gen.WorldGenVelmorraPortal.getNearestPortal((int) player.posX, (int) player.posZ);
+                        net.minecraft.util.ChunkCoordinates portalPos = com.marrybye.neorism.common.world.gen.WorldGenVelmorraPortal
+                            .getNearestPortal((int) player.posX, (int) player.posZ);
                         if (portalPos != null) {
                             double dx = portalPos.posX - player.posX;
                             double dz = portalPos.posZ - player.posZ;
                             double dist = Math.sqrt(dx * dx + dz * dz);
                             String heading = ItemBloodFinder.getDirectionString(dx, dz);
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("message.neorism.veil_whispers", heading, (int) dist));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation(
+                                    "message.neorism.veil_whispers",
+                                    heading,
+                                    (int) dist));
                             double normX = dx / Math.max(1.0D, dist);
                             double normZ = dz / Math.max(1.0D, dist);
                             for (int i = 0; i < 15; i++) {
-                                world.spawnParticle("portal", player.posX + normX * (i * 0.4D), player.posY + 1.2D, player.posZ + normZ * (i * 0.4D), normX * 0.2D, 0.05D, normZ * 0.2D);
-                                world.spawnParticle("reddust", player.posX + normX * (i * 0.4D), player.posY + 1.2D, player.posZ + normZ * (i * 0.4D), 0.5D, 0.0D, 0.0D);
+                                world.spawnParticle(
+                                    "portal",
+                                    player.posX + normX * (i * 0.4D),
+                                    player.posY + 1.2D,
+                                    player.posZ + normZ * (i * 0.4D),
+                                    normX * 0.2D,
+                                    0.05D,
+                                    normZ * 0.2D);
+                                world.spawnParticle(
+                                    "reddust",
+                                    player.posX + normX * (i * 0.4D),
+                                    player.posY + 1.2D,
+                                    player.posZ + normZ * (i * 0.4D),
+                                    0.5D,
+                                    0.0D,
+                                    0.0D);
                             }
                         } else {
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("message.neorism.veil_whispers_none"));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation("message.neorism.veil_whispers_none"));
                         }
                     }
                 }
@@ -119,10 +144,14 @@ public class ItemPureBlood extends ItemNeorism {
         int tier = stack.getItemDamage() + 1;
         String specificKey = "item.neorism.pure_blood." + stack.getItemDamage() + ".name";
         if (StatCollector.canTranslate(specificKey)) {
-            return StatCollector.translateToLocal(specificKey).trim();
+            return StatCollector.translateToLocal(specificKey)
+                .trim();
         }
-        return StatCollector.translateToLocal("item.neorism.pure_blood.name") + " (" +
-            StatCollector.translateToLocal("text.neorism.tier") + " " + tier + ")";
+        return StatCollector.translateToLocal("item.neorism.pure_blood.name") + " ("
+            + StatCollector.translateToLocal("text.neorism.tier")
+            + " "
+            + tier
+            + ")";
     }
 
     @Override
@@ -154,7 +183,9 @@ public class ItemPureBlood extends ItemNeorism {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         int tier = stack.getItemDamage() + 1;
-        tooltip.add(EnumChatFormatting.DARK_RED + StatCollector.translateToLocalFormatted("tooltip.neorism.pure_blood.tier", tier));
+        tooltip.add(
+            EnumChatFormatting.DARK_RED
+                + StatCollector.translateToLocalFormatted("tooltip.neorism.pure_blood.tier", tier));
         tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.pure_blood.desc"));
     }
 }

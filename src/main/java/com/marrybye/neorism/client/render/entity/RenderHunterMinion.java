@@ -1,11 +1,11 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.minion.EntityHunterMinion;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Renderer for Hunter Minion entities with 64x64 skin variations.
@@ -28,8 +28,7 @@ public class RenderHunterMinion extends RenderBiped64 {
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter13.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter14.png"),
         new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter15.png"),
-        new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter16.png")
-    };
+        new ResourceLocation(Neorism.MODID, "textures/entity/hunter/hunter16.png") };
 
     public RenderHunterMinion() {
         super(new ModelBiped64(0.0F, false), new ModelBiped64(0.0F, true), 0.5F);

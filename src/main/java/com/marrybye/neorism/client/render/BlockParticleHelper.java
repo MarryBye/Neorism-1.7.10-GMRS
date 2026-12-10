@@ -2,6 +2,15 @@ package com.marrybye.neorism.client.render;
 
 import java.util.List;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.EffectRenderer;
+import net.minecraft.client.particle.EntityDiggingFX;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.world.World;
+
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
 import com.gtnewhorizon.gtnhlib.client.model.WorldContext;
@@ -13,14 +22,6 @@ import com.marrybye.neorism.common.blocks.BlockNeorism;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
-import net.minecraft.client.particle.EffectRenderer;
-import net.minecraft.client.particle.EntityDiggingFX;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.IIcon;
-import net.minecraft.util.MovingObjectPosition;
-import net.minecraft.world.World;
 
 /**
  * Robust particle helper for 1.7.10 blocks and GTNHLib modeled blocks.
@@ -105,7 +106,8 @@ public class BlockParticleHelper {
         return Blocks.stone.getIcon(0, 0);
     }
 
-    public static boolean spawnDestroyEffects(Block block, World world, int x, int y, int z, int meta, EffectRenderer effectRenderer) {
+    public static boolean spawnDestroyEffects(Block block, World world, int x, int y, int z, int meta,
+        EffectRenderer effectRenderer) {
         IIcon icon = getParticleIcon(block, meta);
         byte b0 = 4;
         for (int i = 0; i < b0; ++i) {
@@ -115,10 +117,15 @@ public class BlockParticleHelper {
                     double py = (double) y + ((double) j + 0.5D) / (double) b0;
                     double pz = (double) z + ((double) k + 0.5D) / (double) b0;
                     EntityDiggingFX fx = (EntityDiggingFX) new EntityDiggingFX(
-                        world, px, py, pz,
-                        px - (double) x - 0.5D, py - (double) y - 0.5D, pz - (double) z - 0.5D,
-                        block, meta
-                    ).applyColourMultiplier(x, y, z);
+                        world,
+                        px,
+                        py,
+                        pz,
+                        px - (double) x - 0.5D,
+                        py - (double) y - 0.5D,
+                        pz - (double) z - 0.5D,
+                        block,
+                        meta).applyColourMultiplier(x, y, z);
                     if (icon != null) {
                         fx.setParticleIcon(icon);
                     }
@@ -129,7 +136,8 @@ public class BlockParticleHelper {
         return true;
     }
 
-    public static boolean spawnHitEffects(Block block, World world, MovingObjectPosition target, EffectRenderer effectRenderer) {
+    public static boolean spawnHitEffects(Block block, World world, MovingObjectPosition target,
+        EffectRenderer effectRenderer) {
         int x = target.blockX;
         int y = target.blockY;
         int z = target.blockZ;
@@ -138,9 +146,18 @@ public class BlockParticleHelper {
         IIcon icon = getParticleIcon(block, meta);
 
         float f = 0.1F;
-        double px = (double) x + world.rand.nextDouble() * (block.getBlockBoundsMaxX() - block.getBlockBoundsMinX() - (double) (f * 2.0F)) + (double) f + block.getBlockBoundsMinX();
-        double py = (double) y + world.rand.nextDouble() * (block.getBlockBoundsMaxY() - block.getBlockBoundsMinY() - (double) (f * 2.0F)) + (double) f + block.getBlockBoundsMinY();
-        double pz = (double) z + world.rand.nextDouble() * (block.getBlockBoundsMaxZ() - block.getBlockBoundsMinZ() - (double) (f * 2.0F)) + (double) f + block.getBlockBoundsMinZ();
+        double px = (double) x
+            + world.rand.nextDouble() * (block.getBlockBoundsMaxX() - block.getBlockBoundsMinX() - (double) (f * 2.0F))
+            + (double) f
+            + block.getBlockBoundsMinX();
+        double py = (double) y
+            + world.rand.nextDouble() * (block.getBlockBoundsMaxY() - block.getBlockBoundsMinY() - (double) (f * 2.0F))
+            + (double) f
+            + block.getBlockBoundsMinY();
+        double pz = (double) z
+            + world.rand.nextDouble() * (block.getBlockBoundsMaxZ() - block.getBlockBoundsMinZ() - (double) (f * 2.0F))
+            + (double) f
+            + block.getBlockBoundsMinZ();
 
         if (side == 0) py = (double) y + block.getBlockBoundsMinY() - (double) f;
         if (side == 1) py = (double) y + block.getBlockBoundsMaxY() + (double) f;
@@ -150,9 +167,18 @@ public class BlockParticleHelper {
         if (side == 5) px = (double) x + block.getBlockBoundsMaxX() + (double) f;
 
         EntityDiggingFX fx = (EntityDiggingFX) new EntityDiggingFX(
-            world, px, py, pz, 0.0D, 0.0D, 0.0D, block, meta, side
-        ).applyColourMultiplier(x, y, z);
-        fx.multiplyVelocity(0.2F).multipleParticleScaleBy(0.6F);
+            world,
+            px,
+            py,
+            pz,
+            0.0D,
+            0.0D,
+            0.0D,
+            block,
+            meta,
+            side).applyColourMultiplier(x, y, z);
+        fx.multiplyVelocity(0.2F)
+            .multipleParticleScaleBy(0.6F);
         if (icon != null) {
             fx.setParticleIcon(icon);
         }

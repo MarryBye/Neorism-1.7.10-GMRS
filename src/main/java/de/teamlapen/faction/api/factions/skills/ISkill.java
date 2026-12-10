@@ -1,8 +1,9 @@
 package de.teamlapen.faction.api.factions.skills;
 
+import net.minecraft.util.ResourceLocation;
+
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.actions.IAction;
-import net.minecraft.util.ResourceLocation;
 
 /**
  * Individual skill definition within FactionAPI.

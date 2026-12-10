@@ -2,15 +2,6 @@ package com.marrybye.neorism.client.events;
 
 import java.util.List;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.common.blocks.BlockCoffin;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModFluids;
-import com.marrybye.neorism.common.core.ModItems;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -21,6 +12,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.common.blocks.BlockCoffin;
+import com.marrybye.neorism.common.core.ModBlocks;
+import com.marrybye.neorism.common.core.ModFluids;
+import com.marrybye.neorism.common.core.ModItems;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Client-side ItemTooltipEvent handler providing localized lore and usage tooltips
@@ -76,8 +77,10 @@ public class TooltipEventHandler {
             return;
         }
         if (item == ModItems.bloodInfusedRawIron || item == ModItems.bloodInfusedRawGold
-            || item == ModItems.bloodInfusedIron || item == ModItems.bloodInfusedGold
-            || item == ModItems.bloodInfusedDiamond || item == ModItems.bloodInfusedNetherite) {
+            || item == ModItems.bloodInfusedIron
+            || item == ModItems.bloodInfusedGold
+            || item == ModItems.bloodInfusedDiamond
+            || item == ModItems.bloodInfusedNetherite) {
             addWrappedTranslation(tooltip, "tooltip.neorism.blood_infused_material", EnumChatFormatting.GRAY);
             return;
         }
@@ -109,13 +112,28 @@ public class TooltipEventHandler {
             addWrappedTranslation(tooltip, "tooltip.vampirism.hunter_table", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.garlicDiffuser) {
             int size = 1 + 2 * Config.garlicDiffuserNormalDist;
-            addWrappedTranslation(tooltip, "tooltip.vampirism.garlic_diffuser_normal", EnumChatFormatting.GRAY, size, size);
+            addWrappedTranslation(
+                tooltip,
+                "tooltip.vampirism.garlic_diffuser_normal",
+                EnumChatFormatting.GRAY,
+                size,
+                size);
         } else if (block == ModBlocks.garlicDiffuserLong) {
             int size = 1 + 2 * Config.garlicDiffuserWeakDist;
-            addWrappedTranslation(tooltip, "tooltip.vampirism.garlic_diffuser_long", EnumChatFormatting.GRAY, size, size);
+            addWrappedTranslation(
+                tooltip,
+                "tooltip.vampirism.garlic_diffuser_long",
+                EnumChatFormatting.GRAY,
+                size,
+                size);
         } else if (block == ModBlocks.garlicDiffuserStrong) {
             int size = 1 + 2 * Config.garlicDiffuserEnhancedDist;
-            addWrappedTranslation(tooltip, "tooltip.vampirism.garlic_diffuser_strong", EnumChatFormatting.GRAY, size, size);
+            addWrappedTranslation(
+                tooltip,
+                "tooltip.vampirism.garlic_diffuser_strong",
+                EnumChatFormatting.GRAY,
+                size,
+                size);
         } else if (block == ModBlocks.velmorraAltar) {
             addWrappedTranslation(tooltip, "tooltip.neorism.velmorra_altar", EnumChatFormatting.DARK_RED);
         } else if (block == ModBlocks.chalice) {
@@ -171,8 +189,7 @@ public class TooltipEventHandler {
         if (!StatCollector.canTranslate(key)) {
             return;
         }
-        String raw = (args != null && args.length > 0)
-            ? StatCollector.translateToLocalFormatted(key, args)
+        String raw = (args != null && args.length > 0) ? StatCollector.translateToLocalFormatted(key, args)
             : StatCollector.translateToLocal(key);
         if (raw == null || raw.isEmpty()) {
             return;

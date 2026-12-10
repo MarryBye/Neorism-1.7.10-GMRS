@@ -59,7 +59,8 @@ public class ModSounds {
         }
     }
 
-    public static void playSound(World world, double x, double y, double z, String soundName, float volume, float pitch) {
+    public static void playSound(World world, double x, double y, double z, String soundName, float volume,
+        float pitch) {
         if (world != null) {
             world.playSoundEffect(x, y, z, soundName, volume, pitch);
         }

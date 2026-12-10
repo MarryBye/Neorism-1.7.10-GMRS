@@ -1,14 +1,15 @@
 package com.marrybye.neorism.common.network.packets;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Client to server request packet to start or cancel biting/feeding on a target entity.
@@ -21,8 +22,7 @@ public class BiteRequestPacket implements IMessage {
     private int targetEntityId;
     private int action;
 
-    public BiteRequestPacket() {
-    }
+    public BiteRequestPacket() {}
 
     public BiteRequestPacket(int targetEntityId, int action) {
         this.targetEntityId = targetEntityId;

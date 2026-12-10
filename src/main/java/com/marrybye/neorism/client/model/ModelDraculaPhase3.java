@@ -1,12 +1,14 @@
 package com.marrybye.neorism.client.model;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
+
 import org.lwjgl.opengl.GL11;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Canonical port of TeamLapen's DraculaPhase3Model (256x256 texture, winged blood rage form).
@@ -131,7 +133,8 @@ public class ModelDraculaPhase3 extends ModelBase {
     }
 
     @Override
-    public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entity) {
+    public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
+        float headPitch, float scaleFactor, Entity entity) {
         this.head.rotateAngleY = netHeadYaw * ((float) Math.PI / 180.0F);
         this.head.rotateAngleX = -0.3054F + headPitch * ((float) Math.PI / 180.0F);
 

@@ -6,6 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.IItemRenderer;
+
 import org.lwjgl.opengl.GL11;
 
 import com.google.gson.JsonArray;
@@ -13,12 +19,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.marrybye.neorism.common.util.ModLogger;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.IItemRenderer;
 
 /**
  * High-performance 3D JSON Model Item Renderer for Forge 1.7.10.
@@ -28,14 +28,17 @@ import net.minecraftforge.client.IItemRenderer;
 public class JsonModelItemRenderer implements IItemRenderer {
 
     public interface IModelResolver {
+
         String resolveModel(ItemStack stack);
     }
 
     public interface ITextureResolver {
+
         ResourceLocation resolveTexture(ItemStack stack);
     }
 
     public static class Transform {
+
         public float rx, ry, rz;
         public float tx, ty, tz;
         public float sx = 1.0F, sy = 1.0F, sz = 1.0F;
@@ -51,6 +54,7 @@ public class JsonModelItemRenderer implements IItemRenderer {
     }
 
     private static class CompiledModel {
+
         int displayList = -1;
         Transform gui;
         Transform firstPerson;
@@ -64,11 +68,13 @@ public class JsonModelItemRenderer implements IItemRenderer {
 
     public JsonModelItemRenderer(final String modelResourcePath, final ResourceLocation defaultTexture) {
         this(new IModelResolver() {
+
             @Override
             public String resolveModel(ItemStack stack) {
                 return modelResourcePath;
             }
         }, new ITextureResolver() {
+
             @Override
             public ResourceLocation resolveTexture(ItemStack stack) {
                 return defaultTexture;
@@ -78,11 +84,13 @@ public class JsonModelItemRenderer implements IItemRenderer {
 
     public JsonModelItemRenderer(final String modelResourcePath, final ResourceLocation[] tierTextures) {
         this(new IModelResolver() {
+
             @Override
             public String resolveModel(ItemStack stack) {
                 return modelResourcePath;
             }
         }, new ITextureResolver() {
+
             @Override
             public ResourceLocation resolveTexture(ItemStack stack) {
                 int dmg = stack != null ? stack.getItemDamage() : 0;
@@ -235,7 +243,8 @@ public class JsonModelItemRenderer implements IItemRenderer {
                 stream = getClass().getResourceAsStream("/" + path);
             }
             if (stream != null) {
-                return new JsonParser().parse(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                return new JsonParser().parse(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
             }
         } catch (Throwable t) {
             ModLogger.debug("JsonModelItemRenderer: Failed to load json %s: %s", path, t.getMessage());
@@ -308,11 +317,12 @@ public class JsonModelItemRenderer implements IItemRenderer {
             }
 
             Map<String, ResourceLocation> textureMap = new HashMap<String, ResourceLocation>();
-            
+
             // Handle parent resolution
             JsonObject cur = root;
             while (cur != null && cur.has("parent")) {
-                String parentRef = cur.get("parent").getAsString();
+                String parentRef = cur.get("parent")
+                    .getAsString();
                 if (parentRef.startsWith("builtin/")) break;
                 String parentPath = convertModelPath(parentRef);
                 JsonObject parentObj = loadJson(parentPath);
@@ -332,7 +342,11 @@ public class JsonModelItemRenderer implements IItemRenderer {
                     for (Map.Entry<String, JsonElement> entry : pt.entrySet()) {
                         String key = entry.getKey();
                         if (!textureMap.containsKey(key)) {
-                            textureMap.put(key, resolveResource(entry.getValue().getAsString()));
+                            textureMap.put(
+                                key,
+                                resolveResource(
+                                    entry.getValue()
+                                        .getAsString()));
                         }
                     }
                 }
@@ -343,7 +357,11 @@ public class JsonModelItemRenderer implements IItemRenderer {
             if (root.has("textures")) {
                 JsonObject ct = root.getAsJsonObject("textures");
                 for (Map.Entry<String, JsonElement> entry : ct.entrySet()) {
-                    textureMap.put(entry.getKey(), resolveResource(entry.getValue().getAsString()));
+                    textureMap.put(
+                        entry.getKey(),
+                        resolveResource(
+                            entry.getValue()
+                                .getAsString()));
                 }
             }
 
@@ -351,11 +369,15 @@ public class JsonModelItemRenderer implements IItemRenderer {
             if (root.has("display")) {
                 JsonObject display = root.getAsJsonObject("display");
                 if (display.has("gui")) model.gui = parseTransform(display.getAsJsonObject("gui"));
-                if (display.has("firstperson_righthand")) model.firstPerson = parseTransform(display.getAsJsonObject("firstperson_righthand"));
-                else if (display.has("firstperson")) model.firstPerson = parseTransform(display.getAsJsonObject("firstperson"));
+                if (display.has("firstperson_righthand"))
+                    model.firstPerson = parseTransform(display.getAsJsonObject("firstperson_righthand"));
+                else if (display.has("firstperson"))
+                    model.firstPerson = parseTransform(display.getAsJsonObject("firstperson"));
 
-                if (display.has("thirdperson_righthand")) model.thirdPerson = parseTransform(display.getAsJsonObject("thirdperson_righthand"));
-                else if (display.has("thirdperson")) model.thirdPerson = parseTransform(display.getAsJsonObject("thirdperson"));
+                if (display.has("thirdperson_righthand"))
+                    model.thirdPerson = parseTransform(display.getAsJsonObject("thirdperson_righthand"));
+                else if (display.has("thirdperson"))
+                    model.thirdPerson = parseTransform(display.getAsJsonObject("thirdperson"));
 
                 if (display.has("ground")) model.ground = parseTransform(display.getAsJsonObject("ground"));
             }
@@ -368,27 +390,39 @@ public class JsonModelItemRenderer implements IItemRenderer {
             Tessellator tess = Tessellator.instance;
 
             for (int i = 0; i < elements.size(); i++) {
-                JsonObject elem = elements.get(i).getAsJsonObject();
+                JsonObject elem = elements.get(i)
+                    .getAsJsonObject();
                 JsonArray from = elem.getAsJsonArray("from");
                 JsonArray to = elem.getAsJsonArray("to");
 
-                float x1 = from.get(0).getAsFloat() / 16.0F;
-                float y1 = from.get(1).getAsFloat() / 16.0F;
-                float z1 = from.get(2).getAsFloat() / 16.0F;
+                float x1 = from.get(0)
+                    .getAsFloat() / 16.0F;
+                float y1 = from.get(1)
+                    .getAsFloat() / 16.0F;
+                float z1 = from.get(2)
+                    .getAsFloat() / 16.0F;
 
-                float x2 = to.get(0).getAsFloat() / 16.0F;
-                float y2 = to.get(1).getAsFloat() / 16.0F;
-                float z2 = to.get(2).getAsFloat() / 16.0F;
+                float x2 = to.get(0)
+                    .getAsFloat() / 16.0F;
+                float y2 = to.get(1)
+                    .getAsFloat() / 16.0F;
+                float z2 = to.get(2)
+                    .getAsFloat() / 16.0F;
 
                 boolean hasRot = elem.has("rotation");
                 if (hasRot) {
                     JsonObject rot = elem.getAsJsonObject("rotation");
                     JsonArray origin = rot.getAsJsonArray("origin");
-                    float ox = origin.get(0).getAsFloat() / 16.0F;
-                    float oy = origin.get(1).getAsFloat() / 16.0F;
-                    float oz = origin.get(2).getAsFloat() / 16.0F;
-                    float angle = rot.get("angle").getAsFloat();
-                    String axis = rot.get("axis").getAsString();
+                    float ox = origin.get(0)
+                        .getAsFloat() / 16.0F;
+                    float oy = origin.get(1)
+                        .getAsFloat() / 16.0F;
+                    float oz = origin.get(2)
+                        .getAsFloat() / 16.0F;
+                    float angle = rot.get("angle")
+                        .getAsFloat();
+                    String axis = rot.get("axis")
+                        .getAsString();
 
                     GL11.glPushMatrix();
                     GL11.glTranslatef(ox, oy, oz);
@@ -423,28 +457,38 @@ public class JsonModelItemRenderer implements IItemRenderer {
         Transform t = new Transform();
         if (obj.has("rotation")) {
             JsonArray arr = obj.getAsJsonArray("rotation");
-            t.rx = arr.get(0).getAsFloat();
-            t.ry = arr.get(1).getAsFloat();
-            t.rz = arr.get(2).getAsFloat();
+            t.rx = arr.get(0)
+                .getAsFloat();
+            t.ry = arr.get(1)
+                .getAsFloat();
+            t.rz = arr.get(2)
+                .getAsFloat();
         }
         if (obj.has("translation")) {
             JsonArray arr = obj.getAsJsonArray("translation");
-            t.tx = arr.get(0).getAsFloat();
-            t.ty = arr.get(1).getAsFloat();
-            t.tz = arr.get(2).getAsFloat();
+            t.tx = arr.get(0)
+                .getAsFloat();
+            t.ty = arr.get(1)
+                .getAsFloat();
+            t.tz = arr.get(2)
+                .getAsFloat();
         }
         if (obj.has("scale")) {
             JsonArray arr = obj.getAsJsonArray("scale");
-            t.sx = arr.get(0).getAsFloat();
-            t.sy = arr.get(1).getAsFloat();
-            t.sz = arr.get(2).getAsFloat();
+            t.sx = arr.get(0)
+                .getAsFloat();
+            t.sy = arr.get(1)
+                .getAsFloat();
+            t.sz = arr.get(2)
+                .getAsFloat();
         }
         return t;
     }
 
     private void bindFaceTexture(JsonObject face, Map<String, ResourceLocation> textures) {
         if (face.has("texture")) {
-            String texRef = face.get("texture").getAsString();
+            String texRef = face.get("texture")
+                .getAsString();
             if (texRef.startsWith("#")) {
                 texRef = texRef.substring(1);
             }
@@ -455,8 +499,8 @@ public class JsonModelItemRenderer implements IItemRenderer {
         }
     }
 
-    private void renderFaces(Tessellator tess, JsonObject faces, Map<String, ResourceLocation> textures,
-                             float x1, float y1, float z1, float x2, float y2, float z2) {
+    private void renderFaces(Tessellator tess, JsonObject faces, Map<String, ResourceLocation> textures, float x1,
+        float y1, float z1, float x2, float y2, float z2) {
         // North (Z-)
         if (faces.has("north")) {
             JsonObject f = faces.getAsJsonObject("north");
@@ -540,13 +584,15 @@ public class JsonModelItemRenderer implements IItemRenderer {
     private float[] getUV(JsonObject face) {
         if (face.has("uv")) {
             JsonArray uvArr = face.getAsJsonArray("uv");
-            return new float[]{
-                uvArr.get(0).getAsFloat() / 16.0F,
-                uvArr.get(1).getAsFloat() / 16.0F,
-                uvArr.get(2).getAsFloat() / 16.0F,
-                uvArr.get(3).getAsFloat() / 16.0F
-            };
+            return new float[] { uvArr.get(0)
+                .getAsFloat() / 16.0F,
+                uvArr.get(1)
+                    .getAsFloat() / 16.0F,
+                uvArr.get(2)
+                    .getAsFloat() / 16.0F,
+                uvArr.get(3)
+                    .getAsFloat() / 16.0F };
         }
-        return new float[]{0.0F, 0.0F, 1.0F, 1.0F};
+        return new float[] { 0.0F, 0.0F, 1.0F, 1.0F };
     }
 }

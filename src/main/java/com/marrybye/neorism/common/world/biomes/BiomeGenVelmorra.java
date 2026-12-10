@@ -2,6 +2,9 @@ package com.marrybye.neorism.common.world.biomes;
 
 import java.util.Random;
 
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.gen.feature.WorldGenAbstractTree;
+
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire;
 import com.marrybye.neorism.common.entity.vampire.EntityBloodBat;
@@ -9,8 +12,6 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampire;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.world.biome.BiomeGenBase;
-import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 
 /**
  * Velmorra Dimension Biome.

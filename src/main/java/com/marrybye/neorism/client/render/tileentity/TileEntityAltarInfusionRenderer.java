@@ -2,11 +2,6 @@ package com.marrybye.neorism.client.render.tileentity;
 
 import java.util.List;
 
-import org.lwjgl.opengl.GL11;
-
-import com.marrybye.neorism.client.model.BloodSphereModel;
-import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
-
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
@@ -16,6 +11,11 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 
+import org.lwjgl.opengl.GL11;
+
+import com.marrybye.neorism.client.model.BloodSphereModel;
+import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
+
 /**
  * TESR for the Altar of Infusion.
  * Renders the floating rotating blood sphere and ritual energy beams connecting tips and player.
@@ -23,8 +23,12 @@ import net.minecraft.util.ResourceLocation;
  */
 public class TileEntityAltarInfusionRenderer extends TileEntitySpecialRenderer {
 
-    private static final ResourceLocation SPHERE_TEXTURE = new ResourceLocation("neorism", "textures/entity/blood_sphere.png");
-    private static final ResourceLocation INFUSION_BEAM_LOCATION = new ResourceLocation("neorism", "textures/entity/infusion_beam.png");
+    private static final ResourceLocation SPHERE_TEXTURE = new ResourceLocation(
+        "neorism",
+        "textures/entity/blood_sphere.png");
+    private static final ResourceLocation INFUSION_BEAM_LOCATION = new ResourceLocation(
+        "neorism",
+        "textures/entity/infusion_beam.png");
 
     private static final int BEAM_SIDES = 8;
     private static final float BEAM_NEAR_RADIUS = 0.2F;
@@ -83,7 +87,8 @@ public class TileEntityAltarInfusionRenderer extends TileEntitySpecialRenderer {
 
     private void renderBeams(TileEntityAltarInfusion altar, double x, double y, double z, float partialTick) {
         TileEntityAltarInfusion.Phase phase = altar.getCurrentPhase();
-        if (phase != TileEntityAltarInfusion.Phase.BEAM_CONNECT && phase != TileEntityAltarInfusion.Phase.BEAM_PLAYER) return;
+        if (phase != TileEntityAltarInfusion.Phase.BEAM_CONNECT && phase != TileEntityAltarInfusion.Phase.BEAM_PLAYER)
+            return;
 
         double centerX = altar.xCoord + 0.5D;
         double centerY = altar.yCoord + 3.0D;

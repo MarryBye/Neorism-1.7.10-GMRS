@@ -3,17 +3,6 @@ package com.marrybye.neorism.common.blocks;
 import java.util.List;
 import java.util.Random;
 
-import com.marrybye.neorism.Config;
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.core.ModBlocks;
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
-import com.marrybye.neorism.common.entity.vampire.EntityDracula;
-import com.marrybye.neorism.common.items.ItemBloodBottle;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -23,9 +12,19 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Config;
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.core.ModCreativeTabs;
+import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.vampire.EntityDracula;
+import com.marrybye.neorism.common.items.ItemBloodBottle;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Ritual Chalice for summoning Dracula in Velmorra Castle.
@@ -65,7 +64,8 @@ public class BlockChalice extends Block {
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         int meta = world.getBlockMetadata(x, y, z);
         ItemStack held = player.getHeldItem();
 
@@ -113,8 +113,8 @@ public class BlockChalice extends Block {
 
     private void checkAndAwakenDracula(World world, int x, int y, int z, EntityPlayer player) {
         if (world.provider.dimensionId == Config.dimensionVelmorraId) {
-            com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager mgr =
-                com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager.get(world);
+            com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager mgr = com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager
+                .get(world);
             if (mgr != null) {
                 mgr.onChaliceFilled(x, y, z);
                 return;
@@ -154,7 +154,8 @@ public class BlockChalice extends Block {
                 List<?> players = world.getEntitiesWithinAABB(EntityPlayer.class, arenaAABB);
                 for (Object pObj : players) {
                     if (pObj instanceof EntityPlayer) {
-                        ((EntityPlayer) pObj).addChatMessage(new ChatComponentTranslation("message.vampirism.dracula_awakened"));
+                        ((EntityPlayer) pObj)
+                            .addChatMessage(new ChatComponentTranslation("message.vampirism.dracula_awakened"));
                     }
                 }
             }

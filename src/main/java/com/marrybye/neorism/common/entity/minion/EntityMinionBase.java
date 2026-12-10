@@ -1,27 +1,34 @@
 package com.marrybye.neorism.common.entity.minion;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.entity.minion.ai.DefendLordGoal;
-import com.marrybye.neorism.common.entity.minion.ai.FollowLordGoal;
-import com.marrybye.neorism.common.entity.minion.tasks.StayTask;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import de.teamlapen.faction.api.factions.IFaction;
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
-import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
-import de.teamlapen.faction.api.world.entities.minion.IMinionInventory;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
+import java.util.UUID;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.*;
+import net.minecraft.entity.ai.EntityAIAttackOnCollide;
+import net.minecraft.entity.ai.EntityAIHurtByTarget;
+import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIOpenDoor;
+import net.minecraft.entity.ai.EntityAISwimming;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import java.util.UUID;
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.entity.minion.ai.DefendLordGoal;
+import com.marrybye.neorism.common.entity.minion.ai.FollowLordGoal;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+
+import de.teamlapen.faction.api.factions.IFaction;
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
+import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
+import de.teamlapen.faction.api.world.entities.minion.IMinionInventory;
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 /**
  * Base minion entity acting as a living shell for MinionData.
@@ -38,8 +45,10 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
     public EntityMinionBase(World world) {
         super(world);
         this.setSize(0.6F, 1.8F);
-        this.getNavigator().setAvoidsWater(true);
-        this.getNavigator().setBreakDoors(true);
+        this.getNavigator()
+            .setAvoidsWater(true);
+        this.getNavigator()
+            .setBreakDoors(true);
 
         this.tasks.addTask(1, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIOpenDoor(this, true));
@@ -65,9 +74,13 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(20.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.28D);
-        this.getAttributeMap().registerAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(4.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue(20.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0.28D);
+        this.getAttributeMap()
+            .registerAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(4.0D);
     }
 
     public void bindMinion(UUID lordUUID, int slot, MinionData data) {
@@ -84,9 +97,12 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
 
     public void updateAttributesFromData() {
         if (minionData != null) {
-            this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(minionData.getMaxHealth());
-            this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(minionData.getMovementSpeedModifier());
-            this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(minionData.getAttackDamage());
+            this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+                .setBaseValue(minionData.getMaxHealth());
+            this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+                .setBaseValue(minionData.getMovementSpeedModifier());
+            this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+                .setBaseValue(minionData.getAttackDamage());
             if (this.getHealth() > this.getMaxHealth()) {
                 this.setHealth(this.getMaxHealth());
             }
@@ -115,8 +131,7 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
         if (uuidStr != null && !uuidStr.isEmpty()) {
             try {
                 return UUID.fromString(uuidStr);
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
         return null;
     }
@@ -180,7 +195,14 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
         if (!worldObj.isRemote) {
             syncDataToController();
             for (int i = 0; i < 8; i++) {
-                worldObj.spawnParticle("smoke", posX + (rand.nextDouble() - 0.5D) * 0.5D, posY + 1.0D, posZ + (rand.nextDouble() - 0.5D) * 0.5D, 0.0D, 0.1D, 0.0D);
+                worldObj.spawnParticle(
+                    "smoke",
+                    posX + (rand.nextDouble() - 0.5D) * 0.5D,
+                    posY + 1.0D,
+                    posZ + (rand.nextDouble() - 0.5D) * 0.5D,
+                    0.0D,
+                    0.1D,
+                    0.0D);
             }
             this.setDead();
         }
@@ -198,10 +220,12 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
             if (!worldObj.isRemote) {
                 ItemStack held = player.getHeldItem();
                 if (held != null && held.getItem() instanceof com.marrybye.neorism.common.items.ItemMinionUpgrade) {
-                    com.marrybye.neorism.common.items.ItemMinionUpgrade upgrade = (com.marrybye.neorism.common.items.ItemMinionUpgrade) held.getItem();
+                    com.marrybye.neorism.common.items.ItemMinionUpgrade upgrade = (com.marrybye.neorism.common.items.ItemMinionUpgrade) held
+                        .getItem();
                     if (upgrade.getFaction() == this.getFaction()) {
                         MinionData md = getMinionData();
-                        if (md != null && md.getLevel() >= upgrade.getMinLevel() && md.getLevel() <= upgrade.getMaxLevel()) {
+                        if (md != null && md.getLevel() >= upgrade.getMinLevel()
+                            && md.getLevel() <= upgrade.getMaxLevel()) {
                             if (!player.capabilities.isCreativeMode) {
                                 held.stackSize--;
                                 if (held.stackSize <= 0) {
@@ -213,12 +237,24 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
                             this.setHealth(this.getMaxHealth());
                             worldObj.playSoundAtEntity(this, "random.levelup", 1.0F, 1.0F);
                             for (int i = 0; i < 12; i++) {
-                                worldObj.spawnParticle("heart", posX + (rand.nextDouble() - 0.5D) * 0.6D, posY + 1.2D + rand.nextDouble() * 0.5D, posZ + (rand.nextDouble() - 0.5D) * 0.6D, 0.0D, 0.1D, 0.0D);
+                                worldObj.spawnParticle(
+                                    "heart",
+                                    posX + (rand.nextDouble() - 0.5D) * 0.6D,
+                                    posY + 1.2D + rand.nextDouble() * 0.5D,
+                                    posZ + (rand.nextDouble() - 0.5D) * 0.6D,
+                                    0.0D,
+                                    0.1D,
+                                    0.0D);
                             }
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("chat.neorism.minion_upgraded", md.getLevel()));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation(
+                                    "chat.neorism.minion_upgraded",
+                                    md.getLevel()));
                             return true;
                         } else {
-                            player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("chat.neorism.minion_upgrade_invalid_level"));
+                            player.addChatMessage(
+                                new net.minecraft.util.ChatComponentTranslation(
+                                    "chat.neorism.minion_upgrade_invalid_level"));
                             return true;
                         }
                     }
@@ -233,7 +269,8 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
+        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .getAttributeValue();
         return target.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
     }
 

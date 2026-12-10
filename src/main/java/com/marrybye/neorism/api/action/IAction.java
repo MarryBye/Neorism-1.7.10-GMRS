@@ -87,4 +87,3 @@ public interface IAction extends de.teamlapen.faction.api.factions.actions.IActi
         return canUse(player);
     }
 }
-

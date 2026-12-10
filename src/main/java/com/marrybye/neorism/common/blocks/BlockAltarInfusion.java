@@ -1,10 +1,5 @@
 package com.marrybye.neorism.common.blocks;
 
-import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.network.ModGuiHandler;
-import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
-import com.marrybye.neorism.common.util.Helper;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
@@ -12,8 +7,12 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.network.ModGuiHandler;
+import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Altar of Infusion block.
@@ -39,14 +38,17 @@ public class BlockAltarInfusion extends BlockModeled implements ITileEntityProvi
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
         TileEntity te = world.getTileEntity(x, y, z);
         if (!(te instanceof TileEntityAltarInfusion)) return false;
         TileEntityAltarInfusion altar = (TileEntityAltarInfusion) te;
 
         if (!Helper.isVampire(player)) {
             if (!world.isRemote) {
-                player.addChatMessage(com.marrybye.neorism.common.faction.FactionRestriction.getFactionRestrictionMessage(com.marrybye.neorism.common.core.ModFactions.VAMPIRE));
+                player.addChatMessage(
+                    com.marrybye.neorism.common.faction.FactionRestriction
+                        .getFactionRestrictionMessage(com.marrybye.neorism.common.core.ModFactions.VAMPIRE));
             }
             return true;
         }

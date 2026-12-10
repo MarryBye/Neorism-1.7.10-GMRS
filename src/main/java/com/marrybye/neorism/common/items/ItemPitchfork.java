@@ -2,6 +2,14 @@ package com.marrybye.neorism.common.items;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.StatCollector;
+
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
@@ -10,13 +18,6 @@ import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.MathHelper;
-import net.minecraft.util.StatCollector;
 
 /**
  * Pitchfork weapon used by angry villagers and militia against vampires.
@@ -34,9 +35,11 @@ public class ItemPitchfork extends ItemSword {
 
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
-        boolean isVampire = Helper.isVampire(target) ||
-            (target instanceof IVampireEntity) ||
-            target.getClass().getName().toLowerCase().contains("vampire");
+        boolean isVampire = Helper.isVampire(target) || (target instanceof IVampireEntity)
+            || target.getClass()
+                .getName()
+                .toLowerCase()
+                .contains("vampire");
 
         if (isVampire) {
             // Apply bonus knockback
@@ -54,7 +57,8 @@ public class ItemPitchfork extends ItemSword {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = this.getUnlocalizedName(stack) + ".name";
         if (StatCollector.canTranslate(key)) {
-            return StatCollector.translateToLocal(key).trim();
+            return StatCollector.translateToLocal(key)
+                .trim();
         }
         return super.getItemStackDisplayName(stack);
     }

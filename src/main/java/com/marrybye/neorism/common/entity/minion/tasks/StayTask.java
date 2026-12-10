@@ -1,12 +1,13 @@
 package com.marrybye.neorism.common.entity.minion.tasks;
 
-import de.teamlapen.faction.api.factions.lord.ILordPlayer;
-import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
-import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
+
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
+import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
+import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 public class StayTask implements IMinionTask {
 
@@ -38,23 +39,19 @@ public class StayTask implements IMinionTask {
     }
 
     @Override
-    public void deactivateTask(IMinionTaskDesc desc) {
-    }
+    public void deactivateTask(IMinionTaskDesc desc) {}
 
     @Override
-    public void tickActive(IMinionTaskDesc desc, IMinionEntity minion, Object minionData) {
-    }
+    public void tickActive(IMinionTaskDesc desc, IMinionEntity minion, Object minionData) {}
 
     @Override
-    public void tickBackground(IMinionTaskDesc desc, Object minionData) {
-    }
+    public void tickBackground(IMinionTaskDesc desc, Object minionData) {}
 
     public class Desc implements IMinionTaskDesc {
 
         public int x, y, z;
 
-        public Desc() {
-        }
+        public Desc() {}
 
         public Desc(int x, int y, int z) {
             this.x = x;
