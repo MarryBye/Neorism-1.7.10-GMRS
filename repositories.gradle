@@ -2,6 +2,10 @@
 
 repositories {
     maven {
+        name = "JitPack"
+        url = uri("https://jitpack.io")
+    }
+    maven {
         name = "CodeChickenLib"
         url = uri("https://nexus.gtnewhorizons.com/repository/maven_cil_li/")
         metadataSources {

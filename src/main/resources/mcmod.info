@@ -14,7 +14,7 @@
 		"screenshots": [],
 		"parent": "",
 		"requiredMods": ["gtnhlib", "hodgepodge", "angelica", "lwjgl3ify"],
-		"dependencies": ["etfuturum", "VillageNames", "NotEnoughItems", "combatbackport", "villagertradesbackport"],
+		"dependencies": ["etfuturum", "VillageNames", "NotEnoughItems", "combatbackport", "villagertradesbackport", "configui"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]

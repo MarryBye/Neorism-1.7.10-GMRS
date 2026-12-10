@@ -10,13 +10,13 @@ public class Config {
 
     // --- Debug & Diagnostic Logging ---
     public static final String CATEGORY_DEBUG = "debug";
-    public static boolean debugLogging = true;
-    public static boolean debugCombat = true;
-    public static boolean debugAI = true;
-    public static boolean debugLeveling = true;
-    public static boolean debugSpawning = true;
-    public static boolean debugTrading = true;
-    public static boolean debugRituals = true;
+    public static boolean debugLogging = false;
+    public static boolean debugCombat = false;
+    public static boolean debugAI = false;
+    public static boolean debugLeveling = false;
+    public static boolean debugSpawning = false;
+    public static boolean debugTrading = false;
+    public static boolean debugRituals = false;
 
     // --- World Generation ---
     public static final String CATEGORY_WORLD = "world";
@@ -134,41 +134,98 @@ public class Config {
         debugLogging = configuration.getBoolean(
             "debugLogging",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Master switch for detailed diagnostic logging during development. Set false in production.");
         debugCombat = configuration.getBoolean(
             "debugCombat",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log combat events: weapon hits, damage formulas, knockback, armor reductions.");
         debugAI = configuration.getBoolean(
             "debugAI",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log entity AI events: target acquisition, pathfinding, behavior switching.");
         debugLeveling = configuration.getBoolean(
             "debugLeveling",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log leveling events: level changes, skill unlocks, stat modifications.");
         debugSpawning = configuration.getBoolean(
             "debugSpawning",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log entity spawning: vampires, hunters, minions, minibosses, bosses.");
         debugTrading = configuration.getBoolean(
             "debugTrading",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log trading events with hunter trainers, vampire barons, and converted villagers.");
         debugRituals = configuration.getBoolean(
             "debugRituals",
             CATEGORY_DEBUG,
-            true,
+            false,
             "Log altar and ritual state machine transitions, recipes, and errors.");
 
         if (configuration.hasChanged()) {
             configuration.save();
         }
+    }
+
+    public static void save() {
+        if (configuration == null) {
+            return;
+        }
+
+        configuration.get(CATEGORY_DEBUG, "debugLogging", false, "Master debug logging switch.")
+            .set(debugLogging);
+        configuration.get(CATEGORY_DEBUG, "debugCombat", false, "Combat debug logging.")
+            .set(debugCombat);
+        configuration.get(CATEGORY_DEBUG, "debugAI", false, "AI debug logging.")
+            .set(debugAI);
+        configuration.get(CATEGORY_DEBUG, "debugLeveling", false, "Leveling debug logging.")
+            .set(debugLeveling);
+        configuration.get(CATEGORY_DEBUG, "debugSpawning", false, "Spawning debug logging.")
+            .set(debugSpawning);
+        configuration.get(CATEGORY_DEBUG, "debugTrading", false, "Trading debug logging.")
+            .set(debugTrading);
+        configuration.get(CATEGORY_DEBUG, "debugRituals", false, "Ritual debug logging.")
+            .set(debugRituals);
+
+        configuration.get(CATEGORY_WORLD, "generateVampireForest", true, "Generate the Vampire Forest.")
+            .set(generateVampireForest);
+        configuration.get(CATEGORY_WORLD, "generateVampireCrypt", true, "Generate vampire crypts.")
+            .set(generateVampireCrypt);
+        configuration.get(CATEGORY_WORLD, "generateHunterCamp", true, "Generate hunter camps.")
+            .set(generateHunterCamp);
+        configuration.get(CATEGORY_WORLD, "generateHunterTower", true, "Generate hunter towers.")
+            .set(generateHunterTower);
+        configuration.get(CATEGORY_WORLD, "generateAltarRuins", true, "Generate altar ruins.")
+            .set(generateAltarRuins);
+        configuration.get(CATEGORY_WORLD, "generateDraculaCastle", true, "Generate Dracula's castle.")
+            .set(generateDraculaCastle);
+        configuration.get(CATEGORY_WORLD, "generateVelmorraPortal", true, "Generate Velmorra portals.")
+            .set(generateVelmorraPortal);
+        configuration.get(CATEGORY_WORLD, "generateVampireHut", true, "Generate vampire huts.")
+            .set(generateVampireHut);
+        configuration.get(CATEGORY_WORLD, "generateVampireDungeon", true, "Generate vampire dungeons.")
+            .set(generateVampireDungeon);
+        configuration.get(CATEGORY_WORLD, "generateMotherTree", true, "Generate the Mother Tree.")
+            .set(generateMotherTree);
+        configuration.get(CATEGORY_WORLD, "biomeVampireForestId", 115, "Vampire Forest biome id.")
+            .set(biomeVampireForestId);
+        configuration.get(CATEGORY_WORLD, "dimensionVelmorraId", -25, "Velmorra dimension id.")
+            .set(dimensionVelmorraId);
+
+        configuration.get(CATEGORY_WORLD, "garlicDiffuserStartupTime", 100, "Garlic diffuser startup time.")
+            .set(garlicDiffuserStartupTime);
+        configuration.get(CATEGORY_WORLD, "garlicDiffuserNormalDist", 0, "Normal garlic diffuser range.")
+            .set(garlicDiffuserNormalDist);
+        configuration.get(CATEGORY_WORLD, "garlicDiffuserEnhancedDist", 1, "Enhanced garlic diffuser range.")
+            .set(garlicDiffuserEnhancedDist);
+        configuration.get(CATEGORY_WORLD, "garlicDiffuserWeakDist", 2, "Weak garlic diffuser range.")
+            .set(garlicDiffuserWeakDist);
+
+        configuration.save();
     }
 }
