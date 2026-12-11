@@ -17,6 +17,7 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 
+import com.marrybye.neorism.Config;
 import com.marrybye.neorism.common.core.ModBiomes;
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModFluids;
@@ -183,7 +184,7 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         Random chunkRand = new Random(chunkSeed);
 
         // Generate Grand Dracula Castle once from origin chunk
-        if (chunkX == 0 && chunkZ == 0 && !castleGenerated) {
+        if (chunkX == 0 && chunkZ == 0 && !castleGenerated && Config.generateDraculaCastle) {
             castleGenerated = true;
             if (worldObj.getBlock(0, CITADEL_Y + 2, 24) != ModBlocks.throne) {
                 new WorldGenDraculaCastle().generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
