@@ -1,0 +1,14 @@
+﻿{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "neorism:cloak/black"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "neorism:cloak/black"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/tombstone_medium"
+    },
+    "normal": {
+      "model": "neorism:block/tombstone_medium"
+    },
+    "facing=north": {
+      "model": "neorism:block/tombstone_medium"
+    },
+    "facing=south": {
+      "model": "neorism:block/tombstone_medium",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/tombstone_medium",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "neorism:block/tombstone_medium",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/template_fence_gate_wall",
+  "textures": {
+    "texture": "neorism:block/dark_spruce_planks"
+  }
+}

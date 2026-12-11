@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/candle_stick_filled",
+  "textures": {
+    "candle": "neorism:block/candle_lit"
+  }
+}

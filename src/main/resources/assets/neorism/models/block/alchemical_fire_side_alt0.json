@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/template_fire_side_alt",
+  "textures": {
+    "fire": "neorism:block/alchemical_fire_0"
+  }
+}

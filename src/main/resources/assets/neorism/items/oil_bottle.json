@@ -1,0 +1,32 @@
+﻿{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "neorism:item/oil_bottle",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "neorism:oil_tint"
+        }
+      ]
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "neorism:item/oil_bottle_strong",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "neorism:oil_tint"
+        }
+      ]
+    },
+    "property": "neorism:strong_oil"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/weapon_table/weapon_table"
+    },
+    "normal": {
+      "model": "neorism:block/weapon_table/weapon_table"
+    }
+  }
+}

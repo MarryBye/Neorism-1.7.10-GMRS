@@ -1,0 +1,19 @@
+﻿{
+  "variants": {
+    "facing=east": {
+      "model": "neorism:block/wall_candelabra",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "neorism:block/wall_candelabra"
+    },
+    "facing=south": {
+      "model": "neorism:block/wall_candelabra",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/wall_candelabra",
+      "y": 270
+    }
+  }
+}

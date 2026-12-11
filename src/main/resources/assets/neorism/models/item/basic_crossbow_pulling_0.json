@@ -1,0 +1,7 @@
+{
+  "parent": "neorism:item/crossbow_pulling_0",
+  "textures": {
+    "string": "neorism:item/crossbow_part_string",
+    "texture": "neorism:item/crossbow"
+  }
+}

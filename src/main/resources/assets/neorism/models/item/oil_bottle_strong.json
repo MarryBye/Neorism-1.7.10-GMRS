@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "neorism:item/oil_bottle_strong",
+    "layer1": "neorism:item/oil_bottle_strong_overlay"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "": { "model": "neorism:block/vampire_soul_lantern" },
+    "normal": { "model": "neorism:block/vampire_soul_lantern" }
+  }
+}

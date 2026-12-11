@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/wall_candelabra_filled",
+  "textures": {
+    "candle": "neorism:block/black_candle_lit"
+  }
+}

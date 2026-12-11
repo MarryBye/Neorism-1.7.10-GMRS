@@ -19,8 +19,8 @@ full feature list.
 ./gradlew build
 ```
 
-The jar is written to `build/libs/`. Dependencies are declared in `dependencies.gradle`. Game assets are downloaded from
-the pinned `1710Modpack-Assets` tag at build time.
+The jar is written to `build/libs/`. Dependencies are declared in `dependencies.gradle`. Assets are part of the
+repository under `src/main/resources/assets/`; the build downloads nothing.
 
 ## Credits
 

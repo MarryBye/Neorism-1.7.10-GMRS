@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/hunter_table/hunter_table"
+    },
+    "normal": {
+      "model": "neorism:block/hunter_table/hunter_table"
+    },
+    "facing=north": {
+      "model": "neorism:block/hunter_table/hunter_table"
+    },
+    "facing=east": {
+      "model": "neorism:block/hunter_table/hunter_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neorism:block/hunter_table/hunter_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/hunter_table/hunter_table",
+      "y": 270
+    }
+  }
+}

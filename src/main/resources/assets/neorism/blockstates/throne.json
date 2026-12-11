@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/throne"
+    },
+    "normal": {
+      "model": "neorism:block/throne"
+    },
+    "facing=north": {
+      "model": "neorism:block/throne"
+    },
+    "facing=south": {
+      "model": "neorism:block/throne",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/throne",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "neorism:block/throne",
+      "y": 90
+    }
+  }
+}

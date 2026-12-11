@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/blood_grinder"
+    },
+    "normal": {
+      "model": "neorism:block/blood_grinder"
+    }
+  }
+}

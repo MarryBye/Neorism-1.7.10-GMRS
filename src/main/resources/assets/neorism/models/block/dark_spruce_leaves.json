@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/leaves",
+  "textures": {
+    "all": "neorism:block/dark_spruce_leaves"
+  }
+}

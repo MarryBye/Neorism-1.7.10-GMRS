@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/pressure_plate_up",
+  "textures": {
+    "texture": "neorism:block/cursed_spruce_planks"
+  }
+}

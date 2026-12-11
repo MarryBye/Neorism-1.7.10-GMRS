@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "neorism:block/blood_infused_refined_iron_block"
+  }
+}

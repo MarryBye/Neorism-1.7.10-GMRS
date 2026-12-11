@@ -1,0 +1,18 @@
+﻿{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "neorism:block/bat_cage"
+      },
+      {
+        "type": "minecraft:special",
+        "base": "neorism:block/bat_cage",
+        "model": {
+          "type": "neorism:bat_cage"
+        }
+      }
+    ]
+  }
+}

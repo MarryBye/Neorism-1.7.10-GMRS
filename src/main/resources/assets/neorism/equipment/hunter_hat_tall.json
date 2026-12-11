@@ -1,0 +1,14 @@
+﻿{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "neorism:hunter_hat_tall"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "neorism:hunter_hat_tall"
+      }
+    ]
+  }
+}

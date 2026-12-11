@@ -1,0 +1,19 @@
+﻿{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "neorism:hunter_coat"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "neorism:hunter_coat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "neorism:hunter_coat"
+      }
+    ]
+  }
+}

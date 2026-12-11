@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": { "model": "neorism:block/velmorra_altar" },
+    "normal": { "model": "neorism:block/velmorra_altar" },
+    "meta=0": { "model": "neorism:block/velmorra_altar" },
+    "meta=1": { "model": "neorism:block/velmorra_altarbloody" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/coffin_white"
+    },
+    "normal": {
+      "model": "neorism:block/coffin_white"
+    }
+  }
+}

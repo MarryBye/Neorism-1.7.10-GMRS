@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": { "model": "neorism:block/chalice" },
+    "normal": { "model": "neorism:block/chalice" },
+    "meta=0": { "model": "neorism:block/chalice" },
+    "meta=1": { "model": "neorism:block/chalice_filled" }
+  }
+}

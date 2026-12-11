@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "neorism:block/cursed_spruce_sapling"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/cursed_grass"
+    },
+    "normal": {
+      "model": "neorism:block/cursed_grass"
+    },
+    "snowy=false": [
+      {
+        "model": "neorism:block/cursed_grass"
+      },
+      {
+        "model": "neorism:block/cursed_grass",
+        "y": 90
+      },
+      {
+        "model": "neorism:block/cursed_grass",
+        "y": 180
+      },
+      {
+        "model": "neorism:block/cursed_grass",
+        "y": 270
+      }
+    ],
+    "snowy=true": {
+      "model": "neorism:block/cursed_grass_snow"
+    }
+  }
+}

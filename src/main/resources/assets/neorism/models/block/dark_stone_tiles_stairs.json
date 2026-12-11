@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "neorism:block/dark_stone_tiles",
+    "side": "neorism:block/dark_stone_tiles",
+    "top": "neorism:block/dark_stone_tiles"
+  }
+}

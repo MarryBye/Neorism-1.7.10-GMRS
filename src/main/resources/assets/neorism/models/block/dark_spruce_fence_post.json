@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/fence_post",
+  "textures": {
+    "texture": "neorism:block/dark_spruce_planks"
+  }
+}

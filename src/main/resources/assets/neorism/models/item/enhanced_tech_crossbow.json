@@ -1,0 +1,7 @@
+{
+  "parent": "neorism:item/tech_crossbow",
+  "textures": {
+    "string": "neorism:item/crossbow_part_tech_string",
+    "texture": "neorism:item/tech_crossbow_enhanced"
+  }
+}

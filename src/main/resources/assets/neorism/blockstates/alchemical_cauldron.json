@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/alchemy_cauldron"
+    },
+    "normal": {
+      "model": "neorism:block/alchemy_cauldron"
+    }
+  }
+}

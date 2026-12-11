@@ -1,0 +1,16 @@
+﻿{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "neorism:item/ritual_knife"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "neorism:item/ritual_knife_charged"
+    },
+    "predicate": "neorism:charged_ritual_knife",
+    "property": "minecraft:component",
+    "value": {}
+  }
+}

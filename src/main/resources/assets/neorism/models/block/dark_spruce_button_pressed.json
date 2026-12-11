@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/button_pressed",
+  "textures": {
+    "texture": "neorism:block/dark_spruce_planks"
+  }
+}

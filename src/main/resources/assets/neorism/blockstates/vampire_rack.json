@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/vampire_rack"
+    },
+    "normal": {
+      "model": "neorism:block/vampire_rack"
+    },
+    "facing=north": {
+      "model": "neorism:block/vampire_rack"
+    },
+    "facing=south": {
+      "model": "neorism:block/vampire_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/vampire_rack",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "neorism:block/vampire_rack",
+      "y": 90
+    }
+  }
+}

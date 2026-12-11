@@ -1,0 +1,14 @@
+﻿{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "neorism:vampire_clothing_hat"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "neorism:vampire_clothing_hat"
+      }
+    ]
+  }
+}

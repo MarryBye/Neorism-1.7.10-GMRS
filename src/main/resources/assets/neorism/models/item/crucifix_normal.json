@@ -1,0 +1,7 @@
+{
+  "parent": "neorism:item/crucifix",
+  "textures": {
+    "particle": "neorism:item/crucifix_wooden",
+    "texture": "neorism:item/crucifix_wooden"
+  }
+}

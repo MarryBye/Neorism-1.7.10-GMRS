@@ -1,0 +1,19 @@
+﻿{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "neorism:armor_of_swiftness_ultimate"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "neorism:armor_of_swiftness_ultimate"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "neorism:armor_of_swiftness_ultimate"
+      }
+    ]
+  }
+}

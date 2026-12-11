@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/cross"
+    },
+    "normal": {
+      "model": "neorism:block/cross"
+    },
+    "facing=north": {
+      "model": "neorism:block/cross"
+    },
+    "facing=south": {
+      "model": "neorism:block/cross",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neorism:block/cross",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "neorism:block/cross",
+      "y": 90
+    }
+  }
+}

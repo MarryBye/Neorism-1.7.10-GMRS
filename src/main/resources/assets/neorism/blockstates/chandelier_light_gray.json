@@ -1,0 +1,10 @@
+﻿{
+  "variants": {
+    "lit=false": {
+      "model": "neorism:block/chandelier_light_gray"
+    },
+    "lit=true": {
+      "model": "neorism:block/chandelier_light_gray_lit"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/alchemy_table/alchemy_table"
+    },
+    "normal": {
+      "model": "neorism:block/alchemy_table/alchemy_table"
+    }
+  }
+}

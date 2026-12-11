@@ -1,0 +1,6 @@
+{
+  "parent": "neorism:block/fence_inventory",
+  "textures": {
+    "texture": "neorism:block/cursed_spruce_planks"
+  }
+}

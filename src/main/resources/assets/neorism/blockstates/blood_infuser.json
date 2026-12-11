@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/blood_infuser/infuser"
+    },
+    "normal": {
+      "model": "neorism:block/blood_infuser/infuser"
+    }
+  }
+}

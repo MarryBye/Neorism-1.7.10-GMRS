@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "": {
+      "model": "neorism:block/altar_pillar"
+    },
+    "normal": {
+      "model": "neorism:block/altar_pillar"
+    },
+    "meta=0": {
+      "model": "neorism:block/altar_pillar"
+    },
+    "meta=1": {
+      "model": "neorism:block/altar_pillar_stone"
+    },
+    "meta=2": {
+      "model": "neorism:block/altar_pillar_bone"
+    },
+    "meta=3": {
+      "model": "neorism:block/altar_pillar_iron"
+    },
+    "meta=4": {
+      "model": "neorism:block/altar_pillar_gold"
+    },
+    "type=bone": {
+      "model": "neorism:block/altar_pillar_bone"
+    },
+    "type=gold": {
+      "model": "neorism:block/altar_pillar_gold"
+    },
+    "type=iron": {
+      "model": "neorism:block/altar_pillar_iron"
+    },
+    "type=none": {
+      "model": "neorism:block/altar_pillar"
+    },
+    "type=stone": {
+      "model": "neorism:block/altar_pillar_stone"
+    }
+  }
+}
