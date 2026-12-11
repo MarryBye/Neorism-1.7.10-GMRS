@@ -200,6 +200,5 @@ public class NeorismConfigProvider implements ConfigScreenProvider {
             5);
 
         builder.onSave(Config::save);
-        builder.onReset(Config::save);
     }
 }
