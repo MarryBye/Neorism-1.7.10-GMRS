@@ -93,6 +93,18 @@ Modern Vampirism is divided into two major architectural layers:
 
 ---
 
+### 3.1 Ported faction API
+
+`de.teamlapen.faction.api` is copied from the upstream `faction-api` module and kept under its original package so the
+port stays comparable with the source. It is a compatibility surface, not a supported extension point:
+
+- Neorism's own classes implement and extend these interfaces (`IFaction`, `IPlayableFaction`, `ISkill`, `ISkillTree`,
+  `IMinionEntity`, `IMinionTask`, and the action/refinement interfaces).
+- Third-party mods are not expected to compile against it. Neorism's advertised API is `com.marrybye.neorism.api`.
+- Do not add new packages to the ported tree. New code goes into `com.marrybye.neorism`.
+
+---
+
 ## 4. Execution Strategy
 All development strictly follows [`docs/BACKPORT_ROADMAP.md`](BACKPORT_ROADMAP.md) and the workspace agent guide. Every task:
 1. Examines the exact modern code in the workspace `docs/reference/vampirism/` (local only).
