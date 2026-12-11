@@ -1,132 +1,36 @@
-# Neorism: Become a Vampire (Minecraft 1.7.10)
+# Neorism
 
-[![Minecraft 1.7.10](https://img.shields.io/badge/Minecraft-1.7.10-blue.svg)](https://minecraft.net/)
-[![Forge](https://img.shields.io/badge/Forge-10.13.4.1614-orange.svg)](https://files.minecraftforge.net/)
-[![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
-[![Built with GTNH](https://img.shields.io/badge/GTNH-RetroFuturaGradle-purple.svg)](https://github.com/GTNewHorizons/RetroFuturaGradle)
+Backport of Vampirism: Become a Vampire to Minecraft 1.7.10 on the GT New Horizons stack.
 
-**Neorism** — это амбициозный и максимально каноничный бэкпорт современных версий легендарного мода **[Vampirism: Become a Vampire](https://github.com/TeamLapen/Vampirism)** на платформу **Minecraft 1.7.10** в экосистеме **GT New Horizons (GTNH)**.
+Neorism brings the modern vampire and vampire hunter progression to 1.7.10: faction levels and skill trees, blood
+thirst, the Velmorra dimension, a three-phase Dracula boss, vampire forests and world structures, village capture, and
+faction-aware trading. It is an independent, unofficial backport, not the upstream mod. See `docs/FEATURES.md` for the
+full feature list.
 
----
+## Requirements
 
-## ⚠️ ВАЖНЫЙ ДИСКЛЕЙМЕР / IMPORTANT DISCLAIMER
+- Minecraft 1.7.10, Forge 10.13.4.1614
+- lwjgl3ify, UniMixins, GTNHLib, Hodgepodge, Angelica
+- Config UI for the in-game settings screen
 
-1. **Интеллектуальная собственность и авторство:**
-   - Оригинальный мод: **[Vampirism: Become a Vampire](https://github.com/TeamLapen/Vampirism)**.
-   - Автор и создатель оригинала: **[maxanier](https://github.com/maxanier)** и команда **[TeamLapen](https://github.com/TeamLapen)**.
-   - Официальный сайт: [vampirism.co](https://vampirism.co)
-   - Страница на CurseForge: [Vampirism CurseForge](https://www.curseforge.com/minecraft/mc-mods/vampirism-become-a-vampire)
-   - Мы выражаем **огромную благодарность и уважение** автору оригинального мода maxanier и TeamLapen за колоссальный труд, продуманный геймдизайн и открытость для моддинг-сообщества.
-
-2. **Ошибки и поддержка (НЕ ПИСАТЬ ОРИГИНАЛЬНОМУ АВТОРУ!):**
-   - **Neorism** является независимым неофициальным форком/бэкпортом.
-   - Любые баги, вылеты, несовместимости и ошибки в Neorism являются **исключительно** следствием разработки бэкпорта авторами **MarryBye + Gemini AI**.
-   - **КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО** отправлять багрепорты, крашлоги или задавать вопросы по Neorism автору оригинального мода (maxanier или TeamLapen)! Они не имеют отношения к разработке данного бэкпорта и не оказывают по нему никакой поддержки. Все вопросы и сообщения об ошибках должны направляться только разработчикам Neorism.
-
----
-
-## 👥 Авторы проекта
-
-* **Оригинальный мод:** `maxanier` (TeamLapen) и контрибьюторы Vampirism.
-* **Авторы бэкпорта на 1.7.10:** `MarryBye + Gemini AI`.
-
----
-
-## 🩸 Реализованные механики
-
-### 1. Фракции и Древа Навыков
-- **Вампиры (Vampires):**
-  - Уровни 1–14 с ритуалами на Алтаре Вдохновения (Altar of Inspiration) и Алтаре Наливания (Altar of Infusion).
-  - Уровни Лорда Вампиров (1–5): возвышение над обычными вампирами, требующее победы над Баронами и получения Суверенной Крови от Дракулы.
-  - Жажда крови, клыки, укусы NPC и игроков, уязвимость к солнцу, чесноку, огню и святой воде.
-  - Радиальное меню способностей (активные и пассивные навыки): обращение в летучую мышь (Bat Form), рывок (Dash), вампирская ярость, вампирское зрение, заморозка, телепортация и призыв стаи мышей.
-- **Охотники на вампиров (Vampire Hunters):**
-  - Уровни 1–14 с обучением у Тренеров охотников (Hunter Trainers) и выполнением заданий с боевыми записями (Hunter Intel).
-  - Уровни Лорда Охотников (1–5) для опытных истребителей нечисти.
-  - Чесночные диффузоры, святая вода, распятия, колья, арбалеты и колчаны с болтами.
-
-### 2. Карманное Измерение Вельморра (Velmorra Pocket Dimension)
-- **Царство Дракулы (ID -25):** атмосферный мир вечных сумерек, багрово-фиолетовый густой туман, темное небо и древние каменные монолиты.
-- **Руины Портала в Вельморру:** генерируются в Вампирском лесу Верхнего мира. Портал активируется каноничным ритуалом наполнения Чаши Крови (Blood Chalice) Чистой Кровью 5 уровня (Pure Blood 5).
-- **Возврат в Обычный мир:** безопасный портал возврата после победы над Владыкой Дракулой.
-
-### 3. Легендарный 3-Фазный Босс — Владыка Дракула (Lord Dracula)
-- **Фаза 1:** Защитный барьер, отражение стрел на 180°, вампирская свита, 40% сопротивление прямому урону.
-- **Фаза 2:** Стаи кровососущих мышей, рывок летучими мышами со слепотой (Bat Swarm Dash), телепортация за спину (Backstab), залпы темных кровяных снарядов.
-- **Фаза 3:** Переход в форму бестелесного тумана (Mist Form) при взрывном уроне, круговое похищение крови у всех окружающих существ (Radial Blood Siphon), круговые волны крови.
-- **Ударные волны трансформаций:** мощный отталкивающий импульс и взрыв при смене фаз.
-- **Каноничный дроп:** 15–48 Суверенной Крови (Sovereign Blood), необходимой для финального 5 уровня Лорда.
-
-### 4. Вампирский Лес и Мировые Структуры
-- **Вампирский Лес (Vampire Forest Biome):**
-  - Густой фиолетовый туман (полная совместимость с Angelica и GL-контекстом).
-  - Каноничные деревья: Темная ель (Dark Spruce) и Проклятая ель (Cursed Spruce) с листвой, плодами и саженцами.
-  - Проклятая земля (Cursed Earth), зловещие амбиентные звуки, спавн вампиров и летучих мышей.
-- **Подземные Склепы Вампиров (Vampire Crypts):** подземные кирпичные залы с гробами и мини-боссами Баронами.
-- **Руины Алтарей (Altar Ruins):** древние каменные святилища на поверхности.
-- **Лагеря Охотников (Hunter Camps):** палатки-спавнеры, костры, сундуки со снаряжением и Тренеры охотников.
-- **Сторожевые Вышки Охотников (Hunter Outpost Towers):** 3-этажные укрепленные башни со стрелковыми бойницами, сундуками с лутом (арбалеты, болты, чеснок, святая вода, охотничьи топоры) и охраной из стражей.
-
-### 5. Бароны Вампиров и Радары
-- **Бароны Вампиров (Vampire Barons 1–5 уровней):**
-  - Процедурные готические имена и титулы над головой (*«Барон <Имя> <Связка> <Фамилия>»*).
-  - Редкость спавна, скалирующаяся от уровня (от обычных 1 ур. до редких 5 ур.).
-  - Уникальные боевые способности: стая летучих мышей, похищение крови, теневой рывок и вампирская ярость.
-  - Дроп Чистой Крови (Pure Blood 1–5 ур.).
-- **Искатель Крови (Blood Finder) и Искатель Чеснока (Garlic Finder):** радары с переключением тиров для быстрого поиска Баронов и Тренеров по уровням.
-
-### 6. Захват Деревень и Фракционная Торговля
-- **Тотемы фракций:** механика захвата деревень вампирами или охотниками, рейды, волны защитников и нападающих.
-- **Фракционные правила торговли:**
-  - Нейтральные деревни: торгуют Люди и Охотники (Вампирам жители отказывают).
-  - Деревни Вампиров: торгуют исключительно Вампиры (обращенные жители).
-  - Деревни Охотников: торгуют исключительно Охотники на вампиров.
-- **Совместимость с Villager Trades Backport:** поддержка кастомных сделок и рабочих мест с сохранением фракционной принадлежности поселения.
-
----
-
-## 🧩 Совместимость с ключевыми модами GTNH
-
-В проекте Neorism изначально заложена глубокая интеграция и поддержка актуальных версий ключевых модов экосистемы GTNH:
-
-| Мод | Назначение и интеграция с Neorism | Репозиторий |
-| :--- | :--- | :--- |
-| **Et Futurum Requiem** | Бэкпорт современных предметов, блоков, арбалетов и сущностей. Совместимость со стрелковым оружием и эффектами. | [Et-Futurum-Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requiem) |
-| **GTNHLib** | Библиотека математики, рендеринга и работы с частицами для эффектов крови и ритуалов. | [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) |
-| **Hodgepodge** | Критические исправления движка 1.7.10, расчёт световых циклов дня/ночи и стабильность под современными JVM. | [Hodgepodge](https://github.com/GTNewHorizons/Hodgepodge) |
-| **Angelica** | Совместимость с современным пайплайном рендеринга Sodium / Iris / OptiFine для 1.7.10 (шейдеры, оверлеи вампирского зрения, атмосферный туман биомов). | [Angelica](https://github.com/GTNewHorizons/Angelica) |
-| **VillageNames** | Совместимость со структурой деревень, генерацией поселений вампиров и охотников, именами NPC. | [VillageNames](https://github.com/GTNewHorizons/VillageNames) |
-| **lwjgl3ify** | Полная поддержка современного стека LWJGL 3, ввода с клавиатуры/мыши и запуска на Java 17-25. | [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) |
-| **UniMixins** | Универсальный загрузчик миксинов (SpongePowered Mixin) для модификации логики сущностей и рендеринга. | [UniMixins](https://github.com/LegacyModdingMC/UniMixins) |
-| **Combat Backport** | Бэкпорт боевой системы 1.9+ (кулдаун атак, скорость оружия, щиты, Sweeping Edge, оффхенд). Интеграция с вампирским оружием, клыками и защитой от атак. | [Combat-Backport](https://github.com/MarryBye/CombatBackport-1.7.10-GMRS) |
-| **Villager Trades Backport** | Бэкпорт торговли 1.14+ (уровни жителей, рабочие места, ребаланс сделок). Интеграция с вампирскими деревнями, заражением жителей и торговлей охотников. | [Villager-Trades-Backport](https://github.com/MarryBye/VillagerTradesBackport-1.7.10-GMRS) |
-
----
-
-## 📜 Лицензирование / Licenses
-
-Проект Neorism уважает и сохраняет оригинальную структуру лицензирования Vampirism:
-- **Исходный код:** [GNU Lesser General Public License v3.0 (LGPL-3.0)](licenses/CODE_LICENSE). Все модификации бэкпорта распространяются под той же лицензией.
-- **Текстуры и 3D-модели:** [Vampirism Asset License v1.0](licenses/ASSET_LICENSE). Разрешено некоммерческое использование для форков и аддонов Vampirism при указании авторства.
-- **Лор и тексты:** [Vampirism Narrative Content License v1.0 (VNCL)](licenses/NARRATIVE_LICENSE).
-- **Звуки:** Сохраняются лицензии из оригинального репозитория Vampirism.
-- **Коммерческое использование:** Категорически запрещено. Проект полностью бесплатен.
-
-Подробности см. в файле [LICENSE](LICENSE).
-
----
-
-## 🛠️ Сборка проекта
-
-Для сборки требуется JDK 25 (рекомендуется **Eclipse Temurin 25**):
+## Build
 
 ```bash
-# Проверка версии и запуск задач
-./gradlew tasks
-
-# Сборка мода (jar-файл в build/libs/)
-./gradlew assemble
-
-# Запуск клиента в среде разработки (на Java 25)
-./gradlew runClient25
+./gradlew build
 ```
+
+The jar is written to `build/libs/`. Dependencies are declared in `dependencies.gradle`. Game assets are downloaded from
+the pinned `1710Modpack-Assets` tag at build time.
+
+## Credits
+
+Original mod: [Vampirism: Become a Vampire](https://github.com/TeamLapen/Vampirism) by
+[maxanier](https://github.com/maxanier) and [TeamLapen](https://github.com/TeamLapen).
+
+Backport: MarryBye. Do not report backport bugs, crashes, or compatibility problems to the original authors; they are
+not involved with Neorism and do not support it.
+
+## Licence
+
+Code is LGPL-3.0. Textures, models, narrative content, and sounds keep the original Vampirism licences. Commercial use
+is not allowed. See `LICENSE`, `licenses/CODE_LICENSE`, `licenses/ASSET_LICENSE`, and `licenses/NARRATIVE_LICENSE`.
