@@ -4,7 +4,11 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.village.MerchantRecipe;
+import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.api.entity.IVampireEntity;
@@ -13,6 +17,7 @@ import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.entity.ExtendedCreature;
+import com.marrybye.neorism.common.items.ItemBloodBottle;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -21,8 +26,65 @@ import com.marrybye.neorism.common.util.ModLogger;
  */
 public class EntityConvertedVillager extends EntityVillager implements IVampireEntity {
 
+    private static final int TRADE_REFRESH_TICKS = 6000;
+
+    private MerchantRecipeList convertedTrades;
+    private int tradeRefreshTimer = TRADE_REFRESH_TICKS;
+
     public EntityConvertedVillager(World world) {
         super(world);
+    }
+
+    @Override
+    public MerchantRecipeList getRecipes(EntityPlayer player) {
+        if (this.convertedTrades == null) {
+            this.convertedTrades = createConvertedTrades();
+        }
+        return this.convertedTrades;
+    }
+
+    /**
+     * Canonical vampire villager trades: hearts for emeralds, emeralds for hearts, and blood bottles.
+     */
+    private MerchantRecipeList createConvertedTrades() {
+        MerchantRecipeList list = new MerchantRecipeList();
+
+        MerchantRecipe buyHearts = new MerchantRecipe(
+            new ItemStack(Items.emerald, 1),
+            new ItemStack(ModItems.humanHeart, 8));
+        buyHearts.func_82783_a(5);
+        list.add(buyHearts);
+
+        MerchantRecipe sellHearts = new MerchantRecipe(
+            new ItemStack(ModItems.humanHeart, 1),
+            new ItemStack(Items.emerald, 3));
+        sellHearts.func_82783_a(5);
+        list.add(sellHearts);
+
+        ItemStack blood = new ItemStack(ModItems.bloodBottle, 1);
+        ItemBloodBottle.setBlood(blood, ItemBloodBottle.MAX_BLOOD);
+        MerchantRecipe bloodBottle = new MerchantRecipe(new ItemStack(Items.emerald, 1), blood);
+        bloodBottle.func_82783_a(5);
+        list.add(bloodBottle);
+
+        return list;
+    }
+
+    @Override
+    public void useRecipe(MerchantRecipe recipe) {
+        recipe.incrementToolUses();
+        if (!this.worldObj.isRemote) {
+            this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
+        }
+    }
+
+    @Override
+    public void onLivingUpdate() {
+        super.onLivingUpdate();
+        if (!this.worldObj.isRemote && --this.tradeRefreshTimer <= 0) {
+            this.tradeRefreshTimer = TRADE_REFRESH_TICKS;
+            this.convertedTrades = null;
+        }
     }
 
     @Override
