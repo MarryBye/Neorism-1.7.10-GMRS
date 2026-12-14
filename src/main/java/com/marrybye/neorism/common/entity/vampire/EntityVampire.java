@@ -233,6 +233,16 @@ public class EntityVampire extends EntityVampireBase {
         if (this.rand.nextInt(4) == 0) {
             this.dropItem(Items.bone, 1 + this.rand.nextInt(2));
         }
+
+        // Canonical vampire.json: rare vampire refinement.
+        if (this.rand.nextFloat() < 0.02F + looting * 0.01F) {
+            this.dropItem(randomRefinement(), 1);
+        }
+    }
+
+    private Item randomRefinement() {
+        int pick = this.rand.nextInt(3);
+        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 
     @Override

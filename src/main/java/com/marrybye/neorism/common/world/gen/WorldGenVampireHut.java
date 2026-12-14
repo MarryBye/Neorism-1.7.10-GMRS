@@ -170,8 +170,8 @@ public class WorldGenVampireHut extends WorldGenerator {
             }
         }
 
-        // Pool 4: 50% vampire sword (21:9 -> 70% tier 1, 30% tier 2)
-        if (rand.nextBoolean()) {
+        // Pool 4: 40% vampire sword (21:9 -> 70% tier 1, 30% tier 2)
+        if (rand.nextInt(100) < 40) {
             int tier = rand.nextInt(10) < 7 ? 1 : 2;
             Item weapon = rand.nextBoolean() ? ModItems.heartSeeker : ModItems.heartStriker;
             if (weapon != null) {

@@ -93,29 +93,35 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
         world.setBlock(x, y - 1, z, Blocks.chest, 0, 2);
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x, y - 1, z);
         if (chest != null) {
-            if (ModItems.pureBlood != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2)));
+            ChestLoot.clear(chest);
+
+            // Canonical vampire_altar.json pool 1: 5-8 rolls for fangs or blood bottles.
+            int rolls = 5 + rand.nextInt(4);
+            for (int i = 0; i < rolls; i++) {
+                if (rand.nextBoolean()) {
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireFang));
+                } else {
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodBottle, 1, rand.nextInt(4)));
+                }
             }
-            if (ModItems.vampireBook != null && rand.nextBoolean()) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.vampireBook));
+
+            // Canonical pool 2: 10-18 rolls for gold or iron.
+            int metalRolls = 10 + rand.nextInt(9);
+            for (int i = 0; i < metalRolls; i++) {
+                if (rand.nextInt(38) < 16) {
+                    ChestLoot.put(chest, rand, new ItemStack(Items.gold_ingot));
+                } else {
+                    ChestLoot.put(chest, rand, new ItemStack(Items.iron_ingot));
+                }
             }
-            if (ModItems.vampireFang != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.vampireFang, 3 + rand.nextInt(4)));
-            }
-            if (ModBlocks.vampireOrchid != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModBlocks.vampireOrchid, 2 + rand.nextInt(3)));
-            }
-            chest.setInventorySlotContents(
-                rand.nextInt(chest.getSizeInventory()),
-                new ItemStack(Items.gold_ingot, 2 + rand.nextInt(3)));
+
+            // Canonical pool 3: one weighted pure blood tier, or nothing.
+            int blood = rand.nextInt(100);
+            if (blood < 25) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 0));
+            else if (blood < 45) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 1));
+            else if (blood < 60) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 2));
+            else if (blood < 70) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 3));
+            else if (blood < 75) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 4));
         }
 
         // Canonical VampireAltarPieces: Spawn Advanced Vampire Guardian if protected from sun or in Vampire Forest

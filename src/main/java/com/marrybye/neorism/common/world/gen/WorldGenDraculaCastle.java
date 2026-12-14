@@ -658,6 +658,37 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         }
         chest.setInventorySlotContents(18, new ItemStack(Items.diamond, 1 + rand.nextInt(3)));
         chest.setInventorySlotContents(21, new ItemStack(Items.gold_ingot, 3 + rand.nextInt(5)));
+
+        // Mix in the castle's specialised vanilla/Vampirism pools: kitchen, library, bedroom and guard tower.
+        ChestLoot.put(chest, rand, new ItemStack(ModItems.humanHeart, 1 + rand.nextInt(3)));
+        if (rand.nextInt(100) < 50) ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
+        if (rand.nextInt(100) < 40) {
+            int pick = rand.nextInt(3);
+            ChestLoot.put(
+                chest,
+                rand,
+                new ItemStack(pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt)));
+        }
+        if (rand.nextInt(100) < 30) {
+            ChestLoot.put(chest, rand, new ItemStack(rand.nextBoolean() ? ModItems.vampireCrown : ModItems.vampireHat));
+        }
+
+        int foodRolls = 1 + rand.nextInt(3);
+        for (int i = 0; i < foodRolls; i++) {
+            int roll = rand.nextInt(100);
+            if (roll < 20) ChestLoot.put(chest, rand, new ItemStack(Items.bread, 1 + rand.nextInt(4)));
+            else if (roll < 40) ChestLoot.put(chest, rand, new ItemStack(Items.cooked_porkchop, 1 + rand.nextInt(3)));
+            else if (roll < 60) ChestLoot.put(chest, rand, new ItemStack(Items.cooked_beef, 1 + rand.nextInt(3)));
+            else if (roll < 75) ChestLoot.put(chest, rand, new ItemStack(Items.porkchop, 1 + rand.nextInt(3)));
+            else if (roll < 90) ChestLoot.put(chest, rand, new ItemStack(Items.beef, 1 + rand.nextInt(3)));
+            else ChestLoot.put(chest, rand, new ItemStack(Items.bowl, 1 + rand.nextInt(3)));
+        }
+
+        if (rand.nextInt(100) < 35) ChestLoot.put(chest, rand, new ItemStack(Items.iron_sword));
+        if (rand.nextInt(100) < 25) ChestLoot.put(chest, rand, new ItemStack(Items.bow));
+        if (rand.nextInt(100) < 35) ChestLoot.put(chest, rand, new ItemStack(Items.arrow, 8 + rand.nextInt(9)));
+        if (rand.nextInt(100) < 20) ChestLoot.put(chest, rand, new ItemStack(Items.iron_helmet));
+        if (rand.nextInt(100) < 20) ChestLoot.put(chest, rand, new ItemStack(Items.iron_chestplate));
     }
 
     private static Block blockOr(Block preferred, Block fallback) {

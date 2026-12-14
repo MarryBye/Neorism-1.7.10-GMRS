@@ -4,7 +4,7 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
@@ -142,43 +142,49 @@ public class WorldGenVampireCrypt extends WorldGenerator {
     private void placeCryptChest(World world, Random rand, int cx, int cy, int cz) {
         world.setBlock(cx, cy, cz, Blocks.chest, 0, 2);
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(cx, cy, cz);
-        if (chest != null) {
-            // Fill with canonical crypt loot
-            if (ModItems.vampireBook != null && rand.nextFloat() < 0.6F) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.vampireBook));
-            }
-            if (ModItems.pureBlood != null && rand.nextFloat() < 0.7F) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), 2 + rand.nextInt(3)));
-            }
-            if (ModItems.vampireFang != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.vampireFang, 2 + rand.nextInt(4)));
-            }
-            if (ModItems.bloodBottle != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.bloodBottle, 1 + rand.nextInt(3)));
-            }
-            if (rand.nextBoolean()) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(Items.gold_ingot, 2 + rand.nextInt(5)));
-            }
-            if (rand.nextBoolean()) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(Items.iron_ingot, 3 + rand.nextInt(6)));
-            }
-            if (rand.nextFloat() < 0.3F) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(Items.emerald, 1 + rand.nextInt(3)));
+        if (chest == null) return;
+        ChestLoot.clear(chest);
+
+        // Canonical crypt.json pool 1: 1-12 rolls.
+        int rolls = 1 + rand.nextInt(12);
+        for (int i = 0; i < rolls; i++) {
+            int roll = rand.nextInt(133);
+            if (roll < 3) {
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.oblivionPotion));
+            } else if (roll < 43) {
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodInfusedIron));
+            } else if (roll < 83) {
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireFang));
+            } else if (roll < 113) {
+                ChestLoot.put(chest, rand, new ItemStack(ModBlocks.vampireOrchid));
+            } else {
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodBottle, 1, rand.nextInt(6)));
             }
         }
+
+        // Canonical pool 2: 0-1 refinement.
+        if (rand.nextBoolean()) {
+            ChestLoot.put(chest, rand, randomRefinement(rand));
+        }
+
+        // Canonical pool 3: 30% vampire book.
+        if (rand.nextInt(100) < 30) {
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
+        }
+
+        // Canonical pool 4: 1 roll for a vampire sword, otherwise empty.
+        int sword = rand.nextInt(330);
+        if (sword < 30) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartStriker, 1, 0));
+        else if (sword < 50) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartStriker, 1, 1));
+        else if (sword < 60) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartStriker, 1, 2));
+        else if (sword < 90) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartSeeker, 1, 0));
+        else if (sword < 110) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartSeeker, 1, 1));
+        else if (sword < 120) ChestLoot.put(chest, rand, new ItemStack(ModItems.heartSeeker, 1, 2));
+    }
+
+    private ItemStack randomRefinement(Random rand) {
+        int pick = rand.nextInt(3);
+        Item item = pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
+        return new ItemStack(item);
     }
 }

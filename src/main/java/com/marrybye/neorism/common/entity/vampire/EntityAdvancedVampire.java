@@ -136,5 +136,18 @@ public class EntityAdvancedVampire extends EntityVampireBase {
         if (this.rand.nextInt(4) == 0) {
             this.dropItem(ModItems.bloodInfusedIron, 1);
         }
+
+        // Canonical advanced_vampire.json: rare vampire book and refinement.
+        if (this.rand.nextFloat() < 0.10F + looting * 0.015F) {
+            this.entityDropItem(new ItemStack(ModItems.vampireBook, 1, 0), 0.0F);
+        }
+        if (this.rand.nextFloat() < 0.05F + looting * 0.01F) {
+            this.dropItem(randomRefinement(), 1);
+        }
+    }
+
+    private net.minecraft.item.Item randomRefinement() {
+        int pick = this.rand.nextInt(3);
+        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 }

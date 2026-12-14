@@ -102,5 +102,10 @@ public class EntityAdvancedHunter extends EntityHunterBase {
         if (this.rand.nextInt(5) == 0) {
             this.dropItem(ModItems.crossbow, 1);
         }
+
+        // Canonical advanced_hunter.json: a non-treasure vampire book is a rare drop.
+        if (this.rand.nextFloat() < 0.10F + looting * 0.015F) {
+            this.entityDropItem(new ItemStack(ModItems.vampireBook, 1, 0), 0.0F);
+        }
     }
 }

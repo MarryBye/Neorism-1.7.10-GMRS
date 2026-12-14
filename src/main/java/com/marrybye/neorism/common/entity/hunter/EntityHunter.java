@@ -166,6 +166,19 @@ public class EntityHunter extends EntityHunterBase {
         if (this.rand.nextInt(4) == 0) {
             this.dropItem(ModItems.hunterCoatHead, 1);
         }
+
+        // Canonical hunter.json: a human heart and a vampire refinement are part of the hunter's loot.
+        if (this.rand.nextFloat() < 0.33F + looting * 0.005F) {
+            this.dropItem(ModItems.humanHeart, 1);
+        }
+        if (this.rand.nextFloat() < 0.05F + looting * 0.02F) {
+            this.dropItem(randomRefinement(), 1);
+        }
+    }
+
+    private net.minecraft.item.Item randomRefinement() {
+        int pick = this.rand.nextInt(3);
+        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 
     @Override

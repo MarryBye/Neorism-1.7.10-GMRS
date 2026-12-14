@@ -160,43 +160,60 @@ public class WorldGenHunterTower extends WorldGenerator {
     }
 
     private void populateHunterChest(TileEntityChest chest, Random rand) {
-        int size = chest.getSizeInventory();
+        ChestLoot.clear(chest);
 
-        // Crossbow & Quiver
-        if (ModItems.crossbow != null) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.crossbow));
-        }
-        if (ModItems.quarrel != null) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.quarrel, 12 + rand.nextInt(16)));
-        }
+        // Canonical hunter_outpost_tower_special.json pool 1: weapons.
+        int weapon = rand.nextInt(320);
+        if (weapon < 30) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 0));
+        else if (weapon < 50) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 1));
+        else if (weapon < 60) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 4));
+        else if (weapon < 90) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 2));
+        else if (weapon < 110) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 3));
+        else if (weapon < 120) ChestLoot.put(chest, rand, new ItemStack(ModItems.crossbow, 1, 5));
+        else if (weapon < 180) ChestLoot.put(chest, rand, new ItemStack(ModItems.hunterAxe, 1, 0));
+        else if (weapon < 220) ChestLoot.put(chest, rand, new ItemStack(ModItems.hunterAxe, 1, 1));
+        else if (weapon < 240) ChestLoot.put(chest, rand, new ItemStack(ModItems.hunterAxe, 1, 2));
 
-        // Hunter Weapons & Equipment
-        if (ModItems.hunterAxe != null && rand.nextBoolean()) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterAxe));
-        }
-        if (ModItems.stake != null) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.stake, 2 + rand.nextInt(3)));
-        }
-        if (ModItems.holyWaterBottle != null) {
-            chest.setInventorySlotContents(
-                rand.nextInt(size),
-                new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(2)));
-        }
-        if (ModItems.garlic != null) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.garlic, 3 + rand.nextInt(5)));
-        }
-        if (ModItems.hunterIntel != null && rand.nextBoolean()) {
-            chest
-                .setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterIntel, 1 + rand.nextInt(2)));
-        }
-        if (ModItems.hunterHat != null && rand.nextInt(4) == 0) {
-            chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(ModItems.hunterHat));
+        // Canonical pool 2: 5-9 rolls of supplies.
+        int rolls = 5 + rand.nextInt(5);
+        for (int i = 0; i < rolls; i++) {
+            int roll = rand.nextInt(95);
+            if (roll < 20) ChestLoot.put(chest, rand, new ItemStack(Items.iron_ingot));
+            else if (roll < 30) ChestLoot.put(chest, rand, new ItemStack(Blocks.gold_block));
+            else if (roll < 50) ChestLoot.put(chest, rand, new ItemStack(ModItems.garlicBread));
+            else if (roll < 70) ChestLoot.put(chest, rand, new ItemStack(ModItems.garlic));
+            else if (roll < 75) ChestLoot.put(chest, rand, new ItemStack(ModItems.oblivionPotion));
+            else if (roll < 90) ChestLoot.put(chest, rand, new ItemStack(ModItems.alchemicalFire));
+            else ChestLoot.put(chest, rand, new ItemStack(ModItems.caseFile144));
         }
 
-        // Standard supplies
-        chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(Items.iron_ingot, 2 + rand.nextInt(4)));
-        chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(Items.bread, 3 + rand.nextInt(4)));
-        chest.setInventorySlotContents(rand.nextInt(size), new ItemStack(Items.potionitem, 1, 8261)); // Healing potion
+        // Canonical pools 3 and 4: a rare ultimate armor piece.
+        if (rand.nextInt(140) < 40) {
+            ItemStack[] armor = { new ItemStack(ModItems.swiftnessHead, 1, 2),
+                new ItemStack(ModItems.swiftnessChest, 1, 2), new ItemStack(ModItems.swiftnessLegs, 1, 2),
+                new ItemStack(ModItems.swiftnessFeet, 1, 2) };
+            ChestLoot.put(chest, rand, armor[rand.nextInt(armor.length)]);
+        }
+        if (rand.nextInt(140) < 40) {
+            ItemStack[] armor = { new ItemStack(ModItems.hunterCoatHead, 1, 2),
+                new ItemStack(ModItems.hunterCoatChest, 1, 2), new ItemStack(ModItems.hunterCoatLegs, 1, 2),
+                new ItemStack(ModItems.hunterCoatFeet, 1, 2) };
+            ChestLoot.put(chest, rand, armor[rand.nextInt(armor.length)]);
+        }
+
+        // Canonical pool 5: 50% hunter vampire book.
+        if (rand.nextInt(100) < 50) {
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
+        }
+
+        // Canonical pool 6: paper, feathers and navigation tools.
+        int miscRolls = 1 + rand.nextInt(3);
+        for (int i = 0; i < miscRolls; i++) {
+            int roll = rand.nextInt(150);
+            if (roll < 50) ChestLoot.put(chest, rand, new ItemStack(Items.paper, 1 + rand.nextInt(8)));
+            else if (roll < 100) ChestLoot.put(chest, rand, new ItemStack(Items.feather, 1 + rand.nextInt(4)));
+            else ChestLoot.put(chest, rand, new ItemStack(Items.compass));
+        }
     }
 
     private void spawnHunterGuards(World world, Random rand, int x, int y, int z) {

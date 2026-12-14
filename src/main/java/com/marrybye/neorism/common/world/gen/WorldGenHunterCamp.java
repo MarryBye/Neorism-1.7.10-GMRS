@@ -124,37 +124,28 @@ public class WorldGenHunterCamp extends WorldGenerator {
 
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x + 4, y, z - 1);
         if (chest != null) {
-            if (ModItems.stake != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.stake, 4 + rand.nextInt(5)));
+            ChestLoot.clear(chest);
+
+            // Canonical hunter_outpost_tent.json: 5-20 food, farming and hunter supply rolls.
+            int rolls = 5 + rand.nextInt(16);
+            for (int i = 0; i < rolls; i++) {
+                int roll = rand.nextInt(110);
+                if (roll < 10) ChestLoot.put(chest, rand, new ItemStack(Items.bread, 1 + rand.nextInt(3)));
+                else if (roll < 15) ChestLoot.put(chest, rand, new ItemStack(Items.beef, 1 + rand.nextInt(3)));
+                else if (roll < 20) ChestLoot.put(chest, rand, new ItemStack(Items.chicken, 1 + rand.nextInt(3)));
+                else if (roll < 25) ChestLoot.put(chest, rand, new ItemStack(Items.porkchop, 1 + rand.nextInt(3)));
+                else if (roll < 40) ChestLoot.put(chest, rand, new ItemStack(Items.wheat, 2 + rand.nextInt(5)));
+                else if (roll < 50) ChestLoot.put(chest, rand, new ItemStack(Items.potato, 2 + rand.nextInt(5)));
+                else if (roll < 60) ChestLoot.put(chest, rand, new ItemStack(Items.carrot, 2 + rand.nextInt(5)));
+                else if (roll < 70) ChestLoot.put(chest, rand, new ItemStack(Items.apple, 1 + rand.nextInt(3)));
+                else if (roll < 75) ChestLoot.put(chest, rand, new ItemStack(ModItems.garlic, 2 + rand.nextInt(4)));
+                else if (roll < 80) ChestLoot.put(chest, rand, new ItemStack(ModItems.garlicBread));
+                else if (roll < 85) ChestLoot.put(chest, rand, new ItemStack(Items.iron_ingot));
+                else if (roll < 90) ChestLoot.put(chest, rand, new ItemStack(Items.emerald));
+                else if (roll < 95) ChestLoot.put(chest, rand, new ItemStack(ModItems.purifiedGarlic));
+                else if (roll < 100) ChestLoot.put(chest, rand, new ItemStack(ModItems.pureSalt));
+                else ChestLoot.put(chest, rand, new ItemStack(ModItems.caseFile144));
             }
-            if (ModItems.holyWaterBottle != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.holyWaterBottle, 1 + rand.nextInt(3)));
-            }
-            if (ModItems.garlic != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.garlic, 3 + rand.nextInt(6)));
-            }
-            if (ModItems.quarrel != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.quarrel, 8 + rand.nextInt(12)));
-            }
-            if (ModItems.hunterHat != null && rand.nextBoolean()) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.hunterHat));
-            }
-            chest.setInventorySlotContents(
-                rand.nextInt(chest.getSizeInventory()),
-                new ItemStack(Items.bread, 3 + rand.nextInt(4)));
-            chest.setInventorySlotContents(
-                rand.nextInt(chest.getSizeInventory()),
-                new ItemStack(Items.iron_ingot, 2 + rand.nextInt(4)));
         }
 
         // Perimeter Log Posts / Torches
