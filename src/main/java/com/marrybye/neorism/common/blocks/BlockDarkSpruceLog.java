@@ -45,6 +45,36 @@ public class BlockDarkSpruceLog extends BlockRotatedPillar {
     }
 
     @Override
+    public boolean canSustainLeaves(net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+        return true;
+    }
+
+    @Override
+    public boolean isWood(net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+        return true;
+    }
+
+    @Override
+    public void breakBlock(net.minecraft.world.World world, int x, int y, int z, net.minecraft.block.Block block,
+        int meta) {
+        byte radius = 4;
+        int check = radius + 1;
+        if (world.checkChunksExist(x - check, y - check, z - check, x + check, y + check, z + check)) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                for (int dy = -radius; dy <= radius; ++dy) {
+                    for (int dz = -radius; dz <= radius; ++dz) {
+                        net.minecraft.block.Block b = world.getBlock(x + dx, y + dy, z + dz);
+                        if (b.isLeaves(world, x + dx, y + dy, z + dz)) {
+                            b.beginLeavesDecay(world, x + dx, y + dy, z + dz);
+                        }
+                    }
+                }
+            }
+        }
+        super.breakBlock(world, x, y, z, block, meta);
+    }
+
+    @Override
     @SideOnly(Side.CLIENT)
     protected IIcon getSideIcon(int side) {
         return sideIcon;

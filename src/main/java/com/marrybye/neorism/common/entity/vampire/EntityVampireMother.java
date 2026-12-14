@@ -84,7 +84,11 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
             proj.setThrowableHeading(dx, dy, dz, 1.5F, 3.0F);
             this.worldObj.spawnEntityInWorld(proj);
         }
-        this.worldObj.playSoundAtEntity(this, "mob.ghast.fireball", 1.0F, 1.0F);
+        this.worldObj.playSoundAtEntity(
+            this,
+            com.marrybye.neorism.common.core.ModSounds.DRACULA_SIPHON,
+            1.0F,
+            0.8F + this.rand.nextFloat() * 0.2F);
         this.swingItem();
 
         ModLogger.combat(
@@ -121,13 +125,28 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
     }
 
     @Override
+    public int getTalkInterval() {
+        return 200;
+    }
+
+    @Override
     protected String getLivingSound() {
-        return com.marrybye.neorism.common.core.ModSounds.MOTHER_AMBIENT;
+        return com.marrybye.neorism.common.core.ModSounds.VAMPIRE_SCREAM;
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return com.marrybye.neorism.common.core.ModSounds.REMAINS_HURT;
     }
 
     @Override
     protected String getDeathSound() {
         return com.marrybye.neorism.common.core.ModSounds.MOTHER_DEATH;
+    }
+
+    @Override
+    protected float getSoundPitch() {
+        return 0.65F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.1F;
     }
 
     @Override

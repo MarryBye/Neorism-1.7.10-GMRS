@@ -8,6 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
@@ -49,8 +50,25 @@ public class BlockVelmorraPortal extends BlockBreakable {
 
     @Override
     @SideOnly(Side.CLIENT)
+    public int getRenderBlockPass() {
+        return 1;
+    }
+
+    @Override
+    public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
+        int meta = world.getBlockMetadata(x, y, z);
+        // Matches Vampirism VelmorraPortalBlock thin slab (0.4375..0.5625 = 7/16..9/16).
+        if (meta == 1) {
+            this.setBlockBounds(7.0F / 16.0F, 0.0F, 0.0F, 9.0F / 16.0F, 1.0F, 1.0F);
+        } else {
+            this.setBlockBounds(0.0F, 0.0F, 7.0F / 16.0F, 1.0F, 1.0F, 9.0F / 16.0F);
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
     public void registerBlockIcons(net.minecraft.client.renderer.texture.IIconRegister register) {
-        this.blockIcon = net.minecraft.init.Blocks.portal.getBlockTextureFromSide(0);
+        this.blockIcon = register.registerIcon("neorism:velmorra_portal");
     }
 
     @Override

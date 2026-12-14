@@ -131,7 +131,9 @@ public class BlockVelmorraAltar extends Block {
     }
 
     private boolean isFrameBlock(Block b) {
-        return b == ModBlocks.darkStoneBricks || b == ModBlocks.darkStoneTiles
+        return b == ModBlocks.darkStoneBricks || b == ModBlocks.chiseledDarkStoneBricks
+            || b == ModBlocks.crackedDarkStoneBricks
+            || b == ModBlocks.darkStoneTiles
             || b == ModBlocks.darkStone
             || b == Blocks.stonebrick
             || b == Blocks.obsidian;
@@ -190,7 +192,7 @@ public class BlockVelmorraAltar extends Block {
     private void fillPortalX(World world, int x, int y, int z) {
         for (int oz = 0; oz < 3; oz++) {
             for (int oy = 0; oy < 4; oy++) {
-                world.setBlock(x, y + oy, z + oz, ModBlocks.velmorraPortal, 0, 3);
+                world.setBlock(x, y + oy, z + oz, ModBlocks.velmorraPortal, 1, 3);
             }
         }
     }

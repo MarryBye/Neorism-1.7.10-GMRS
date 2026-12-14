@@ -133,7 +133,12 @@ public class WorldGenMotherTree extends WorldGenerator {
             world.setBlock(baseX + p[0], baseY + p[1], baseZ + p[2], cursedLog, 0, 2);
         }
         for (int[] p : AIR_COORDS) {
-            world.setBlockToAir(baseX + p[0], baseY + p[1], baseZ + p[2]);
+            int ax = baseX + p[0];
+            int ay = baseY + p[1];
+            int az = baseZ + p[2];
+            if (!world.isAirBlock(ax, ay, az)) {
+                world.setBlock(ax, ay, az, Blocks.air, 0, 2);
+            }
         }
 
         // Core Mother Trophy & 6..8 random vulnerable root accents
@@ -167,7 +172,9 @@ public class WorldGenMotherTree extends WorldGenerator {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (dx * dx + dz * dz <= radius * radius + 1) {
                         if (world.isAirBlock(trunkX + dx, trunkBaseY + ly, trunkZ + dz)) {
-                            world.setBlock(trunkX + dx, trunkBaseY + ly, trunkZ + dz, leaves, 0, 2);
+                            // Bit 4 marks persistent leaves so the wide radius-5 boss canopy never decays into sapling
+                            // drops.
+                            world.setBlock(trunkX + dx, trunkBaseY + ly, trunkZ + dz, leaves, 4, 2);
                         }
                     }
                 }
@@ -188,7 +195,9 @@ public class WorldGenMotherTree extends WorldGenerator {
                     0,
                     2);
                 for (int cy = 0; cy <= 3; cy++) {
-                    world.setBlockToAir(spawnX + dx, spawnY + cy, spawnZ + dz);
+                    if (!world.isAirBlock(spawnX + dx, spawnY + cy, spawnZ + dz)) {
+                        world.setBlock(spawnX + dx, spawnY + cy, spawnZ + dz, Blocks.air, 0, 2);
+                    }
                 }
             }
         }

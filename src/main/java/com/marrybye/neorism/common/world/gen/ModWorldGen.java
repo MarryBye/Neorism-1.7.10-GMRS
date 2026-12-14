@@ -30,7 +30,7 @@ public class ModWorldGen implements IWorldGenerator {
     private static final int SALT_CRYPT = 643510199;
     private static final int SALT_VELMORRA_PORTAL = 362367473;
     private static final int SALT_VAMPIRE_HUT = 1937195837;
-    private static final int SALT_MOTHER_TREE = 1897236459;
+    public static final int SALT_MOTHER_TREE = 1897236459;
 
     private final WorldGenVampireCrypt cryptGen = new WorldGenVampireCrypt();
     private final WorldGenHunterCamp campGen = new WorldGenHunterCamp();
@@ -171,7 +171,7 @@ public class ModWorldGen implements IWorldGenerator {
      * Guarantees at most 1 structure per (spacing x spacing) chunk grid and at least (separation) chunks between
      * structures.
      */
-    private static boolean isStructureChunk(long worldSeed, int chunkX, int chunkZ, int spacing, int separation,
+    public static boolean isStructureChunk(long worldSeed, int chunkX, int chunkZ, int spacing, int separation,
         int salt, boolean triangular) {
         int regionX = Math.floorDiv(chunkX, spacing);
         int regionZ = Math.floorDiv(chunkZ, spacing);

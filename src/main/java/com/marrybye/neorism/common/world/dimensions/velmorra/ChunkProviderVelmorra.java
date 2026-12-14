@@ -186,7 +186,9 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         // Generate Grand Dracula Castle once from origin chunk
         if (chunkX == 0 && chunkZ == 0 && !castleGenerated && Config.generateDraculaCastle) {
             castleGenerated = true;
-            if (worldObj.getBlock(0, CITADEL_Y + 2, 24) != ModBlocks.throne) {
+            boolean castlePresent = worldObj.blockExists(0, CITADEL_Y + 2, 24)
+                && worldObj.getBlock(0, CITADEL_Y + 2, 24) == ModBlocks.throne;
+            if (!castlePresent) {
                 new WorldGenDraculaCastle().generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
             }
         }
@@ -266,9 +268,17 @@ public class ChunkProviderVelmorra implements IChunkProvider {
             } else if (gx == 4 && gz == 0) {
                 int cryptY = 26 + chunkRand.nextInt(16);
                 new WorldGenVampireCrypt().generate(worldObj, chunkRand, sx, cryptY, sz);
-            } else if (positiveMod(chunkX, 11) == 6 && positiveMod(chunkZ, 11) == 6 && sy > BLOOD_SEA_LEVEL) {
-                new WorldGenMotherTree().generate(worldObj, chunkRand, sx, sy, sz);
-            }
+            } else if (Config.generateMotherTree && sy > BLOOD_SEA_LEVEL
+                && com.marrybye.neorism.common.world.gen.ModWorldGen.isStructureChunk(
+                    worldObj.getSeed(),
+                    chunkX,
+                    chunkZ,
+                    48,
+                    6,
+                    com.marrybye.neorism.common.world.gen.ModWorldGen.SALT_MOTHER_TREE,
+                    true)) {
+                        new WorldGenMotherTree().generate(worldObj, chunkRand, sx, sy, sz);
+                    }
         }
     }
 

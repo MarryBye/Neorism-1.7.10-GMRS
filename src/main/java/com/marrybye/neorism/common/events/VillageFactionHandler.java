@@ -28,27 +28,17 @@ public class VillageFactionHandler {
 
     public static TileEntityTotem getNearbyTotem(World world, double x, double y, double z, double radius) {
         if (world == null) return null;
-        int minX = (int) Math.floor(x - radius) >> 4;
-        int maxX = (int) Math.floor(x + radius) >> 4;
-        int minZ = (int) Math.floor(z - radius) >> 4;
-        int maxZ = (int) Math.floor(z + radius) >> 4;
-
-        for (int cx = minX; cx <= maxX; cx++) {
-            for (int cz = minZ; cz <= maxZ; cz++) {
-                if (world.getChunkProvider()
-                    .chunkExists(cx, cz)) {
-                    for (Object obj : world.getChunkFromChunkCoords(cx, cz).chunkTileEntityMap.values()) {
-                        if (obj instanceof TileEntityTotem) {
-                            TileEntityTotem totem = (TileEntityTotem) obj;
-                            if (totem.getDistanceFrom(x, y, z) <= radius * radius) {
-                                return totem;
-                            }
-                        }
-                    }
-                }
+        double bestDistance = radius * radius;
+        TileEntityTotem best = null;
+        for (TileEntityTotem totem : TileEntityTotem.ACTIVE_TOTEMS) {
+            if (totem == null || totem.getWorldObj() != world || totem.isInvalid()) continue;
+            double distance = totem.getDistanceFrom(x, y, z);
+            if (distance <= bestDistance) {
+                bestDistance = distance;
+                best = totem;
             }
         }
-        return null;
+        return best;
     }
 
     @SubscribeEvent
@@ -156,6 +146,9 @@ public class VillageFactionHandler {
     public void onSpawnCheck(LivingSpawnEvent.CheckSpawn event) {
         World world = event.world;
         if (world == null || world.isRemote) return;
+        // Only zombies can be converted below. Bail out before the totem lookup: CheckSpawn fires for every spawn
+        // attempt in the world, and the lookup used to scan a 7x7 chunk area each time.
+        if (!(event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie)) return;
 
         TileEntityTotem totem = getNearbyTotem(world, event.x, event.y, event.z, 48.0D);
         if (totem == null) return;
@@ -163,7 +156,7 @@ public class VillageFactionHandler {
         int controlling = totem.getControllingFactionId();
         if (controlling == TileEntityTotem.FACTION_VAMPIRE) {
             // 20% chance to convert vanilla zombie spawns to Vampire patrols
-            if (event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie && world.rand.nextInt(5) == 0) {
+            if (world.rand.nextInt(5) == 0) {
                 EntityVampire v = new EntityVampire(world);
                 v.setPosition(event.x, event.y, event.z);
                 world.spawnEntityInWorld(v);

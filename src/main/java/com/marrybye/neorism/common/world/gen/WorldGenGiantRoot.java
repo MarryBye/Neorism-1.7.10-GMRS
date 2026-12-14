@@ -50,6 +50,24 @@ public class WorldGenGiantRoot extends WorldGenerator {
         int topY = Math.min(254, startY + topRadius);
         boolean placedAny = false;
 
+        // Column heights are looked up once per root instead of once per placed block, and strictly inside loaded
+        // chunks so roots never force cascading neighbor chunk generation during populate.
+        int[] topSolid = new int[21 * 21];
+        int[] heights = new int[21 * 21];
+        boolean[] loaded = new boolean[21 * 21];
+        for (int hx = -10; hx <= 10; hx++) {
+            for (int hz = -10; hz <= 10; hz++) {
+                int index = (hx + 10) * 21 + (hz + 10);
+                int wx = originX + hx;
+                int wz = originZ + hz;
+                if (world.blockExists(wx, 64, wz)) {
+                    loaded[index] = true;
+                    topSolid[index] = world.getTopSolidOrLiquidBlock(wx, wz);
+                    heights[index] = world.getHeightValue(wx, wz);
+                }
+            }
+        }
+
         for (int y = topY; y >= bottomY; y--) {
             double baseRadius;
             if (y > startY) {
@@ -88,7 +106,7 @@ public class WorldGenGiantRoot extends WorldGenerator {
                     if (distSq > radiusSq) continue;
                     if (distSq > innerSq && rand.nextInt(3) == 0) continue;
 
-                    if (canReplace(world, bx, y, bz)) {
+                    if (canReplace(world, bx, y, bz, topSolid, heights, loaded, originX, originZ)) {
                         world.setBlock(bx, y, bz, rootBlock, 0, 2);
                         placedAny = true;
                     }
@@ -99,8 +117,13 @@ public class WorldGenGiantRoot extends WorldGenerator {
         return placedAny;
     }
 
-    private static boolean canReplace(World world, int x, int y, int z) {
+    private static boolean canReplace(World world, int x, int y, int z, int[] topSolid, int[] heights, boolean[] loaded,
+        int originX, int originZ) {
         if (y <= 1 || y >= 255) return false;
+        int dx = Math.max(-10, Math.min(10, x - originX));
+        int dz = Math.max(-10, Math.min(10, z - originZ));
+        int index = (dx + 10) * 21 + (dz + 10);
+        if (!loaded[index]) return false;
         Block b = world.getBlock(x, y, z);
         if (b == Blocks.bedrock || b == Blocks.coal_ore
             || b == Blocks.iron_ore
@@ -115,10 +138,10 @@ public class WorldGenGiantRoot extends WorldGenerator {
             || b == Blocks.flowing_water
             || b == Blocks.lava
             || b == Blocks.flowing_lava) {
-            return y < world.getTopSolidOrLiquidBlock(x, z);
+            return y < topSolid[index];
         }
         if (b == Blocks.dirt || b == Blocks.grass || b == ModBlocks.cursedEarth || b == ModBlocks.cursedGrass) {
-            return y < world.getHeightValue(x, z) - 4;
+            return y < heights[index] - 4;
         }
         return b == Blocks.stone || b == ModBlocks.darkStone;
     }

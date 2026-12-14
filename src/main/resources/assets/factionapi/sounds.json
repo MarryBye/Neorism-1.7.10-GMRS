@@ -1,0 +1,34 @@
+{
+  "fx.level_up": {
+    "category": "player",
+    "sounds": [
+      "reserved/fx/level_up"
+    ]
+  },
+  "fx.unlock_skills": {
+    "category": "player",
+    "sounds": [
+      "reserved/fx/unlock_skills_1",
+      "reserved/fx/unlock_skills_2",
+      "reserved/fx/unlock_skills_3"
+    ]
+  },
+  "fx.task_complete": {
+    "category": "player",
+    "sounds": [
+      "cc/fx/task_complete"
+    ]
+  },
+  "event.raid_won": {
+    "category": "ambient",
+    "sounds": [
+      "reserved/event/raid_won"
+    ]
+  },
+  "event.raid_failed": {
+    "category": "ambient",
+    "sounds": [
+      "reserved/event/raid_failed"
+    ]
+  }
+}

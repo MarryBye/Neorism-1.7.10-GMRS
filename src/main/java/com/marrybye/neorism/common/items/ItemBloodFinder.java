@@ -160,7 +160,7 @@ public class ItemBloodFinder extends ItemNeorism {
                         + "Поблизости не обнаружено "
                         + targetDesc
                         + " (продолжайте поиски в вампирском лесу)."));
-            world.playSoundAtEntity(player, "mob.fizz", 0.4F, 1.2F);
+            world.playSoundAtEntity(player, "random.fizz", 0.4F, 1.2F);
         }
 
         return stack;

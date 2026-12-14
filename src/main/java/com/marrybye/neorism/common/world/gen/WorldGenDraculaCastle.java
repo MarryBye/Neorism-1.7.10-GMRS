@@ -56,11 +56,9 @@ public class WorldGenDraculaCastle extends WorldGenerator {
             for (int dz = -26; dz <= 34; dz++) {
                 for (int fy = 58; fy < BASE_Y; fy++) {
                     Block fBlock = fy >= 63 ? bricks : stone;
-                    world.setBlock(dx, fy, dz, fBlock, 0, 2);
+                    place(world, dx, fy, dz, fBlock);
                 }
-                for (int cy = BASE_Y; cy <= 98; cy++) {
-                    world.setBlockToAir(dx, cy, dz);
-                }
+                clearColumn(world, dx, dz, BASE_Y, 98);
             }
         }
 
@@ -105,15 +103,35 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         return true;
     }
 
+    private static void place(World world, int x, int y, int z, Block block) {
+        if (world.getBlock(x, y, z) == block) {
+            return;
+        }
+        world.setBlock(x, y, z, block, 0, 2);
+    }
+
+    private static void clear(World world, int x, int y, int z) {
+        if (world.isAirBlock(x, y, z)) {
+            return;
+        }
+        world.setBlock(x, y, z, Blocks.air, 0, 2);
+    }
+
+    private static void clearColumn(World world, int x, int z, int fromY, int toY) {
+        int minY = Math.min(fromY, toY);
+        int maxY = Math.max(fromY, toY);
+        for (int y = minY; y <= maxY; y++) {
+            clear(world, x, y, z);
+        }
+    }
+
     private void buildGrandAvenue(World world, Block stone, Block bricks, Block polished, Block tiles, Block wall) {
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -40; dz <= -27; dz++) {
                 for (int fy = 60; fy < BASE_Y; fy++) {
-                    world.setBlock(dx, fy, dz, fy >= 63 ? bricks : stone, 0, 2);
+                    place(world, dx, fy, dz, fy >= 63 ? bricks : stone);
                 }
-                for (int cy = BASE_Y; cy <= 76; cy++) {
-                    world.setBlockToAir(dx, cy, dz);
-                }
+                clearColumn(world, dx, dz, BASE_Y, 76);
                 if (Math.abs(dx) <= 2) {
                     world.setBlock(dx, BASE_Y - 1, dz, (Math.abs(dx) == 0 || dz % 2 == 0) ? polished : tiles, 0, 2);
                 } else if (Math.abs(dx) == 3) {
@@ -186,7 +204,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                         if (y == BASE_Y || y == BASE_Y + 8 || y == BASE_Y + 16 || y == topY) {
                             world.setBlock(wx, y, wz, (y == topY) ? purpleTiles : tiles, 0, 2);
                         } else {
-                            world.setBlockToAir(wx, y, wz);
+                            clear(world, wx, y, wz);
                         }
                     }
                 }
@@ -217,8 +235,8 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         int doorDirX = cx < 0 ? 4 : -4;
         int doorDirZ = cz < 0 ? 4 : -4;
         for (int y = BASE_Y; y <= BASE_Y + 2; y++) {
-            world.setBlockToAir(cx + doorDirX, y, cz);
-            world.setBlockToAir(cx, y, cz + doorDirZ);
+            clear(world, cx + doorDirX, y, cz);
+            clear(world, cx, y, cz + doorDirZ);
         }
         for (int y = BASE_Y; y < topY; y++) {
             world.setBlock(cx, y, cz, polished, 0, 2);
@@ -255,7 +273,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                         } else if (y == BASE_Y || y == BASE_Y + 10 || y == BASE_Y + 19) {
                             world.setBlock(wx, y, wz, tiles, 0, 2);
                         } else {
-                            world.setBlockToAir(wx, y, wz);
+                            clear(world, wx, y, wz);
                         }
                     }
                     if (outer && (dx + dz) % 2 == 0) {
@@ -274,7 +292,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
             for (int dz = -27; dz <= -21; dz++) {
                 world.setBlock(dx, BASE_Y - 1, dz, Math.abs(dx) <= 1 ? polished : tiles, 0, 2);
                 for (int y = BASE_Y; y <= BASE_Y + 7; y++) {
-                    world.setBlockToAir(dx, y, dz);
+                    clear(world, dx, y, dz);
                 }
                 for (int y = BASE_Y + 8; y <= BASE_Y + 13; y++) {
                     world.setBlock(dx, y, dz, y == BASE_Y + 8 ? chiseled : bricks, 0, 2);
@@ -383,7 +401,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
                             && (dx * dx + (y - (BASE_Y + 9)) * (y - (BASE_Y + 9)) <= 10));
 
                         if (entranceDoor || wingDoor) {
-                            world.setBlockToAir(dx, y, dz);
+                            clear(world, dx, y, dz);
                         } else if (clerestoryWindow) {
                             world.setBlock(dx, y, dz, Blocks.stained_glass_pane, (y % 2 == 0) ? 14 : 10, 2);
                         } else if (roseWindow) {
@@ -532,7 +550,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         for (int i = 0; i < 6; i++) {
             world.setBlock(-14, BASE_Y + i, 2 + i, planks, 0, 2);
             if (i > 0) {
-                world.setBlockToAir(-14, BASE_Y + 6, 2 + i);
+                clear(world, -14, BASE_Y + 6, 2 + i);
             }
         }
         placeLootChest(world, rand, -17, BASE_Y, 20, 4);
@@ -577,7 +595,7 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         for (int i = 0; i < 6; i++) {
             world.setBlock(14, BASE_Y + i, 2 + i, planks, 0, 2);
             if (i > 0) {
-                world.setBlockToAir(14, BASE_Y + 6, 2 + i);
+                clear(world, 14, BASE_Y + 6, 2 + i);
             }
         }
         placeLootChest(world, rand, 17, BASE_Y, 20, 4);

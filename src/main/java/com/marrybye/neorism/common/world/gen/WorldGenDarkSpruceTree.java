@@ -67,7 +67,7 @@ public class WorldGenDarkSpruceTree extends WorldGenAbstractTree {
 
         // Generate trunk
         for (int h = 0; h < height; ++h) {
-            setBlockAndNotifyAdequately(world, x, y + h, z, this.logBlock, 0);
+            world.setBlock(x, y + h, z, this.logBlock, 0, 2);
         }
 
         // Generate foliage (spruce cone)
@@ -86,7 +86,7 @@ public class WorldGenDarkSpruceTree extends WorldGenAbstractTree {
                     if (Math.abs(offX) != currentRadius || Math.abs(offZ) != currentRadius || currentRadius <= 0) {
                         Block blk = world.getBlock(dx, folY, dz);
                         if (blk.isAir(world, dx, folY, dz) || blk.canBeReplacedByLeaves(world, dx, folY, dz)) {
-                            setBlockAndNotifyAdequately(world, dx, folY, dz, ModBlocks.darkSpruceLeaves, 0);
+                            world.setBlock(dx, folY, dz, ModBlocks.darkSpruceLeaves, 0, 2);
                         }
                     }
                 }
@@ -104,15 +104,18 @@ public class WorldGenDarkSpruceTree extends WorldGenAbstractTree {
         }
 
         // Top-most leaf
-        setBlockAndNotifyAdequately(world, x, y + height, z, ModBlocks.darkSpruceLeaves, 0);
+        world.setBlock(x, y + height, z, ModBlocks.darkSpruceLeaves, 0, 2);
 
-        // Decorate tree trunk base with cursed roots
-        if (rand.nextFloat() < 0.6F) {
+        // Decorate tree trunk base with cursed roots only on valid supporting ground so roots never pop off as items.
+        if (ModBlocks.cursedRoots != null && rand.nextFloat() < 0.6F) {
             int[] ox = { -1, 1, 0, 0 };
             int[] oz = { 0, 0, -1, 1 };
             for (int i = 0; i < 4; i++) {
-                if (rand.nextBoolean() && world.isAirBlock(x + ox[i], y, z + oz[i])) {
-                    setBlockAndNotifyAdequately(world, x + ox[i], y, z + oz[i], ModBlocks.cursedRoots, 0);
+                int rx = x + ox[i];
+                int rz = z + oz[i];
+                if (rand.nextBoolean() && world.isAirBlock(rx, y, rz)
+                    && ModBlocks.cursedRoots.canBlockStay(world, rx, y, rz)) {
+                    world.setBlock(rx, y, rz, ModBlocks.cursedRoots, 0, 2);
                 }
             }
         }

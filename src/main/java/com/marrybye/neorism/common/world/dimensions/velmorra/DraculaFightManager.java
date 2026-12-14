@@ -253,18 +253,28 @@ public class DraculaFightManager extends WorldSavedData {
                 broadcastMessage("message.vampirism.velmorra.collapse.countdown", String.valueOf(remaining / 20));
             }
 
+            // If all players have already left Velmorra after defeating Dracula, finish collapse immediately so the
+            // next visit can refill the 4 chalices and re-summon Dracula.
+            if (deathTicks >= 100 && world.playerEntities.isEmpty()) {
+                collapseAndEvict();
+                return;
+            }
+
             // Time's up - collapse and evict all players
             if (deathTicks >= COLLAPSE_DURATION) {
                 collapseAndEvict();
             }
         } else if (state == State.FIGHTING) {
-            // Verify Dracula is still alive
-            if (world.getTotalWorldTime() % 40 == 0) {
+            // Verify Dracula is still alive only when players are in Velmorra and the castle arena chunk is loaded.
+            if (world.getTotalWorldTime() % 40 == 0 && !world.playerEntities.isEmpty() && world.blockExists(0, 70, 0)) {
                 AxisAlignedBB castleBB = AxisAlignedBB.getBoundingBox(-45, 50, -45, 45, 110, 45);
                 List<?> draculas = world.getEntitiesWithinAABB(EntityDracula.class, castleBB);
                 if (draculas.isEmpty()) {
-                    // Dracula disappeared or died without triggering death callback
-                    ModLogger.warn("Dracula fight was active but no Dracula found in castle arena.");
+                    // Dracula disappeared or died without triggering death callback; reset fight state cleanly instead
+                    // of spamming warnings every 2 seconds.
+                    ModLogger.warn("Dracula fight was active but no Dracula found in castle arena; resetting state.");
+                    state = State.NONE;
+                    markDirty();
                 }
             }
         }
@@ -317,6 +327,24 @@ public class DraculaFightManager extends WorldSavedData {
             }
             server.getConfigurationManager()
                 .transferPlayerToDimension(player, 0, new TeleporterVelmorra(overworld, tx, ty, tz));
+        }
+
+        // Clear return portal interior at (0, 65, -31) so it re-opens only after the next victory
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = 1; dy <= 3; dy++) {
+                if (world.blockExists(dx, 65 + dy, -31)
+                    && world.getBlock(dx, 65 + dy, -31) == ModBlocks.velmorraPortal) {
+                    world.setBlockToAir(dx, 65 + dy, -31);
+                }
+            }
+        }
+
+        // Reset chalices to empty so Dracula can be re-summoned on the next visit
+        for (ChunkCoordinates pos : chalicePositions) {
+            if (world.blockExists(pos.posX, pos.posY, pos.posZ)
+                && world.getBlock(pos.posX, pos.posY, pos.posZ) == ModBlocks.chalice) {
+                world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, 0, 3);
+            }
         }
 
         // Reset fight state
