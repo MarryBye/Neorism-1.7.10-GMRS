@@ -3,10 +3,7 @@ package com.marrybye.neorism.common.network.packets;
 import java.util.HashMap;
 import java.util.Map;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
-
-import com.marrybye.neorism.common.action.ActionHandler;
+import com.marrybye.neorism.Neorism;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -71,26 +68,23 @@ public class SyncActionsPacket implements IMessage {
         }
     }
 
+    public int getEntityId() {
+        return entityId;
+    }
+
+    public Map<String, Integer> getCooldowns() {
+        return cooldowns;
+    }
+
+    public Map<String, Integer> getActiveActions() {
+        return activeActions;
+    }
+
     public static class Handler implements IMessageHandler<SyncActionsPacket, IMessage> {
 
         @Override
         public IMessage onMessage(SyncActionsPacket message, MessageContext ctx) {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (mc.theWorld != null) {
-                net.minecraft.entity.Entity entity = mc.theWorld.getEntityByID(message.entityId);
-                if (entity instanceof EntityPlayer) {
-                    ActionHandler ah = ActionHandler.get((EntityPlayer) entity);
-                    if (ah != null) {
-                        ah.setClientData(message.cooldowns, message.activeActions);
-                    }
-                } else if (mc.thePlayer != null
-                    && (message.entityId == 0 || message.entityId == mc.thePlayer.getEntityId())) {
-                        ActionHandler ah = ActionHandler.get(mc.thePlayer);
-                        if (ah != null) {
-                            ah.setClientData(message.cooldowns, message.activeActions);
-                        }
-                    }
-            }
+            Neorism.proxy.handleClientPacket(message, ctx);
             return null;
         }
     }

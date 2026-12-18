@@ -1,12 +1,6 @@
 package com.marrybye.neorism.common.network.packets;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-
-import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.Neorism;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -66,35 +60,35 @@ public class SyncFactionPacket implements IMessage {
         buf.writeByte(titleGender);
     }
 
+    public int getEntityId() {
+        return entityId;
+    }
+
+    public String getFactionId() {
+        return factionId;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public int getLordLevel() {
+        return lordLevel;
+    }
+
+    public boolean isDisguised() {
+        return disguised;
+    }
+
+    public byte getTitleGender() {
+        return titleGender;
+    }
+
     public static class Handler implements IMessageHandler<SyncFactionPacket, IMessage> {
 
         @Override
         public IMessage onMessage(SyncFactionPacket message, MessageContext ctx) {
-            EntityPlayer clientPlayer = Minecraft.getMinecraft().thePlayer;
-            if (clientPlayer != null && clientPlayer.worldObj != null) {
-                Entity target = clientPlayer.worldObj.getEntityByID(message.entityId);
-                if (target instanceof EntityPlayer) {
-                    EntityPlayer targetPlayer = (EntityPlayer) target;
-                    FactionPlayerHandler handler = FactionPlayerHandler.get(targetPlayer);
-                    if (handler != null) {
-                        handler.setClientData(
-                            ModFactions.getFaction(message.factionId),
-                            message.level,
-                            message.lordLevel,
-                            message.disguised,
-                            message.titleGender);
-                        targetPlayer.refreshDisplayName();
-                        ModLogger.leveling(
-                            "Client synced faction data for %s: faction=%s, level=%d, lordLevel=%d, disguised=%b, gender=%d",
-                            targetPlayer.getCommandSenderName(),
-                            message.factionId,
-                            message.level,
-                            message.lordLevel,
-                            message.disguised,
-                            message.titleGender);
-                    }
-                }
-            }
+            Neorism.proxy.handleClientPacket(message, ctx);
             return null;
         }
     }

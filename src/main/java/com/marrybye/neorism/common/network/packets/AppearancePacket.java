@@ -1,10 +1,8 @@
 package com.marrybye.neorism.common.network.packets;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -97,26 +95,35 @@ public class AppearancePacket implements IMessage {
         }
     }
 
+    public int getEntityId() {
+        return entityId;
+    }
+
+    public int getFangType() {
+        return fangType;
+    }
+
+    public int getEyeType() {
+        return eyeType;
+    }
+
+    public boolean isGlowingEyes() {
+        return glowingEyes;
+    }
+
+    public boolean isWings() {
+        return wings;
+    }
+
+    public int getWingsType() {
+        return wingsType;
+    }
+
     public static class ClientHandler implements IMessageHandler<AppearancePacket, IMessage> {
 
         @Override
         public IMessage onMessage(AppearancePacket message, MessageContext ctx) {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (mc.thePlayer != null && mc.thePlayer.worldObj != null) {
-                Entity entity = (message.entityId == -1 || message.entityId == mc.thePlayer.getEntityId())
-                    ? mc.thePlayer
-                    : mc.thePlayer.worldObj.getEntityByID(message.entityId);
-                if (entity instanceof EntityPlayer) {
-                    FactionPlayerHandler fph = FactionPlayerHandler.get((EntityPlayer) entity);
-                    if (fph != null) {
-                        fph.setFangType(message.fangType);
-                        fph.setEyeType(message.eyeType);
-                        fph.setGlowingEyes(message.glowingEyes);
-                        fph.setWings(message.wings);
-                        fph.setWingsType(message.wingsType);
-                    }
-                }
-            }
+            Neorism.proxy.handleClientPacket(message, ctx);
             return null;
         }
     }

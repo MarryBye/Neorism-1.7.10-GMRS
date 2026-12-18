@@ -3,9 +3,7 @@ package com.marrybye.neorism.common.network.packets;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.minecraft.client.Minecraft;
-
-import com.marrybye.neorism.common.skills.SkillHandler;
+import com.marrybye.neorism.Neorism;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -57,21 +55,27 @@ public class SyncSkillsPacket implements IMessage {
         }
     }
 
+    public int getSkillPoints() {
+        return skillPoints;
+    }
+
+    public String getPrimaryAction() {
+        return primaryAction;
+    }
+
+    public String getSecondaryAction() {
+        return secondaryAction;
+    }
+
+    public Set<String> getUnlockedSkills() {
+        return unlockedSkills;
+    }
+
     public static class Handler implements IMessageHandler<SyncSkillsPacket, IMessage> {
 
         @Override
         public IMessage onMessage(SyncSkillsPacket message, MessageContext ctx) {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (mc.thePlayer != null) {
-                SkillHandler sh = SkillHandler.get(mc.thePlayer);
-                if (sh != null) {
-                    sh.setClientData(
-                        message.skillPoints,
-                        message.primaryAction,
-                        message.secondaryAction,
-                        message.unlockedSkills);
-                }
-            }
+            Neorism.proxy.handleClientPacket(message, ctx);
             return null;
         }
     }

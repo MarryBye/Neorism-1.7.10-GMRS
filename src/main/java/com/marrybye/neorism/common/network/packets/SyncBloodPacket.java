@@ -1,10 +1,6 @@
 package com.marrybye.neorism.common.network.packets;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-
-import com.marrybye.neorism.common.vampire.VampirePlayer;
+import com.marrybye.neorism.Neorism;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -50,21 +46,27 @@ public class SyncBloodPacket implements IMessage {
         buf.writeFloat(bloodExhaustion);
     }
 
+    public int getEntityId() {
+        return entityId;
+    }
+
+    public int getBloodLevel() {
+        return bloodLevel;
+    }
+
+    public int getMaxBlood() {
+        return maxBlood;
+    }
+
+    public float getBloodSaturation() {
+        return bloodSaturation;
+    }
+
     public static class Handler implements IMessageHandler<SyncBloodPacket, IMessage> {
 
         @Override
         public IMessage onMessage(SyncBloodPacket message, MessageContext ctx) {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (mc.theWorld != null) {
-                Entity entity = mc.theWorld.getEntityByID(message.entityId);
-                if (entity instanceof EntityPlayer) {
-                    VampirePlayer vp = VampirePlayer.get((EntityPlayer) entity);
-                    if (vp != null && vp.getBloodStats() != null) {
-                        vp.getBloodStats()
-                            .setClientData(message.bloodLevel, message.maxBlood, message.bloodSaturation);
-                    }
-                }
-            }
+            Neorism.proxy.handleClientPacket(message, ctx);
             return null;
         }
     }

@@ -1,10 +1,137 @@
 package com.marrybye.neorism;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
+
+import com.marrybye.neorism.common.action.ActionHandler;
+import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.network.packets.AppearancePacket;
+import com.marrybye.neorism.common.network.packets.SyncActionsPacket;
+import com.marrybye.neorism.common.network.packets.SyncBloodPacket;
+import com.marrybye.neorism.common.network.packets.SyncFactionPacket;
+import com.marrybye.neorism.common.network.packets.SyncSkillsPacket;
+import com.marrybye.neorism.common.skills.SkillHandler;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.vampire.VampirePlayer;
+
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.network.simpleimpl.IMessage;
+import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 
 public class ClientProxy extends CommonProxy {
+
+    @Override
+    public void handleClientPacket(IMessage message, MessageContext ctx) {
+        if (message instanceof SyncFactionPacket) {
+            handleSyncFaction((SyncFactionPacket) message);
+        } else if (message instanceof SyncBloodPacket) {
+            handleSyncBlood((SyncBloodPacket) message);
+        } else if (message instanceof SyncActionsPacket) {
+            handleSyncActions((SyncActionsPacket) message);
+        } else if (message instanceof SyncSkillsPacket) {
+            handleSyncSkills((SyncSkillsPacket) message);
+        } else if (message instanceof AppearancePacket) {
+            handleAppearance((AppearancePacket) message);
+        }
+    }
+
+    private void handleSyncFaction(SyncFactionPacket message) {
+        EntityPlayer clientPlayer = Minecraft.getMinecraft().thePlayer;
+        if (clientPlayer != null && clientPlayer.worldObj != null) {
+            Entity target = clientPlayer.worldObj.getEntityByID(message.getEntityId());
+            if (target instanceof EntityPlayer) {
+                EntityPlayer targetPlayer = (EntityPlayer) target;
+                FactionPlayerHandler handler = FactionPlayerHandler.get(targetPlayer);
+                if (handler != null) {
+                    handler.setClientData(
+                        ModFactions.getFaction(message.getFactionId()),
+                        message.getLevel(),
+                        message.getLordLevel(),
+                        message.isDisguised(),
+                        message.getTitleGender());
+                    targetPlayer.refreshDisplayName();
+                    ModLogger.leveling(
+                        "Client synced faction data for %s: faction=%s, level=%d, lordLevel=%d, disguised=%b, gender=%d",
+                        targetPlayer.getCommandSenderName(),
+                        message.getFactionId(),
+                        message.getLevel(),
+                        message.getLordLevel(),
+                        message.isDisguised(),
+                        message.getTitleGender());
+                }
+            }
+        }
+    }
+
+    private void handleSyncBlood(SyncBloodPacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld != null) {
+            Entity entity = mc.theWorld.getEntityByID(message.getEntityId());
+            if (entity instanceof EntityPlayer) {
+                VampirePlayer vp = VampirePlayer.get((EntityPlayer) entity);
+                if (vp != null && vp.getBloodStats() != null) {
+                    vp.getBloodStats()
+                        .setClientData(message.getBloodLevel(), message.getMaxBlood(), message.getBloodSaturation());
+                }
+            }
+        }
+    }
+
+    private void handleSyncActions(SyncActionsPacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld != null) {
+            Entity entity = mc.theWorld.getEntityByID(message.getEntityId());
+            if (entity instanceof EntityPlayer) {
+                ActionHandler ah = ActionHandler.get((EntityPlayer) entity);
+                if (ah != null) {
+                    ah.setClientData(message.getCooldowns(), message.getActiveActions());
+                }
+            } else if (mc.thePlayer != null
+                && (message.getEntityId() == 0 || message.getEntityId() == mc.thePlayer.getEntityId())) {
+                    ActionHandler ah = ActionHandler.get(mc.thePlayer);
+                    if (ah != null) {
+                        ah.setClientData(message.getCooldowns(), message.getActiveActions());
+                    }
+                }
+        }
+    }
+
+    private void handleSyncSkills(SyncSkillsPacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null) {
+            SkillHandler sh = SkillHandler.get(mc.thePlayer);
+            if (sh != null) {
+                sh.setClientData(
+                    message.getSkillPoints(),
+                    message.getPrimaryAction(),
+                    message.getSecondaryAction(),
+                    message.getUnlockedSkills());
+            }
+        }
+    }
+
+    private void handleAppearance(AppearancePacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && mc.thePlayer.worldObj != null) {
+            Entity entity = (message.getEntityId() == -1 || message.getEntityId() == mc.thePlayer.getEntityId())
+                ? mc.thePlayer
+                : mc.thePlayer.worldObj.getEntityByID(message.getEntityId());
+            if (entity instanceof EntityPlayer) {
+                FactionPlayerHandler fph = FactionPlayerHandler.get((EntityPlayer) entity);
+                if (fph != null) {
+                    fph.setFangType(message.getFangType());
+                    fph.setEyeType(message.getEyeType());
+                    fph.setGlowingEyes(message.isGlowingEyes());
+                    fph.setWings(message.isWings());
+                    fph.setWingsType(message.getWingsType());
+                }
+            }
+        }
+    }
 
     @Override
     public void preInit(FMLPreInitializationEvent event) {
