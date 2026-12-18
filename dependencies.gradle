@@ -33,6 +33,30 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
+// Shared MarryBye mods use the newest local dev jar from the sibling repository when it exists; otherwise they
+// fall back to the latest published GitHub release on JitPack. Fallback coordinates are non-transitive because
+// every mod declares the GTNH stack and its own-mod dependencies explicitly.
+def ownMod = { String repoName, String githubRelease ->
+    def baseName = repoName.replace("-1.7.10-GMRS", "").toLowerCase()
+    def dir = file("../${repoName}/build/libs")
+    def jars = dir.isDirectory()
+        ? (dir.listFiles() ?: []).findAll {
+            it.isFile() &&
+            it.name.toLowerCase().endsWith("-dev.jar") &&
+            it.name.toLowerCase().startsWith(baseName)
+        }
+        : []
+    if (!jars.isEmpty()) {
+        def jar = jars.max { it.lastModified() }
+        logger.lifecycle("[own-mod] ${repoName}: local build ${jar.name}")
+        return files(jar)
+    }
+    logger.lifecycle("[own-mod] ${repoName}: GitHub release ${githubRelease} via JitPack")
+    def dependency = dependencies.create("com.github.MarryBye:${repoName}:${githubRelease}:dev")
+    dependency.transitive = false
+    return dependency
+}
+
 dependencies {
     // Required GTNH runtime stack.
     api("com.github.GTNewHorizons:GTNHLib:0.12.17:dev")
@@ -40,8 +64,9 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.52:dev")
     devOnlyNonPublishable("com.github.GTNewHorizons:lwjgl3ify:3.1.1:dev")
 
-    implementation("com.github.MarryBye:MBUI-1.7.10-GMRS:2.0.0:dev")
-    implementation("com.github.MarryBye:WorldClimateController-1.7.10-GMRS:0.1.0:dev")
+    // Own mods: local sibling build first, latest GitHub release second.
+    implementation(ownMod("MBUI-1.7.10-GMRS", "2.0.0"))
+    implementation(ownMod("WorldClimateController-1.7.10-GMRS", "0.1.0"))
 
     // Optional integrations, guarded at runtime.
     devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.64-GTNH:dev")
