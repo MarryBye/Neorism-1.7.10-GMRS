@@ -1,9 +1,9 @@
 package com.marrybye.neorism.client;
 
-import com.marrybye.configui.client.ConfigUiFactory;
+import com.marrybye.mbui.client.MbUiFactory;
 import com.marrybye.neorism.Neorism;
 
-public class NeorismGuiFactory extends ConfigUiFactory {
+public class NeorismGuiFactory extends MbUiFactory {
 
     public NeorismGuiFactory() {
         super(Neorism.MODID, NeorismConfigScreen.class);

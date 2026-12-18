@@ -13,7 +13,7 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": ["gtnhlib", "hodgepodge", "angelica", "lwjgl3ify", "configui"],
+		"requiredMods": ["gtnhlib", "hodgepodge", "angelica", "lwjgl3ify", "mbui", "worldclimatecontroller"],
 		"dependencies": ["etfuturum", "VillageNames", "NotEnoughItems", "combatbackport", "villagertradesbackport"],
 		"dependants": [],
 		"useDependencyInformation": false

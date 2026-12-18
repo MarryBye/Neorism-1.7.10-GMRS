@@ -20,9 +20,10 @@ mandatory: the mod does not work without it.
 | GTNHLib | 0.12.17 | [Modrinth](https://modrinth.com/mod/gtnhlib) |
 | Hodgepodge | 2.8.23 | [Modrinth](https://modrinth.com/mod/hodgepodge) |
 | Angelica | 2.2.52 | [Modrinth](https://modrinth.com/mod/angelica) |
-| Config UI | 1.3.0 | [GitHub releases](https://github.com/MarryBye/ConfigUI-1.7.10-GMRS/releases) |
+| MBUI | 1.3.1 | [GitHub releases](https://github.com/MarryBye/MBUI-1.7.10-GMRS/releases) |
+| WorldClimateController | 0.1.0 | [GitHub releases](https://github.com/MarryBye/WorldClimateController-1.7.10-GMRS/releases) |
 
-lwjgl3ify provides the Java 25 runtime and UniMixins provides Mixin; neither can be skipped. Config UI is our own
+lwjgl3ify provides the Java 25 runtime and UniMixins provides Mixin; neither can be skipped. MBUI and WorldClimateController are our own
 library, so download the release jar rather than adding it as a Gradle dependency.
 
 Optional integrations: [Combat Backport](https://github.com/MarryBye/CombatBackport-1.7.10-GMRS/releases),

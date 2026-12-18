@@ -8,8 +8,13 @@ import net.minecraftforge.common.BiomeManager.BiomeEntry;
 import net.minecraftforge.common.BiomeManager.BiomeType;
 
 import com.marrybye.neorism.Config;
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.world.biomes.BiomeGenVampireForest;
+import com.marrybye.worldclimatecontroller.api.BiomeDescriptor;
+import com.marrybye.worldclimatecontroller.api.BiomeRegistry;
+import com.marrybye.worldclimatecontroller.api.BiomeRole;
+import com.marrybye.worldclimatecontroller.api.ClimateBands;
 
 /**
  * Biomes registry for Neorism.
@@ -47,7 +52,13 @@ public class ModBiomes {
         if (Config.generateVampireForest) {
             // Register to Overworld BiomeManager with canonical weight 4 (rare taiga replacement)
             BiomeManager.addBiome(BiomeType.COOL, new BiomeEntry(vampireForest, 4));
-            ModLogger.info("Initialized Vampire Forest biome with ID {} and Overworld weight 4", biomeId);
+            // WCC owns climate and biome placement: declare the forest as a cold land biome for every overworld type.
+            BiomeRegistry.register(
+                new BiomeDescriptor(vampireForest, Neorism.MODID).roles(BiomeRole.LAND)
+                    .temperatureBand(ClimateBands.BAND_COLD)
+                    .weight(0.55F)
+                    .profile("neorism:vampire_forest"));
+            ModLogger.info("Initialized Vampire Forest biome with ID {} and WCC cold-band placement", biomeId);
         } else {
             ModLogger.info("Initialized Vampire Forest biome with ID {} (Overworld generation disabled)", biomeId);
         }

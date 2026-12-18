@@ -1,13 +1,13 @@
 package com.marrybye.neorism.client;
 
-import com.marrybye.configui.api.ConfigCategory;
-import com.marrybye.configui.api.ConfigScreenBuilder;
-import com.marrybye.configui.api.ConfigScreenProvider;
-import com.marrybye.configui.ui.UiIcons;
+import com.marrybye.mbui.api.MbConfigCategory;
+import com.marrybye.mbui.api.MbConfigScreenBuilder;
+import com.marrybye.mbui.api.MbConfigScreenProvider;
+import com.marrybye.mbui.ui.UiIcons;
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.Neorism;
 
-public class NeorismConfigProvider implements ConfigScreenProvider {
+public class NeorismConfigProvider implements MbConfigScreenProvider {
 
     @Override
     public String getModId() {
@@ -20,9 +20,9 @@ public class NeorismConfigProvider implements ConfigScreenProvider {
     }
 
     @Override
-    public void build(ConfigScreenBuilder builder) {
-        ConfigCategory world = builder.category("world", "config.neorism.category.world", UiIcons.GRASS);
-        ConfigCategory generation = builder
+    public void build(MbConfigScreenBuilder builder) {
+        MbConfigCategory world = builder.category("world", "config.neorism.category.world", UiIcons.GRASS);
+        MbConfigCategory generation = builder
             .category(world, "generation", "config.neorism.category.generation", UiIcons.SAPLING);
         builder.bool(
             generation,
@@ -95,7 +95,7 @@ public class NeorismConfigProvider implements ConfigScreenProvider {
             value -> Config.generateMotherTree = value,
             true);
 
-        ConfigCategory ids = builder.category(world, "ids", "config.neorism.category.ids", UiIcons.MAP);
+        MbConfigCategory ids = builder.category(world, "ids", "config.neorism.category.ids", UiIcons.MAP);
         builder.integer(
             ids,
             "config.neorism.biomeVampireForestId",
@@ -115,7 +115,7 @@ public class NeorismConfigProvider implements ConfigScreenProvider {
             -1000,
             1000);
 
-        ConfigCategory garlic = builder.category("garlic", "config.neorism.category.garlic", UiIcons.NETHER_WART);
+        MbConfigCategory garlic = builder.category("garlic", "config.neorism.category.garlic", UiIcons.NETHER_WART);
         builder.integer(
             garlic,
             "config.neorism.garlicDiffuserStartupTime",
@@ -153,9 +153,9 @@ public class NeorismConfigProvider implements ConfigScreenProvider {
             0,
             5);
 
-        ConfigCategory advanced = builder
+        MbConfigCategory advanced = builder
             .category("advanced", "config.neorism.category.advanced", UiIcons.REDSTONE_TORCH);
-        ConfigCategory debug = builder
+        MbConfigCategory debug = builder
             .category(advanced, "debug", "config.neorism.category.debug", UiIcons.REDSTONE_TORCH);
         builder.bool(
             debug,
