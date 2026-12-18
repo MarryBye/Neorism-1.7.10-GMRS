@@ -65,7 +65,7 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:lwjgl3ify:3.1.1:dev")
 
     // Own mods: local sibling build first, latest GitHub release second.
-    implementation(ownMod("MBUI-1.7.10-GMRS", "2.0.0"))
+    implementation(ownMod("MBUI-1.7.10-GMRS", "2.1.0"))
     implementation(ownMod("WorldClimateController-1.7.10-GMRS", "0.2.0"))
 
     // Optional integrations, guarded at runtime.
