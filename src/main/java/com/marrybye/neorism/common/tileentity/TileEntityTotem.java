@@ -78,8 +78,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     public static final int FACTION_HUNTER = 2;
 
     private static final int RAID_TICKS_PER_SECOND = 20;
-    private static final int RAID_WAVE_INTERVAL_TICKS = 120;
-    private static final int RAID_ESCALATION_TIERS = 4;
+    private static final double RAID_PLAYER_ACTIVITY_RADIUS = 96.0D;
     private static final double RAID_SPAWN_DIST_MIN = 20.0D;
     private static final double RAID_SPAWN_DIST_MAX = 32.0D;
     private static final double RAID_CLEANUP_MARGIN = 32.0D;
@@ -98,16 +97,25 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     }
 
     /**
-     * Returns the single currently active raid totem in the given world, or null if no raid is running.
+     * Returns the closest currently active raid totem in the given world, or null if no raid is running nearby.
      */
-    public static TileEntityTotem getActiveRaidTotem(net.minecraft.world.World world) {
+    public static TileEntityTotem getNearestActiveRaidTotem(net.minecraft.world.World world, double x, double y,
+        double z, double maxDistance) {
         if (world == null) return null;
+        TileEntityTotem best = null;
+        double maxDistSq = maxDistance * maxDistance;
         for (TileEntityTotem totem : getActiveTotems(world)) {
-            if (totem != null && totem.worldObj == world && !totem.isInvalid() && totem.isRaidActive()) {
-                return totem;
+            if (totem == null || totem.worldObj != world || totem.isInvalid() || !totem.isRaidActive()) continue;
+            double dx = totem.xCoord + 0.5D - x;
+            double dy = totem.yCoord + 0.5D - y;
+            double dz = totem.zCoord + 0.5D - z;
+            double distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq <= maxDistSq && (best == null || distSq < maxDistSq)) {
+                best = totem;
+                maxDistSq = distSq;
             }
         }
-        return null;
+        return best;
     }
 
     public static void clearWorld(net.minecraft.world.World world) {
@@ -213,6 +221,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 if (totem.controllingFactionId == FACTION_VAMPIRE
                     || (totem.isRaidActive && totem.attackingFactionId == FACTION_VAMPIRE)) {
                     AxisAlignedBB area = totem.getVillageArea();
+                    if (totem.isRaidActive) {
+                        area = area.expand(32.0D, 32.0D, 32.0D);
+                    }
                     if (area.isVecInside(
                         net.minecraft.util.Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ))) {
                         return true;
@@ -503,19 +514,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
 
     public void startRaid(int attackingFaction, EntityPlayer initiator, int explicitAttackLevel) {
         if (attackingFaction == FACTION_NEUTRAL || this.isRaidActive) return;
-        TileEntityTotem existingRaid = getActiveRaidTotem(this.worldObj);
-        if (existingRaid != null && existingRaid != this) {
-            if (initiator != null) {
-                initiator.addChatMessage(
-                    new ChatComponentTranslation(
-                        "chat.neorism.totem_raid_already_active",
-                        existingRaid.getVillageName(),
-                        existingRaid.xCoord,
-                        existingRaid.yCoord,
-                        existingRaid.zCoord));
-            }
-            return;
-        }
+        // Each village has its own raid state: multiple loaded villages with nearby players can raid concurrently.
         this.isRaidActive = true;
         this.attackingFactionId = attackingFaction;
         if (explicitAttackLevel > 0) {
@@ -552,16 +551,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             1.5F,
             0.8F);
 
-        // Assign standing neutral mercenaries to defend when their village is attacked.
-        if (this.controllingFactionId == FACTION_NEUTRAL) {
-            @SuppressWarnings("unchecked")
-            List<EntityNeutralMercenary> standingMercenaries = this.worldObj
-                .getEntitiesWithinAABB(EntityNeutralMercenary.class, getVillageArea().expand(16.0D, 32.0D, 16.0D));
-            for (EntityNeutralMercenary mercenary : standingMercenaries) {
-                mercenary.defendVillage(this);
-                mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 16);
-            }
-        }
+        // Mobilize every standing garrison fighter of the defending faction (and village golems).
+        mobilizeDefendingGarrison();
 
         clearVillagerAttackTargets();
         // Initial waves on both sides, spawned on the surface ring around the totem.
@@ -611,6 +602,10 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     private void highlightRaidEnemies(EntityPlayer player, int playerFactionId) {
         if (this.worldObj == null || player == null) return;
         AxisAlignedBB area = getVillageArea().expand(RAID_CLEANUP_MARGIN, 32.0D, RAID_CLEANUP_MARGIN);
+        if (playerFactionId == FACTION_NEUTRAL) {
+            player.addChatMessage(new ChatComponentTranslation("chat.neorism.raid_no_enemies"));
+            return;
+        }
         List<EntityLivingBase> list = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, area);
         List<EntityLivingBase> enemies = new ArrayList<EntityLivingBase>();
 
@@ -775,11 +770,21 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             return;
         }
 
+        // Raids only progress while a player is nearby. Unloaded chunks pause naturally because the
+        // tile entity does not tick; this also freezes force-loaded villages with no players around.
+        if (!hasNearbyPlayer(RAID_PLAYER_ACTIVITY_RADIUS)) {
+            return;
+        }
+
         if (this.raidTicksRemaining > 0) {
             this.raidTicksRemaining--;
         }
         this.defenderWaveTimer++;
         this.attackerWaveTimer++;
+
+        if (this.raidTicksRemaining % 40 == 0) {
+            refreshRaidMobilization();
+        }
 
         if (this.attackerWaveTimer >= VillageUpgradeHelper.getWaveIntervalTicks(getAttackingLevel())) {
             this.attackerWaveTimer = 0;
@@ -870,11 +875,12 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             tickNonCaptureVillageSpawns();
         }
 
-        // Automatic raids can start without a nearby player: at most one raid active in the world at a time.
+        // Automatic raids are evaluated per village and require a player nearby, so several loaded
+        // villages can run raids concurrently while unloaded or empty villages cannot start one.
         long minIntervalTicks = Math.max(1L, Config.villageRandomRaidMinIntervalSeconds) * RAID_TICKS_PER_SECOND;
         int chancePerThousand = Math.max(1, Config.villageRandomRaidChancePerThousand);
         if (this.timeSinceLastRaid >= minIntervalTicks && this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL
-            && getActiveRaidTotem(this.worldObj) == null
+            && hasNearbyPlayer(RAID_PLAYER_ACTIVITY_RADIUS)
             && this.worldObj.rand.nextInt(1000) < chancePerThousand) {
             int raiderFaction = (this.controllingFactionId == FACTION_VAMPIRE) ? FACTION_HUNTER
                 : (this.controllingFactionId == FACTION_HUNTER ? FACTION_VAMPIRE
@@ -1007,7 +1013,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         if (entity instanceof EntityIronGolem) {
-            return this.controllingFactionId == FACTION_VAMPIRE ? 0 : -1;
+            // Village golems always defend their totem regardless of the controlling faction.
+            return -1;
         }
 
         int factionId = getEntityFactionId(entity);
@@ -1027,6 +1034,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      */
     public void onEntityDeath(EntityLivingBase victim, DamageSource source) {
         if (this.worldObj == null || this.worldObj.isRemote || !this.isRaidActive || victim == null) return;
+        if (!hasNearbyPlayer(RAID_PLAYER_ACTIVITY_RADIUS)) return;
         if (victim instanceof EntityPlayer) return;
 
         int victimSide = getRaidSide(victim);
@@ -1104,12 +1112,10 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         return getRaidSide((EntityLivingBase) killer);
     }
 
-    private int getEscalationTier() {
-        int duration = getConfiguredRaidDurationTicks();
-        if (duration <= 0) return 0;
-        float elapsed = 1.0F - MathHelper.clamp_float((float) this.raidTicksRemaining / (float) duration, 0.0F, 1.0F);
-        int tier = (int) (elapsed * RAID_ESCALATION_TIERS);
-        return MathHelper.clamp_int(tier, 0, RAID_ESCALATION_TIERS - 1);
+    private boolean hasNearbyPlayer(double radius) {
+        if (this.worldObj == null) return false;
+        return this.worldObj.getClosestPlayer(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, radius)
+            != null;
     }
 
     @SuppressWarnings("unchecked")
@@ -1151,7 +1157,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             EntityCreature entity = createRaidNpc(factionId, advancedChance, championChance, level);
             if (entity == null) continue;
             if (!spawnEntityOutsideVillage(entity)) continue;
-            entity.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 16);
+            entity.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
             if (entity instanceof IVillageCaptureEntity) {
                 IVillageCaptureEntity captureEntity = (IVillageCaptureEntity) entity;
                 if (defender) captureEntity.defendVillage(this);
@@ -1173,7 +1179,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                     .getEntitiesWithinAABB(EntityIronGolem.class, getVillageArea().expand(16.0D, 32.0D, 16.0D));
                 if (golems.size() < maxGolems) {
                     EntityIronGolem golem = new EntityIronGolem(this.worldObj);
-                    golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 20);
+                    golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
                     if (spawnEntityOutsideVillage(golem)) {
                         continue;
                     }
@@ -1184,7 +1190,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             mercenary.setVeteran(level >= 7 || this.worldObj.rand.nextFloat() < veteranChance);
             VillageUpgradeHelper.applyUnitScaling(mercenary, FACTION_NEUTRAL, level);
             if (!spawnEntityOutsideVillage(mercenary)) continue;
-            mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 16);
+            mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
             mercenary.defendVillage(this);
         }
     }
@@ -1224,7 +1230,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             if (championChance > 0.0F && this.worldObj.rand.nextFloat() < championChance) {
                 List<EntityVampireBaron> barons = this.worldObj
                     .getEntitiesWithinAABB(EntityVampireBaron.class, getVillageArea().expand(16.0D, 32.0D, 16.0D));
-                if (barons.size() < (level >= 8 ? 2 : 1)) {
+                if (barons.size() < 1) {
                     EntityVampireBaron baron = new EntityVampireBaron(this.worldObj);
                     baron.onSpawnWithEgg(null);
                     VillageUpgradeHelper.applyUnitScaling(baron, FACTION_VAMPIRE, level);
@@ -1331,6 +1337,121 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
     }
 
+    private boolean canAssignToThisRaid(IVillageCaptureEntity capture) {
+        ICaptureAttributes existing = capture.getCaptureInfo();
+        return existing == null || existing == this;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void mobilizeDefendingGarrison() {
+        if (this.worldObj == null || this.worldObj.isRemote) return;
+        AxisAlignedBB area = getVillageArea().expand(16.0D, 32.0D, 16.0D);
+        if (this.controllingFactionId == FACTION_NEUTRAL) {
+            List<EntityNeutralMercenary> mercenaries = this.worldObj
+                .getEntitiesWithinAABB(EntityNeutralMercenary.class, area);
+            for (EntityNeutralMercenary mercenary : mercenaries) {
+                if (mercenary == null || !mercenary.isEntityAlive() || !canAssignToThisRaid(mercenary)) continue;
+                mercenary.defendVillage(this);
+                mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        } else if (this.controllingFactionId == FACTION_HUNTER) {
+            List<EntityHunterBase> hunters = this.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, area);
+            for (EntityHunterBase hunter : hunters) {
+                if (hunter == null || !hunter.isEntityAlive() || !canAssignToThisRaid(hunter)) continue;
+                if (hunter instanceof EntityTaskmaster || hunter instanceof EntityHunterTrainer) continue;
+                hunter.defendVillage(this);
+                hunter.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        } else if (this.controllingFactionId == FACTION_VAMPIRE) {
+            List<EntityVampireBase> vampires = this.worldObj.getEntitiesWithinAABB(EntityVampireBase.class, area);
+            for (EntityVampireBase vampire : vampires) {
+                if (vampire == null || !vampire.isEntityAlive() || !canAssignToThisRaid(vampire)) continue;
+                if (vampire instanceof EntityVampireTaskmaster) continue;
+                vampire.defendVillage(this);
+                vampire.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        }
+        List<EntityIronGolem> golems = this.worldObj.getEntitiesWithinAABB(EntityIronGolem.class, area);
+        for (EntityIronGolem golem : golems) {
+            if (golem != null && golem.isEntityAlive()) {
+                golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        }
+    }
+
+    /**
+     * Periodically re-attaches raid roles and extended home radius to friendly/enemy fighters
+     * inside the raid area, catching NPCs that lost their role after a chunk reload.
+     */
+    @SuppressWarnings("unchecked")
+    private void refreshRaidMobilization() {
+        if (this.worldObj == null || this.worldObj.isRemote || !this.isRaidActive) return;
+        AxisAlignedBB area = getVillageArea().expand(RAID_CLEANUP_MARGIN, 32.0D, RAID_CLEANUP_MARGIN);
+
+        // Defending faction garrison
+        if (this.controllingFactionId == FACTION_NEUTRAL) {
+            List<EntityNeutralMercenary> mercenaries = this.worldObj
+                .getEntitiesWithinAABB(EntityNeutralMercenary.class, area);
+            for (EntityNeutralMercenary mercenary : mercenaries) {
+                if (mercenary == null || !mercenary.isEntityAlive() || !canAssignToThisRaid(mercenary)) continue;
+                if (!mercenary.isAttackingVillage() && !mercenary.isDefendingVillage()) {
+                    mercenary.defendVillage(this);
+                }
+                mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        } else if (this.controllingFactionId == FACTION_HUNTER) {
+            List<EntityHunterBase> hunters = this.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, area);
+            for (EntityHunterBase hunter : hunters) {
+                if (hunter == null || !hunter.isEntityAlive() || !canAssignToThisRaid(hunter)) continue;
+                if (hunter instanceof EntityTaskmaster || hunter instanceof EntityHunterTrainer) continue;
+                if (!hunter.isAttackingVillage() && !hunter.isDefendingVillage()) {
+                    hunter.defendVillage(this);
+                }
+                hunter.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        } else if (this.controllingFactionId == FACTION_VAMPIRE) {
+            List<EntityVampireBase> vampires = this.worldObj.getEntitiesWithinAABB(EntityVampireBase.class, area);
+            for (EntityVampireBase vampire : vampires) {
+                if (vampire == null || !vampire.isEntityAlive() || !canAssignToThisRaid(vampire)) continue;
+                if (vampire instanceof EntityVampireTaskmaster) continue;
+                if (!vampire.isAttackingVillage() && !vampire.isDefendingVillage()) {
+                    vampire.defendVillage(this);
+                }
+                vampire.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        }
+
+        // Attacking faction fighters inside the raid zone
+        if (this.attackingFactionId == FACTION_HUNTER) {
+            List<EntityHunterBase> hunters = this.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, area);
+            for (EntityHunterBase hunter : hunters) {
+                if (hunter == null || !hunter.isEntityAlive() || !canAssignToThisRaid(hunter)) continue;
+                if (hunter instanceof EntityTaskmaster || hunter instanceof EntityHunterTrainer) continue;
+                if (!hunter.isAttackingVillage() && !hunter.isDefendingVillage()) {
+                    hunter.attackVillage(this);
+                }
+                hunter.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        } else if (this.attackingFactionId == FACTION_VAMPIRE) {
+            List<EntityVampireBase> vampires = this.worldObj.getEntitiesWithinAABB(EntityVampireBase.class, area);
+            for (EntityVampireBase vampire : vampires) {
+                if (vampire == null || !vampire.isEntityAlive() || !canAssignToThisRaid(vampire)) continue;
+                if (vampire instanceof EntityVampireTaskmaster) continue;
+                if (!vampire.isAttackingVillage() && !vampire.isDefendingVillage()) {
+                    vampire.attackVillage(this);
+                }
+                vampire.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        }
+
+        List<EntityIronGolem> golems = this.worldObj.getEntitiesWithinAABB(EntityIronGolem.class, area);
+        for (EntityIronGolem golem : golems) {
+            if (golem != null && golem.isEntityAlive()) {
+                golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 64);
+            }
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private void cleanupRaidEntities() {
         if (this.worldObj == null) return;
@@ -1341,6 +1462,15 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             if (captureEntity.getCaptureInfo() == this) {
                 // Release raid role but keep survivors alive so players must finish them off.
                 captureEntity.stopVillageAttackDefense();
+                if (captureEntity instanceof EntityCreature) {
+                    ((EntityCreature) captureEntity).setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
+                }
+            }
+        }
+        List<EntityIronGolem> golems = this.worldObj.getEntitiesWithinAABB(EntityIronGolem.class, area);
+        for (EntityIronGolem golem : golems) {
+            if (golem != null && golem.isEntityAlive()) {
+                golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
             }
         }
     }

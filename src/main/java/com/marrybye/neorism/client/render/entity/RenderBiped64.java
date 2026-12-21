@@ -76,7 +76,7 @@ public abstract class RenderBiped64 extends RenderBiped {
     }
 
     private void renderBatLeap(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
-        if (this.dummyBat == null && entity.worldObj != null) {
+        if (entity.worldObj != null && (this.dummyBat == null || this.dummyBat.worldObj != entity.worldObj)) {
             this.dummyBat = new EntityBat(entity.worldObj);
             this.dummyBat.setIsBatHanging(false);
         }

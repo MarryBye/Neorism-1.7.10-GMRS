@@ -8,11 +8,16 @@ import java.util.WeakHashMap;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 
+import com.marrybye.neorism.common.util.ModLogger;
+
 /**
- * Lightweight per-mob temporary blacklist for targets that cannot be seen or pathed to
+ * Lightweight per-mob temporary blacklist for targets that cannot be reached
  * (for example, enemies trapped underground in caves below a village).
  */
 public final class UnreachableTargetTracker {
+
+    /** Standard blacklist duration: 15 seconds. */
+    public static final int DEFAULT_IGNORE_TICKS = 300;
 
     private static final WeakHashMap<EntityCreature, Map<Integer, Long>> IGNORED = new WeakHashMap<EntityCreature, Map<Integer, Long>>();
 
@@ -57,5 +62,37 @@ public final class UnreachableTargetTracker {
             }
             return true;
         }
+    }
+
+    public static void clearIgnore(EntityCreature mob, EntityLivingBase target) {
+        if (mob == null || target == null) return;
+        synchronized (IGNORED) {
+            Map<Integer, Long> map = IGNORED.get(mob);
+            if (map != null) {
+                map.remove(Integer.valueOf(target.getEntityId()));
+            }
+        }
+    }
+
+    /**
+     * Blacklists the target for the given duration, immediately drops it as current target and
+     * clears the navigation path so the mob can switch to another task on the next tick.
+     */
+    public static void ignoreAndClearTarget(EntityCreature mob, EntityLivingBase target, int durationTicks) {
+        if (mob == null || target == null) return;
+        ignore(mob, target, durationTicks);
+        if (mob.getAttackTarget() == target) {
+            mob.setAttackTarget(null);
+        }
+        if (mob.getAITarget() == target) {
+            mob.setRevengeTarget(null);
+        }
+        mob.getNavigator()
+            .clearPathEntity();
+        ModLogger.ai(
+            "Marked %s unreachable for %s for %d ticks",
+            ModLogger.formatEntity(target),
+            ModLogger.formatEntity(mob),
+            durationTicks);
     }
 }

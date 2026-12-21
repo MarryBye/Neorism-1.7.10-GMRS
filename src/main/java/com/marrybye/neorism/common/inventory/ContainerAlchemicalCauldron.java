@@ -23,6 +23,11 @@ public class ContainerAlchemicalCauldron extends Container {
     private int lastCookTime;
     private int lastBurnTime;
     private int lastItemBurnTime;
+    private int syncedCookTimeTotal = TileEntityAlchemicalCauldron.TOTAL_COOK_TIME;
+
+    public int getCookTimeTotal() {
+        return Math.max(20, this.syncedCookTimeTotal);
+    }
 
     public ContainerAlchemicalCauldron(InventoryPlayer playerInv, TileEntityAlchemicalCauldron tile) {
         this.cauldron = tile;
@@ -70,7 +75,9 @@ public class ContainerAlchemicalCauldron extends Container {
         crafter.sendProgressBarUpdate(this, 0, this.cauldron.cookTime);
         crafter.sendProgressBarUpdate(this, 1, this.cauldron.burnTime);
         crafter.sendProgressBarUpdate(this, 2, this.cauldron.currentItemBurnTime);
-        crafter.sendProgressBarUpdate(this, 3, this.cauldron.getEffectiveCookTime());
+        int effectiveCook = this.cauldron.getEffectiveCookTime();
+        crafter.sendProgressBarUpdate(this, 3, effectiveCook);
+        this.syncedCookTimeTotal = effectiveCook;
     }
 
     @Override
@@ -90,7 +97,7 @@ public class ContainerAlchemicalCauldron extends Container {
             if (this.lastItemBurnTime != this.cauldron.currentItemBurnTime) {
                 icrafting.sendProgressBarUpdate(this, 2, this.cauldron.currentItemBurnTime);
             }
-            if (this.cauldron.syncedCookTimeTotal != effectiveCook) {
+            if (this.syncedCookTimeTotal != effectiveCook) {
                 icrafting.sendProgressBarUpdate(this, 3, effectiveCook);
             }
         }
@@ -98,7 +105,7 @@ public class ContainerAlchemicalCauldron extends Container {
         this.lastCookTime = this.cauldron.cookTime;
         this.lastBurnTime = this.cauldron.burnTime;
         this.lastItemBurnTime = this.cauldron.currentItemBurnTime;
-        this.cauldron.syncedCookTimeTotal = effectiveCook;
+        this.syncedCookTimeTotal = effectiveCook;
     }
 
     @SideOnly(Side.CLIENT)
@@ -111,7 +118,7 @@ public class ContainerAlchemicalCauldron extends Container {
         } else if (id == 2) {
             this.cauldron.currentItemBurnTime = data;
         } else if (id == 3) {
-            this.cauldron.syncedCookTimeTotal = Math.max(20, data);
+            this.syncedCookTimeTotal = Math.max(20, data);
         }
     }
 

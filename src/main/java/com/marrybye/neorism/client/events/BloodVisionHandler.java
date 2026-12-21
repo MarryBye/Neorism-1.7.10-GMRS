@@ -1,7 +1,6 @@
 package com.marrybye.neorism.client.events;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Arrays;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -22,6 +21,7 @@ import com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary;
 import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -36,40 +36,65 @@ public class BloodVisionHandler {
     private static final ResourceLocation AWARENESS_TEXTURE = new ResourceLocation(
         "neorism",
         "textures/gui/overlay/awareness.png");
-    private static final Set<Integer> RAID_HIGHLIGHT_IDS = new HashSet<Integer>();
-    private static long raidHighlightExpireTick = 0L;
-    private static float raidHighlightR = 1.0F;
-    private static float raidHighlightG = 0.33F;
-    private static float raidHighlightB = 0.13F;
+    // Written from the Netty thread on packet receipt, read from the client render thread.
+    // The array is published as an immutable snapshot behind a volatile field so no lock is needed.
+    private static volatile int[] raidHighlightIds = new int[0];
+    private static volatile int raidHighlightTicksLeft = 0;
+    private static volatile float raidHighlightR = 1.0F;
+    private static volatile float raidHighlightG = 0.33F;
+    private static volatile float raidHighlightB = 0.13F;
+    // Touched only on the client thread.
+    private static net.minecraft.world.World raidHighlightWorld;
 
     private int visionDepth = 0;
     private boolean savedDepthTest = true;
     private boolean savedBlend = false;
 
     public static void setRaidHighlights(int[] entityIds, int durationTicks, int colorRgb) {
-        Minecraft mc = Minecraft.getMinecraft();
-        RAID_HIGHLIGHT_IDS.clear();
-        if (entityIds == null || entityIds.length == 0 || durationTicks <= 0 || mc.theWorld == null) {
-            raidHighlightExpireTick = 0L;
+        if (entityIds == null || entityIds.length == 0 || durationTicks <= 0) {
+            clearRaidHighlights();
             return;
         }
-        for (int id : entityIds) {
-            RAID_HIGHLIGHT_IDS.add(id);
-        }
-        raidHighlightExpireTick = mc.theWorld.getTotalWorldTime() + durationTicks;
+        raidHighlightIds = Arrays.copyOf(entityIds, entityIds.length);
+        raidHighlightTicksLeft = durationTicks;
         raidHighlightR = ((colorRgb >> 16) & 0xFF) / 255.0F;
         raidHighlightG = ((colorRgb >> 8) & 0xFF) / 255.0F;
         raidHighlightB = (colorRgb & 0xFF) / 255.0F;
     }
 
-    private boolean isRaidHighlighted(EntityLivingBase entity) {
-        if (entity == null || RAID_HIGHLIGHT_IDS.isEmpty()) return false;
+    private static void clearRaidHighlights() {
+        raidHighlightIds = new int[0];
+        raidHighlightTicksLeft = 0;
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.theWorld.getTotalWorldTime() > raidHighlightExpireTick) {
-            RAID_HIGHLIGHT_IDS.clear();
-            return false;
+        if (mc.theWorld == null) {
+            raidHighlightWorld = null;
+            clearRaidHighlights();
+            return;
         }
-        return RAID_HIGHLIGHT_IDS.contains(entity.getEntityId());
+        if (raidHighlightWorld != mc.theWorld) {
+            raidHighlightWorld = mc.theWorld;
+            clearRaidHighlights();
+            return;
+        }
+        if (raidHighlightTicksLeft > 0 && --raidHighlightTicksLeft <= 0) {
+            raidHighlightIds = new int[0];
+        }
+    }
+
+    private boolean isRaidHighlighted(EntityLivingBase entity) {
+        if (entity == null) return false;
+        int[] ids = raidHighlightIds;
+        if (ids.length == 0 || raidHighlightTicksLeft <= 0) return false;
+        int entityId = entity.getEntityId();
+        for (int id : ids) {
+            if (id == entityId) return true;
+        }
+        return false;
     }
 
     private boolean isBloodVisionActive() {

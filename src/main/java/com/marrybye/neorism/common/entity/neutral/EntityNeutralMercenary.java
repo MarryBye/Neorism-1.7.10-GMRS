@@ -5,8 +5,6 @@ import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIAttackOnCollide;
-import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
 import net.minecraft.entity.ai.EntityAISwimming;
@@ -20,12 +18,18 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
+import com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
+import com.marrybye.neorism.common.entity.ai.EntityAINpcMeleeAttack;
 import com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture;
+import com.marrybye.neorism.common.entity.ai.UnreachableTargetTracker;
 import com.marrybye.neorism.common.tileentity.TileEntityTotem;
+import com.marrybye.neorism.common.util.Helper;
 
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
@@ -72,18 +76,16 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(2, new EntityAINpcMeleeAttack(this, 1.15D));
         this.tasks.addTask(3, new EntityAIMoveToTotem(this));
         this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
         this.tasks.addTask(5, new EntityAIWander(this, 0.9D));
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
         this.tasks.addTask(7, new EntityAILookIdle(this));
 
-        this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
-        this.targetTasks.addTask(2, new EntityAIVillageCapture(this));
-        this.targetTasks.addTask(
-            3,
-            new com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction(this, ModFactions.HUNTER, false));
+        this.targetTasks.addTask(1, new EntityAIVillageCapture(this));
+        this.targetTasks.addTask(2, new EntityAIHurtByTargetFaction(this, ModFactions.NEUTRAL));
+        this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.NEUTRAL, false));
     }
 
     @Override
@@ -211,21 +213,59 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
         return flag;
     }
 
+    private EntityLivingBase resolveLivingAttacker(DamageSource source) {
+        if (source == null) return null;
+        Entity entity = source.getEntity();
+        if (entity instanceof EntityLivingBase) return (EntityLivingBase) entity;
+        Entity direct = source.getSourceOfDamage();
+        return direct instanceof EntityLivingBase ? (EntityLivingBase) direct : null;
+    }
+
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
-        if (source != null && source.getEntity() instanceof EntityLivingBase
-            && !(source.getEntity() instanceof EntityPlayer)) {
+        EntityLivingBase livingAttacker = resolveLivingAttacker(source);
+        if (livingAttacker != null && !(livingAttacker instanceof EntityPlayer)) {
+            // Neutral mercenaries never hurt each other.
+            if (livingAttacker instanceof EntityNeutralMercenary) {
+                return false;
+            }
             ICaptureAttributes info = this.getCaptureInfo();
-            if (info instanceof TileEntityTotem) {
+            boolean activeRaid = info instanceof TileEntityTotem && ((TileEntityTotem) info).isRaidActive();
+            if (activeRaid) {
                 TileEntityTotem totem = (TileEntityTotem) info;
                 int selfSide = totem.getRaidSide(this);
-                int attackerSide = totem.getRaidSide((EntityLivingBase) source.getEntity());
+                int attackerSide = totem.getRaidSide(livingAttacker);
                 if (selfSide != 0 && selfSide == attackerSide) {
+                    return false;
+                }
+            } else {
+                // Outside raids neutral mercenaries are allied with hunters and neutral/hunter golems.
+                if (livingAttacker instanceof IHunterEntity || Helper.isHunter(livingAttacker)) {
+                    return false;
+                }
+                if (livingAttacker instanceof net.minecraft.entity.monster.EntityIronGolem
+                    && com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense
+                        .getGolemFaction((net.minecraft.entity.monster.EntityIronGolem) livingAttacker)
+                        != TileEntityTotem.FACTION_VAMPIRE) {
                     return false;
                 }
             }
         }
-        return super.attackEntityFrom(source, amount);
+        boolean hurt = super.attackEntityFrom(source, amount);
+        if (hurt && !this.worldObj.isRemote && source != null) {
+            if (livingAttacker != null && livingAttacker != this && livingAttacker.isEntityAlive()) {
+                if (this.getDistanceSqToEntity(livingAttacker) <= 16.0D && this.canEntityBeSeen(livingAttacker)) {
+                    UnreachableTargetTracker.clearIgnore(this, livingAttacker);
+                }
+                if (!UnreachableTargetTracker.isIgnored(this, livingAttacker)) {
+                    EntityLivingBase current = this.getAttackTarget();
+                    if (current == null || !current.isEntityAlive()) {
+                        this.setAttackTarget(livingAttacker);
+                    }
+                }
+            }
+        }
+        return hurt;
     }
 
     @Override

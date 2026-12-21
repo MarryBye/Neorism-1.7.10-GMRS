@@ -90,8 +90,8 @@ public class TotemUpgradeScreen extends GuiScreen {
     }
 
     private void rebuildUi() {
-        int panelW = Math.min(340, this.width - 24);
-        int panelH = Math.min(252, this.height - 24);
+        int panelW = Math.min(340, this.width - 16);
+        int panelH = Math.min(252, this.height - 8);
         int panelX = (this.width - panelW) / 2;
         int panelY = (this.height - panelH) / 2;
 
@@ -106,7 +106,7 @@ public class TotemUpgradeScreen extends GuiScreen {
         this.rootPanel.height = panelH;
         this.rootPanel.setFill(0x55000000)
             .setBorder(UiTheme.PANEL_BORDER)
-            .setPadding(12);
+            .setPadding(8);
         this.rootPanel.clearChildren();
 
         int cx = this.rootPanel.contentX();
@@ -119,18 +119,18 @@ public class TotemUpgradeScreen extends GuiScreen {
         title.x = cx;
         title.y = cy;
         title.width = cw;
-        title.height = 12;
+        title.height = 11;
         this.rootPanel.add(title);
-        cy += 14;
+        cy += 12;
 
         UiText subtitle = new UiText(I18n.format("gui.neorism.totem.faction", factionName))
             .setColor(UiTheme.TEXT_MUTED);
         subtitle.x = cx;
         subtitle.y = cy;
         subtitle.width = cw;
-        subtitle.height = 10;
+        subtitle.height = 9;
         this.rootPanel.add(subtitle);
-        cy += 16;
+        cy += 12;
 
         // Level progress bar
         UiMetricRow levelBar = new UiMetricRow(I18n.format("gui.neorism.totem.level_label"))
@@ -141,9 +141,9 @@ public class TotemUpgradeScreen extends GuiScreen {
         levelBar.x = cx;
         levelBar.y = cy;
         levelBar.width = cw;
-        levelBar.height = 20;
+        levelBar.height = 18;
         this.rootPanel.add(levelBar);
-        cy += 24;
+        cy += 21;
 
         // Current stats
         float waveSec = VillageUpgradeHelper.getWaveIntervalTicks(this.villageLevel) / 20.0F;
@@ -159,9 +159,9 @@ public class TotemUpgradeScreen extends GuiScreen {
         statsLine1.x = cx;
         statsLine1.y = cy;
         statsLine1.width = cw;
-        statsLine1.height = 11;
+        statsLine1.height = 10;
         this.rootPanel.add(statsLine1);
-        cy += 13;
+        cy += 10;
 
         UiText statsLine2 = new UiText(
             I18n.format("gui.neorism.totem.stats_strength", Integer.valueOf(hpPct), Integer.valueOf(dmgPct)))
@@ -169,7 +169,7 @@ public class TotemUpgradeScreen extends GuiScreen {
         statsLine2.x = cx;
         statsLine2.y = cy;
         statsLine2.width = cw;
-        statsLine2.height = 11;
+        statsLine2.height = 10;
         this.rootPanel.add(statsLine2);
         cy += 13;
 
@@ -179,9 +179,9 @@ public class TotemUpgradeScreen extends GuiScreen {
         tierDesc.x = cx;
         tierDesc.y = cy;
         tierDesc.width = cw;
-        tierDesc.height = Math.max(11, tierDesc.wrappedHeight());
+        tierDesc.height = Math.max(10, tierDesc.wrappedHeight());
         this.rootPanel.add(tierDesc);
-        cy += tierDesc.height + 10;
+        cy += tierDesc.height + 5;
 
         // Upgrade cost section
         boolean isMax = this.villageLevel >= VillageUpgradeHelper.MAX_LEVEL;
@@ -195,7 +195,7 @@ public class TotemUpgradeScreen extends GuiScreen {
             maxText.x = cx;
             maxText.y = cy;
             maxText.width = cw;
-            maxText.height = 12;
+            maxText.height = 11;
             this.rootPanel.add(maxText);
         } else {
             UiText costHeader = new UiText(
@@ -205,9 +205,9 @@ public class TotemUpgradeScreen extends GuiScreen {
             costHeader.x = cx;
             costHeader.y = cy;
             costHeader.width = cw;
-            costHeader.height = 12;
+            costHeader.height = 10;
             this.rootPanel.add(costHeader);
-            cy += 14;
+            cy += 12;
 
             List<ItemStack> cost = VillageUpgradeHelper.getUpgradeCost(this.controllingFactionId, this.villageLevel);
             for (ItemStack req : cost) {
@@ -221,15 +221,15 @@ public class TotemUpgradeScreen extends GuiScreen {
                 row.x = cx + 4;
                 row.y = cy;
                 row.width = cw - 4;
-                row.height = 11;
+                row.height = 10;
                 this.rootPanel.add(row);
-                cy += 12;
+                cy += 10;
             }
         }
 
         // Bottom buttons
-        int btnH = 20;
-        int btnY = panelY + panelH - 12 - btnH;
+        int btnH = 18;
+        int btnY = panelY + panelH - 8 - btnH;
         int gap = 8;
         int btnW = (cw - gap) / 2;
 

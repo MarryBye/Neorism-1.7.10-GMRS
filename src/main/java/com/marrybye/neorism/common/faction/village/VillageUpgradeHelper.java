@@ -138,25 +138,30 @@ public final class VillageUpgradeHelper {
             if (entity instanceof EntityVampire) {
                 int vLevel = MathHelper.clamp_int((lv - 1) / 2, 0, 2);
                 ((EntityVampire) entity).setEntityLevel(vLevel);
+                // Raid vampires do not keep the permanent Resistance buff from their level roll.
+                entity.removePotionEffect(net.minecraft.potion.Potion.resistance.id);
+            } else if (entity instanceof EntityAdvancedVampire) {
+                entity.removePotionEffect(net.minecraft.potion.Potion.resistance.id);
             } else if (entity instanceof EntityVampireBaron) {
-                int baronLevel = lv >= 8 ? 3 : (lv == 7 ? 2 : 1);
+                int baronLevel = lv >= 8 ? 2 : (lv == 7 ? 2 : 1);
                 ((EntityVampireBaron) entity).setEntityLevel(baronLevel);
             }
         }
 
-        // Slightly tune faction raid parity: Hunters wear armor & kite at range, so temper their HP;
-        // melee Vampires close through crossbow fire, so give them a slight HP/damage edge.
-        if (factionId == TileEntityTotem.FACTION_HUNTER) {
-            hpMult *= 0.85F;
-        } else if (factionId == TileEntityTotem.FACTION_VAMPIRE) {
-            hpMult *= 1.04F;
-            dmgMult *= 1.05F;
+        // Cap Baron level multipliers before applying faction balance so champions also feel the nerf.
+        if (entity instanceof EntityVampireBaron) {
+            hpMult = Math.min(hpMult, 1.0F);
+            dmgMult = Math.min(dmgMult, 1.0F);
         }
 
-        // Cap Baron multipliers at 1.22x since they already scale strongly via setEntityLevel(1..3).
-        if (entity instanceof EntityVampireBaron) {
-            hpMult = Math.min(hpMult, 1.22F);
-            dmgMult = Math.min(dmgMult, 1.22F);
+        // Raid balance: vampires were outclassing hunters with permanent Resistance, stronger stats and
+        // healing/fear utilities. Keep hunters on par and weaken raid vampires across the board.
+        if (factionId == TileEntityTotem.FACTION_HUNTER) {
+            hpMult *= 1.05F;
+            dmgMult *= 1.05F;
+        } else if (factionId == TileEntityTotem.FACTION_VAMPIRE) {
+            hpMult *= 0.82F;
+            dmgMult *= 0.85F;
         }
 
         IAttributeInstance maxHp = entity.getEntityAttribute(SharedMonsterAttributes.maxHealth);
@@ -178,10 +183,6 @@ public final class VillageUpgradeHelper {
                     0,
                     new ItemStack(lv >= 7 ? ModItems.heartStriker : ModItems.heartSeeker, 1, 0));
                 if (lv >= 6) entity.setCurrentItemOrArmor(4, new ItemStack(ModItems.vampireHat));
-                if (lv >= 8) {
-                    entity.addPotionEffect(
-                        new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
-                }
                 for (int slot = 0; slot < 5; slot++) entity.setEquipmentDropChance(slot, 0.0F);
             }
         } else if (factionId == TileEntityTotem.FACTION_HUNTER) {
@@ -247,10 +248,10 @@ public final class VillageUpgradeHelper {
             // Smooth piece-by-piece Lv.1..8 progression for Neutral Mercenaries
             EntityNeutralMercenary merc = (EntityNeutralMercenary) entity;
             if (lv == 2) {
-                merc.setCurrentItemOrArmor(0, new ItemStack(Items.stone_sword));
+                merc.setCurrentItemOrArmor(0, new ItemStack(merc.isVeteran() ? Items.iron_sword : Items.stone_sword));
                 merc.setCurrentItemOrArmor(1, new ItemStack(Items.leather_boots));
             } else if (lv == 3) {
-                merc.setCurrentItemOrArmor(0, new ItemStack(Items.stone_sword));
+                merc.setCurrentItemOrArmor(0, new ItemStack(merc.isVeteran() ? Items.iron_sword : Items.stone_sword));
                 merc.setCurrentItemOrArmor(3, new ItemStack(Items.leather_chestplate));
                 merc.setCurrentItemOrArmor(1, new ItemStack(Items.leather_boots));
             } else if (lv == 4) {

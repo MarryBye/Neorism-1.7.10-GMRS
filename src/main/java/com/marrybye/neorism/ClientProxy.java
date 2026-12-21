@@ -249,8 +249,11 @@ public class ClientProxy extends CommonProxy {
             .register(new com.marrybye.neorism.client.gui.overlay.FeedingOverlay(mc));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.marrybye.neorism.client.gui.overlay.VillageRaidBossBarOverlay(mc));
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS
-            .register(new com.marrybye.neorism.client.events.BloodVisionHandler());
+        com.marrybye.neorism.client.events.BloodVisionHandler bloodVisionHandler = new com.marrybye.neorism.client.events.BloodVisionHandler();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(bloodVisionHandler);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(bloodVisionHandler);
         com.marrybye.neorism.client.events.VampireAtmosphereHandler atmosphereHandler = new com.marrybye.neorism.client.events.VampireAtmosphereHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(atmosphereHandler);
         cpw.mods.fml.common.FMLCommonHandler.instance()

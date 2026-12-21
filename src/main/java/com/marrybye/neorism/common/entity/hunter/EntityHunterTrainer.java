@@ -1,5 +1,11 @@
 package com.marrybye.neorism.common.entity.hunter;
 
+import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
+import net.minecraft.entity.ai.EntityAIOpenDoor;
+import net.minecraft.entity.ai.EntityAISwimming;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,6 +29,21 @@ public class EntityHunterTrainer extends EntityHunterBase {
         this.setSize(0.6F, 1.8F);
         this.setCustomNameTag("Hunter Trainer");
         this.setAlwaysRenderNameTag(true);
+    }
+
+    @Override
+    protected void setupAI() {
+        // Utility NPC: stays in the settlement and only retaliates when attacked. It must never
+        // run obstacle-building AI or get mobilized into village raids.
+        this.tasks.addTask(1, new EntityAISwimming(this));
+        this.tasks.addTask(2, new EntityAIOpenDoor(this, true));
+        this.tasks.addTask(5, new EntityAIMoveTowardsRestriction(this, 1.0D));
+        this.tasks.addTask(8, new EntityAIWander(this, 0.7D));
+        this.tasks.addTask(9, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
+        this.tasks.addTask(10, new EntityAILookIdle(this));
+        this.targetTasks.addTask(
+            1,
+            new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.HUNTER));
     }
 
     @Override

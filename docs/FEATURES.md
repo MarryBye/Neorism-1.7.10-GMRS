@@ -77,9 +77,29 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 - **Neutral mercenaries:** neutral villages maintain a garrison of Neutral Mercenaries with a villager-with-arms
   model and their own weapons. Basic mercenaries carry pitchforks and veterans carry iron swords; both vampires and
   hunters can raid neutral villages. Neutral mercenaries defend neutral villages during raids and in peacetime.
-- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player, with a global chat
+- **Village golems:** golems adapt to the controlling faction. Hunter-commanded golems are tougher, faster, hit
+  harder and prioritise enemies attacking hunters; vampire-controlled golems are faster, slightly tougher, fight
+  hunters, neutral mercenaries and non-vampire players, and prioritise enemies attacking vampires; neutral villages
+  keep default golem stats and behaviour. Golems never open doors, trapdoors or gates and never build or fly. A fixed
+  melee attack goal replaces the vanilla animation-breaking cooldown bug.
+- **Faction NPC traversal:** hunters, neutral mercenaries and vampires open wooden doors, trapdoors and fence gates
+  and close them behind when the doorway is clear. Hunters and mercenaries place temporary ladders, step blocks and
+  bridges only in empty air or water; the blocks vanish after 25 seconds or when their owner dies, with no drops.
+  Vampires transform into a bat leap to fly over walls, fences and trenches. Golems use stepped pathfinding only.
+- **Raid AI:** garrison fighters of every defending faction and village golems are mobilized with an extended home
+  radius. NPCs scan a 32-block radius for raid targets, prefer directly reachable enemies, use their traversal
+  abilities for hard-to-reach enemies and advance by stepped waypoints toward the totem or distant fights. Enemies
+  that cannot be reached for about four seconds are ignored for 15 seconds and dropped; golems use a 60-tick timeout.
+- **Raid balance:** raid vampires no longer receive permanent Resistance, spawn at most one Baron and use reduced
+  raid stat scaling; hunter raid units are no longer penalised and NPC crossbowmen fire harder and more often.
+- **Raid self-defence:** faction NPCs prioritize active raid participants, but fall back to retaliating against
+  ordinary attackers when no raid target is available, even outside their home radius. Outside raids, hostile
+  factions engage visible enemies or enemies within 14 blocks on the same level, without aggro through deep stone.
+- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player nearby, with a global chat
   announcement naming the village, coordinates, and attacking faction. Players of either faction can join an
-  automatic raid and contribute kills to their side. Minimum interval and per-second chance are configurable.
+  automatic raid and contribute kills to their side. Each village tracks its own raid cooldown, so several loaded
+  villages with nearby players can run raids concurrently, while raids pause in unloaded or player-free villages.
+  Minimum interval and per-second chance are configurable.
 - **Villager shelter:** during a raid villagers run into houses and cannot be targeted or harmed by the fighting
   factions. When defenders win the villagers remain unchanged; a vampire victory converts the villagers into
   vampire-controlled villagers with vampire trades; a hunter victory cures them and applies hunter protection with a

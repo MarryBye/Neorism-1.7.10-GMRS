@@ -13,11 +13,14 @@ import com.marrybye.neorism.common.util.ModLogger;
  */
 public class EntityAICrossbowAttack extends EntityAIBase {
 
+    private static final int REPATH_INTERVAL_TICKS = 8;
+
     private final EntityCreature hunter;
     private final double moveSpeedAmp;
     private int attackCooldown;
     private final float maxAttackDistance;
     private int seeTime;
+    private int repathTick;
 
     public EntityAICrossbowAttack(EntityCreature hunter, double speed, float maxDistance) {
         this.hunter = hunter;
@@ -33,6 +36,13 @@ public class EntityAICrossbowAttack extends EntityAIBase {
         if (target == null || !target.isEntityAlive()) {
             return false;
         }
+        if (UnreachableTargetTracker.isIgnored(hunter, target)) {
+            return false;
+        }
+        // Let the melee goal take over when an enemy gets into point-blank range.
+        if (hunter.getDistanceSqToEntity(target) < 9.0D) {
+            return false;
+        }
         ItemStack held = hunter.getHeldItem();
         return held != null && held.getItem() instanceof com.marrybye.neorism.common.items.ItemCrossbow;
     }
@@ -43,9 +53,15 @@ public class EntityAICrossbowAttack extends EntityAIBase {
     }
 
     @Override
+    public void startExecuting() {
+        this.repathTick = 0;
+    }
+
+    @Override
     public void resetTask() {
         this.seeTime = 0;
         this.attackCooldown = 30;
+        this.repathTick = 0;
     }
 
     @Override
@@ -63,13 +79,21 @@ public class EntityAICrossbowAttack extends EntityAIBase {
             this.seeTime = 0;
         }
 
-        // Tactical positioning
+        // Tactical positioning: shoot when in range with clear sight, otherwise advance toward the
+        // enemy through stepped navigation instead of standing still outside follow range.
         if (distSq <= (double) (this.maxAttackDistance * this.maxAttackDistance) && this.seeTime >= 10) {
             hunter.getNavigator()
                 .clearPathEntity();
+            this.repathTick = 0;
         } else {
-            hunter.getNavigator()
-                .tryMoveToEntityLiving(target, this.moveSpeedAmp);
+            if (--this.repathTick <= 0) {
+                this.repathTick = REPATH_INTERVAL_TICKS;
+                boolean moved = NpcNavigationHelper.tryMoveToTargetStepped(hunter, target, this.moveSpeedAmp);
+                if (!moved) {
+                    hunter.getMoveHelper()
+                        .setMoveTo(target.posX, target.boundingBox.minY, target.posZ, this.moveSpeedAmp);
+                }
+            }
         }
 
         hunter.getLookHelper()
@@ -79,8 +103,8 @@ public class EntityAICrossbowAttack extends EntityAIBase {
             if (canSee) {
                 // Shoot crossbow quarrel
                 shootQuarrel(target);
-                this.attackCooldown = 44 + hunter.getRNG()
-                    .nextInt(14);
+                this.attackCooldown = 32 + hunter.getRNG()
+                    .nextInt(10);
             }
         }
     }
@@ -91,7 +115,7 @@ public class EntityAICrossbowAttack extends EntityAIBase {
         net.minecraft.entity.ai.attributes.IAttributeInstance atk = hunter
             .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage);
         if (atk != null) {
-            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.55D));
+            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.72D));
         }
         hunter.worldObj.playSoundAtEntity(
             hunter,
@@ -101,6 +125,10 @@ public class EntityAICrossbowAttack extends EntityAIBase {
                 .nextFloat() * 0.4F + 0.8F));
         hunter.worldObj.spawnEntityInWorld(quarrel);
         hunter.swingItem();
+        if (hunter.worldObj != null) {
+            hunter.getEntityData()
+                .setLong("NeorismNpcLastAttackTick", hunter.worldObj.getTotalWorldTime());
+        }
 
         ModLogger.ai(
             "Hunter marksman %s fired quarrel at %s (distance=%.1f)",

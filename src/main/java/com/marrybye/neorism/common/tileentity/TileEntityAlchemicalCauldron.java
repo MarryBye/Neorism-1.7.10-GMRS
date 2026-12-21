@@ -230,11 +230,9 @@ public class TileEntityAlchemicalCauldron extends TileEntity
         }
     }
 
-    public int syncedCookTimeTotal = TOTAL_COOK_TIME;
-
     public int getEffectiveCookTime() {
         if (this.worldObj != null && this.worldObj.isRemote) {
-            return Math.max(20, this.syncedCookTimeTotal);
+            return TOTAL_COOK_TIME;
         }
         float speed = 1.0F;
         if (cachedBrewer != null) {

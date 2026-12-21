@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.EntityInteractEvent;
@@ -205,20 +206,16 @@ public class VillageFactionHandler {
     }
 
     @SubscribeEvent
-    public void onGolemAttack(LivingAttackEvent event) {
+    public void onGolemHurt(LivingHurtEvent event) {
         if (event.source == null || !(event.source.getEntity() instanceof EntityIronGolem)) return;
         EntityIronGolem golem = (EntityIronGolem) event.source.getEntity();
         if (golem.worldObj == null || golem.worldObj.isRemote) return;
-        long now = golem.worldObj.getTotalWorldTime();
-        long lastHit = golem.getEntityData()
-            .getLong("NeorismGolemLastHit");
-        // Prevent vanilla 1.7.10 EntityIronGolem zero-CD spam when switching targets on collideWithEntity.
-        if (lastHit > 0L && now - lastHit < 28L) {
-            event.setCanceled(true);
-            return;
+        int faction = com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense.getGolemFaction(golem);
+        if (faction == TileEntityTotem.FACTION_HUNTER) {
+            event.ammount *= 1.15F;
+        } else if (faction == TileEntityTotem.FACTION_VAMPIRE) {
+            event.ammount *= 1.10F;
         }
-        golem.getEntityData()
-            .setLong("NeorismGolemLastHit", now);
     }
 
     @SubscribeEvent
@@ -229,7 +226,17 @@ public class VillageFactionHandler {
         if (world == null || world.isRemote) return;
 
         if (event.target instanceof EntityPlayer && ((EntityPlayer) event.target).capabilities.isCreativeMode) {
-            golem.setAttackTarget(null);
+            com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense.setGolemTarget(golem, null);
+            return;
+        }
+
+        TileEntityTotem totem = getNearbyTotem(world, golem.posX, golem.posY, golem.posZ, 80.0D);
+        int controlling = totem != null ? totem.getControllingFactionId() : TileEntityTotem.FACTION_NEUTRAL;
+        if (isGolemAlliedTarget(golem, event.target, controlling)) {
+            golem.getEntityData()
+                .setInteger("NeorismGolemTargetId", 0);
+            com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense.setGolemTarget(golem, null);
+            golem.setRevengeTarget(null);
             return;
         }
 
@@ -237,18 +244,23 @@ public class VillageFactionHandler {
         // while still allowing immediate switch when a much closer attacker hits from behind.
         net.minecraft.nbt.NBTTagCompound data = golem.getEntityData();
         if (!data.getBoolean("NeorismGolemTargetGuard")) {
+            boolean smartTargetSet = data.getBoolean("NeorismGolemSmartTargetSet");
             long now = world.getTotalWorldTime();
             int prevId = data.getInteger("NeorismGolemTargetId");
             long lastSwitch = data.getLong("NeorismGolemTargetTick");
-            if (prevId != 0 && prevId != event.target.getEntityId() && now - lastSwitch < 16L) {
+            if (!smartTargetSet && prevId != 0 && prevId != event.target.getEntityId() && now - lastSwitch < 16L) {
                 net.minecraft.entity.Entity prevEnt = world.getEntityByID(prevId);
-                if (prevEnt instanceof EntityLivingBase && prevEnt.isEntityAlive()) {
+                if (prevEnt instanceof EntityLivingBase && prevEnt.isEntityAlive()
+                    && !isGolemAlliedTarget(golem, (EntityLivingBase) prevEnt, controlling)) {
                     double prevDistSq = golem.getDistanceSqToEntity(prevEnt);
                     double newDistSq = golem.getDistanceSqToEntity(event.target);
                     if (prevDistSq < 25.0D && newDistSq >= prevDistSq * 0.70D) {
                         data.setBoolean("NeorismGolemTargetGuard", true);
-                        golem.setAttackTarget((EntityLivingBase) prevEnt);
-                        data.setBoolean("NeorismGolemTargetGuard", false);
+                        try {
+                            golem.setAttackTarget((EntityLivingBase) prevEnt);
+                        } finally {
+                            data.setBoolean("NeorismGolemTargetGuard", false);
+                        }
                         return;
                     }
                 }
@@ -258,19 +270,19 @@ public class VillageFactionHandler {
                 data.setLong("NeorismGolemTargetTick", now);
             }
         }
+    }
 
-        TileEntityTotem totem = getNearbyTotem(world, golem.posX, golem.posY, golem.posZ, 48.0D);
-        if (totem == null) return;
-
-        int controlling = totem.getControllingFactionId();
+    private boolean isGolemAlliedTarget(EntityIronGolem golem, EntityLivingBase target, int controlling) {
         if (controlling == TileEntityTotem.FACTION_VAMPIRE) {
-            // Canonical GolemTargetNonVillageFactionGoal: Iron Golems in Vampire villages do not attack Vampires
-            if (Helper.isVampire(event.target)
-                || event.target instanceof com.marrybye.neorism.api.entity.IVampireEntity) {
-                golem.setAttackTarget(null);
-                golem.setRevengeTarget(null);
+            if (target instanceof EntityPlayer) {
+                return Helper.appearsAsVampire((EntityPlayer) target, golem);
             }
+            return Helper.isVampire(target) || target instanceof com.marrybye.neorism.api.entity.IVampireEntity;
         }
+        if (controlling == TileEntityTotem.FACTION_HUNTER) {
+            return Helper.isHunter(target) || target instanceof com.marrybye.neorism.api.entity.IHunterEntity;
+        }
+        return false;
     }
 
     @SubscribeEvent

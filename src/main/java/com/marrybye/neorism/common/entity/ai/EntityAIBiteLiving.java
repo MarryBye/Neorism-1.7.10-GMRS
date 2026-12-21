@@ -10,6 +10,9 @@ import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.entity.ExtendedCreature;
 import com.marrybye.neorism.common.util.ModLogger;
 
+import de.teamlapen.faction.api.world.ICaptureAttributes;
+import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
+
 /**
  * AI task that allows vampires to latch onto living creatures and drain their blood to heal.
  */
@@ -19,6 +22,7 @@ public class EntityAIBiteLiving extends EntityAIBase {
     private final IVampireEntity vampire;
     private final double speedTowardsTarget;
     private int biteCooldown = 0;
+    private int navTick = 0;
 
     public EntityAIBiteLiving(EntityCreature attacker, double speed) {
         this.attacker = attacker;
@@ -27,15 +31,30 @@ public class EntityAIBiteLiving extends EntityAIBase {
         this.setMutexBits(3);
     }
 
+    private boolean isActiveRaid() {
+        if (!(this.attacker instanceof IVillageCaptureEntity)) return false;
+        IVillageCaptureEntity capture = (IVillageCaptureEntity) this.attacker;
+        if (!capture.isAttackingVillage() && !capture.isDefendingVillage()) return false;
+        ICaptureAttributes info = capture.getCaptureInfo();
+        if (info instanceof com.marrybye.neorism.common.tileentity.TileEntityTotem) {
+            return ((com.marrybye.neorism.common.tileentity.TileEntityTotem) info).isRaidActive();
+        }
+        return true;
+    }
+
     @Override
     public boolean shouldExecute() {
         if (vampire == null || !vampire.wantsBlood() || attacker.getAttackTarget() == null) {
+            return false;
+        }
+        if (isActiveRaid() || UnreachableTargetTracker.isIgnored(attacker, attacker.getAttackTarget())) {
             return false;
         }
 
         EntityLivingBase target = attacker.getAttackTarget();
         if (!target.isEntityAlive() || target instanceof net.minecraft.entity.player.EntityPlayer
             || target instanceof com.marrybye.neorism.api.entity.IHunterEntity
+            || target instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary
             || target instanceof IVampireEntity) {
             return false;
         }
@@ -56,13 +75,15 @@ public class EntityAIBiteLiving extends EntityAIBase {
 
     @Override
     public boolean continueExecuting() {
-        if (vampire == null || !vampire.wantsBlood()) {
+        if (vampire == null || !vampire.wantsBlood() || isActiveRaid()) {
             return false;
         }
         EntityLivingBase target = attacker.getAttackTarget();
         if (target == null || !target.isEntityAlive()
             || target instanceof net.minecraft.entity.player.EntityPlayer
-            || target instanceof com.marrybye.neorism.api.entity.IHunterEntity) {
+            || target instanceof com.marrybye.neorism.api.entity.IHunterEntity
+            || target instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary
+            || UnreachableTargetTracker.isIgnored(attacker, target)) {
             return false;
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager
@@ -137,8 +158,13 @@ public class EntityAIBiteLiving extends EntityAIBase {
                 }
             }
         } else {
-            attacker.getNavigator()
-                .tryMoveToEntityLiving(target, speedTowardsTarget);
+            if (--this.navTick <= 0) {
+                this.navTick = 8;
+                if (!NpcNavigationHelper.tryMoveToTargetStepped(attacker, target, speedTowardsTarget)) {
+                    attacker.getMoveHelper()
+                        .setMoveTo(target.posX, target.boundingBox.minY, target.posZ, speedTowardsTarget);
+                }
+            }
         }
     }
 }

@@ -164,10 +164,10 @@ public class Config {
         villageRandomRaidMinIntervalSeconds = configuration.getInt(
             "villageRandomRaidMinIntervalSeconds",
             CATEGORY_WORLD,
-            180,
+            600,
             30,
             7200,
-            "Minimum seconds between automatic village raids without a player");
+            "Minimum seconds between automatic raids for each village");
         villageRandomRaidChancePerThousand = configuration.getInt(
             "villageRandomRaidChancePerThousand",
             CATEGORY_WORLD,

@@ -6,7 +6,6 @@ import net.minecraft.command.IEntitySelector;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIAttackOnCollide;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
@@ -25,6 +24,7 @@ import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction;
+import com.marrybye.neorism.common.entity.ai.EntityAINpcMeleeAttack;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -143,16 +143,16 @@ public class EntityVampireBaron extends EntityVampireBase {
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAISunFlee(this, 1.25D));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(2, new EntityAINpcMeleeAttack(this, 1.15D));
         this.tasks.addTask(3, new com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem(this));
         this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
         this.tasks.addTask(5, new EntityAIWander(this, 0.7D));
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
         this.tasks.addTask(7, new EntityAILookIdle(this));
 
+        this.targetTasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks
-            .addTask(1, new EntityAIHurtByTargetFaction(this, com.marrybye.neorism.common.core.ModFactions.VAMPIRE));
-        this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
+            .addTask(2, new EntityAIHurtByTargetFaction(this, com.marrybye.neorism.common.core.ModFactions.VAMPIRE));
         this.targetTasks.addTask(
             3,
             new com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction(
@@ -341,6 +341,8 @@ public class EntityVampireBaron extends EntityVampireBase {
                             0.18D + this.rand.nextDouble() * 0.14D,
                             Math.sin(angle) * 0.42D,
                             18 + this.rand.nextInt(10));
+                        bat.getEntityData()
+                            .setLong("NeorismBatExpire", this.worldObj.getTotalWorldTime() + 400L);
                         this.worldObj.spawnEntityInWorld(bat);
                     }
                     this.swingItem();

@@ -51,6 +51,12 @@ public class ModRegistries {
 
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.marrybye.neorism.common.events.BloodBucketHandler());
+
+        com.marrybye.neorism.common.events.TempBlockEventHandler tempBlockHandler = new com.marrybye.neorism.common.events.TempBlockEventHandler();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(tempBlockHandler);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(tempBlockHandler);
     }
 
     public static void postInit(FMLPostInitializationEvent event) {

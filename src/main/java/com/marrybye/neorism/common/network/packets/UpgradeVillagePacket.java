@@ -46,7 +46,7 @@ public class UpgradeVillagePacket implements IMessage {
         @Override
         public IMessage onMessage(UpgradeVillagePacket message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;
-            if (player == null || player.worldObj == null) return null;
+            if (player == null || player.worldObj == null || !player.isEntityAlive()) return null;
             if (player.getDistanceSq(message.x + 0.5D, message.y + 0.5D, message.z + 0.5D) > 100.0D) return null;
             if (!player.worldObj.blockExists(message.x, message.y, message.z)) return null;
             TileEntity te = player.worldObj.getTileEntity(message.x, message.y, message.z);

@@ -143,7 +143,7 @@ public class CommandVampirism extends CommandBase {
 
         if ("stop".equals(mode)) {
             com.marrybye.neorism.common.tileentity.TileEntityTotem active = com.marrybye.neorism.common.tileentity.TileEntityTotem
-                .getActiveRaidTotem(world);
+                .getNearestActiveRaidTotem(world, player.posX, player.posY, player.posZ, 1024.0D);
             if (active == null) {
                 throw new CommandException("command.neorism.raid.none_active");
             }
@@ -164,27 +164,25 @@ public class CommandVampirism extends CommandBase {
             throw new WrongUsageException(getCommandUsage(sender));
         }
         int attackingId = com.marrybye.neorism.common.tileentity.TileEntityTotem.getIdByFaction(faction);
-        com.marrybye.neorism.common.tileentity.TileEntityTotem existing = com.marrybye.neorism.common.tileentity.TileEntityTotem
-            .getActiveRaidTotem(world);
-        if (existing != null) {
-            throw new CommandException(
-                "chat.neorism.totem_raid_already_active",
-                existing.getVillageName(),
-                Integer.valueOf(existing.xCoord),
-                Integer.valueOf(existing.yCoord),
-                Integer.valueOf(existing.zCoord));
-        }
 
         com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.tileentity.TileEntityTotem
             .getTotemNear(world, player.posX, player.posY, player.posZ, 1024.0D);
         if (totem == null) {
             throw new CommandException("command.neorism.raid.no_totem");
         }
+        if (totem.isRaidActive()) {
+            throw new CommandException(
+                "chat.neorism.totem_raid_already_active",
+                totem.getVillageName(),
+                Integer.valueOf(totem.xCoord),
+                Integer.valueOf(totem.yCoord),
+                Integer.valueOf(totem.zCoord));
+        }
         if (totem.getControllingFactionId() == attackingId) {
             throw new CommandException("command.neorism.raid.same_faction", totem.getVillageName(), faction.getName());
         }
         int explicitLevel = 0;
-        if (args.length >= 3 && CommandFactions.isInteger(args[2])) {
+        if (args.length >= 3) {
             explicitLevel = parseIntBounded(
                 sender,
                 args[2],

@@ -4,7 +4,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIAttackOnCollide;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
 import net.minecraft.entity.ai.EntityAISwimming;
@@ -21,6 +20,8 @@ import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
+import com.marrybye.neorism.common.entity.ai.EntityAINpcMeleeAttack;
+import com.marrybye.neorism.common.entity.ai.UnreachableTargetTracker;
 import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -58,17 +59,18 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(2, new EntityAINpcMeleeAttack(this, 1.15D));
         this.tasks.addTask(3, new EntityAIMoveToTotem(this));
         this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
         this.tasks.addTask(5, new EntityAIWander(this, 0.9D));
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
         this.tasks.addTask(7, new EntityAILookIdle(this));
 
+        // Raid targets have top priority; ordinary attackers are handled as self-defence fallback.
+        this.targetTasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks.addTask(
-            1,
+            2,
             new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.HUNTER));
-        this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.HUNTER, false));
     }
 
@@ -110,7 +112,29 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
                 return false;
             }
         }
-        return super.attackEntityFrom(source, amount);
+        boolean hurt = super.attackEntityFrom(source, amount);
+        if (hurt && !this.worldObj.isRemote && source != null) {
+            EntityLivingBase attacker = resolveLivingAttacker(source);
+            if (attacker != null && attacker != this && attacker.isEntityAlive()) {
+                if (this.getDistanceSqToEntity(attacker) <= 16.0D && this.canEntityBeSeen(attacker)) {
+                    UnreachableTargetTracker.clearIgnore(this, attacker);
+                }
+                if (!UnreachableTargetTracker.isIgnored(this, attacker)) {
+                    EntityLivingBase current = this.getAttackTarget();
+                    if (current == null || !current.isEntityAlive()) {
+                        this.setAttackTarget(attacker);
+                    }
+                }
+            }
+        }
+        return hurt;
+    }
+
+    private EntityLivingBase resolveLivingAttacker(net.minecraft.util.DamageSource source) {
+        Entity entity = source.getEntity();
+        if (entity instanceof EntityLivingBase) return (EntityLivingBase) entity;
+        Entity direct = source.getSourceOfDamage();
+        return direct instanceof EntityLivingBase ? (EntityLivingBase) direct : null;
     }
 
     @Override

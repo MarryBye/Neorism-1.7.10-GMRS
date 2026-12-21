@@ -99,7 +99,7 @@ public class GuiAlchemicalCauldron extends GuiContainer {
 
     private int getCookProgressScaled(int pixels) {
         int i = this.cauldron.cookTime;
-        int j = this.cauldron.getEffectiveCookTime();
+        int j = ((ContainerAlchemicalCauldron) this.inventorySlots).getCookTimeTotal();
         return j != 0 && i != 0 ? i * pixels / j : 0;
     }
 
