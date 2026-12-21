@@ -18,7 +18,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
@@ -49,16 +51,26 @@ public class EntityVampireBaron extends EntityVampireBase {
     private int castCooldown = 40;
     private String baronBaseName = null;
 
-    private static final String[] MALE_FIRST_NAMES = { "Влад", "Виктор", "Кассиан", "Люсьен", "Алистер", "Винсент",
-        "Дамиан", "Морбиус", "Бальтазар", "Габриэль", "Раду", "Родерик", "Валериус", "Малакар", "Корнелиус" };
+    private static final String[] DEFAULT_MALE_FIRST_NAMES = { "Vlad", "Viktor", "Cassian", "Lucien", "Alister",
+        "Vincent", "Damian", "Morbius", "Balthazar", "Gabriel", "Radu", "Roderick", "Valerius", "Malakar",
+        "Cornelius" };
 
-    private static final String[] FEMALE_FIRST_NAMES = { "Кармилла", "Элизабета", "Ленора", "Серафина", "Морвенна",
-        "Изольда", "Розалинда", "Лилит", "Ванесса", "Вивьен", "Аурелия", "Селена", "Доротея", "Элеонора", "Моргана" };
+    private static final String[] DEFAULT_FEMALE_FIRST_NAMES = { "Carmilla", "Elizabetha", "Lenora", "Seraphina",
+        "Morvenna", "Isolde", "Rosalind", "Lilith", "Vanessa", "Vivienne", "Aurelia", "Selena", "Dorothea", "Eleonora",
+        "Morgana" };
 
-    private static final String[] PARTICLES = { "фон", "де", "ван", "цу", "де ла", "дю" };
+    private static final String[] DEFAULT_PARTICLES = { "von", "de", "van", "zu", "de la", "du" };
 
-    private static final String[] SURNAMES = { "Дракула", "Цепеш", "Батори", "Карнштейн", "Корвинус", "Равенлофт",
-        "Карштайн", "Сангвис", "Найтшейд", "Блэквуд", "Шадоуэнд", "Мортис", "Вейн", "Мальморт", "Бладворт" };
+    private static final String[] DEFAULT_SURNAMES = { "Dracula", "Tepes", "Bathory", "Karnstein", "Corvinus",
+        "Ravenloft", "Karstein", "Sanguis", "Nightshade", "Blackwood", "Shadowend", "Mortis", "Vane", "Malmort",
+        "Bloodworth" };
+
+    private static String[] localizedList(String key, String[] fallback) {
+        String raw = StatCollector.translateToLocal(key);
+        if (raw == null || raw.isEmpty() || key.equals(raw)) return fallback;
+        String[] parts = raw.split("\\|");
+        return parts.length > 0 ? parts : fallback;
+    }
 
     public EntityVampireBaron(World world) {
         super(world);
@@ -77,16 +89,27 @@ public class EntityVampireBaron extends EntityVampireBase {
 
     public void generateBaronName() {
         boolean lady = isLady();
-        String firstName = lady ? FEMALE_FIRST_NAMES[this.rand.nextInt(FEMALE_FIRST_NAMES.length)]
-            : MALE_FIRST_NAMES[this.rand.nextInt(MALE_FIRST_NAMES.length)];
-        String surname = SURNAMES[this.rand.nextInt(SURNAMES.length)];
+        String[] firstNames = lady
+            ? localizedList("entity.neorism.vampire_baron.female_names", DEFAULT_FEMALE_FIRST_NAMES)
+            : localizedList("entity.neorism.vampire_baron.male_names", DEFAULT_MALE_FIRST_NAMES);
+        String[] particles = localizedList("entity.neorism.vampire_baron.particles", DEFAULT_PARTICLES);
+        String[] surnames = localizedList("entity.neorism.vampire_baron.surnames", DEFAULT_SURNAMES);
+        String firstName = firstNames[this.rand.nextInt(firstNames.length)];
+        String surname = surnames[this.rand.nextInt(surnames.length)];
 
         StringBuilder sb = new StringBuilder();
-        sb.append(lady ? "Баронесса " : "Барон ");
+        String titleKey = lady ? "entity.neorism.vampire_baron.title.female"
+            : "entity.neorism.vampire_baron.title.male";
+        String title = StatCollector.translateToLocal(titleKey);
+        if (title == null || title.isEmpty() || titleKey.equals(title)) {
+            title = lady ? "Baroness" : "Baron";
+        }
+        sb.append(title)
+            .append(" ");
         sb.append(firstName)
             .append(" ");
         if (this.rand.nextFloat() < 0.45F) {
-            String particle = PARTICLES[this.rand.nextInt(PARTICLES.length)];
+            String particle = particles[this.rand.nextInt(particles.length)];
             sb.append(particle)
                 .append(" ");
         }
@@ -101,17 +124,27 @@ public class EntityVampireBaron extends EntityVampireBase {
             return;
         }
         int displayLevel = getEntityLevel() + 1; // 1 to 5
-        this.setCustomNameTag(this.baronBaseName + " (Ур. " + displayLevel + ")");
+        String suffixKey = "entity.neorism.vampire_baron.level_suffix";
+        String displayName = StatCollector.translateToLocalFormatted(suffixKey, this.baronBaseName, displayLevel);
+        if (displayName == null || displayName.isEmpty() || displayName.startsWith(suffixKey)) {
+            displayName = this.baronBaseName + " (Lvl. " + displayLevel + ")";
+        }
+        this.setCustomNameTag(displayName);
         this.setAlwaysRenderNameTag(true);
     }
 
     @Override
     protected void setupAI() {
         this.getNavigator()
+            .setEnterDoors(true);
+        this.getNavigator()
             .setBreakDoors(true);
         this.tasks.addTask(0, new EntityAISwimming(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
         this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAISunFlee(this, 1.25D));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, false));
+        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(3, new com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem(this));
         this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
         this.tasks.addTask(5, new EntityAIWander(this, 0.7D));
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
@@ -119,21 +152,39 @@ public class EntityVampireBaron extends EntityVampireBase {
 
         this.targetTasks
             .addTask(1, new EntityAIHurtByTargetFaction(this, com.marrybye.neorism.common.core.ModFactions.VAMPIRE));
+        this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
         this.targetTasks.addTask(
-            2,
+            3,
+            new com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction(
+                this,
+                com.marrybye.neorism.common.core.ModFactions.VAMPIRE,
+                false));
+        this.targetTasks.addTask(
+            4,
             new EntityAINearestAttackableTarget(this, EntityPlayer.class, 0, true, false, new IEntitySelector() {
 
                 @Override
                 public boolean isEntityApplicable(Entity entity) {
                     if (entity instanceof EntityPlayer) {
                         EntityPlayer player = (EntityPlayer) entity;
+                        if (player.capabilities.isCreativeMode) return false;
                         int pLevel = Helper.getLevel(player);
                         return (pLevel - 8) / 2.0F - getEntityLevel() <= 0;
                     }
                     return false;
                 }
             }));
-        this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityVampireBaron.class, 0, true));
+        this.targetTasks.addTask(
+            5,
+            new EntityAINearestAttackableTarget(this, EntityVampireBaron.class, 0, true, false, new IEntitySelector() {
+
+                @Override
+                public boolean isEntityApplicable(Entity entity) {
+                    // Do not fight allied Barons during a village raid.
+                    return !EntityVampireBaron.this.isAttackingVillage()
+                        && !EntityVampireBaron.this.isDefendingVillage();
+                }
+            }));
     }
 
     public int getEntityLevel() {
@@ -144,7 +195,7 @@ public class EntityVampireBaron extends EntityVampireBase {
         int clamped = MathHelper.clamp_int(level, 0, MAX_LEVEL);
         this.dataWatcher.updateObject(WATCHER_LEVEL, Integer.valueOf(clamped));
         this.experienceValue = 20 + 5 * clamped;
-        this.updateAttributesForLevel();
+        this.updateAttributesForLevel(true);
         this.updateCustomNameTag();
     }
 
@@ -186,7 +237,7 @@ public class EntityVampireBaron extends EntityVampireBase {
             .setBaseValue(0.5D);
     }
 
-    public void updateAttributesForLevel() {
+    public void updateAttributesForLevel(boolean fullHeal) {
         int lvl = getEntityLevel();
         double hp = 120.0D + lvl * 25.0D;
         double dmg = 7.0D + lvl * 2.0D;
@@ -194,7 +245,11 @@ public class EntityVampireBaron extends EntityVampireBase {
             .setBaseValue(hp);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(dmg);
-        this.setHealth((float) hp);
+        if (fullHeal || this.getHealth() <= 0.0F) {
+            this.setHealth((float) hp);
+        } else if (this.getHealth() > this.getMaxHealth()) {
+            this.setHealth(this.getMaxHealth());
+        }
     }
 
     @Override
@@ -275,16 +330,21 @@ public class EntityVampireBaron extends EntityVampireBase {
                     target.addPotionEffect(new PotionEffect(Potion.blindness.id, 80, 0));
                     target.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 80, 1));
                     for (int i = 0; i < 4; i++) {
-                        net.minecraft.entity.passive.EntityBat bat = new net.minecraft.entity.passive.EntityBat(
-                            this.worldObj);
-                        bat.setPosition(
-                            target.posX + (this.rand.nextDouble() - 0.5D) * 3.0D,
-                            target.posY + 1.0D + this.rand.nextDouble() * 1.5D,
-                            target.posZ + (this.rand.nextDouble() - 0.5D) * 3.0D);
+                        EntityBloodBat bat = new EntityBloodBat(this.worldObj);
+                        double angle = (Math.PI * 0.5D) * i + (this.rand.nextDouble() - 0.5D) * 0.6D;
+                        double spawnX = this.posX + Math.cos(angle) * 1.2D;
+                        double spawnY = this.posY + 1.4D + this.rand.nextDouble() * 0.6D;
+                        double spawnZ = this.posZ + Math.sin(angle) * 1.2D;
+                        bat.setPosition(spawnX, spawnY, spawnZ);
+                        bat.startSwarmScatter(
+                            Math.cos(angle) * 0.42D,
+                            0.18D + this.rand.nextDouble() * 0.14D,
+                            Math.sin(angle) * 0.42D,
+                            18 + this.rand.nextInt(10));
                         this.worldObj.spawnEntityInWorld(bat);
                     }
                     this.swingItem();
-                    abilityCooldown = 180 + this.rand.nextInt(60);
+                    abilityCooldown = 340 + this.rand.nextInt(100);
                     ModLogger.combat(
                         "Vampire Baron %s unleashed Bat Swarm on %s",
                         this.getCommandSenderName(),
@@ -327,6 +387,9 @@ public class EntityVampireBaron extends EntityVampireBase {
                     double nx = target.posX - Math.sin(yawRad) * 2.2D;
                     double nz = target.posZ + Math.cos(yawRad) * 2.2D;
                     double ny = target.posY;
+                    if (!isTeleportSpaceClear(nx, ny, nz)) {
+                        break;
+                    }
 
                     this.worldObj.playSoundAtEntity(this, "mob.endermen.portal", 1.0F, 0.8F);
                     if (this.worldObj instanceof net.minecraft.world.WorldServer) {
@@ -384,6 +447,21 @@ public class EntityVampireBaron extends EntityVampireBase {
         }
     }
 
+    private boolean isTeleportSpaceClear(double x, double y, double z) {
+        int bx = MathHelper.floor_double(x);
+        int by = MathHelper.floor_double(y + 0.1D);
+        int bz = MathHelper.floor_double(z);
+        if (by < 1 || by >= worldObj.getHeight() - 1) return false;
+        net.minecraft.block.Block feet = worldObj.getBlock(bx, by, bz);
+        net.minecraft.block.Block head = worldObj.getBlock(bx, by + 1, bz);
+        if (feet != null && feet.getMaterial()
+            .isSolid()) return false;
+        if (head != null && head.getMaterial()
+            .isSolid()) return false;
+        return worldObj
+            .checkNoEntityCollision(AxisAlignedBB.getBoundingBox(x - 0.3D, y, z - 0.3D, x + 0.3D, y + 1.8D, z + 0.3D));
+    }
+
     private void castDarkBlood(EntityLivingBase target) {
         float damage = 6.0F + getEntityLevel() * 1.5F;
         EntityDarkBloodProjectile projectile = new EntityDarkBloodProjectile(this.worldObj, this, damage);
@@ -414,7 +492,7 @@ public class EntityVampireBaron extends EntityVampireBase {
         // Fangs
         this.dropItem(ModItems.vampireFang, 2 + this.rand.nextInt(3 + looting));
 
-        if (this.rand.nextInt(2) == 0) {
+        if (this.rand.nextInt(5) == 0) {
             this.dropItem(ModItems.bloodInfusedDiamond, 1);
         }
 
@@ -436,19 +514,33 @@ public class EntityVampireBaron extends EntityVampireBase {
 
     @Override
     public void readEntityFromNBT(NBTTagCompound nbt) {
-        super.readEntityFromNBT(nbt);
-        if (nbt.hasKey("level")) {
-            setEntityLevel(nbt.getInteger("level"));
-        }
+        // Apply level attributes before super reads Health, so the saved health is clamped against the real max.
         if (nbt.hasKey("lady")) {
-            setLady(nbt.getBoolean("lady"));
+            this.dataWatcher.updateObject(WATCHER_LADY, Byte.valueOf((byte) (nbt.getBoolean("lady") ? 1 : 0)));
+        }
+        if (nbt.hasKey("level")) {
+            int clamped = MathHelper.clamp_int(nbt.getInteger("level"), 0, MAX_LEVEL);
+            this.dataWatcher.updateObject(WATCHER_LEVEL, Integer.valueOf(clamped));
+            this.experienceValue = 20 + 5 * clamped;
+            this.updateAttributesForLevel(false);
         }
         if (nbt.hasKey("specialAbility")) {
             this.specialAbility = nbt.getInteger("specialAbility");
         }
+        super.readEntityFromNBT(nbt);
+        if (nbt.hasKey("level")) {
+            this.updateCustomNameTag();
+        }
         if (nbt.hasKey("baronBaseName")) {
-            this.baronBaseName = nbt.getString("baronBaseName");
-            updateCustomNameTag();
+            String savedName = nbt.getString("baronBaseName");
+            if (savedName != null && savedName.matches(".*[\\u0400-\\u04FF].*")) {
+                // Legacy saves stored the old hardcoded Russian name pool; regenerate in the active locale.
+                this.baronBaseName = null;
+                generateBaronName();
+            } else {
+                this.baronBaseName = savedName;
+                updateCustomNameTag();
+            }
         }
     }
 

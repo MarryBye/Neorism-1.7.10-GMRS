@@ -13,7 +13,7 @@ import com.marrybye.neorism.common.core.ModSounds;
 public class PotionResistanceAction extends ActionBase {
 
     public PotionResistanceAction() {
-        super("potion_resistance_hunter", 400, 0, false, 0);
+        super("potion_resistance_hunter", 800, 0, false, 0);
     }
 
     @Override
@@ -28,7 +28,8 @@ public class PotionResistanceAction extends ActionBase {
             player.removePotionEffect(ModPotions.bleeding.id);
         }
 
-        player.heal(4.0F);
+        player.heal(2.0F);
+        player.addExhaustion(4.0F);
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 0.8F, 1.2F);
         return true;
     }

@@ -1,22 +1,31 @@
 package com.marrybye.neorism.client.render.entity;
 
+import net.minecraft.client.model.ModelBat;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.passive.EntityBat;
 import net.minecraft.util.ResourceLocation;
+
+import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.client.model.ModelBipedArmor;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBase;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Shared Angelica-compatible base renderer for 64x64 humanoid NPCs supporting wide (4px) and slim (3px) arms,
+ * Shared base renderer for 64x64 humanoid NPCs supporting wide (4px) and slim (3px) arms,
  * slim-fitted 64x32 armor pass models, and canonical slim hand held-item translation.
  */
 @SideOnly(Side.CLIENT)
 public abstract class RenderBiped64 extends RenderBiped {
+
+    private static final ResourceLocation BAT_LEAP_TEXTURE = new ResourceLocation("textures/entity/bat.png");
+    private final ModelBat batLeapModel = new ModelBat();
+    private EntityBat dummyBat;
 
     protected final ModelBiped wideModel;
     protected final ModelBiped slimModel;
@@ -53,6 +62,10 @@ public abstract class RenderBiped64 extends RenderBiped {
 
     @Override
     public void doRender(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (entity instanceof EntityVampireBase && ((EntityVampireBase) entity).isBatLeaping()) {
+            renderBatLeap(entity, x, y, z, yaw, partialTicks);
+            return;
+        }
         boolean slim = isSlim(entity);
         ModelBiped active = slim ? this.slimModel : this.wideModel;
         this.mainModel = active;
@@ -60,6 +73,21 @@ public abstract class RenderBiped64 extends RenderBiped {
         this.field_82423_g = slim ? this.slimArmorChest : this.wideArmorChest;
         this.field_82425_h = slim ? this.slimArmorLegs : this.wideArmorLegs;
         super.doRender(entity, x, y, z, yaw, partialTicks);
+    }
+
+    private void renderBatLeap(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (this.dummyBat == null && entity.worldObj != null) {
+            this.dummyBat = new EntityBat(entity.worldObj);
+            this.dummyBat.setIsBatHanging(false);
+        }
+        GL11.glPushMatrix();
+        GL11.glTranslated(x, y + 0.55D, z);
+        GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
+        GL11.glScalef(-0.55F, -0.55F, 0.55F);
+        this.bindTexture(BAT_LEAP_TEXTURE);
+        float age = entity.ticksExisted + partialTicks;
+        this.batLeapModel.render(this.dummyBat != null ? this.dummyBat : entity, 0.0F, 0.0F, age, 0.0F, 0.0F, 0.0625F);
+        GL11.glPopMatrix();
     }
 
     @Override

@@ -16,15 +16,20 @@ public class VampireRegenAction extends ActionBase {
         super("regen", 1200, 400, false, 4);
     }
 
+    private int getModifiedDuration(EntityPlayer player) {
+        return com.marrybye.neorism.common.items.RefinementRegistry.modifyDuration(player, "regen", 400);
+    }
+
     @Override
     public boolean onActivated(EntityPlayer player) {
-        player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 400, 1, false));
+        player.addPotionEffect(new PotionEffect(Potion.regeneration.id, getModifiedDuration(player), 1, false));
         return true;
     }
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.regeneration)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.regeneration);
+        if (eff != null && eff.getAmplifier() <= 1 && eff.getDuration() <= getModifiedDuration(player)) {
             player.removePotionEffect(Potion.regeneration.id);
         }
     }

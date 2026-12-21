@@ -41,6 +41,7 @@ public class ItemHeartStriker extends ItemVampireSword {
 
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
+        boolean wasCharged = getChargePercentage(stack) > 0.0F;
         if (!super.hitEntity(stack, target, attacker)) {
             return false;
         }
@@ -49,7 +50,7 @@ public class ItemHeartStriker extends ItemVampireSword {
 
         if (!target.worldObj.isRemote && attacker instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) attacker;
-            if (Helper.isVampire(player) && getChargePercentage(stack) > 0.0F) {
+            if (Helper.isVampire(player) && wasCharged) {
                 float heal = 6.0F * LIFESTEAL_RATIO[tier];
 
                 if (player.shouldHeal()) {

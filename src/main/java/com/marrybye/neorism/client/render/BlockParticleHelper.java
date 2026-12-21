@@ -1,7 +1,5 @@
 package com.marrybye.neorism.client.render;
 
-import java.util.List;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.EffectRenderer;
@@ -11,21 +9,13 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
-import com.gtnewhorizon.gtnhlib.client.model.WorldContext;
-import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
-import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
-import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
-import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 import com.marrybye.neorism.common.blocks.BlockNeorism;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Robust particle helper for 1.7.10 blocks and GTNHLib modeled blocks.
- * Bypasses missing particles caused by GTNHLib's air-block query bug on block destruction.
+ * Safe particle helper for 1.7.10 blocks.
  */
 @SideOnly(Side.CLIENT)
 public class BlockParticleHelper {
@@ -38,41 +28,6 @@ public class BlockParticleHelper {
     }
 
     public static IIcon getParticleIcon(Block block, int meta) {
-        // 1. Try GTNHLib BakedModel directly by block instance and meta
-        try {
-            BlockState state = BlockPropertyRegistry.getBlockState(block, meta);
-            if (state != null) {
-                BakedModel model = ModelRegistry.getBakedModel(state);
-                if (model != null) {
-                    IIcon p = model.getParticle(null);
-                    if (isValidIcon(p)) {
-                        return p;
-                    }
-
-                    // Fallback to model quads if model.getParticle returned missingno
-                    WorldContext ctx = new WorldContext();
-                    ctx.blockState = state;
-                    for (ModelQuadFacing facing : ModelQuadFacing.VALUES) {
-                        ctx.quadFacing = facing;
-                        try {
-                            List<ModelQuadView> quads = model.getQuads(ctx);
-                            if (quads != null) {
-                                for (ModelQuadView quad : quads) {
-                                    if (quad != null) {
-                                        Object sprite = quad.celeritas$getSprite();
-                                        if (sprite instanceof IIcon && isValidIcon((IIcon) sprite)) {
-                                            return (IIcon) sprite;
-                                        }
-                                    }
-                                }
-                            }
-                        } catch (Throwable ignored) {}
-                    }
-                }
-            }
-        } catch (Throwable ignored) {}
-
-        // 2. Try block's own registered icon if it is a BlockNeorism
         if (block instanceof BlockNeorism) {
             IIcon fallback = ((BlockNeorism) block).getFallbackParticleIcon();
             if (isValidIcon(fallback)) {
@@ -80,15 +35,11 @@ public class BlockParticleHelper {
             }
         }
 
-        // 3. Try standard block icon
-        try {
-            IIcon icon = block.getIcon(0, meta);
-            if (isValidIcon(icon)) {
-                return icon;
-            }
-        } catch (Throwable ignored) {}
+        IIcon icon = block.getIcon(0, meta);
+        if (isValidIcon(icon)) {
+            return icon;
+        }
 
-        // 4. Safe material fallback so purple/black particles never appear
         Material mat = block.getMaterial();
         if (mat == Material.wood) {
             return Blocks.planks.getIcon(0, 0);

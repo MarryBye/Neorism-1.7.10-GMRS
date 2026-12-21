@@ -2,7 +2,6 @@ package com.marrybye.neorism.common.entity.vampire;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentText;
@@ -14,9 +13,6 @@ import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
 import com.marrybye.neorism.common.util.ModLogger;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 /**
  * Vampire Mother - Ancient progenitor deity boss encounter.
  */
@@ -27,7 +23,7 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
     public EntityVampireMother(World world) {
         super(world);
         this.setSize(0.7F, 2.2F);
-        this.experienceValue = 90;
+        this.experienceValue = 250;
         this.setCustomNameTag("Vampire Mother");
         this.setAlwaysRenderNameTag(true);
         this.setIgnoringSundamage(true);
@@ -37,7 +33,7 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(450.0D);
+            .setBaseValue(300.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0.33D);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
@@ -97,9 +93,8 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
             target.getCommandSenderName());
     }
 
-    @SideOnly(Side.CLIENT)
     private void updateClientBossStatus() {
-        BossStatus.setBossStatus(this, true);
+        com.marrybye.neorism.Neorism.proxy.setBossStatus(this);
     }
 
     @Override

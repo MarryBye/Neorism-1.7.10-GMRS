@@ -75,6 +75,17 @@ public class BlockVelmorraAltar extends Block {
                 return true;
             }
 
+            if (hasActivePortalNear(world, x, y, z)) {
+                player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.already_open"));
+                return true;
+            }
+
+            PortalFrame frame = findPortalFrame(world, x, y, z);
+            if (frame == null) {
+                player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.no_frame"));
+                return true;
+            }
+
             // Blood sacrifice (7.5 damage = ~3.75 hearts)
             player.attackEntityFrom(DamageSource.generic, 7.5F);
             world.setBlockMetadataWithNotify(x, y, z, 1, 3);
@@ -83,20 +94,15 @@ public class BlockVelmorraAltar extends Block {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
             if (fph == null || !fph.isVampire() || fph.getLordLevel() < 5) {
                 player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.weak"));
-                for (int i = 0; i < 12; i++) {
-                    world.spawnParticle("smoke", x + 0.5D, y + 0.8D, z + 0.5D, 0.0D, 0.1D, 0.0D);
-                }
+                com.marrybye.neorism.common.util.Helper
+                    .spawnParticles(world, "smoke", x + 0.5D, y + 0.8D, z + 0.5D, 12, 0.3D, 0.15D, 0.3D, 0.01D);
                 return true;
             }
 
             // Supreme Lord activates the gateway!
-            boolean activated = igniteNearestPortal(world, x, y, z);
-            if (activated) {
-                world.addWeatherEffect(new EntityLightningBolt(world, x + 0.5D, y + 1.0D, z + 0.5D));
-                player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.activated"));
-            } else {
-                player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.no_frame"));
-            }
+            frame.activate(world);
+            world.addWeatherEffect(new EntityLightningBolt(world, x + 0.5D, y + 1.0D, z + 0.5D));
+            player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.activated"));
             return true;
         } else {
             player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.hint"));
@@ -104,7 +110,71 @@ public class BlockVelmorraAltar extends Block {
         }
     }
 
-    private boolean igniteNearestPortal(World world, int ax, int ay, int az) {
+    private static final class PortalFrame {
+
+        final int x, y, z;
+        final boolean zAxis;
+
+        PortalFrame(int x, int y, int z, boolean zAxis) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.zAxis = zAxis;
+        }
+
+        void activate(World world) {
+            if (zAxis) {
+                for (int ox = 0; ox < 3; ox++) {
+                    for (int oy = 0; oy < 4; oy++) {
+                        world.setBlock(x + ox, y + oy, z, ModBlocks.velmorraPortal, 0, 3);
+                    }
+                }
+            } else {
+                for (int oz = 0; oz < 3; oz++) {
+                    for (int oy = 0; oy < 4; oy++) {
+                        world.setBlock(x, y + oy, z + oz, ModBlocks.velmorraPortal, 1, 3);
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean hasActivePortalNear(World world, int ax, int ay, int az) {
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                for (int dy = -2; dy <= 4; dy++) {
+                    int bx = ax + dx;
+                    int by = ay + dy;
+                    int bz = az + dz;
+                    if (world.getBlock(bx, by, bz) != ModBlocks.velmorraPortal) continue;
+                    if (isActivePortalZ(world, bx, by, bz) || isActivePortalX(world, bx, by, bz)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isActivePortalZ(World world, int x, int y, int z) {
+        for (int ox = 0; ox < 3; ox++) {
+            for (int oy = 0; oy < 4; oy++) {
+                if (world.getBlock(x + ox, y + oy, z) != ModBlocks.velmorraPortal) return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isActivePortalX(World world, int x, int y, int z) {
+        for (int oz = 0; oz < 3; oz++) {
+            for (int oy = 0; oy < 4; oy++) {
+                if (world.getBlock(x, y + oy, z + oz) != ModBlocks.velmorraPortal) return false;
+            }
+        }
+        return true;
+    }
+
+    private PortalFrame findPortalFrame(World world, int ax, int ay, int az) {
         // Search within 8 blocks for the portal frame
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
@@ -115,19 +185,17 @@ public class BlockVelmorraAltar extends Block {
 
                     // Check Z-aligned arch (dx width 3, dy height 4)
                     if (isPortalOpeningZ(world, bx, by, bz)) {
-                        fillPortalZ(world, bx, by, bz);
-                        return true;
+                        return new PortalFrame(bx, by, bz, true);
                     }
 
                     // Check X-aligned arch (dz width 3, dy height 4)
                     if (isPortalOpeningX(world, bx, by, bz)) {
-                        fillPortalX(world, bx, by, bz);
-                        return true;
+                        return new PortalFrame(bx, by, bz, false);
                     }
                 }
             }
         }
-        return false;
+        return null;
     }
 
     private boolean isFrameBlock(Block b) {
@@ -206,6 +274,12 @@ public class BlockVelmorraAltar extends Block {
             double pz = z + 0.5D + (rand.nextDouble() - 0.5D) * 0.4D;
             world.spawnParticle("reddust", px, py, pz, 0.4D, 0.0D, 0.0D);
         }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderType() {
+        return com.marrybye.neorism.client.render.JsonBlockModelRenderer.RENDER_ID;
     }
 
     @Override

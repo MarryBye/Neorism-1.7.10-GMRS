@@ -1,11 +1,13 @@
 package com.marrybye.neorism.common.action.vampire;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.EnumDifficulty;
 
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.core.ModPotions;
@@ -29,6 +31,13 @@ public class InfectAction extends ActionBase {
 
     @Override
     public boolean onActivated(EntityPlayer player) {
+        if (player.worldObj.difficultySetting == EnumDifficulty.PEACEFUL) {
+            if (!player.worldObj.isRemote) {
+                player.addChatMessage(new ChatComponentTranslation("message.vampirism.action.infect.peaceful"));
+            }
+            return false;
+        }
+
         EntityLivingBase target = getTarget(player);
         if (target == null) {
             if (!player.worldObj.isRemote) {
@@ -37,39 +46,64 @@ public class InfectAction extends ActionBase {
             return false;
         }
 
-        if (Helper.canReallySee(target, player, false)) {
+        // Only players and villagers can notice the vampire; animals always turn their backs.
+        if ((target instanceof EntityPlayer || target instanceof EntityVillager)
+            && Helper.canReallySee(target, player, false)) {
             if (!player.worldObj.isRemote) {
                 player.addChatMessage(new ChatComponentTranslation("message.vampirism.action.infect.sees_you"));
             }
             return false;
         }
 
-        if (Helper.isVampire(target)) {
+        if (Helper.isVampire(target)
+            || (target instanceof EntityPlayer && FactionPlayerHandler.get((EntityPlayer) target)
+                .isHunter())) {
             if (!player.worldObj.isRemote) {
                 player.addChatMessage(new ChatComponentTranslation("message.vampirism.action.infect.can_not_infect"));
             }
             return false;
         }
 
+        VampirePlayer vampire = VampirePlayer.get(player);
+        if (target instanceof EntityPlayer) {
+            EntityPlayer targetPlayer = (EntityPlayer) target;
+            FactionPlayerHandler targetFph = FactionPlayerHandler.get(targetPlayer);
+            if (targetFph == null || !targetFph.canJoin(com.marrybye.neorism.common.core.ModFactions.VAMPIRE)
+                || targetPlayer.isPotionActive(ModPotions.sanguinare)) {
+                if (!player.worldObj.isRemote) {
+                    player
+                        .addChatMessage(new ChatComponentTranslation("message.vampirism.action.infect.can_not_infect"));
+                }
+                return false;
+            }
+        } else {
+            ExtendedCreature creature = ExtendedCreature.get(target);
+            if (creature == null || !creature.canBeInfected(vampire)) {
+                if (!player.worldObj.isRemote) {
+                    player
+                        .addChatMessage(new ChatComponentTranslation("message.vampirism.action.infect.can_not_infect"));
+                }
+                return false;
+            }
+        }
+
         if (!player.worldObj.isRemote) {
             if (target instanceof EntityPlayer) {
                 EntityPlayer targetPlayer = (EntityPlayer) target;
-                FactionPlayerHandler fph = FactionPlayerHandler.get(targetPlayer);
-                if (fph != null && fph.canJoin(com.marrybye.neorism.common.core.ModFactions.VAMPIRE)) {
-                    targetPlayer.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
-                    targetPlayer.addChatMessage(new ChatComponentTranslation("chat.neorism.contracted_sanguinare"));
-                }
+                targetPlayer.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
+                targetPlayer.addChatMessage(new ChatComponentTranslation("chat.neorism.contracted_sanguinare"));
             } else {
                 ExtendedCreature creature = ExtendedCreature.get(target);
                 if (creature != null) {
-                    creature.tryInfect(VampirePlayer.get(player));
-                } else {
-                    target.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
+                    creature.tryInfect(vampire);
                 }
             }
         }
 
         ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 1.0F, 1.0F);
+        if (!player.worldObj.isRemote && com.marrybye.neorism.common.achievement.ModAchievements.plagueInc != null) {
+            player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.plagueInc);
+        }
         return true;
     }
 
@@ -79,8 +113,10 @@ public class InfectAction extends ActionBase {
         double dist = 3.5D;
         Vec3 dst = src.addVector(look.xCoord * dist, look.yCoord * dist, look.zCoord * dist);
 
-        MovingObjectPosition mop = player.worldObj.rayTraceBlocks(src, dst);
-        if (mop != null) {
+        MovingObjectPosition mop = player.worldObj.rayTraceBlocks(
+            Vec3.createVectorHelper(src.xCoord, src.yCoord, src.zCoord),
+            Vec3.createVectorHelper(dst.xCoord, dst.yCoord, dst.zCoord));
+        if (mop != null && mop.hitVec != null) {
             dst = Vec3.createVectorHelper(mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord);
         }
 
@@ -94,7 +130,7 @@ public class InfectAction extends ActionBase {
         for (Object obj : list) {
             if (obj instanceof EntityLivingBase) {
                 EntityLivingBase entity = (EntityLivingBase) obj;
-                if (!entity.canBeCollidedWith()) continue;
+                if (!entity.canBeCollidedWith() || !entity.isEntityAlive()) continue;
                 float border = entity.getCollisionBorderSize();
                 net.minecraft.util.AxisAlignedBB aabb = entity.boundingBox.expand(border, border, border);
                 MovingObjectPosition intercept = aabb.calculateIntercept(src, dst);

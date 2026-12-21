@@ -168,6 +168,7 @@ public class FactionVillage implements IVillageFaction {
         tag.setString(
             "ControllingFaction",
             this.controllingFaction != null ? this.controllingFaction.getName() : "neutral");
+        tag.setString("AttackingFaction", this.attackingFaction != null ? this.attackingFaction.getName() : "none");
         tag.setInteger("CaptureProgress", this.captureProgress);
         tag.setBoolean("IsUnderAttack", this.isUnderAttack);
         tag.setLong("TimeSinceLastRaid", this.timeSinceLastRaid);
@@ -188,6 +189,14 @@ public class FactionVillage implements IVillageFaction {
             this.controllingFaction = ModFactions.HUNTER;
         } else {
             this.controllingFaction = ModFactions.NEUTRAL;
+        }
+        String attackingFactionId = tag.getString("AttackingFaction");
+        if ("vampire".equalsIgnoreCase(attackingFactionId)) {
+            this.attackingFaction = ModFactions.VAMPIRE;
+        } else if ("hunter".equalsIgnoreCase(attackingFactionId)) {
+            this.attackingFaction = ModFactions.HUNTER;
+        } else {
+            this.attackingFaction = null;
         }
         this.captureProgress = tag.getInteger("CaptureProgress");
         this.isUnderAttack = tag.getBoolean("IsUnderAttack");

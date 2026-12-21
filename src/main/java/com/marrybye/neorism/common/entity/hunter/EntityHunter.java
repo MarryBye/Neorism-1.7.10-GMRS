@@ -130,16 +130,17 @@ public class EntityHunter extends EntityHunterBase {
                             }
                         }
                         this.worldObj.spawnEntityInWorld(minion);
-                        for (int i = 0; i < 15; i++) {
-                            this.worldObj.spawnParticle(
-                                "smoke",
-                                this.posX + (this.rand.nextDouble() - 0.5D),
-                                this.posY + 1.0D,
-                                this.posZ + (this.rand.nextDouble() - 0.5D),
-                                0.0D,
-                                0.1D,
-                                0.0D);
-                        }
+                        com.marrybye.neorism.common.util.Helper.spawnParticles(
+                            this.worldObj,
+                            "smoke",
+                            this.posX,
+                            this.posY + 1.0D,
+                            this.posZ,
+                            15,
+                            0.5D,
+                            0.5D,
+                            0.5D,
+                            0.02D);
                         this.worldObj.playSoundAtEntity(minion, "random.pop", 1.0F, 1.0F);
                         player.addChatMessage(
                             new net.minecraft.util.ChatComponentTranslation(
@@ -172,13 +173,10 @@ public class EntityHunter extends EntityHunterBase {
             this.dropItem(ModItems.humanHeart, 1);
         }
         if (this.rand.nextFloat() < 0.05F + looting * 0.02F) {
-            this.dropItem(randomRefinement(), 1);
+            this.entityDropItem(
+                com.marrybye.neorism.common.items.RefinementRegistry.createRandomRefinementStack(this.rand),
+                0.0F);
         }
-    }
-
-    private net.minecraft.item.Item randomRefinement() {
-        int pick = this.rand.nextInt(3);
-        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 
     @Override

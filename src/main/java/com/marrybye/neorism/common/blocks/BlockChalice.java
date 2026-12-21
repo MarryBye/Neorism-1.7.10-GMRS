@@ -176,6 +176,12 @@ public class BlockChalice extends Block {
 
     @Override
     @SideOnly(Side.CLIENT)
+    public int getRenderType() {
+        return com.marrybye.neorism.client.render.JsonBlockModelRenderer.RENDER_ID;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         iconEmpty = register.registerIcon(Neorism.MODID + ":chalice");
         iconFilled = register.registerIcon(Neorism.MODID + ":chalice");

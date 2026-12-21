@@ -35,6 +35,10 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     private int feed_victim = -1;
     private int feedBiteTickCounter = 0;
     private int ticksInSun = 0;
+    private int sundamageCheckTicks = 0;
+    private boolean cachedGettingSundamage = false;
+    private int garlicCheckTicks = 0;
+    private com.marrybye.neorism.common.world.garlic.EnumStrength cachedGarlicStrength = com.marrybye.neorism.common.world.garlic.EnumStrength.NONE;
 
     public VampirePlayer(EntityPlayer player) {
         this.player = player;
@@ -122,32 +126,49 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     public void onLevelChanged(int newLevel) {
-        int maxBlood = 20;
-        if (newLevel > 13) {
-            maxBlood = 40;
-        } else if (newLevel > 9) {
-            maxBlood = 34;
-        } else if (newLevel > 6) {
-            maxBlood = 30;
-        } else if (newLevel > 3) {
-            maxBlood = 26;
-        }
-        bloodStats.setMaxBlood(maxBlood);
+        refreshMaxBlood();
         syncBlood();
         LevelAttributeModifier.applyVampireModifiers(player, newLevel, VampireLeveling.MAX_LEVEL);
         ModLogger.leveling(
             "Applied vampire level %d attribute modifiers to %s (maxBlood: %d)",
             newLevel,
             player.getCommandSenderName(),
-            maxBlood);
+            bloodStats.getMaxBlood());
+    }
+
+    public static int getBaseMaxBlood(int level) {
+        if (level > 13) return 40;
+        if (level > 9) return 34;
+        if (level > 6) return 30;
+        if (level > 3) return 26;
+        return 20;
+    }
+
+    public void refreshMaxBlood() {
+        int maxBlood = getBaseMaxBlood(Helper.getLevel(player))
+            + (int) Math.round(com.marrybye.neorism.common.items.RefinementRegistry.getValue(player, "blood"));
+        bloodStats.setMaxBlood(maxBlood);
+        syncBlood();
     }
 
     public boolean startFeeding(EntityLivingBase target) {
         if (!Helper.isVampire(player) || target == null || !target.isEntityAlive()) {
             return false;
         }
+        if (target == player || Helper.isVampire(target)
+            || (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode)) {
+            return false;
+        }
+        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+            .get(player);
+        if (ah != null && ah.isBatFormActive()) {
+            return false;
+        }
         if (player.getDistanceToEntity(target) > 3.5D) {
             return false;
+        }
+        if (this.feed_victim == target.getEntityId()) {
+            return true;
         }
 
         ExtendedCreature creature = ExtendedCreature.get(target);
@@ -201,6 +222,9 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                     drained += 1;
                 }
                 drinkBlood(drained, creature.getBloodSaturation());
+                if (com.marrybye.neorism.common.achievement.ModAchievements.firstBlood != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.firstBlood);
+                }
                 ModSounds.playAtEntity(player, ModSounds.VAMPIRE_FEEDING, 0.8F, 1.0F);
             } else {
                 endFeeding();
@@ -215,9 +239,6 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
             ModLogger.combat("Player %s ended feeding", player.getCommandSenderName());
             feed_victim = -1;
             feedBiteTickCounter = 0;
-            if (player.isPotionActive(Potion.moveSlowdown)) {
-                player.removePotionEffect(Potion.moveSlowdown.id);
-            }
         }
     }
 
@@ -225,10 +246,37 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (!Helper.isVampire(player)) return;
 
         bloodStats.onUpdate();
+        if (!player.worldObj.isRemote && player.isInWater()
+            && com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "water_resistance")) {
+            player.addPotionEffect(new PotionEffect(Potion.waterBreathing.id, 40, 0, true));
+        }
+        if (--sundamageCheckTicks <= 0) {
+            cachedGettingSundamage = SundamageRegistry.instance()
+                .isGettingSundamage(player);
+            sundamageCheckTicks = 5;
+        }
         handleSunDamage();
-        handleGarlic();
+        if (!player.worldObj.isRemote) {
+            if (--garlicCheckTicks <= 0) {
+                cachedGarlicStrength = com.marrybye.neorism.common.world.garlic.GarlicHandler.instance()
+                    .getGarlicStrength(
+                        player.worldObj,
+                        net.minecraft.util.MathHelper.floor_double(player.posX),
+                        net.minecraft.util.MathHelper.floor_double(player.posY),
+                        net.minecraft.util.MathHelper.floor_double(player.posZ));
+                garlicCheckTicks = 5;
+            }
+            handleGarlic();
+        }
 
         if (!player.worldObj.isRemote) {
+            if (player.ticksExisted % 20 == 0) {
+                int desiredMax = getBaseMaxBlood(Helper.getLevel(player))
+                    + (int) Math.round(com.marrybye.neorism.common.items.RefinementRegistry.getValue(player, "blood"));
+                if (desiredMax != bloodStats.getMaxBlood()) {
+                    refreshMaxBlood();
+                }
+            }
             if (feed_victim != -1) {
                 if (++feedBiteTickCounter >= FEED_TIMER) {
                     updateFeeding();
@@ -251,10 +299,10 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     private void handleSunDamage() {
-        boolean inSun = SundamageRegistry.instance()
-            .isGettingSundamage(player);
+        boolean inSun = cachedGettingSundamage;
+        boolean lessSun = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "less_sundamage");
         if (inSun) {
-            if (ticksInSun < SAFE_SUN_TICKS) {
+            if (ticksInSun < SAFE_SUN_TICKS && (!lessSun || player.ticksExisted % 2 == 0)) {
                 ticksInSun++;
             }
             if (player.isPotionActive(ModPotions.sunscreen)) {
@@ -275,6 +323,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                 if (level >= 1 && ticksInSun >= SAFE_SUN_TICKS) {
                     if (player.ticksExisted % 40 == 5) {
                         float baseDmg = 3.0F + (level * 0.5F);
+                        if (lessSun) baseDmg *= 0.65F;
                         player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.SUN_DAMAGE, baseDmg);
                         player.setFire(3);
                         ModSounds.playAtEntity(player, ModSounds.SCREECH, 0.6F, 1.2F);
@@ -296,9 +345,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
 
     private void handleGarlic() {
         if (player.worldObj.isRemote) return;
-        com.marrybye.neorism.common.world.garlic.EnumStrength strength = com.marrybye.neorism.common.world.garlic.GarlicHandler
-            .instance()
-            .getGarlicStrength(player.worldObj, (int) player.posX, (int) player.posY, (int) player.posZ);
+        com.marrybye.neorism.common.world.garlic.EnumStrength strength = cachedGarlicStrength;
         if (strength != com.marrybye.neorism.common.world.garlic.EnumStrength.NONE) {
             endFeeding();
             int amp = Math.max(0, strength.getStrength() - 1);
@@ -326,6 +373,10 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (fHandler != null && fHandler.canJoin(ModFactions.VAMPIRE)) {
             fHandler.setFaction(ModFactions.VAMPIRE, 1);
             player.removePotionEffect(ModPotions.sanguinare.id);
+            int neonatalTicks = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "neonatal_decrease")
+                ? 600
+                : 1200;
+            player.addPotionEffect(new PotionEffect(Potion.weakness.id, neonatalTicks, 0));
             ModSounds.playAtEntity(player, ModSounds.SCREECH, 1.0F, 1.0F);
             player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("chat.neorism.became_vampire"));
             player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.becomeVampire);
@@ -352,6 +403,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                 bloodStats.getBloodSaturation(),
                 bloodStats.getBloodExhaustion());
             PacketHandler.sendTo(packet, (EntityPlayerMP) player);
+            bloodStats.setChanged(false);
         }
     }
 }

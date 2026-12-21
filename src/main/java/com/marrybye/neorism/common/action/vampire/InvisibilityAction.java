@@ -17,15 +17,20 @@ public class InvisibilityAction extends ActionBase {
         super("vampire_invisibility", 500, 500, false, 4);
     }
 
+    private int getModifiedDuration(EntityPlayer player) {
+        return com.marrybye.neorism.common.items.RefinementRegistry.modifyDuration(player, "vampire_invisibility", 500);
+    }
+
     @Override
     public boolean onActivated(EntityPlayer player) {
-        player.addPotionEffect(new PotionEffect(Potion.invisibility.id, 500, 0, false));
+        player.addPotionEffect(new PotionEffect(Potion.invisibility.id, getModifiedDuration(player), 0, false));
         return true;
     }
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.invisibility)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.invisibility);
+        if (eff != null && eff.getAmplifier() <= 0 && eff.getDuration() <= getModifiedDuration(player)) {
             player.removePotionEffect(Potion.invisibility.id);
         }
     }

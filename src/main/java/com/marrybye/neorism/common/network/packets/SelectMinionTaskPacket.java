@@ -50,14 +50,26 @@ public class SelectMinionTaskPacket implements IMessage {
                 Entity entity = player.worldObj.getEntityByID(message.entityId);
                 if (entity instanceof EntityMinionBase) {
                     EntityMinionBase minion = (EntityMinionBase) entity;
-                    if (minion.isLord(player)) {
+                    if (minion.isLord(player) && player.getDistanceSqToEntity(minion) <= 256.0D) {
                         IMinionTask task = ModMinionTasks.getTask(message.taskId);
-                        if (task != null) {
-                            MinionData data = minion.getMinionData();
-                            if (data != null) {
-                                IMinionTask.IMinionTaskDesc desc = task.activateTask(player, minion, data);
-                                data.setCurrentTaskDesc(desc);
-                            }
+                        if (task == null) return null;
+                        MinionData data = minion.getMinionData();
+                        if (data == null || data.isTaskLocked()) return null;
+                        if (!task.isAvailable(com.marrybye.neorism.common.faction.FactionPlayerHandler.get(player))) {
+                            return null;
+                        }
+                        if (task instanceof com.marrybye.neorism.common.entity.minion.tasks.CollectResourcesTask
+                            && !((com.marrybye.neorism.common.entity.minion.tasks.CollectResourcesTask) task)
+                                .getFaction()
+                                .equals(minion.getFaction())) {
+                            return null;
+                        }
+                        IMinionTask.IMinionTaskDesc desc = task.activateTask(player, minion, data);
+                        if (desc != null) {
+                            data.setCurrentTaskDesc(desc);
+                            minion.syncTaskFromData();
+                            com.marrybye.neorism.common.entity.minion.MinionWorldData.get(player.worldObj)
+                                .markDirty();
                         }
                     }
                 }

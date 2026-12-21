@@ -19,8 +19,6 @@ public class EntityVampireBaroness extends EntityVampireBaron {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0.33D);
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(140.0D);
     }
 
     @Override

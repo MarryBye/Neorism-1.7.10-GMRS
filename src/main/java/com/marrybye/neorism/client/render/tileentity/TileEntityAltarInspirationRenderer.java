@@ -58,6 +58,11 @@ public class TileEntityAltarInspirationRenderer extends TileEntitySpecialRendere
         float v1 = vMin + (vMax - vMin) * MIN_Z;
         float v2 = vMin + (vMax - vMin) * MAX_Z;
 
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean prevLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        float prevLX = OpenGlHelper.lastBrightnessX;
+        float prevLY = OpenGlHelper.lastBrightnessY;
+
         GL11.glPushMatrix();
         GL11.glTranslated(x, y, z);
         GL11.glEnable(GL11.GL_BLEND);
@@ -80,11 +85,11 @@ public class TileEntityAltarInspirationRenderer extends TileEntitySpecialRendere
 
         tess.draw();
 
-        if (altar.isRunning()) {
-            GL11.glEnable(GL11.GL_LIGHTING);
-        }
-
-        GL11.glDisable(GL11.GL_BLEND);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, prevLX, prevLY);
+        if (prevLighting) GL11.glEnable(GL11.GL_LIGHTING);
+        else GL11.glDisable(GL11.GL_LIGHTING);
+        if (!prevBlend) GL11.glDisable(GL11.GL_BLEND);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPopMatrix();
     }
 }

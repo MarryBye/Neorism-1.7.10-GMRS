@@ -21,6 +21,9 @@ public class LevelAttributeModifier {
     public static final UUID DAMAGE_MOD_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101e2");
     public static final UUID SPEED_MOD_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101e3");
     public static final UUID EXHAUSTION_MOD_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101e4");
+    public static final UUID SKILL_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f1");
+    public static final UUID SKILL_DAMAGE_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f2");
+    public static final UUID SKILL_ATTACK_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f3");
 
     /**
      * Calculates the modifier value using modern Vampirism's exponential curve formula.
@@ -120,6 +123,44 @@ public class LevelAttributeModifier {
             0.5D,
             2,
             false);
+
+        applySkillModifiers(player);
+    }
+
+    public static void applySkillModifiers(EntityPlayer player) {
+        if (player == null) return;
+        applySingleModifier(
+            player,
+            SharedMonsterAttributes.movementSpeed,
+            SKILL_SPEED_UUID,
+            "Vampire Skill Speed",
+            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_speed") ? 0.10D : 0.0D,
+            2);
+        applySingleModifier(
+            player,
+            SharedMonsterAttributes.attackDamage,
+            SKILL_DAMAGE_UUID,
+            "Vampire Skill Damage",
+            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_attack_damage") ? 2.0D : 0.0D,
+            0);
+        applySingleModifier(
+            player,
+            SharedMonsterAttributes.attackDamage,
+            SKILL_ATTACK_SPEED_UUID,
+            "Vampire Skill Attack Speed",
+            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_attack_speed") ? 1.0D : 0.0D,
+            0);
+    }
+
+    private static void applySingleModifier(EntityLivingBase entity, IAttribute attribute, UUID id, String name,
+        double value, int operation) {
+        IAttributeInstance instance = entity.getEntityAttribute(attribute);
+        if (instance == null) return;
+        AttributeModifier existing = instance.getModifier(id);
+        if (existing != null) instance.removeModifier(existing);
+        if (Math.abs(value) > 0.0001D) {
+            instance.applyModifier(new AttributeModifier(id, name, value, operation));
+        }
     }
 
     /**
@@ -131,6 +172,9 @@ public class LevelAttributeModifier {
         removeModifier(player, SharedMonsterAttributes.attackDamage, DAMAGE_MOD_UUID);
         removeModifier(player, SharedMonsterAttributes.movementSpeed, SPEED_MOD_UUID);
         removeModifier(player, ModAttributes.BLOOD_EXHAUSTION, EXHAUSTION_MOD_UUID);
+        removeModifier(player, SharedMonsterAttributes.movementSpeed, SKILL_SPEED_UUID);
+        removeModifier(player, SharedMonsterAttributes.attackDamage, SKILL_DAMAGE_UUID);
+        removeModifier(player, SharedMonsterAttributes.attackDamage, SKILL_ATTACK_SPEED_UUID);
     }
 
     private static void removeModifier(EntityLivingBase entity, IAttribute attribute, UUID id) {

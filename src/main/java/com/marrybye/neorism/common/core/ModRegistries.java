@@ -48,6 +48,9 @@ public class ModRegistries {
 
         com.marrybye.neorism.common.events.VillageFactionHandler villageHandler = new com.marrybye.neorism.common.events.VillageFactionHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(villageHandler);
+
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.common.events.BloodBucketHandler());
     }
 
     public static void postInit(FMLPostInitializationEvent event) {

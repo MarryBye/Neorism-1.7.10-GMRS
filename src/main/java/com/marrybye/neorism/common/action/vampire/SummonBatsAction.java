@@ -3,7 +3,6 @@ package com.marrybye.neorism.common.action.vampire;
 import java.util.List;
 
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityBat;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -12,6 +11,7 @@ import net.minecraft.util.AxisAlignedBB;
 import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.common.action.ActionBase;
 import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.vampire.EntityBloodBat;
 import com.marrybye.neorism.common.util.Helper;
 
 /**
@@ -28,14 +28,22 @@ public class SummonBatsAction extends ActionBase {
     @Override
     public boolean onActivated(EntityPlayer player) {
         if (!player.worldObj.isRemote) {
-            // Spawn distracting bats
-            for (int i = 0; i < 8; i++) {
-                EntityBat bat = new EntityBat(player.worldObj);
+            // Spawn radial combat swarm of blood bats that fan out before hunting individual enemies
+            int count = 6;
+            for (int i = 0; i < count; i++) {
+                EntityBloodBat bat = new EntityBloodBat(player.worldObj);
+                double angle = (Math.PI * 2.0D / count) * i + (player.worldObj.rand.nextDouble() - 0.5D) * 0.45D;
                 bat.setPosition(
-                    player.posX + (player.worldObj.rand.nextDouble() - 0.5D) * 3.0D,
-                    player.posY + 0.5D + player.worldObj.rand.nextDouble() * 1.5D,
-                    player.posZ + (player.worldObj.rand.nextDouble() - 0.5D) * 3.0D);
-                bat.setIsBatHanging(false);
+                    player.posX + Math.cos(angle) * 1.1D,
+                    player.posY + 1.1D + player.worldObj.rand.nextDouble() * 0.8D,
+                    player.posZ + Math.sin(angle) * 1.1D);
+                bat.startSwarmScatter(
+                    Math.cos(angle) * 0.44D,
+                    0.18D + player.worldObj.rand.nextDouble() * 0.14D,
+                    Math.sin(angle) * 0.44D,
+                    16 + player.worldObj.rand.nextInt(10));
+                bat.getEntityData()
+                    .setLong("NeorismBatExpire", player.worldObj.getTotalWorldTime() + 20 * 20);
                 player.worldObj.spawnEntityInWorld(bat);
             }
 

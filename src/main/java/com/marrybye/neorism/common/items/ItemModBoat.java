@@ -84,6 +84,15 @@ public class ItemModBoat extends ItemBoat {
                 EntityBoat boat = new EntityBoat(world, x + 0.5D, y + 1.0D, z + 0.5D);
                 boat.rotationYaw = ((MathHelper.floor_double(player.rotationYaw * 4.0F / 360.0F + 0.5D) & 3) - 1) * 90;
                 world.spawnEntityInWorld(boat);
+                if (boatType == BoatType.DARK_SPRUCE_CHEST || boatType == BoatType.CURSED_SPRUCE_CHEST) {
+                    net.minecraft.entity.item.EntityItem chest = new net.minecraft.entity.item.EntityItem(
+                        world,
+                        x + 0.5D,
+                        y + 1.2D,
+                        z + 0.5D,
+                        new ItemStack(net.minecraft.init.Blocks.chest, 1));
+                    world.spawnEntityInWorld(chest);
+                }
             }
 
             if (!player.capabilities.isCreativeMode) {

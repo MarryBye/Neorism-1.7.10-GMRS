@@ -37,7 +37,8 @@ import com.marrybye.neorism.common.vampire.VampirePlayer;
  * Canonical TileEntity for the Altar of Infusion.
  * Ported 1:1 from TeamLapen's AltarInfusionBlockEntity.java.
  */
-public class TileEntityAltarInfusion extends TileEntityNeorism implements IInventory {
+public class TileEntityAltarInfusion extends TileEntityNeorism
+    implements IInventory, net.minecraft.inventory.ISidedInventory {
 
     public static final int DURATION_TICK = 450;
     public static final int MAX_PILLARS = 9;
@@ -97,6 +98,9 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     public Result tryActivate(EntityPlayer player) {
         if (isRunning()) return Result.STILL_RUNNING;
+        if (!worldObj.isRemote && !com.marrybye.neorism.common.util.Helper.isVampire(player)) {
+            return Result.LEVEL_WRONG;
+        }
 
         FactionPlayerHandler fph = FactionPlayerHandler.get(player);
         if (fph == null) return Result.LEVEL_WRONG;
@@ -251,7 +255,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
         }
 
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 1.0F, 0.8F);
-        ModLogger.rituals(
+        ModLogger.ritual(
             "Infusion ritual started at [%d,%d,%d] for %s (target lvl: %d)",
             xCoord,
             yCoord,
@@ -370,7 +374,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 1.2F, 1.2F);
         player.addChatMessage(new ChatComponentTranslation("chat.neorism.vampire_leveled_up", this.targetLevel));
-        ModLogger.rituals("Infusion ritual SUCCESS for %s -> Level %d", activatingPlayerName, targetLevel);
+        ModLogger.ritual("Infusion ritual SUCCESS for %s -> Level %d", activatingPlayerName, targetLevel);
 
         // Post ritual buffs: Saturation, Regeneration, Strength
         player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 400, 2));
@@ -379,7 +383,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
         // Cosmetic lightning bolt
         EntityLightningBolt bolt = new EntityLightningBolt(worldObj, xCoord + 0.5D, yCoord + 1.0D, zCoord + 0.5D);
-        worldObj.spawnEntityInWorld(bolt);
+        worldObj.addWeatherEffect(bolt);
 
         markForUpdate();
         markDirty();
@@ -406,7 +410,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
     @Override
     @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
     public net.minecraft.util.AxisAlignedBB getRenderBoundingBox() {
-        // Finite generous bounding box so Angelica/Sodium occlusion/frustum culler never drops the rising sphere or
+        // Finite generous bounding box so occlusion/frustum culling never drops the rising sphere or
         // beam visuals
         return net.minecraft.util.AxisAlignedBB
             .getBoundingBox(xCoord - 8.0D, yCoord - 1.0D, zCoord - 8.0D, xCoord + 9.0D, yCoord + 12.0D, zCoord + 9.0D);
@@ -494,6 +498,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public ItemStack decrStackSize(int slot, int count) {
+        if (isRunning()) return null;
         if (slot >= 0 && slot < items.length && items[slot] != null) {
             if (items[slot].stackSize <= count) {
                 ItemStack stack = items[slot];
@@ -512,6 +517,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
+        if (isRunning()) return null;
         if (slot >= 0 && slot < items.length && items[slot] != null) {
             ItemStack stack = items[slot];
             items[slot] = null;
@@ -523,6 +529,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
+        if (isRunning()) return;
         if (slot >= 0 && slot < items.length) {
             items[slot] = stack;
             markDirty();
@@ -546,8 +553,24 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+        return !isRunning() && worldObj != null
+            && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
             && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
+    }
+
+    @Override
+    public int[] getAccessibleSlotsFromSide(int side) {
+        return new int[] { 0, 1, 2 };
+    }
+
+    @Override
+    public boolean canInsertItem(int slot, ItemStack stack, int side) {
+        return !isRunning() && isItemValidForSlot(slot, stack);
+    }
+
+    @Override
+    public boolean canExtractItem(int slot, ItemStack stack, int side) {
+        return !isRunning();
     }
 
     @Override
@@ -558,7 +581,7 @@ public class TileEntityAltarInfusion extends TileEntityNeorism implements IInven
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        if (stack == null) return false;
+        if (isRunning() || stack == null) return false;
         if (slot == 0) return stack.getItem() == ModItems.pureBlood;
         if (slot == 1) return stack.getItem() == ModItems.humanHeart;
         if (slot == 2) return stack.getItem() == ModItems.vampireBook;

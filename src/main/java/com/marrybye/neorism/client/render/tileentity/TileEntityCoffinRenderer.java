@@ -16,7 +16,7 @@ import com.marrybye.neorism.common.tileentity.TileEntityCoffin;
  * 100% faithful port of TeamLapen's CoffinRenderer.
  * Renders the full 2-block 3D coffin with dark oak exterior, iron bands,
  * luxurious colored velvet interior, and smooth swivel-sliding lid animation.
- * 100% Angelica and Sodium safe.
+ * Client renderer.
  */
 public class TileEntityCoffinRenderer extends TileEntitySpecialRenderer {
 
@@ -38,66 +38,72 @@ public class TileEntityCoffinRenderer extends TileEntitySpecialRenderer {
 
         int dir = meta & 3;
 
+        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         GL11.glPushMatrix();
-        GL11.glDisable(GL11.GL_CULL_FACE);
+        try {
+            GL11.glDisable(GL11.GL_CULL_FACE);
 
-        // Position and rotate based on facing direction
-        if (dir == 0) { // South (head at +Z)
-            GL11.glTranslated(x, y, z);
-            GL11.glRotatef(0.0F, 0.0F, 1.0F, 0.0F);
-        } else if (dir == 1) { // West (head at -X)
-            GL11.glTranslated(x + 1.0D, y, z);
-            GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
-        } else if (dir == 2) { // North (head at -Z)
-            GL11.glTranslated(x + 1.0D, y, z + 1.0D);
-            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        } else if (dir == 3) { // East (head at +X)
-            GL11.glTranslated(x, y, z + 1.0D);
-            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        }
-
-        Tessellator tess = Tessellator.instance;
-
-        // 1. Render Outer Wooden Base & Rim
-        bindTexture(TEXTURE_BASE);
-        tess.startDrawingQuads();
-        renderOuterBase(tess);
-        tess.draw();
-
-        // 2. Render Inner Colored Velvet Lining
-        String color = "red";
-        if (te.hasWorldObj()) {
-            net.minecraft.block.Block b = te.getWorldObj()
-                .getBlock(te.xCoord, te.yCoord, te.zCoord);
-            if (b instanceof BlockCoffin) {
-                color = ((BlockCoffin) b).color;
+            // Position and rotate based on facing direction
+            if (dir == 0) { // South (head at +Z)
+                GL11.glTranslated(x, y, z);
+                GL11.glRotatef(0.0F, 0.0F, 1.0F, 0.0F);
+            } else if (dir == 1) { // West (head at -X)
+                GL11.glTranslated(x + 1.0D, y, z);
+                GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
+            } else if (dir == 2) { // North (head at -Z)
+                GL11.glTranslated(x + 1.0D, y, z + 1.0D);
+                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            } else if (dir == 3) { // East (head at +X)
+                GL11.glTranslated(x, y, z + 1.0D);
+                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             }
+
+            Tessellator tess = Tessellator.instance;
+
+            // 1. Render Outer Wooden Base & Rim
+            bindTexture(TEXTURE_BASE);
+            tess.startDrawingQuads();
+            renderOuterBase(tess);
+            tess.draw();
+
+            // 2. Render Inner Colored Velvet Lining
+            String color = "red";
+            if (te.hasWorldObj()) {
+                net.minecraft.block.Block b = te.getWorldObj()
+                    .getBlock(te.xCoord, te.yCoord, te.zCoord);
+                if (b instanceof BlockCoffin) {
+                    color = ((BlockCoffin) b).color;
+                }
+            }
+            ResourceLocation innerTex = new ResourceLocation(
+                Neorism.MODID,
+                "textures/blocks/coffin/coffin_inner_" + color + ".png");
+            bindTexture(innerTex);
+            tess.startDrawingQuads();
+            renderInnerVelvet(tess);
+            tess.draw();
+
+            // 3. Render Animated Wooden Lid
+            bindTexture(TEXTURE_BASE);
+            float lidAngle = coffin.getLidAngle(partialTick); // 0.0 = closed, 1.0 = open
+
+            GL11.glPushMatrix();
+            GL11.glTranslatef(0.0F, 9.0F / 16.0F, 0.0F);
+            if (lidAngle > 0.001F) {
+                // Smooth horizontal swivel and longitudinal slide matching canonical Vampirism CoffinRenderer
+                GL11.glRotatef(-35.0F * lidAngle, 0.0F, 1.0F, 0.0F);
+                GL11.glTranslatef(0.0F, 0.0F, -0.5F * lidAngle);
+            }
+            tess.startDrawingQuads();
+            renderFlatLid(tess);
+            tess.draw();
+            GL11.glPopMatrix();
+
+        } finally {
+            GL11.glPopMatrix();
+            if (prevCull) GL11.glEnable(GL11.GL_CULL_FACE);
+            else GL11.glDisable(GL11.GL_CULL_FACE);
         }
-        ResourceLocation innerTex = new ResourceLocation(
-            Neorism.MODID,
-            "textures/blocks/coffin/coffin_inner_" + color + ".png");
-        bindTexture(innerTex);
-        tess.startDrawingQuads();
-        renderInnerVelvet(tess);
-        tess.draw();
-
-        // 3. Render Animated Wooden Lid
-        bindTexture(TEXTURE_BASE);
-        float lidAngle = coffin.getLidAngle(partialTick); // 0.0 = closed, 1.0 = open
-
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 9.0F / 16.0F, 0.0F);
-        if (lidAngle > 0.001F) {
-            // Smooth horizontal swivel and longitudinal slide matching canonical Vampirism CoffinRenderer
-            GL11.glRotatef(-35.0F * lidAngle, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, 0.0F, -0.5F * lidAngle);
-        }
-        tess.startDrawingQuads();
-        renderFlatLid(tess);
-        tess.draw();
-        GL11.glPopMatrix();
-
-        GL11.glPopMatrix();
     }
 
     private void renderOuterBase(Tessellator tess) {

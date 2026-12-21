@@ -70,13 +70,18 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
         if (attacker instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) attacker;
             SkillHandler sh = SkillHandler.get(player);
-            boolean hasStakeSkill = sh != null && sh.isSkillUnlocked("stake1");
-            isHunter = hasStakeSkill || Helper.isHunter(player);
+            isHunter = sh != null && sh.isSkillUnlocked("stake1");
         } else {
             isHunter = Helper.isHunter(attacker);
         }
 
         if (!isHunter) return false;
+
+        // Bosses cannot be instantly executed by the stake.
+        if (target instanceof net.minecraft.entity.boss.IBossDisplayData
+            || target instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireBaron) {
+            return false;
+        }
 
         // Target must be a vampire
         boolean isVampire = Helper.isVampire(target) || (target instanceof IVampireEntity)
@@ -108,7 +113,7 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
 
         if (canKillInstantly(target, attacker)) {
             if (!target.worldObj.isRemote) {
-                target.attackEntityFrom(ModDamageSource.STAKE, 10000.0F);
+                target.attackEntityFrom(ModDamageSource.causeStakeDamage(attacker), 10000.0F);
                 ModSounds.playAtEntity(target, ModSounds.STAKE, 1.5F, 0.7F);
                 // Wood shatter visual FX
                 target.worldObj.playAuxSFX(
@@ -123,8 +128,8 @@ public class ItemStake extends ItemSword implements IFactionRestriction {
                     player.triggerAchievement(ModAchievements.stake);
                 }
 
-                // Drop vampire soul
-                if (ModItems.soulOrbVampire != null) {
+                // Drop vampire soul only when the target actually died from the hit.
+                if (target.getHealth() <= 0.0F && ModItems.soulOrbVampire != null) {
                     target.entityDropItem(new ItemStack(ModItems.soulOrbVampire, 1), 0.5F);
                 }
 

@@ -14,7 +14,6 @@ import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
-import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.util.Helper;
@@ -68,7 +67,7 @@ public class ItemVampireClothing extends ItemArmor implements IFactionRestrictio
     public void onArmorTick(net.minecraft.world.World world, EntityPlayer player, ItemStack itemStack) {
         if (!world.isRemote && (world.getTotalWorldTime() % 16 == 8)) {
             if (!Helper.isVampire(player)) {
-                player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 20, 1));
+                player.addPotionEffect(new PotionEffect(net.minecraft.potion.Potion.weakness.id, 20, 0));
             }
         }
     }

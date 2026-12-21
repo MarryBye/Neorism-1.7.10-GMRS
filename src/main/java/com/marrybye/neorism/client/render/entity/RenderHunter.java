@@ -8,7 +8,7 @@ import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 
 /**
- * Angelica-compatible renderer for hunter patrols with 64x64 skin variants.
+ * Renderer for hunter patrols with 64x64 skin variants.
  */
 public class RenderHunter extends RenderBiped64 {
 

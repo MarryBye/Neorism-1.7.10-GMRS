@@ -25,12 +25,14 @@ public class RenderConvertedVillager extends RenderVillager {
     @Override
     protected int shouldRenderPass(EntityLivingBase entity, int pass, float partialTickTime) {
         if (pass == 0) {
-            this.setRenderPassModel(this.mainModel);
             this.bindTexture(OVERLAY);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+            GL11.glPolygonOffset(-1.0F, -1.0F);
             return 1;
         }
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
         return -1;
     }
 }

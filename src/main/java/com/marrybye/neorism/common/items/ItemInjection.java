@@ -44,60 +44,68 @@ public class ItemInjection extends ItemNeorism {
         return type;
     }
 
-    @Override
-    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote) {
-            FactionPlayerHandler fph = FactionPlayerHandler.get(player);
-            if (fph == null) return stack;
+    /**
+     * Applies this injection to the player. Returns true only when the injection was actually administered.
+     */
+    public boolean applyInjection(ItemStack stack, World world, EntityPlayer player) {
+        if (world.isRemote || stack == null || player == null) return false;
+        FactionPlayerHandler fph = FactionPlayerHandler.get(player);
+        if (fph == null) return false;
 
-            if (type == Type.SANGUINARE) {
-                if (Helper.isVampire(player)) {
-                    player.addChatMessage(new ChatComponentTranslation("message.vampirism.already_vampire"));
-                    return stack;
-                }
-
-                if (Helper.isHunter(player)) {
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_hunter_reject"));
-                    return stack;
-                }
-
-                // Inoculate with Sanguinare Vampiris disease (incubation period) + toxicant reaction
-                player.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 2400, 0));
-                player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 60, 0));
-                ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 1.0F, 1.0F);
-                player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_sanguinare_success"));
-                ModLogger.leveling(
-                    "Player %s inoculated with Sanguinare Vampiris via Injection",
-                    player.getCommandSenderName());
-
-            } else if (type == Type.GARLIC) {
-                if (Helper.isVampire(player)) {
-                    // Cure vampire, revert to neutral
-                    fph.setFaction(ModFactions.NEUTRAL, 0);
-                    player.clearActivePotions();
-                    world.playSoundAtEntity(player, "random.fizz", 1.0F, 1.2F);
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_cured_vampire"));
-                    ModLogger
-                        .leveling("Player %s cured of Vampirism via Garlic Injection", player.getCommandSenderName());
-                } else if (fph.isNeutral()) {
-                    // Induct into Hunter Level 1 + toxicant reaction
-                    fph.setFaction(ModFactions.HUNTER, 1);
-                    player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 200, 1));
-                    world.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_joined"));
-                    ModLogger.leveling(
-                        "Player %s inducted into Hunter Faction (Level 1) via Garlic Injection",
-                        player.getCommandSenderName());
-                } else {
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_already_hunter"));
-                    return stack;
-                }
+        if (type == Type.SANGUINARE) {
+            if (Helper.isVampire(player)) {
+                player.addChatMessage(new ChatComponentTranslation("message.vampirism.already_vampire"));
+                return false;
             }
 
-            if (!player.capabilities.isCreativeMode) {
-                stack.stackSize--;
+            if (Helper.isHunter(player)) {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_hunter_reject"));
+                return false;
+            }
+
+            // Inoculate with Sanguinare Vampiris disease (incubation period) + toxicant reaction
+            player.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 2400, 0));
+            player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 60, 0));
+            ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 1.0F, 1.0F);
+            player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_sanguinare_success"));
+            ModLogger
+                .leveling("Player %s inoculated with Sanguinare Vampiris via Injection", player.getCommandSenderName());
+
+        } else if (type == Type.GARLIC) {
+            if (Helper.isVampire(player)) {
+                // Cure vampire, revert to neutral
+                fph.setFaction(ModFactions.NEUTRAL, 0);
+                player.clearActivePotions();
+                world.playSoundAtEntity(player, "random.fizz", 1.0F, 1.2F);
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_cured_vampire"));
+                ModLogger.leveling("Player %s cured of Vampirism via Garlic Injection", player.getCommandSenderName());
+            } else if (fph.isNeutral()) {
+                // Induct into Hunter Level 1 + toxicant reaction
+                fph.setFaction(ModFactions.HUNTER, 1);
+                player.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 200, 1));
+                world.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_joined"));
+                ModLogger.leveling(
+                    "Player %s inducted into Hunter Faction (Level 1) via Garlic Injection",
+                    player.getCommandSenderName());
+            } else {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.injection_already_hunter"));
+                return false;
             }
         }
+
+        if (!player.capabilities.isCreativeMode) {
+            stack.stackSize--;
+            if (stack.stackSize <= 0) {
+                player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        applyInjection(stack, world, player);
         return stack;
     }
 

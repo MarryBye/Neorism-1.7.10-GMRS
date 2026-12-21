@@ -65,7 +65,7 @@ public class GuiAlchemicalCauldron extends GuiContainer {
                 k + 56,
                 l + 36 + 14 - burnRemaining,
                 0.0F,
-                (14 - burnRemaining) / 14.0F,
+                14 - burnRemaining,
                 14,
                 burnRemaining,
                 14.0F,
@@ -89,7 +89,7 @@ public class GuiAlchemicalCauldron extends GuiContainer {
                 k + 142,
                 l + 28 + 29 - bubbleProgress,
                 0.0F,
-                (29 - bubbleProgress) / 29.0F,
+                29 - bubbleProgress,
                 12,
                 bubbleProgress,
                 12.0F,
@@ -99,7 +99,7 @@ public class GuiAlchemicalCauldron extends GuiContainer {
 
     private int getCookProgressScaled(int pixels) {
         int i = this.cauldron.cookTime;
-        int j = TileEntityAlchemicalCauldron.TOTAL_COOK_TIME;
+        int j = this.cauldron.getEffectiveCookTime();
         return j != 0 && i != 0 ? i * pixels / j : 0;
     }
 

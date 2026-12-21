@@ -104,8 +104,8 @@ public class WorldGenHunterTower extends WorldGenerator {
                     for (int dy = 5; dy <= 7; dy++) {
                         if (isCorner) {
                             world.setBlock(x + dx, y + dy, z + dz, Blocks.log, 0, 2);
-                        } else if (dy == 6 && (dx == 0 || dz == 0)) {
-                            // Arrow slits / windows on 4 sides
+                        } else if (dy == 6 && (dx == 0 || dz == 0) && !(dx == -3 && dz == 0)) {
+                            // Arrow slits / windows on 4 sides, except directly behind the ladder on the west wall
                             world.setBlock(x + dx, y + dy, z + dz, Blocks.iron_bars, 0, 2);
                         } else {
                             world.setBlock(x + dx, y + dy, z + dz, Blocks.planks, 0, 2);
@@ -148,8 +148,9 @@ public class WorldGenHunterTower extends WorldGenerator {
         // Trapdoor over ladder hole
         world.setBlock(x - 2, y + 8, z, Blocks.trapdoor, 0, 2);
 
-        // 5. Ladder from Floor 1 to Roof Deck (x - 2, z = 0, facing East: metadata 5)
-        for (int dy = 0; dy <= 8; dy++) {
+        // 5. Ladder from Floor 1 to Roof Deck (x - 2, z = 0, facing East: metadata 5).
+        // Stop at y + 7 so the trapdoor at y + 8 is not overwritten.
+        for (int dy = 0; dy <= 7; dy++) {
             world.setBlock(x - 2, y + dy, z, Blocks.ladder, 5, 2);
         }
 

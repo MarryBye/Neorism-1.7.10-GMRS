@@ -22,6 +22,8 @@ import com.marrybye.neorism.common.core.ModBiomes;
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModFluids;
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.neorism.common.world.gen.ChestLoot;
 import com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree;
 import com.marrybye.neorism.common.world.gen.WorldGenDraculaCastle;
 import com.marrybye.neorism.common.world.gen.WorldGenGiantRoot;
@@ -44,6 +46,7 @@ public class ChunkProviderVelmorra implements IChunkProvider {
     private final Random rand;
     private final long seed;
     private boolean castleGenerated = false;
+    private boolean returnPortalPlaced = false;
 
     public ChunkProviderVelmorra(World world, long seed) {
         this.worldObj = world;
@@ -184,13 +187,24 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         Random chunkRand = new Random(chunkSeed);
 
         // Generate Grand Dracula Castle once from origin chunk
-        if (chunkX == 0 && chunkZ == 0 && !castleGenerated && Config.generateDraculaCastle) {
+        if (chunkX == 0 && chunkZ == 0 && !castleGenerated) {
             castleGenerated = true;
-            boolean castlePresent = worldObj.blockExists(0, CITADEL_Y + 2, 24)
-                && worldObj.getBlock(0, CITADEL_Y + 2, 24) == ModBlocks.throne;
-            if (!castlePresent) {
-                new WorldGenDraculaCastle().generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
+            if (Config.generateDraculaCastle) {
+                boolean castlePresent = worldObj.blockExists(0, CITADEL_Y + 2, 24)
+                    && worldObj.getBlock(0, CITADEL_Y + 2, 24) == ModBlocks.throne;
+                if (!castlePresent) {
+                    new WorldGenDraculaCastle().generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
+                }
             }
+        }
+        // Without the castle there is no return portal after Dracula's death: always open one near the entry
+        // point so players can never be soft-locked inside Velmorra.
+        if (!Config.generateDraculaCastle && !returnPortalPlaced && chunkX == 0 && chunkZ == -2) {
+            returnPortalPlaced = true;
+            placeReturnPortal(worldObj, 0, CITADEL_Y, -31);
+            ModLogger.info(
+                "Dracula Castle generation disabled: placed return portal at entry point (0, %d, -31)",
+                CITADEL_Y);
         }
 
         int baseX = chunkX * 16;
@@ -259,13 +273,13 @@ public class ChunkProviderVelmorra implements IChunkProvider {
             int sz = baseZ + 8;
             int sy = worldObj.getTopSolidOrLiquidBlock(sx, sz);
 
-            if (gx == 1 && gz == 1 && sy > BLOOD_SEA_LEVEL) {
+            if (Config.generateAltarRuins && gx == 1 && gz == 1 && sy > BLOOD_SEA_LEVEL) {
                 new WorldGenVampireAltarRuins().generate(worldObj, chunkRand, sx, sy, sz);
-            } else if (gx == 3 && gz == 3 && sy > BLOOD_SEA_LEVEL) {
+            } else if (Config.generateVampireHut && gx == 3 && gz == 3 && sy > BLOOD_SEA_LEVEL) {
                 new WorldGenVampireHut().generate(worldObj, chunkRand, sx, sy, sz);
             } else if (gx == 2 && gz == 4 && sy > BLOOD_SEA_LEVEL) {
                 generateGothicGraveyardRuins(worldObj, chunkRand, sx, sy, sz);
-            } else if (gx == 4 && gz == 0) {
+            } else if (Config.generateVampireCrypt && gx == 4 && gz == 0) {
                 int cryptY = 26 + chunkRand.nextInt(16);
                 new WorldGenVampireCrypt().generate(worldObj, chunkRand, sx, cryptY, sz);
             } else if (Config.generateMotherTree && sy > BLOOD_SEA_LEVEL
@@ -315,12 +329,12 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x, y - 1, z);
         if (chest != null) {
             if (ModItems.vampireBloodBottle != null) {
-                chest.setInventorySlotContents(1, new ItemStack(ModItems.vampireBloodBottle, 1 + rand.nextInt(2)));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBloodBottle, 1 + rand.nextInt(2)));
             }
             if (ModItems.pureBlood != null && rand.nextInt(2) == 0) {
-                chest.setInventorySlotContents(4, new ItemStack(ModItems.pureBlood, 1, 1 + rand.nextInt(2)));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1, 1 + rand.nextInt(2)));
             }
-            chest.setInventorySlotContents(7, new ItemStack(Items.bone, 3 + rand.nextInt(4)));
+            ChestLoot.put(chest, rand, new ItemStack(Items.bone, 3 + rand.nextInt(4)));
         }
     }
 
@@ -336,8 +350,8 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         Block frameBlock = ModBlocks.chiseledDarkStoneBricks != null ? ModBlocks.chiseledDarkStoneBricks
             : Blocks.stonebrick;
         for (int dx = -2; dx <= 2; dx++) {
-            for (int dy = 0; dy <= 4; dy++) {
-                boolean frame = (dx == -2 || dx == 2 || dy == 0 || dy == 4);
+            for (int dy = 0; dy <= 5; dy++) {
+                boolean frame = (dx == -2 || dx == 2 || dy == 0 || dy == 5);
                 worldObj.setBlock(x + dx, y + dy, z, frame ? frameBlock : ModBlocks.velmorraPortal, 0, 2);
             }
         }

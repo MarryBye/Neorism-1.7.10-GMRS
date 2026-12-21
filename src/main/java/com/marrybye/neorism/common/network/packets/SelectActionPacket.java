@@ -45,12 +45,16 @@ public class SelectActionPacket implements IMessage {
             if (player == null) return null;
 
             SkillHandler sh = SkillHandler.get(player);
-            if (sh != null && message.actionId != null) {
-                if (message.slot == 1) {
-                    sh.setPrimaryAction(message.actionId);
-                } else if (message.slot == 2) {
-                    sh.setSecondaryAction(message.actionId);
-                }
+            if (sh == null) return null;
+            String actionId = message.actionId != null ? message.actionId : "";
+            if (!actionId.isEmpty()) {
+                if (com.marrybye.neorism.common.action.ActionRegistry.getAction(actionId) == null) return null;
+                if (!sh.isActionUnlocked(actionId)) return null;
+            }
+            if (message.slot == 1) {
+                sh.setPrimaryAction(actionId);
+            } else if (message.slot == 2) {
+                sh.setSecondaryAction(actionId);
             }
             return null;
         }

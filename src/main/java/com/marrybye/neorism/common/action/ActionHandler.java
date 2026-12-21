@@ -29,6 +29,7 @@ public class ActionHandler implements IExtendedEntityProperties {
     private final Map<String, Integer> cooldowns = new HashMap<String, Integer>();
     private final Map<String, Integer> activeActions = new HashMap<String, Integer>();
     private boolean dirty = false;
+    private boolean batDimensionsApplied = false;
 
     public ActionHandler(EntityPlayer player) {
         this.player = player;
@@ -105,32 +106,48 @@ public class ActionHandler implements IExtendedEntityProperties {
     public boolean executeAction(String actionId) {
         IAction action = ActionRegistry.getAction(actionId);
         if (action == null) return false;
+        if (player.worldObj != null && player.worldObj.isRemote) return false;
 
-        // Lasting/toggle action: if already active, deactivate it (canonical FactionAPI toggle behaviour)
+        // Toggle actions can be switched off manually; non-toggle lasting buffs cannot be canceled early.
         if (isActive(action)) {
-            deactivateAction(action);
-            return true;
+            if (action.isToggle()) {
+                deactivateAction(action);
+                return true;
+            }
+            return false;
+        }
+
+        // Bat Form forbids activating other combat abilities.
+        if (isBatFormActive()) {
+            String id = action.getId();
+            if ("vampire_rage".equals(id) || "teleport".equals(id)
+                || "freeze".equals(id)
+                || "dark_blood_projectile".equals(id)
+                || "infect".equals(id)) {
+                return false;
+            }
         }
 
         if (!action.canUse(player)) {
             return false;
         }
 
-        // Consume blood cost for vampires
-        int bloodCost = action.getBloodCost(player);
-        if (bloodCost > 0 && Helper.isVampire(player)) {
-            VampirePlayer vp = VampirePlayer.get(player);
-            if (vp != null) {
-                vp.getBloodStats()
-                    .consumeBlood(bloodCost);
-            }
-        }
-
-        // Activate
+        // Activate first; only a successful activation consumes blood and starts timers.
         boolean success = action.onActivated(player);
         if (success) {
-            int duration = action.getDuration(player);
-            int cd = action.getCooldown(player);
+            int bloodCost = action.getBloodCost(player);
+            if (bloodCost > 0 && Helper.isVampire(player)) {
+                VampirePlayer vp = VampirePlayer.get(player);
+                if (vp != null) {
+                    vp.getBloodStats()
+                        .consumeBlood(bloodCost);
+                }
+            }
+            int duration = com.marrybye.neorism.common.items.RefinementRegistry
+                .modifyDuration(player, action.getId(), action.getDuration(player));
+            int cd = com.marrybye.neorism.common.items.RefinementRegistry
+                .modifyCooldown(player, action.getId(), action.getCooldown(player));
+            com.marrybye.neorism.common.items.RefinementRegistry.wearActive(player, action.getId());
             if (duration > 0 || action.isToggle()) {
                 // Canonical: lasting actions do not start their cooldown until they deactivate
                 activeActions.put(action.getId(), duration > 0 ? duration : Integer.MAX_VALUE - 1);
@@ -145,8 +162,22 @@ public class ActionHandler implements IExtendedEntityProperties {
                 duration,
                 cd);
             sync();
+            dirty = false;
         }
         return success;
+    }
+
+    public boolean isBatFormActive() {
+        IAction bat = ActionRegistry.getAction("bat");
+        return bat != null && activeActions.containsKey(bat.getId());
+    }
+
+    public boolean isBatDimensionsApplied() {
+        return batDimensionsApplied;
+    }
+
+    public void setBatDimensionsApplied(boolean applied) {
+        this.batDimensionsApplied = applied;
     }
 
     public void deactivateAction(IAction action) {
@@ -160,6 +191,7 @@ public class ActionHandler implements IExtendedEntityProperties {
             dirty = true;
             ModLogger.combat("Player %s deactivated action '%s'", player.getCommandSenderName(), action.getId());
             sync();
+            dirty = false;
         }
     }
 
@@ -169,8 +201,10 @@ public class ActionHandler implements IExtendedEntityProperties {
      */
     private void startLastingCooldown(IAction action, int leftTime) {
         if (cooldowns.containsKey(action.getId())) return;
-        int cooldown = action.getCooldown(player);
-        int duration = action.getDuration(player);
+        int cooldown = com.marrybye.neorism.common.items.RefinementRegistry
+            .modifyCooldown(player, action.getId(), action.getCooldown(player));
+        int duration = com.marrybye.neorism.common.items.RefinementRegistry
+            .modifyDuration(player, action.getId(), action.getDuration(player));
         if (duration > 0 && leftTime > 0) {
             cooldown -= (int) (cooldown * (leftTime / (float) duration / 2.0F));
         }
@@ -180,7 +214,9 @@ public class ActionHandler implements IExtendedEntityProperties {
     }
 
     public void onUpdate() {
-        // 1. Tick cooldowns
+        boolean remote = player.worldObj.isRemote;
+
+        // 1. Tick cooldowns locally on both sides; only state changes trigger a sync.
         if (!cooldowns.isEmpty()) {
             Iterator<Map.Entry<String, Integer>> it = cooldowns.entrySet()
                 .iterator();
@@ -189,7 +225,7 @@ public class ActionHandler implements IExtendedEntityProperties {
                 int remaining = entry.getValue() - 1;
                 if (remaining <= 0) {
                     it.remove();
-                    dirty = true;
+                    if (!remote) dirty = true;
                 } else {
                     entry.setValue(remaining);
                 }
@@ -206,23 +242,27 @@ public class ActionHandler implements IExtendedEntityProperties {
                 activeActions.put(key, ticksLeft);
 
                 if (action != null) {
-                    action.onUpdate(player, ticksLeft);
+                    if (!remote) {
+                        action.onUpdate(player, ticksLeft);
+                    } else if (action instanceof com.marrybye.neorism.common.action.hunter.HunterAwarenessAction) {
+                        action.onUpdate(player, ticksLeft);
+                    }
                 }
                 if (!activeActions.containsKey(key)) continue; // deactivated during update
 
                 if (ticksLeft <= 0) {
                     activeActions.remove(key);
-                    if (action != null) {
+                    if (action != null && !remote) {
                         startLastingCooldown(action, 0);
                         action.onDeactivated(player);
                     }
-                    dirty = true;
+                    if (!remote) dirty = true;
                 }
             }
         }
 
-        // 3. Periodic synchronization
-        if (dirty || (player.ticksExisted % 20 == 0 && (!cooldowns.isEmpty() || !activeActions.isEmpty()))) {
+        // 3. Synchronize only on state transitions (activation, deactivation, cooldown end).
+        if (!remote && dirty) {
             sync();
             dirty = false;
         }
@@ -263,31 +303,9 @@ public class ActionHandler implements IExtendedEntityProperties {
     }
 
     public void setClientData(Map<String, Integer> cds, Map<String, Integer> actives) {
+        // Client mirror only: never run server-side activation/deactivation logic on the client.
         this.cooldowns.clear();
         if (cds != null) this.cooldowns.putAll(cds);
-
-        // Notify deactivations
-        for (String oldKey : this.activeActions.keySet()) {
-            if (actives == null || !actives.containsKey(oldKey)) {
-                IAction action = ActionRegistry.getAction(oldKey);
-                if (action != null) {
-                    action.onDeactivated(player);
-                }
-            }
-        }
-
-        // Notify activations
-        if (actives != null) {
-            for (String newKey : actives.keySet()) {
-                if (!this.activeActions.containsKey(newKey)) {
-                    IAction action = ActionRegistry.getAction(newKey);
-                    if (action != null) {
-                        action.onActivated(player);
-                    }
-                }
-            }
-        }
-
         this.activeActions.clear();
         if (actives != null) this.activeActions.putAll(actives);
     }
@@ -303,15 +321,7 @@ public class ActionHandler implements IExtendedEntityProperties {
     public void sync() {
         if (!player.worldObj.isRemote && player instanceof EntityPlayerMP) {
             SyncActionsPacket packet = new SyncActionsPacket(player.getEntityId(), cooldowns, activeActions);
-            PacketHandler.sendTo(packet, (EntityPlayerMP) player);
-            PacketHandler.sendToAllAround(
-                packet,
-                new cpw.mods.fml.common.network.NetworkRegistry.TargetPoint(
-                    player.dimension,
-                    player.posX,
-                    player.posY,
-                    player.posZ,
-                    64.0D));
+            PacketHandler.sendToAllTrackingAndSelf(packet, player);
         }
     }
 }

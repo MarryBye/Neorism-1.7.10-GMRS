@@ -79,6 +79,9 @@ public class SpeedLordAction extends ActionBase {
 
     @Override
     public boolean isUnlocked(EntityPlayer player) {
-        return Helper.getLordLevel(player) > 0;
+        com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+            .get(player);
+        return Helper.getLordLevel(player) > 0 && sh != null
+            && (sh.isSkillUnlocked("vampire_lord_speed") || sh.isSkillUnlocked("hunter_lord_speed"));
     }
 }

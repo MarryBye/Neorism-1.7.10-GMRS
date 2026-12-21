@@ -4,7 +4,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import com.marrybye.neorism.client.gui.GuiAltarInfusion;
+import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.inventory.ContainerAltarInfusion;
 import com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion;
 
@@ -36,9 +36,10 @@ public class ModGuiHandler implements IGuiHandler {
         } else if (ID == GUI_MINION) {
             net.minecraft.entity.Entity entity = world.getEntityByID(x);
             if (entity instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
-                return new com.marrybye.neorism.common.entity.minion.ContainerMinion(
-                    player.inventory,
-                    (com.marrybye.neorism.common.entity.minion.EntityMinionBase) entity);
+                com.marrybye.neorism.common.entity.minion.EntityMinionBase minion = (com.marrybye.neorism.common.entity.minion.EntityMinionBase) entity;
+                if (minion.isLord(player)) {
+                    return new com.marrybye.neorism.common.entity.minion.ContainerMinion(player.inventory, minion);
+                }
             }
         }
         return null;
@@ -46,28 +47,6 @@ public class ModGuiHandler implements IGuiHandler {
 
     @Override
     public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-        if (ID == GUI_ALTAR_INFUSION) {
-            TileEntity te = world.getTileEntity(x, y, z);
-            if (te instanceof TileEntityAltarInfusion) {
-                return new GuiAltarInfusion(player.inventory, (TileEntityAltarInfusion) te);
-            }
-        } else if (ID == GUI_HUNTER_TABLE) {
-            return new com.marrybye.neorism.client.gui.GuiHunterTable(player.inventory, world, x, y, z);
-        } else if (ID == GUI_ALCHEMICAL_CAULDRON) {
-            TileEntity te = world.getTileEntity(x, y, z);
-            if (te instanceof com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) {
-                return new com.marrybye.neorism.client.gui.GuiAlchemicalCauldron(
-                    player.inventory,
-                    (com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) te);
-            }
-        } else if (ID == GUI_MINION) {
-            net.minecraft.entity.Entity entity = world.getEntityByID(x);
-            if (entity instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
-                return new com.marrybye.neorism.client.gui.GuiMinion(
-                    player.inventory,
-                    (com.marrybye.neorism.common.entity.minion.EntityMinionBase) entity);
-            }
-        }
-        return null;
+        return Neorism.proxy.getClientGuiElement(ID, player, world, x, y, z);
     }
 }

@@ -6,8 +6,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
@@ -21,7 +22,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 /**
  * Blood Finder / Baron Dowsing Instrument.
  * Searches and tracks Vampire Barons across the Vampire Forest by level (0..4).
- * Uses canonical pure blood resonance technology without adding custom textures or models.
  */
 public class ItemBloodFinder extends ItemNeorism {
 
@@ -39,7 +39,6 @@ public class ItemBloodFinder extends ItemNeorism {
     @Override
     @SideOnly(Side.CLIENT)
     public int getColorFromItemStack(ItemStack stack, int pass) {
-        // Radiant dark crimson blood tint on the brass dial
         return 0xD62828;
     }
 
@@ -49,7 +48,7 @@ public class ItemBloodFinder extends ItemNeorism {
             return stack.getTagCompound()
                 .getInteger("targetLevel");
         }
-        return -1; // -1 = Any Level
+        return -1;
     }
 
     public static void setTargetLevel(ItemStack stack, int level) {
@@ -66,26 +65,19 @@ public class ItemBloodFinder extends ItemNeorism {
             return stack;
         }
 
-        // Shift + Right Click: Cycle target baron level (-1 -> 0 -> 1 -> 2 -> 3 -> 4 -> -1)
         if (player.isSneaking()) {
             int current = getTargetLevel(stack);
-            int next = (current + 2) % 6 - 1; // cycles -1, 0, 1, 2, 3, 4
+            int next = (current + 2) % 6 - 1;
             setTargetLevel(stack, next);
-
-            String levelName = next < 0 ? "Любой (1-5)"
-                : String.format("Уровень %d (Чистая кровь %d ур.)", next + 1, next + 1);
-            player.addChatMessage(
-                new ChatComponentText(
-                    EnumChatFormatting.DARK_RED + "[Blood Finder] "
-                        + EnumChatFormatting.YELLOW
-                        + "Целевой ранг: "
-                        + EnumChatFormatting.GOLD
-                        + levelName));
+            if (next < 0) {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.blood_finder.cycle_any"));
+            } else {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.blood_finder.cycle_level", next + 1));
+            }
             world.playSoundAtEntity(player, "random.click", 0.6F, 1.4F);
             return stack;
         }
 
-        // Right Click: Scan loaded radius for Vampire Barons
         int targetLvl = getTargetLevel(stack);
         double searchRadius = 160.0D;
         AxisAlignedBB searchBox = AxisAlignedBB.getBoundingBox(
@@ -114,35 +106,20 @@ public class ItemBloodFinder extends ItemNeorism {
 
         if (best != null) {
             int dist = (int) Math.round(Math.sqrt(bestDistSq));
-            int bLevel = best.getEntityLevel() + 1; // 1-based display
+            int bLevel = best.getEntityLevel() + 1;
             double dx = best.posX - player.posX;
             double dz = best.posZ - player.posZ;
-            String direction = getDirectionString(dx, dz);
+            String directionKey = getDirectionKey(dx, dz);
 
             player.addChatMessage(
-                new ChatComponentText(
-                    String.format(
-                        EnumChatFormatting.RED + "[Blood Finder] "
-                            + EnumChatFormatting.WHITE
-                            + "Барон вампиров "
-                            + EnumChatFormatting.GOLD
-                            + "(Ранг %d)"
-                            + EnumChatFormatting.WHITE
-                            + ": ~"
-                            + EnumChatFormatting.YELLOW
-                            + "%dм "
-                            + EnumChatFormatting.AQUA
-                            + "[%s] "
-                            + EnumChatFormatting.GRAY
-                            + "(Y=%d)",
-                        bLevel,
-                        dist,
-                        direction,
-                        (int) best.posY)));
-
+                new ChatComponentTranslation(
+                    "chat.neorism.blood_finder.found",
+                    bLevel,
+                    dist,
+                    new ChatComponentTranslation(directionKey),
+                    (int) best.posY));
             world.playSoundAtEntity(player, "random.orb", 1.0F, 0.7F);
 
-            // Emit a visible beacon column of blood particles above the baron
             if (world instanceof WorldServer) {
                 WorldServer ws = (WorldServer) world;
                 for (double py = 1.0D; py <= 8.0D; py += 0.5D) {
@@ -151,42 +128,54 @@ public class ItemBloodFinder extends ItemNeorism {
                 }
             }
         } else {
-            String targetDesc = targetLvl < 0 ? "баронов любого уровня"
-                : String.format("баронов ранга %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
-            player.addChatMessage(
-                new ChatComponentText(
-                    EnumChatFormatting.DARK_GRAY + "[Blood Finder] "
-                        + EnumChatFormatting.GRAY
-                        + "Поблизости не обнаружено "
-                        + targetDesc
-                        + " (продолжайте поиски в вампирском лесу)."));
+            if (targetLvl < 0) {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.blood_finder.not_found_any"));
+            } else {
+                player.addChatMessage(
+                    new ChatComponentTranslation("chat.neorism.blood_finder.not_found_level", targetLvl + 1));
+            }
             world.playSoundAtEntity(player, "random.fizz", 0.4F, 1.2F);
         }
 
         return stack;
     }
 
-    public static String getDirectionString(double dx, double dz) {
-        double angle = Math.toDegrees(Math.atan2(-dx, dz));
+    public static String getDirectionKey(double dx, double dz) {
+        double angle = Math.toDegrees(Math.atan2(dx, -dz));
         if (angle < 0) angle += 360.0D;
-        if (angle >= 337.5D || angle < 22.5D) return "Север";
-        if (angle >= 22.5D && angle < 67.5D) return "Северо-Восток";
-        if (angle >= 67.5D && angle < 112.5D) return "Восток";
-        if (angle >= 112.5D && angle < 157.5D) return "Юго-Восток";
-        if (angle >= 157.5D && angle < 202.5D) return "Юг";
-        if (angle >= 202.5D && angle < 247.5D) return "Юго-Запад";
-        if (angle >= 247.5D && angle < 292.5D) return "Запад";
-        return "Северо-Запад";
+        if (angle >= 337.5D || angle < 22.5D) return "direction.neorism.north";
+        if (angle < 67.5D) return "direction.neorism.north_east";
+        if (angle < 112.5D) return "direction.neorism.east";
+        if (angle < 157.5D) return "direction.neorism.south_east";
+        if (angle < 202.5D) return "direction.neorism.south";
+        if (angle < 247.5D) return "direction.neorism.south_west";
+        if (angle < 292.5D) return "direction.neorism.west";
+        return "direction.neorism.north_west";
+    }
+
+    public static String getDirectionString(double dx, double dz) {
+        return StatCollector.translateToLocal(getDirectionKey(dx, dz));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         int targetLvl = getTargetLevel(stack);
-        String levelName = targetLvl < 0 ? "Любой (1-5)"
-            : String.format("Ранг %d (Чистая кровь %d ур.)", targetLvl + 1, targetLvl + 1);
-        list.add(EnumChatFormatting.GRAY + "Отслеживание: " + EnumChatFormatting.GOLD + levelName);
-        list.add(EnumChatFormatting.DARK_GRAY + "ПКМ: Сканировать местность в радиусе 160м");
-        list.add(EnumChatFormatting.DARK_GRAY + "Shift + ПКМ: Сменить искомый ранг Барона");
+        if (targetLvl < 0) {
+            list.add(
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.blood_finder.target")
+                    + ": "
+                    + EnumChatFormatting.GOLD
+                    + StatCollector.translateToLocal("tooltip.neorism.blood_finder.target_any"));
+        } else {
+            list.add(
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("tooltip.neorism.blood_finder.target")
+                    + ": "
+                    + EnumChatFormatting.GOLD
+                    + StatCollector
+                        .translateToLocalFormatted("tooltip.neorism.blood_finder.target_level", targetLvl + 1));
+        }
+        list.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("tooltip.neorism.blood_finder.usage"));
+        list.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("tooltip.neorism.blood_finder.cycle"));
     }
 }

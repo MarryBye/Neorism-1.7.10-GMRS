@@ -24,6 +24,7 @@ import com.marrybye.neorism.common.util.ModLogger;
  */
 public class EntityHolyWaterBottle extends EntityThrowable {
 
+    private static final int DW_TIER = 20;
     private int tier = 0;
 
     public EntityHolyWaterBottle(World world) {
@@ -32,35 +33,52 @@ public class EntityHolyWaterBottle extends EntityThrowable {
 
     public EntityHolyWaterBottle(World world, EntityLivingBase thrower, int tier) {
         super(world, thrower);
-        this.tier = tier;
+        setTier(tier);
     }
 
     public EntityHolyWaterBottle(World world, double x, double y, double z, int tier) {
         super(world, x, y, z);
-        this.tier = tier;
+        setTier(tier);
+    }
+
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        this.dataWatcher.addObject(DW_TIER, 93);
+    }
+
+    private void setTier(int tier) {
+        this.tier = Math.max(0, Math.min(2, tier));
+        if (this.dataWatcher != null) {
+            this.dataWatcher.updateObject(DW_TIER, this.tier);
+        }
     }
 
     public int getTier() {
+        if (worldObj != null && worldObj.isRemote) {
+            return this.dataWatcher.getWatchableObjectInt(DW_TIER);
+        }
         return tier;
     }
 
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
-        tag.setInteger("tier", tier);
+        tag.setInteger("tier", getTier());
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        this.tier = tag.getInteger("tier");
+        setTier(tag.getInteger("tier"));
     }
 
     @Override
     protected void onImpact(MovingObjectPosition mop) {
+        int currentTier = getTier();
         if (!worldObj.isRemote) {
-            float radius = tier == 2 ? 7.0F : (tier == 1 ? 5.5F : 4.0F);
-            float baseDamage = tier == 2 ? 22.0F : (tier == 1 ? 14.0F : 8.0F);
+            float radius = currentTier == 2 ? 7.0F : (currentTier == 1 ? 5.5F : 4.0F);
+            float baseDamage = currentTier == 2 ? 22.0F : (currentTier == 1 ? 14.0F : 8.0F);
 
             AxisAlignedBB aabb = AxisAlignedBB.getBoundingBox(
                 posX - radius,
@@ -98,11 +116,12 @@ public class EntityHolyWaterBottle extends EntityThrowable {
                             double d = Math.sqrt(dx * dx + dz * dz);
                             if (d > 0.001D) {
                                 target.addVelocity((dx / d) * 0.4D, 0.2D, (dz / d) * 0.4D);
+                                target.velocityChanged = true;
                             }
 
                             ModLogger.combat(
                                 "Holy water splash tier %d struck vampire %s for %.1f holy damage",
-                                tier,
+                                currentTier,
                                 target.getCommandSenderName(),
                                 finalDmg);
                         } else {
@@ -111,7 +130,7 @@ public class EntityHolyWaterBottle extends EntityThrowable {
                                 target.removePotionEffect(ModPotions.sanguinare.id);
                                 ModLogger.combat(
                                     "Holy water splash tier %d cleansed Sanguinare Vampiris from %s",
-                                    tier,
+                                    currentTier,
                                     target.getCommandSenderName());
                             }
                             // Half damage to generic undead

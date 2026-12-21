@@ -32,7 +32,8 @@ public class JumpBoostAction extends ActionBase {
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.jump)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.jump);
+        if (eff != null && eff.getAmplifier() <= 1) {
             player.removePotionEffect(Potion.jump.id);
         }
     }

@@ -1,5 +1,5 @@
-{
-  "parent": "neorism:block/totem_base",
+﻿{
+  "parent": "factionapi:block/totem_base",
   "display": {
     "gui": {
       "rotation": [

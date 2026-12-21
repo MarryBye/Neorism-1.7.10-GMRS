@@ -69,11 +69,14 @@ public class EntityHunterTrainer extends EntityHunterBase {
         if (fph.isNeutral()) {
             // Check for initial hunter induction: 1 Stake + 1 Garlic
             if (player.inventory.hasItem(ModItems.stake) && player.inventory.hasItem(ModItems.garlic)) {
-                consumeItem(player, ModItems.stake, 1, 0);
-                consumeItem(player, ModItems.garlic, 1, 0);
+                consumeItem(player, ModItems.stake, 1, -1);
+                consumeItem(player, ModItems.garlic, 1, -1);
                 fph.setFaction(ModFactions.HUNTER, 1);
                 this.worldObj.playSoundAtEntity(player, "random.levelup", 1.0F, 1.0F);
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_joined"));
+                if (com.marrybye.neorism.common.achievement.ModAchievements.becomeHunter != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.becomeHunter);
+                }
                 ModLogger.leveling(
                     "Player %s inducted into Hunter Faction (Level 1) by Hunter Trainer",
                     player.getCommandSenderName());
@@ -84,6 +87,23 @@ public class EntityHunterTrainer extends EntityHunterBase {
         }
 
         if (fph.isHunter()) {
+            if (player.isSneaking() && player.getHeldItem() == null) {
+                long lastRequest = player.getEntityData()
+                    .getLong("NeorismLeaveHunterRequest");
+                long now = this.worldObj.getTotalWorldTime();
+                if (lastRequest > 0 && now - lastRequest >= 0 && now - lastRequest <= 200) {
+                    player.getEntityData()
+                        .removeTag("NeorismLeaveHunterRequest");
+                    fph.leaveFaction();
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_left_faction"));
+                    this.worldObj.playSoundAtEntity(player, "random.orb", 1.0F, 0.8F);
+                    return true;
+                }
+                player.getEntityData()
+                    .setLong("NeorismLeaveHunterRequest", now);
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_leave_confirm"));
+                return true;
+            }
             int curLevel = fph.getCurrentLevel();
             if (curLevel >= com.marrybye.neorism.common.hunter.HunterLeveling.MAX_LEVEL) {
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.trainer_max_level"));
@@ -112,7 +132,8 @@ public class EntityHunterTrainer extends EntityHunterBase {
                                 nextLevel,
                                 req.intelTier + 1,
                                 req.ironRequired,
-                                req.goldRequired));
+                                req.goldRequired,
+                                req.vampireBooksRequired));
                     }
                 }
             }
@@ -120,16 +141,6 @@ public class EntityHunterTrainer extends EntityHunterBase {
         }
 
         return super.interact(player);
-    }
-
-    private int countItem(EntityPlayer player, Item item, int meta) {
-        int count = 0;
-        for (ItemStack stack : player.inventory.mainInventory) {
-            if (stack != null && stack.getItem() == item && (meta < 0 || stack.getItemDamage() == meta)) {
-                count += stack.stackSize;
-            }
-        }
-        return count;
     }
 
     private void consumeItem(EntityPlayer player, Item item, int amount, int meta) {

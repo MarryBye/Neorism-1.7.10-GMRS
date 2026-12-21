@@ -61,7 +61,7 @@ public class ItemFeedingAdapter extends ItemNeorism {
                     int blood = ItemBloodBottle.getBlood(container);
                     if (blood > 0) {
                         int drink = Math.min(blood, 4);
-                        ItemBloodBottle.setBlood(container, blood - drink);
+                        ItemBloodBottle.replaceOneBottle(player, container, blood - drink);
                         vp.getBloodStats()
                             .addBlood(drink);
                         world.playSoundAtEntity(player, "random.burp", 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);

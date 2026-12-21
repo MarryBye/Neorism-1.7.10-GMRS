@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -28,9 +28,6 @@ import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 /**
  * Lord Dracula - Ancient Vampire Lord and 3-Phase Legendary Boss Encounter in Velmorra.
  * Canonical port of TeamLapen's Dracula boss fight:
@@ -44,6 +41,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     private static final int DATA_PHASE = 21;
     private static final int DATA_DORMANT = 22;
+    private static final int DATA_TRANSFORMING = 23;
+    private static final int DATA_MIST = 24;
 
     private int phase = 1;
     private boolean dormant = false;
@@ -88,6 +87,32 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         super.entityInit();
         this.dataWatcher.addObject(DATA_PHASE, Byte.valueOf((byte) 1));
         this.dataWatcher.addObject(DATA_DORMANT, Byte.valueOf((byte) 0));
+        this.dataWatcher.addObject(DATA_TRANSFORMING, Byte.valueOf((byte) 0));
+        this.dataWatcher.addObject(DATA_MIST, Byte.valueOf((byte) 0));
+    }
+
+    public boolean isTransforming() {
+        if (this.worldObj != null && this.worldObj.isRemote) {
+            return this.dataWatcher.getWatchableObjectByte(DATA_TRANSFORMING) != 0;
+        }
+        return this.isTransforming;
+    }
+
+    public boolean isMistForm() {
+        if (this.worldObj != null && this.worldObj.isRemote) {
+            return this.dataWatcher.getWatchableObjectByte(DATA_MIST) != 0;
+        }
+        return this.mistForm;
+    }
+
+    private void setTransformingState(boolean value) {
+        this.isTransforming = value;
+        this.dataWatcher.updateObject(DATA_TRANSFORMING, Byte.valueOf((byte) (value ? 1 : 0)));
+    }
+
+    private void setMistState(boolean value) {
+        this.mistForm = value;
+        this.dataWatcher.updateObject(DATA_MIST, Byte.valueOf((byte) (value ? 1 : 0)));
     }
 
     public boolean isDormant() {
@@ -110,7 +135,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(50.0D);
+            .setBaseValue(120.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0.35D);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
@@ -125,7 +150,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         this.phase = 1;
         this.dataWatcher.updateObject(DATA_PHASE, Byte.valueOf((byte) 1));
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(50.0D * this.fightScale);
+            .setBaseValue(120.0D * this.fightScale);
         this.setHealth(this.getMaxHealth());
         ModLogger.combat(
             "Dracula started fight scaled for %d players (scale: %.1f, HP: %.0f)",
@@ -134,17 +159,16 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             this.getMaxHealth());
     }
 
-    @SideOnly(Side.CLIENT)
     private void updateClientBossStatus() {
-        BossStatus.setBossStatus(this, true);
+        com.marrybye.neorism.Neorism.proxy.setBossStatus(this);
     }
 
     @Override
     public IChatComponent func_145748_c_() {
         String title = this.getCommandSenderName();
-        if (isTransforming) {
+        if (isTransforming()) {
             title += " (Awakening...)";
-        } else if (mistForm) {
+        } else if (isMistForm()) {
             title += " (Mist Form)";
         } else if (getPhase() == 3) {
             title += " (Blood Rage)";
@@ -220,14 +244,17 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                 } else if (phase == 3) {
                     // Phase 3: Blood Rage particles, Multi-target Blood Siphon & Ring Projectiles
                     if (this.ticksExisted % 10 == 0) {
-                        this.worldObj.spawnParticle(
+                        Helper.spawnParticles(
+                            this.worldObj,
                             "flame",
                             this.posX + (this.rand.nextDouble() - 0.5D) * 1.5D,
                             this.posY + this.rand.nextDouble() * 2.0D,
                             this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D,
-                            0,
-                            0.05,
-                            0);
+                            1,
+                            0.0D,
+                            0.05D,
+                            0.0D,
+                            0.0D);
                     }
 
                     // Passive regeneration in Phase 3 if injured
@@ -260,8 +287,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             double px = this.posX + (this.rand.nextDouble() - 0.5D) * 1.2D;
             double py = this.posY + this.rand.nextDouble() * 2.2D;
             double pz = this.posZ + (this.rand.nextDouble() - 0.5D) * 1.2D;
-            this.worldObj.spawnParticle("reddust", px, py, pz, 0.5D, 0.0D, 0.0D);
-            this.worldObj.spawnParticle("smoke", px, py, pz, 0.0D, 0.05D, 0.0D);
+            Helper.spawnParticles(this.worldObj, "reddust", px, py, pz, 1, 0.0D, 0.0D, 0.0D, 0.5D);
+            Helper.spawnParticles(this.worldObj, "smoke", px, py, pz, 1, 0.0D, 0.05D, 0.0D, 0.0D);
         }
 
         if (transformTicks <= 0) {
@@ -270,11 +297,11 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     private void startTransformation(int nextPhase) {
-        this.isTransforming = true;
+        setTransformingState(true);
         this.transformTicks = 100;
         this.targetPhase = nextPhase;
 
-        double nextHp = (nextPhase == 2 ? 100.0D : 200.0D) * this.fightScale;
+        double nextHp = (nextPhase == 2 ? 200.0D : 300.0D) * this.fightScale;
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(nextHp);
 
@@ -292,14 +319,24 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     private void finishTransformation() {
-        this.isTransforming = false;
+        setTransformingState(false);
         this.phase = this.targetPhase;
         this.dataWatcher.updateObject(DATA_PHASE, Byte.valueOf((byte) this.phase));
         this.setHealth(this.getMaxHealth());
 
         // Concussive shockwave explosion
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, ModSounds.DRACULA_TRANSFORM_END, 2.0F, 1.0F);
-        this.worldObj.spawnParticle("hugeexplosion", this.posX, this.posY + 1.0D, this.posZ, 0, 0, 0);
+        Helper.spawnParticles(
+            this.worldObj,
+            "hugeexplosion",
+            this.posX,
+            this.posY + 1.0D,
+            this.posZ,
+            1,
+            0.0D,
+            0.0D,
+            0.0D,
+            0.0D);
 
         // Knockback nearby entities
         List<?> entities = this.worldObj
@@ -327,9 +364,9 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             }
         } else if (this.phase == 3) {
             this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-                .setBaseValue(22.0D);
+                .setBaseValue(16.0D);
             this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-                .setBaseValue(0.42D);
+                .setBaseValue(0.36D);
             this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.enderdragon.growl", 2.0F, 0.8F);
         }
 
@@ -340,24 +377,27 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         mistTicks--;
 
         for (int i = 0; i < 4; ++i) {
-            this.worldObj.spawnParticle(
+            Helper.spawnParticles(
+                this.worldObj,
                 "largesmoke",
                 this.posX + (this.rand.nextDouble() - 0.5D) * 1.5D,
                 this.posY + this.rand.nextDouble() * 2.2D,
                 this.posZ + (this.rand.nextDouble() - 0.5D) * 1.5D,
-                0,
-                0.05,
-                0);
+                1,
+                0.0D,
+                0.05D,
+                0.0D,
+                0.0D);
         }
 
         if (mistTicks <= 0) {
-            mistForm = false;
+            setMistState(false);
             ModLogger.combat("Lord Dracula exited Mist Form.");
         }
     }
 
     private void enterMistForm() {
-        this.mistForm = true;
+        setMistState(true);
         this.mistTicks = 100; // 5 seconds
         this.mistCooldown = 600; // 30 seconds cooldown
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.bat.takeoff", 2.0F, 0.5F);
@@ -393,13 +433,36 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         double behindX = target.posX - look.xCoord * 1.5D;
         double behindY = target.posY;
         double behindZ = target.posZ - look.zCoord * 1.5D;
+        if (!isTeleportDestinationSafe(behindX, behindY, behindZ)) {
+            return;
+        }
 
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, ModSounds.DRACULA_TELEPORT, 2.0F, 1.0F);
-        this.worldObj.spawnParticle("largesmoke", this.posX, this.posY + 1.0D, this.posZ, 0, 0, 0);
+        Helper.spawnParticles(
+            this.worldObj,
+            "largesmoke",
+            this.posX,
+            this.posY + 1.0D,
+            this.posZ,
+            1,
+            0.0D,
+            0.0D,
+            0.0D,
+            0.0D);
 
         this.setPositionAndUpdate(behindX, behindY, behindZ);
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, ModSounds.DRACULA_TELEPORT, 2.0F, 1.0F);
-        this.worldObj.spawnParticle("largesmoke", this.posX, this.posY + 1.0D, this.posZ, 0, 0, 0);
+        Helper.spawnParticles(
+            this.worldObj,
+            "largesmoke",
+            this.posX,
+            this.posY + 1.0D,
+            this.posZ,
+            1,
+            0.0D,
+            0.0D,
+            0.0D,
+            0.0D);
 
         this.faceEntity(target, 360.0F, 360.0F);
         this.attackEntityAsMob(target);
@@ -427,7 +490,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             double px = this.posX + dirX * (dist + 3.5D) * ((double) i / steps);
             double py = this.posY + 1.0D;
             double pz = this.posZ + dirZ * (dist + 3.5D) * ((double) i / steps);
-            this.worldObj.spawnParticle("largesmoke", px, py, pz, 0, 0.05, 0);
+            Helper.spawnParticles(this.worldObj, "largesmoke", px, py, pz, 1, 0.0D, 0.05D, 0.0D, 0.0D);
         }
 
         // Damage and blind entities along path
@@ -445,10 +508,33 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             }
         }
 
-        this.setPositionAndUpdate(destX, destY, destZ);
+        if (isTeleportDestinationSafe(destX, destY, destZ)) {
+            this.setPositionAndUpdate(destX, destY, destZ);
+        }
         this.faceEntity(target, 360.0F, 360.0F);
         this.swingItem();
         ModLogger.combat("Lord Dracula dashed through %s with bat swarm!", target.getCommandSenderName());
+    }
+
+    private boolean isTeleportDestinationSafe(double x, double y, double z) {
+        int bx = net.minecraft.util.MathHelper.floor_double(x);
+        int by = net.minecraft.util.MathHelper.floor_double(y);
+        int bz = net.minecraft.util.MathHelper.floor_double(z);
+        if (y < 1.0D || by + 2 >= this.worldObj.getHeight()) return false;
+        Block feet = this.worldObj.getBlock(bx, by, bz);
+        Block head = this.worldObj.getBlock(bx, by + 1, bz);
+        Block upper = this.worldObj.getBlock(bx, by + 2, bz);
+        Block floor = this.worldObj.getBlock(bx, by - 1, bz);
+        if (feet != null && feet.getMaterial()
+            .isSolid()) return false;
+        if (head != null && head.getMaterial()
+            .isSolid()) return false;
+        if (upper != null && upper.getMaterial()
+            .isSolid()) return false;
+        if (floor == null || !floor.getMaterial()
+            .isSolid()) return false;
+        return !floor.getMaterial()
+            .isLiquid();
     }
 
     private void fireRadialBloodRing() {
@@ -491,7 +577,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                         double vx = (this.posX - victim.posX) * 0.1D;
                         double vy = (this.posY + 1.2D - victim.posY) * 0.1D;
                         double vz = (this.posZ - victim.posZ) * 0.1D;
-                        this.worldObj.spawnParticle("reddust", px, py, pz, vx, vy, vz);
+                        Helper.spawnParticles(this.worldObj, "reddust", px, py, pz, 1, vx, vy, vz, 0.0D);
                     }
                 }
             }
@@ -512,8 +598,11 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
-        if (this.dormant && !this.worldObj.isRemote) {
-            if (source.getEntity() instanceof EntityPlayer) {
+        if (source == DamageSource.outOfWorld) {
+            return super.attackEntityFrom(source, amount);
+        }
+        if (this.dormant) {
+            if (!this.worldObj.isRemote && source.getEntity() instanceof EntityPlayer) {
                 if (this.worldObj.provider.dimensionId == Config.dimensionVelmorraId) {
                     DraculaFightManager mgr = DraculaFightManager.get(this.worldObj);
                     if (mgr != null && mgr.getState() == DraculaFightManager.State.NONE) {
@@ -524,12 +613,11 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                 } else {
                     this.startFight(1);
                 }
-            } else {
-                return false;
             }
+            return false;
         }
         // Complete immunity during transformation and mist form
-        if (this.isTransforming || this.mistForm) {
+        if (isTransforming() || isMistForm()) {
             return false;
         }
 
@@ -634,9 +722,9 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
      */
     public void debugSetPhase(int target) {
         int clamped = Math.max(1, Math.min(3, target));
-        this.isTransforming = false;
+        setTransformingState(false);
         this.transformTicks = 0;
-        this.mistForm = false;
+        setMistState(false);
         this.mistTicks = 0;
         this.phaseCooldown = 0;
         this.phase = clamped;
@@ -679,6 +767,8 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         tag.setInteger("TransformTicks", this.transformTicks);
         tag.setInteger("TargetPhase", this.targetPhase);
         tag.setBoolean("MistForm", this.mistForm);
+        tag.setInteger("MistTicks", this.mistTicks);
+        tag.setInteger("MistCooldown", this.mistCooldown);
     }
 
     @Override
@@ -694,10 +784,13 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         if (tag.hasKey("FightScale")) {
             this.fightScale = tag.getFloat("FightScale");
         }
-        this.isTransforming = tag.getBoolean("IsTransforming");
+        setTransformingState(tag.getBoolean("IsTransforming"));
         this.transformTicks = tag.getInteger("TransformTicks");
         this.targetPhase = tag.getInteger("TargetPhase");
-        this.mistForm = tag.getBoolean("MistForm");
+        if (this.targetPhase <= 0) this.targetPhase = this.phase;
+        setMistState(tag.getBoolean("MistForm"));
+        if (tag.hasKey("MistTicks")) this.mistTicks = tag.getInteger("MistTicks");
+        if (tag.hasKey("MistCooldown")) this.mistCooldown = tag.getInteger("MistCooldown");
     }
 
     @Override

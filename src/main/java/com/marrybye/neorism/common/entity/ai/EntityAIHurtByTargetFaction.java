@@ -64,6 +64,15 @@ public class EntityAIHurtByTargetFaction extends EntityAITarget {
             this.taskOwner.setRevengeTarget(null);
             return false;
         }
+        EntityLivingBase current = this.taskOwner.getAttackTarget();
+        if (current != null && current.isEntityAlive() && current != attacker) {
+            // Only switch target if the attacker is closer than our current target.
+            double curDist = this.taskOwner.getDistanceSqToEntity(current);
+            double atkDist = this.taskOwner.getDistanceSqToEntity(attacker);
+            if (atkDist > curDist * 0.85D && atkDist > 36.0D) {
+                return false;
+            }
+        }
         return this.isSuitableTarget(attacker, false);
     }
 

@@ -40,7 +40,9 @@ public class ItemModDoor extends Item {
 
             int dir = MathHelper.floor_double((double) ((player.rotationYaw + 180.0F) * 4.0F / 360.0F) - 0.5D) & 3;
             placeDoorBlock(world, x, y, z, dir, this.doorBlock);
-            --stack.stackSize;
+            if (!player.capabilities.isCreativeMode) {
+                --stack.stackSize;
+            }
             return true;
         }
         return false;

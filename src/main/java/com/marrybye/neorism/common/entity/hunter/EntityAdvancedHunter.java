@@ -66,6 +66,9 @@ public class EntityAdvancedHunter extends EntityHunterBase {
         this.setCurrentItemOrArmor(3, new ItemStack(ModItems.hunterCoatChest));
         this.setCurrentItemOrArmor(2, new ItemStack(ModItems.hunterCoatLegs));
         this.setCurrentItemOrArmor(1, new ItemStack(ModItems.hunterCoatFeet));
+        for (int slot = 0; slot < 5; slot++) {
+            this.equipmentDropChances[slot] = 0.0F;
+        }
 
         ModLogger.spawn(
             "Spawned Advanced Hunter marksman %s (skin=%d) at (%.1f, %.1f, %.1f)",
@@ -94,6 +97,10 @@ public class EntityAdvancedHunter extends EntityHunterBase {
     @Override
     protected void dropFewItems(boolean recentlyHit, int looting) {
         this.entityDropItem(new ItemStack(ModItems.quarrel, 4 + this.rand.nextInt(8 + looting)), 0.0F);
+
+        if (this.rand.nextInt(2) == 0) {
+            this.dropItem(ModItems.humanHeart, 1);
+        }
 
         if (this.rand.nextInt(3) == 0) {
             this.dropItem(ModItems.holyWaterBottle, 1);

@@ -52,7 +52,10 @@ public class SundamageRegistry {
         if (entity == null || entity.worldObj == null || entity.isDead) return false;
         World world = entity.worldObj;
 
-        if (!hasSunDamage(world, (int) entity.posX, (int) entity.posY, (int) entity.posZ)) {
+        int ex = net.minecraft.util.MathHelper.floor_double(entity.posX);
+        int ey = net.minecraft.util.MathHelper.floor_double(entity.posY);
+        int ez = net.minecraft.util.MathHelper.floor_double(entity.posZ);
+        if (!hasSunDamage(world, ex, ey, ez)) {
             return false;
         }
 
@@ -81,7 +84,7 @@ public class SundamageRegistry {
         if (entity.isInWater()) {
             return false;
         }
-        if (world.isRaining() && world.canLightningStrikeAt((int) entity.posX, (int) entity.posY, (int) entity.posZ)) {
+        if (world.isRaining() && world.canLightningStrikeAt(ex, ey, ez)) {
             return false;
         }
 
@@ -89,10 +92,8 @@ public class SundamageRegistry {
         if (!Helper.isDay(world)) {
             return false;
         }
-        return world.canBlockSeeTheSky(
-            (int) entity.posX,
-            (int) Math.round(entity.posY + entity.getEyeHeight()),
-            (int) entity.posZ);
+        return world
+            .canBlockSeeTheSky(ex, net.minecraft.util.MathHelper.floor_double(entity.posY + entity.getEyeHeight()), ez);
     }
 
     /**

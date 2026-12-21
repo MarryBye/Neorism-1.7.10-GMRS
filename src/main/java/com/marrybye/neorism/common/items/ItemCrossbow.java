@@ -138,6 +138,74 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
         return meta == 1 || meta == 3;
     }
 
+    public static int getSelectedAmmoType(ItemStack stack) {
+        if (stack != null && stack.hasTagCompound()
+            && stack.getTagCompound()
+                .hasKey("selectedAmmoType")) {
+            return stack.getTagCompound()
+                .getInteger("selectedAmmoType");
+        }
+        return -1;
+    }
+
+    public static void setSelectedAmmoType(ItemStack stack, int ammoType) {
+        if (stack == null) return;
+        if (!stack.hasTagCompound()) stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        stack.getTagCompound()
+            .setInteger("selectedAmmoType", Math.max(-1, Math.min(6, ammoType)));
+    }
+
+    private static void clearBrokenCrossbow(EntityPlayer player, ItemStack stack) {
+        if (stack == null || stack.stackSize <= 0) {
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+        }
+    }
+
+    private static int countAmmoOfType(EntityPlayer player, int type) {
+        int total = 0;
+        for (ItemStack item : player.inventory.mainInventory) {
+            if (item == null) continue;
+            if (item.getItem() == ModItems.quarrel && item.getItemDamage() == type) {
+                total += item.stackSize;
+            } else if (item.getItem() instanceof ItemQuarrelPouch) {
+                total += ItemQuarrelPouch.getCount(item, type);
+            }
+        }
+        return total;
+    }
+
+    private static int findAvailableAmmoType(EntityPlayer player, int selected) {
+        if (selected >= 0) {
+            return countAmmoOfType(player, selected) > 0 ? selected : -1;
+        }
+        for (int type = 0; type < ItemQuarrel.TYPES; type++) {
+            if (countAmmoOfType(player, type) > 0) return type;
+        }
+        return -1;
+    }
+
+    private static void consumeAmmoOfType(EntityPlayer player, int type, int amount) {
+        int remaining = amount;
+        for (int i = 0; i < player.inventory.mainInventory.length && remaining > 0; i++) {
+            ItemStack item = player.inventory.mainInventory[i];
+            if (item != null && item.getItem() == ModItems.quarrel && item.getItemDamage() == type) {
+                int take = Math.min(remaining, item.stackSize);
+                item.stackSize -= take;
+                remaining -= take;
+                if (item.stackSize <= 0) {
+                    player.inventory.setInventorySlotContents(i, null);
+                }
+            }
+        }
+        for (int i = 0; i < player.inventory.mainInventory.length && remaining > 0; i++) {
+            ItemStack item = player.inventory.mainInventory[i];
+            if (item != null && item.getItem() instanceof ItemQuarrelPouch) {
+                int removed = ItemQuarrelPouch.removeAmmo(item, type, remaining);
+                remaining -= removed;
+            }
+        }
+    }
+
     private boolean reloadClipFromInventory(ItemStack crossbow, EntityPlayer player) {
         for (int i = 0; i < player.inventory.mainInventory.length; i++) {
             ItemStack stack = player.inventory.mainInventory[i];
@@ -146,16 +214,36 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
                 if (ammo > 0) {
                     boolean heavy = ItemQuarrelClip.isHeavy(stack);
                     setClipAmmo(crossbow, ammo, heavy);
-                    stack.stackSize--;
-                    if (stack.stackSize <= 0) {
-                        player.inventory.setInventorySlotContents(i, null);
+                    ItemStack emptyClip = new ItemStack(stack.getItem(), 1, stack.getItemDamage());
+                    ItemQuarrelClip.setAmmoCount(emptyClip, 0);
+                    if (stack.stackSize > 1) {
+                        stack.stackSize--;
+                        if (!player.inventory.addItemStackToInventory(emptyClip)) {
+                            player.dropPlayerItemWithRandomChoice(emptyClip, false);
+                        }
+                    } else {
+                        player.inventory.setInventorySlotContents(i, emptyClip);
                     }
-                    player.worldObj.playSoundAtEntity(player, "tile.piston.in", 0.8F, 1.3F);
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private static boolean hasLoadedClipInInventory(EntityPlayer player) {
+        for (int i = 0; i < player.inventory.mainInventory.length; i++) {
+            ItemStack stack = player.inventory.mainInventory[i];
+            if (stack != null && stack.getItem() instanceof ItemQuarrelClip
+                && ItemQuarrelClip.getAmmoCount(stack) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void configureBolt(EntityQuarrel bolt, EntityPlayer player) {
+        bolt.canBePickedUp = player.capabilities.isCreativeMode ? 2 : 1;
     }
 
     @Override
@@ -173,39 +261,52 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
                 float vel = VELOCITY[meta];
 
                 if (!world.isRemote) {
-                    EntityQuarrel bolt = new EntityQuarrel(world, player, vel, isHeavy);
+                    EntityQuarrel bolt = new EntityQuarrel(world, player, vel, isHeavy ? 1 : 0);
+                    configureBolt(bolt, player);
                     world.spawnEntityInWorld(bolt);
                     ModLogger.combat(
                         "Player %s semi-auto fired Tech Crossbow (remaining clip: %d, heavy: %b)",
                         player.getCommandSenderName(),
                         clipAmmo - 1,
                         isHeavy);
-                }
+                    world.playSoundAtEntity(player, "random.bow", 0.9F, 1.4F / (itemRand.nextFloat() * 0.2F + 0.9F));
+                    player.swingItem();
 
-                world.playSoundAtEntity(player, "random.bow", 0.9F, 1.4F / (itemRand.nextFloat() * 0.2F + 0.9F));
-                player.swingItem();
+                    if (!player.capabilities.isCreativeMode) {
+                        setClipAmmo(stack, clipAmmo - 1, isHeavy);
+                        DurabilityHelper.damageStack(stack, 1, player, getTierMaxDamage(stack));
+                        clearBrokenCrossbow(player, stack);
+                    }
 
-                if (!player.capabilities.isCreativeMode) {
-                    setClipAmmo(stack, clipAmmo - 1, isHeavy);
-                    DurabilityHelper.damageStack(stack, 1, player, getTierMaxDamage(stack));
-                }
-
-                // If clip emptied, try reloading next clip from inventory
-                if (stack.stackSize > 0 && clipAmmo - 1 <= 0 && !player.capabilities.isCreativeMode) {
-                    reloadClipFromInventory(stack, player);
+                    // If clip emptied, try reloading next clip from inventory
+                    if (stack.stackSize > 0 && clipAmmo - 1 <= 0 && !player.capabilities.isCreativeMode) {
+                        reloadClipFromInventory(stack, player);
+                    }
+                    if (player.inventoryContainer != null) {
+                        player.inventoryContainer.detectAndSendChanges();
+                    }
+                } else {
+                    player.swingItem();
                 }
                 return stack;
             } else {
-                // If clip is empty, try loading clip from inventory
-                if (reloadClipFromInventory(stack, player)) {
-                    world.playSoundAtEntity(player, "tile.piston.in", 0.8F, 1.3F);
+                // Clip reloading and inventory changes are server authoritative.
+                if (!world.isRemote) {
+                    if (reloadClipFromInventory(stack, player)) {
+                        world.playSoundAtEntity(player, "tile.piston.in", 0.8F, 1.3F);
+                        if (player.inventoryContainer != null) {
+                            player.inventoryContainer.detectAndSendChanges();
+                        }
+                        return stack;
+                    }
+                } else if (hasLoadedClipInInventory(player)) {
                     return stack;
                 }
             }
         }
 
         // Standard draw for other crossbows or Tech without clip
-        if (player.capabilities.isCreativeMode || findQuarrel(player) != null) {
+        if (player.capabilities.isCreativeMode || findAvailableAmmoType(player, getSelectedAmmoType(stack)) >= 0) {
             player.setItemInUse(stack, getMaxItemUseDuration(stack));
         }
         return stack;
@@ -227,64 +328,56 @@ public class ItemCrossbow extends ItemBow implements IFactionRestriction {
             return;
         }
 
-        ItemStack ammo = findQuarrel(player);
         boolean creative = player.capabilities.isCreativeMode;
+        int selected = getSelectedAmmoType(stack);
+        int ammoType = findAvailableAmmoType(player, selected);
+        if (creative && ammoType < 0) ammoType = 0;
+        int available = creative ? 2 : (ammoType >= 0 ? countAmmoOfType(player, ammoType) : 0);
+        int shots = isDouble(meta) ? Math.min(2, available) : Math.min(1, available);
 
-        if (creative || ammo != null) {
-            boolean isHeavy = ammo != null && ammo.getItem() == ModItems.quarrel && ammo.getItemDamage() == 1;
+        if (shots > 0) {
+            boolean isHeavy = ammoType == 1;
             float vel = VELOCITY[meta];
 
             if (!world.isRemote) {
-                if (isDouble(meta)) {
-                    // Double Crossbow: fires two quarrels with slight divergence
-                    EntityQuarrel bolt1 = new EntityQuarrel(world, player, vel, isHeavy);
-                    EntityQuarrel bolt2 = new EntityQuarrel(world, player, vel, isHeavy);
+                if (shots >= 2) {
+                    EntityQuarrel bolt1 = new EntityQuarrel(world, player, vel, ammoType);
+                    EntityQuarrel bolt2 = new EntityQuarrel(world, player, vel, ammoType);
+                    configureBolt(bolt1, player);
+                    configureBolt(bolt2, player);
                     bolt2.motionX += (world.rand.nextDouble() - 0.5D) * 0.1D;
                     bolt2.motionZ += (world.rand.nextDouble() - 0.5D) * 0.1D;
                     world.spawnEntityInWorld(bolt1);
                     world.spawnEntityInWorld(bolt2);
                 } else {
-                    EntityQuarrel bolt = new EntityQuarrel(world, player, vel, isHeavy);
+                    EntityQuarrel bolt = new EntityQuarrel(world, player, vel, ammoType);
+                    configureBolt(bolt, player);
                     world.spawnEntityInWorld(bolt);
                 }
 
                 ModLogger.combat(
-                    "Player %s fired Crossbow (type=%d, vel=%.1f, heavy=%b)",
+                    "Player %s fired Crossbow (type=%d, vel=%.1f, ammoType=%d, shots=%d)",
                     player.getCommandSenderName(),
                     meta,
                     vel,
-                    isHeavy);
+                    ammoType,
+                    shots);
             }
 
-            world.playSoundAtEntity(player, "random.bow", 1.0F, 1.2F / (itemRand.nextFloat() * 0.2F + 0.9F));
+            world.playSoundAtEntity(player, "random.bow", 1.5F, 1.2F / (itemRand.nextFloat() * 0.2F + 0.9F));
 
-            if (!creative && ammo != null) {
-                if (isDouble(meta)) {
-                    ammo.stackSize -= 2;
-                } else {
-                    ammo.stackSize--;
-                }
-                if (ammo.stackSize <= 0) {
-                    for (int i = 0; i < player.inventory.mainInventory.length; i++) {
-                        if (player.inventory.mainInventory[i] == ammo) {
-                            player.inventory.setInventorySlotContents(i, null);
-                            break;
-                        }
-                    }
+            if (!creative) {
+                consumeAmmoOfType(player, ammoType, shots);
+            }
+
+            if (!world.isRemote) {
+                DurabilityHelper.damageStack(stack, 1, player, getTierMaxDamage(stack));
+                clearBrokenCrossbow(player, stack);
+                if (player.inventoryContainer != null) {
+                    player.inventoryContainer.detectAndSendChanges();
                 }
             }
-
-            DurabilityHelper.damageStack(stack, 1, player, getTierMaxDamage(stack));
         }
-    }
-
-    private ItemStack findQuarrel(EntityPlayer player) {
-        for (ItemStack item : player.inventory.mainInventory) {
-            if (item != null && item.getItem() == ModItems.quarrel && item.stackSize > 0) {
-                return item;
-            }
-        }
-        return null;
     }
 
     @Override

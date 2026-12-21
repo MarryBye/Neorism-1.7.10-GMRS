@@ -340,14 +340,30 @@ public class ModRecipes {
         registerOiledQuarrelRecipes(6, 24, 3); // bleeding
 
         // Quarrel Clips (0=normal, 1=heavy) & Quarrel Pouch
+        // 1.7.10 has no iron nuggets, so the standard clip uses a lighter iron pattern and the heavy clip
+        // a reinforced one to keep the two shaped recipes distinct.
         ItemStack emptyStandardClip = new ItemStack(ModItems.quarrelClip, 1, 0);
         ItemQuarrelClip.setAmmoCount(emptyStandardClip, 0);
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 emptyStandardClip,
-                "NIN",
-                "NSN",
                 " N ",
+                "NIN",
+                " S ",
+                'N',
+                Items.iron_ingot,
+                'I',
+                Items.iron_ingot,
+                'S',
+                "stickWood"));
+        ItemStack emptyHeavyClip = new ItemStack(ModItems.quarrelClip, 1, 1);
+        ItemQuarrelClip.setAmmoCount(emptyHeavyClip, 0);
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+                emptyHeavyClip,
+                "NIN",
+                "NIN",
+                " S ",
                 'N',
                 Items.iron_ingot,
                 'I',
@@ -801,6 +817,22 @@ public class ModRecipes {
                 ModItems.syringeBlood);
         }
 
+        // Blood Flask & Feeding Adapter
+        GameRegistry.addRecipe(
+            new ItemStack(ModItems.bloodFlask, 1),
+            "G G",
+            "G G",
+            " I ",
+            'G',
+            Blocks.glass,
+            'I',
+            Items.iron_ingot);
+        GameRegistry.addShapelessRecipe(
+            new ItemStack(ModItems.feedingAdapter, 1),
+            Items.iron_ingot,
+            Items.glass_bottle,
+            Items.leather);
+
         // Fabric Filter & Hunter Tent
         GameRegistry.addRecipe(
             new ItemStack(ModItems.fabricFilter, 1),
@@ -820,27 +852,19 @@ public class ModRecipes {
     }
 
     private static void registerBloodMetalsAndBlocks() {
-        // Blood Infused Iron / Gold / Diamond (canonical 3 ingots + pure blood -> 3 infused ingots)
+        // Blood Infused Iron / Gold / Diamond (balanced 1:1 with the Alchemical Cauldron recipe)
         GameRegistry.addShapelessRecipe(
-            new ItemStack(ModItems.bloodInfusedIron, 3),
-            Items.iron_ingot,
-            Items.iron_ingot,
+            new ItemStack(ModItems.bloodInfusedIron, 1),
             Items.iron_ingot,
             new ItemStack(ModItems.pureBlood, 1, WILD));
         GameRegistry.addShapelessRecipe(
-            new ItemStack(ModItems.bloodInfusedGold, 3),
-            Items.gold_ingot,
-            Items.gold_ingot,
+            new ItemStack(ModItems.bloodInfusedGold, 1),
             Items.gold_ingot,
             new ItemStack(ModItems.pureBlood, 1, WILD));
-        ItemStack anyPureBlood = new ItemStack(ModItems.pureBlood, 1, WILD);
         GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.bloodInfusedDiamond, 1),
             Items.diamond,
-            anyPureBlood,
-            anyPureBlood,
-            anyPureBlood,
-            anyPureBlood);
+            new ItemStack(ModItems.pureBlood, 1, WILD));
 
         // Raw blood-infused ores (1.7.10 ore adaptation) + smelting
         GameRegistry.addShapelessRecipe(
@@ -958,10 +982,8 @@ public class ModRecipes {
         GameRegistry.addShapelessRecipe(new ItemStack(planks, 4), strippedLog);
         GameRegistry.addShapelessRecipe(new ItemStack(planks, 4), strippedWood);
 
-        // Wood & Stripped log/wood
+        // Wood & Stripped log/wood (stripping is done by right-clicking a log with an axe in-world)
         GameRegistry.addRecipe(new ItemStack(wood, 3), "##", "##", '#', log);
-        GameRegistry.addShapelessRecipe(new ItemStack(strippedLog, 1), log, new ItemStack(Items.iron_axe, 1, WILD));
-        GameRegistry.addShapelessRecipe(new ItemStack(strippedLog, 1), log, new ItemStack(Items.stone_axe, 1, WILD));
         GameRegistry.addRecipe(new ItemStack(strippedWood, 3), "##", "##", '#', strippedLog);
 
         // Building components
@@ -976,13 +998,9 @@ public class ModRecipes {
         GameRegistry.addRecipe(new ItemStack(pressurePlate, 1), "##", '#', planks);
         GameRegistry.addShapelessRecipe(new ItemStack(button, 1), planks);
 
-        // Boats & Signs
+        // Boats (sign items remain creative-only placeholders until a usable sign block exists)
         GameRegistry.addRecipe(new ItemStack(boat, 1), "# #", "###", '#', planks);
         GameRegistry.addShapelessRecipe(new ItemStack(chestBoat, 1), Blocks.chest, boat);
-        GameRegistry
-            .addRecipe(new ShapedOreRecipe(new ItemStack(sign, 3), "###", "###", " S ", '#', planks, 'S', "stickWood"));
-        GameRegistry
-            .addRecipe(new ItemStack(hangingSign, 6), "I I", "###", "###", 'I', Blocks.iron_bars, '#', strippedLog);
     }
 
     private static void registerStoneSets() {
@@ -1263,30 +1281,7 @@ public class ModRecipes {
             'O',
             Blocks.obsidian);
         GameRegistry.addRecipe(new ItemStack(ModBlocks.chalice), "G G", "GGG", " G ", 'G', Items.gold_ingot);
-        GameRegistry.addRecipe(
-            new ShapedOreRecipe(
-                new ItemStack(ModBlocks.bloodGrinder),
-                "PIP",
-                "PSP",
-                "PIP",
-                'P',
-                "plankWood",
-                'I',
-                Items.iron_ingot,
-                'S',
-                new ItemStack(Blocks.stone_slab, 1, 0)));
-        GameRegistry.addRecipe(
-            new ShapedOreRecipe(
-                new ItemStack(ModBlocks.bloodSieve),
-                " I ",
-                "PCP",
-                " I ",
-                'I',
-                Items.iron_ingot,
-                'P',
-                "plankWood",
-                'C',
-                ModBlocks.bloodContainer));
+        // Blood Grinder / Blood Sieve are decorative placeholders for now; recipes hidden to avoid item loss.
         GameRegistry.addRecipe(
             new ItemStack(ModBlocks.infuser),
             "G G",
@@ -1383,22 +1378,7 @@ public class ModRecipes {
             Items.iron_ingot,
             'C',
             new ItemStack(Items.coal, 1, WILD));
-        GameRegistry.addRecipe(
-            new ShapedOreRecipe(
-                new ItemStack(ModBlocks.vampireRack),
-                "PBP",
-                "FGS",
-                "PBP",
-                'P',
-                "plankWood",
-                'B',
-                Items.book,
-                'F',
-                ModItems.vampireFang,
-                'G',
-                Items.glass_bottle,
-                'S',
-                Items.sugar));
+        // Vampire Rack is a decorative placeholder; recipe hidden for now.
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 new ItemStack(ModBlocks.throne),
@@ -1411,16 +1391,7 @@ public class ModRecipes {
                 "plankWood",
                 'S',
                 "stickWood"));
-        GameRegistry.addRecipe(
-            new ShapedOreRecipe(
-                new ItemStack(ModBlocks.batCage),
-                "GGG",
-                "GPG",
-                "PPP",
-                'G',
-                Items.gold_ingot,
-                'P',
-                "plankWood"));
+        // Bat Cage is a decorative placeholder; recipe hidden for now.
 
         // Coffins (all 16 colors + recoloring from white coffin)
         registerSingleCoffin(ModBlocks.coffin, 14); // red

@@ -12,7 +12,6 @@ pluginManagement {
         }
         gradlePluginPortal()
         mavenCentral()
-        mavenLocal()
     }
 }
 

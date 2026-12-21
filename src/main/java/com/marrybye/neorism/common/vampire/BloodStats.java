@@ -144,6 +144,9 @@ public class BloodStats implements IBloodStats {
                 .getAttributeValue();
         }
         amount *= (float) mod;
+        if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "less_blood_thirst")) {
+            amount *= 0.7F;
+        }
         this.bloodExhaustionLevel = Math.min(bloodExhaustionLevel + amount, 40.0F);
     }
 
@@ -169,18 +172,21 @@ public class BloodStats implements IBloodStats {
         this.prevBloodLevel = bloodLevel;
         EnumDifficulty difficulty = player.worldObj.difficultySetting;
 
-        // Biome exhaustion gate: 6.0F in Vampire Biome, 4.0F outside
-        float exhaustionGate = Helper.isEntityInVampireBiome(player) ? 6.0F : 4.0F;
-        if (this.bloodExhaustionLevel > exhaustionGate) {
-            this.bloodExhaustionLevel -= exhaustionGate;
-            if (bloodSaturationLevel > 0.0F) {
-                bloodSaturationLevel = Math.max(bloodSaturationLevel - 1.0F, 0.0F);
-            } else if (difficulty != EnumDifficulty.PEACEFUL) {
-                this.bloodLevel = Math.max(bloodLevel - 1, 0);
-            }
-        }
-
         if (!player.worldObj.isRemote) {
+            // Biome exhaustion gate: 6.0F in Vampire Biome, 4.0F outside.
+            // Only query the biome when exhaustion is high enough to actually drain blood.
+            if (this.bloodExhaustionLevel > 4.0F) {
+                float exhaustionGate = Helper.isEntityInVampireBiome(player) ? 6.0F : 4.0F;
+                if (this.bloodExhaustionLevel > exhaustionGate) {
+                    this.bloodExhaustionLevel -= exhaustionGate;
+                    if (bloodSaturationLevel > 0.0F) {
+                        bloodSaturationLevel = Math.max(bloodSaturationLevel - 1.0F, 0.0F);
+                    } else if (difficulty != EnumDifficulty.PEACEFUL) {
+                        this.bloodLevel = Math.max(bloodLevel - 1, 0);
+                    }
+                }
+            }
+
             boolean naturalRegen = player.worldObj.getGameRules()
                 .getGameRuleBooleanValue("naturalRegeneration");
             float healMod = getHealModifier();

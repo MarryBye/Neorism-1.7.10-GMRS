@@ -87,13 +87,14 @@ public abstract class ActionBase implements IAction {
         // Garlic debuff prevents using vampire skills
         if (isVampireAction() && player.isPotionActive(ModPotions.garlic)) return false;
 
-        if (bloodCost > 0) {
+        int cost = getBloodCost(player);
+        if (cost > 0) {
             if (!Helper.isVampire(player)) {
                 return false;
             }
             VampirePlayer vp = VampirePlayer.get(player);
             if (vp == null || vp.getBloodStats()
-                .getBloodLevel() < bloodCost) {
+                .getBloodLevel() < cost) {
                 return false;
             }
         }

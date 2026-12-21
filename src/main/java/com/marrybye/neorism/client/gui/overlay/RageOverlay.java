@@ -37,6 +37,7 @@ public class RageOverlay {
             return;
         }
 
+        if (mc.gameSettings.hideGUI) return;
         EntityPlayer player = mc.thePlayer;
         if (player == null) return;
 

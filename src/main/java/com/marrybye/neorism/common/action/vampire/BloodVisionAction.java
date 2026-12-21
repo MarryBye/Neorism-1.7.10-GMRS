@@ -34,6 +34,8 @@ public class BloodVisionAction extends ActionBase {
 
     @Override
     public boolean isUnlocked(EntityPlayer player) {
-        return Helper.isVampire(player) && Helper.getLevel(player) >= 3;
+        com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+            .get(player);
+        return Helper.isVampire(player) && sh != null && sh.isSkillUnlocked("blood_vision");
     }
 }

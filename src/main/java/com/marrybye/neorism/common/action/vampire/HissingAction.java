@@ -18,7 +18,7 @@ import com.marrybye.neorism.common.core.ModSounds;
 public class HissingAction extends ActionBase {
 
     public HissingAction() {
-        super("hissing", 1200, 0, false, 2);
+        super("hissing", 360, 0, false, 2);
     }
 
     @Override
@@ -43,6 +43,8 @@ public class HissingAction extends ActionBase {
                         if (mob instanceof EntityCreature) {
                             ((EntityCreature) mob).setTarget(null);
                         }
+                        mob.addPotionEffect(
+                            new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.moveSlowdown.id, 60, 0));
                     }
                 }
             }

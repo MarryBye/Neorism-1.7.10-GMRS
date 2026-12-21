@@ -130,7 +130,7 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
         this.ritualTicksLeft = RITUAL_TIME;
 
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 1.0F, 0.8F);
-        ModLogger.rituals("Altar of Inspiration ritual started for %s -> Level %d", ritualPlayerName, targetLevel);
+        ModLogger.ritual("Altar of Inspiration ritual started for %s -> Level %d", ritualPlayerName, targetLevel);
 
         markForUpdate();
         markDirty();
@@ -172,7 +172,7 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     private void strikeLightning(EntityPlayer player) {
         EntityLightningBolt bolt = new EntityLightningBolt(worldObj, xCoord + 0.5D, yCoord + 1.0D, zCoord + 0.5D);
-        worldObj.spawnEntityInWorld(bolt);
+        worldObj.addWeatherEffect(bolt);
         player.setHealth(player.getMaxHealth());
     }
 
@@ -181,10 +181,12 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
         if (fph == null) return;
 
         int reqIndex = this.targetLevel - 2;
-        if (reqIndex >= 0 && reqIndex < BLOOD_REQUIREMENTS.length) {
-            int reqBlood = BLOOD_REQUIREMENTS[reqIndex];
-            tank.drain(reqBlood, true);
+        int reqBlood = (reqIndex >= 0 && reqIndex < BLOOD_REQUIREMENTS.length) ? BLOOD_REQUIREMENTS[reqIndex] : 0;
+        if (reqBlood <= 0 || tank.getFluidAmount() < reqBlood || fph.getCurrentLevel() != this.targetLevel - 1) {
+            cancelRitual();
+            return;
         }
+        tank.drain(reqBlood, true);
 
         // Grant Regeneration effect: targetLevel * 10 * 20 ticks
         player.addPotionEffect(new PotionEffect(Potion.regeneration.id, this.targetLevel * 10 * 20, 1));

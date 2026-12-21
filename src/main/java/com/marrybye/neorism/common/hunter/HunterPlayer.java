@@ -28,6 +28,8 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
 
     public static final UUID HUNTER_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101e5");
     public static final UUID HUNTER_DAMAGE_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101e6");
+    public static final UUID HUNTER_SKILL_DAMAGE_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f5");
+    public static final UUID HUNTER_SKILL_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f6");
 
     private final EntityPlayer player;
 
@@ -144,6 +146,34 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
                     .applyModifier(new AttributeModifier(HUNTER_DAMAGE_UUID, "Hunter Level Damage", bonusDamage, 0));
             }
         }
+        applyHunterSkillModifiers(player);
+    }
+
+    public static void applyHunterSkillModifiers(EntityPlayer player) {
+        if (player == null) return;
+        IAttributeInstance dmg = player.getEntityAttribute(SharedMonsterAttributes.attackDamage);
+        if (dmg != null) {
+            AttributeModifier old = dmg.getModifier(HUNTER_SKILL_DAMAGE_UUID);
+            if (old != null) dmg.removeModifier(old);
+            double bonus = 0.0D;
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_damage")) {
+                bonus += 1.5D;
+            }
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_speed")) {
+                bonus += 0.5D;
+            }
+            if (bonus > 0.0D) {
+                dmg.applyModifier(new AttributeModifier(HUNTER_SKILL_DAMAGE_UUID, "Hunter Skill Damage", bonus, 0));
+            }
+        }
+        IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.movementSpeed);
+        if (speed != null) {
+            AttributeModifier old = speed.getModifier(HUNTER_SKILL_SPEED_UUID);
+            if (old != null) speed.removeModifier(old);
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_speed")) {
+                speed.applyModifier(new AttributeModifier(HUNTER_SKILL_SPEED_UUID, "Hunter Attack Speed", 0.05D, 2));
+            }
+        }
     }
 
     /**
@@ -160,6 +190,12 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
         if (dmg != null) {
             AttributeModifier mod = dmg.getModifier(HUNTER_DAMAGE_UUID);
             if (mod != null) dmg.removeModifier(mod);
+            AttributeModifier skillMod = dmg.getModifier(HUNTER_SKILL_DAMAGE_UUID);
+            if (skillMod != null) dmg.removeModifier(skillMod);
+        }
+        if (speed != null) {
+            AttributeModifier skillSpeed = speed.getModifier(HUNTER_SKILL_SPEED_UUID);
+            if (skillSpeed != null) speed.removeModifier(skillSpeed);
         }
     }
 

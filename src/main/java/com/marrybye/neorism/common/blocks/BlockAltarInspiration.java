@@ -52,6 +52,9 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                 altar.drain(ForgeDirection.UNKNOWN, 1000, true);
                 if (!player.capabilities.isCreativeMode) {
                     held.stackSize--;
+                    if (held.stackSize <= 0) {
+                        player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                    }
                     if (!player.inventory.addItemStackToInventory(new ItemStack(ModFluids.bloodBucket))) {
                         player.dropPlayerItemWithRandomChoice(new ItemStack(ModFluids.bloodBucket), false);
                     }
@@ -64,6 +67,9 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                     altar.fill(ForgeDirection.UNKNOWN, new FluidStack(ModFluids.fluidBlood, 1000), true);
                     if (!player.capabilities.isCreativeMode) {
                         held.stackSize--;
+                        if (held.stackSize <= 0) {
+                            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                        }
                         if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
                             player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
                         }
@@ -81,6 +87,9 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                     altar.drain(ForgeDirection.UNKNOWN, transfer * 100, true);
                     if (!player.capabilities.isCreativeMode) {
                         held.stackSize--;
+                        if (held.stackSize <= 0) {
+                            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                        }
                         ItemStack bottle = new ItemStack(ModItems.bloodBottle, 1, transfer);
                         if (!player.inventory.addItemStackToInventory(bottle)) {
                             player.dropPlayerItemWithRandomChoice(bottle, false);
@@ -101,15 +110,7 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                     if (transfer > 0) {
                         altar.fill(ForgeDirection.UNKNOWN, new FluidStack(ModFluids.fluidBlood, transfer * 100), true);
                         if (!player.capabilities.isCreativeMode) {
-                            if (held.stackSize > 1) {
-                                held.stackSize--;
-                                ItemStack remainder = new ItemStack(ModItems.bloodBottle, 1, curDamage - transfer);
-                                if (!player.inventory.addItemStackToInventory(remainder)) {
-                                    player.dropPlayerItemWithRandomChoice(remainder, false);
-                                }
-                            } else {
-                                held.setItemDamage(curDamage - transfer);
-                            }
+                            ItemBloodBottle.replaceOneBottle(player, held, curDamage - transfer);
                         }
                         world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
                         altar.sendBloodStatus(player);
@@ -122,15 +123,7 @@ public class BlockAltarInspiration extends BlockModeled implements ITileEntityPr
                     if (transfer > 0) {
                         altar.drain(ForgeDirection.UNKNOWN, transfer * 100, true);
                         if (!player.capabilities.isCreativeMode) {
-                            if (held.stackSize > 1) {
-                                held.stackSize--;
-                                ItemStack remainder = new ItemStack(ModItems.bloodBottle, 1, curDamage + transfer);
-                                if (!player.inventory.addItemStackToInventory(remainder)) {
-                                    player.dropPlayerItemWithRandomChoice(remainder, false);
-                                }
-                            } else {
-                                held.setItemDamage(curDamage + transfer);
-                            }
+                            ItemBloodBottle.replaceOneBottle(player, held, curDamage + transfer);
                         }
                         world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "game.potion.smash", 0.7F, 1.2F);
                         altar.sendBloodStatus(player);

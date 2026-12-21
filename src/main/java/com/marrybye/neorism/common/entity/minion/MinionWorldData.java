@@ -27,18 +27,42 @@ public class MinionWorldData extends WorldSavedData {
     }
 
     public static MinionWorldData get(World world) {
-        if (world == null || world.mapStorage == null) return null;
-        MinionWorldData data = (MinionWorldData) world.mapStorage.loadData(MinionWorldData.class, IDENTIFIER);
+        if (world == null) return null;
+        World storageWorld = world;
+        if (!world.isRemote) {
+            net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
+            if (server != null) {
+                net.minecraft.world.WorldServer overworld = server.worldServerForDimension(0);
+                if (overworld != null) {
+                    storageWorld = overworld;
+                }
+            }
+        }
+        if (storageWorld.mapStorage == null) return null;
+        MinionWorldData data = (MinionWorldData) storageWorld.mapStorage.loadData(MinionWorldData.class, IDENTIFIER);
         if (data == null) {
             data = new MinionWorldData();
-            world.mapStorage.setData(IDENTIFIER, data);
+            storageWorld.mapStorage.setData(IDENTIFIER, data);
         }
         return data;
     }
 
+    private void bindController(PlayerMinionController controller) {
+        if (controller == null) return;
+        controller.setChangeCallback(new Runnable() {
+
+            @Override
+            public void run() {
+                markDirty();
+            }
+        });
+    }
+
     public PlayerMinionController getController(UUID lordUUID) {
         if (lordUUID == null) return null;
-        return controllers.get(lordUUID);
+        PlayerMinionController c = controllers.get(lordUUID);
+        if (c != null) bindController(c);
+        return c;
     }
 
     public PlayerMinionController getOrCreateController(UUID lordUUID) {
@@ -46,8 +70,11 @@ public class MinionWorldData extends WorldSavedData {
         PlayerMinionController c = controllers.get(lordUUID);
         if (c == null) {
             c = new PlayerMinionController(lordUUID);
+            bindController(c);
             controllers.put(lordUUID, c);
             markDirty();
+        } else {
+            bindController(c);
         }
         return c;
     }
@@ -61,6 +88,7 @@ public class MinionWorldData extends WorldSavedData {
             try {
                 UUID uuid = UUID.fromString(cTag.getString("LordUUID"));
                 PlayerMinionController c = new PlayerMinionController(uuid);
+                bindController(c);
                 c.readFromNBT(cTag);
                 controllers.put(uuid, c);
             } catch (Exception ignored) {}

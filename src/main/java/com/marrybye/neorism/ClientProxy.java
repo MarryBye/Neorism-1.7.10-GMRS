@@ -6,10 +6,12 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.ExtendedCreature;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.packets.AppearancePacket;
 import com.marrybye.neorism.common.network.packets.SyncActionsPacket;
 import com.marrybye.neorism.common.network.packets.SyncBloodPacket;
+import com.marrybye.neorism.common.network.packets.SyncCreatureBloodPacket;
 import com.marrybye.neorism.common.network.packets.SyncFactionPacket;
 import com.marrybye.neorism.common.network.packets.SyncSkillsPacket;
 import com.marrybye.neorism.common.skills.SkillHandler;
@@ -24,18 +26,90 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 
 public class ClientProxy extends CommonProxy {
 
+    public static class TotemGuiTickHandler {
+
+        @cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void onClientTick(cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent event) {
+            if (event.phase == cpw.mods.fml.common.gameevent.TickEvent.Phase.START) {
+                com.marrybye.neorism.client.gui.TotemUpgradeScreen.drainPendingOnClientThread();
+            }
+        }
+    }
+
+    @Override
+    public Object getClientGuiElement(int ID, net.minecraft.entity.player.EntityPlayer player,
+        net.minecraft.world.World world, int x, int y, int z) {
+        if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_ALTAR_INFUSION) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(x, y, z);
+            if (te instanceof com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion) {
+                return new com.marrybye.neorism.client.gui.GuiAltarInfusion(
+                    player.inventory,
+                    (com.marrybye.neorism.common.tileentity.TileEntityAltarInfusion) te);
+            }
+        } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_HUNTER_TABLE) {
+            return new com.marrybye.neorism.client.gui.GuiHunterTable(player.inventory, world, x, y, z);
+        } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_ALCHEMICAL_CAULDRON) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(x, y, z);
+            if (te instanceof com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) {
+                return new com.marrybye.neorism.client.gui.GuiAlchemicalCauldron(
+                    player.inventory,
+                    (com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) te);
+            }
+        } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_MINION) {
+            net.minecraft.entity.Entity entity = world.getEntityByID(x);
+            if (entity instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
+                return new com.marrybye.neorism.client.gui.GuiMinion(
+                    player.inventory,
+                    (com.marrybye.neorism.common.entity.minion.EntityMinionBase) entity);
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void setBossStatus(net.minecraft.entity.boss.IBossDisplayData boss) {
+        net.minecraft.entity.boss.BossStatus.setBossStatus(boss, true);
+    }
+
     @Override
     public void handleClientPacket(IMessage message, MessageContext ctx) {
         if (message instanceof SyncFactionPacket) {
             handleSyncFaction((SyncFactionPacket) message);
         } else if (message instanceof SyncBloodPacket) {
             handleSyncBlood((SyncBloodPacket) message);
+        } else if (message instanceof SyncCreatureBloodPacket) {
+            handleSyncCreatureBlood((SyncCreatureBloodPacket) message);
         } else if (message instanceof SyncActionsPacket) {
             handleSyncActions((SyncActionsPacket) message);
         } else if (message instanceof SyncSkillsPacket) {
             handleSyncSkills((SyncSkillsPacket) message);
         } else if (message instanceof AppearancePacket) {
             handleAppearance((AppearancePacket) message);
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.SyncMinionListPacket) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.currentScreen instanceof com.marrybye.neorism.client.gui.MinionManagementScreen) {
+                ((com.marrybye.neorism.client.gui.MinionManagementScreen) mc.currentScreen)
+                    .setData((com.marrybye.neorism.common.network.packets.SyncMinionListPacket) message);
+            }
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.SyncRefinementsPacket) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.thePlayer != null) {
+                FactionPlayerHandler fph = FactionPlayerHandler.get(mc.thePlayer);
+                if (fph != null) {
+                    fph.setClientRefinements(
+                        ((com.marrybye.neorism.common.network.packets.SyncRefinementsPacket) message).getStacks());
+                }
+            }
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.SyncVillageRaidPacket) {
+            com.marrybye.neorism.client.gui.overlay.VillageRaidBossBarOverlay
+                .handlePacket((com.marrybye.neorism.common.network.packets.SyncVillageRaidPacket) message);
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.HighlightRaidEntitiesPacket) {
+            com.marrybye.neorism.common.network.packets.HighlightRaidEntitiesPacket pkt = (com.marrybye.neorism.common.network.packets.HighlightRaidEntitiesPacket) message;
+            com.marrybye.neorism.client.events.BloodVisionHandler
+                .setRaidHighlights(pkt.getEntityIds(), pkt.getDurationTicks(), pkt.getColorRgb());
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket) {
+            com.marrybye.neorism.client.gui.TotemUpgradeScreen
+                .enqueuePacket((com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket) message);
         }
     }
 
@@ -76,6 +150,19 @@ public class ClientProxy extends CommonProxy {
                 if (vp != null && vp.getBloodStats() != null) {
                     vp.getBloodStats()
                         .setClientData(message.getBloodLevel(), message.getMaxBlood(), message.getBloodSaturation());
+                }
+            }
+        }
+    }
+
+    private void handleSyncCreatureBlood(SyncCreatureBloodPacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld != null) {
+            Entity entity = mc.theWorld.getEntityByID(message.getEntityId());
+            if (entity instanceof net.minecraft.entity.EntityLivingBase) {
+                ExtendedCreature creature = ExtendedCreature.get(entity);
+                if (creature != null) {
+                    creature.setClientData(message.getBlood(), message.getMaxBlood(), message.isPoisonous());
                 }
             }
         }
@@ -137,7 +224,6 @@ public class ClientProxy extends CommonProxy {
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
         com.marrybye.mbui.api.MbUiRegistry.register(new com.marrybye.neorism.client.NeorismConfigProvider());
-        com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry.registerModid(Neorism.MODID);
         com.marrybye.neorism.client.input.KeyBindings.init();
         com.marrybye.neorism.client.input.KeyBindings keyHandler = new com.marrybye.neorism.client.input.KeyBindings();
         cpw.mods.fml.common.FMLCommonHandler.instance()
@@ -160,12 +246,19 @@ public class ClientProxy extends CommonProxy {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.marrybye.neorism.client.gui.overlay.ActionCooldownOverlay(mc));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.FeedingOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(new com.marrybye.neorism.client.gui.overlay.VillageRaidBossBarOverlay(mc));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.marrybye.neorism.client.events.BloodVisionHandler());
         com.marrybye.neorism.client.events.VampireAtmosphereHandler atmosphereHandler = new com.marrybye.neorism.client.events.VampireAtmosphereHandler();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(atmosphereHandler);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(atmosphereHandler);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new TotemGuiTickHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.marrybye.neorism.client.render.VampireAppearanceRenderHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
@@ -231,6 +324,9 @@ public class ClientProxy extends CommonProxy {
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.marrybye.neorism.common.entity.minion.EntityHunterMinion.class,
             new com.marrybye.neorism.client.render.entity.RenderHunterMinion());
+        cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
+            com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary.class,
+            new com.marrybye.neorism.client.render.entity.RenderNeutralMercenary());
 
         // Converted Mobs
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
@@ -246,7 +342,21 @@ public class ClientProxy extends CommonProxy {
             com.marrybye.neorism.common.entity.converted.EntityConvertedVillager.class,
             new com.marrybye.neorism.client.render.entity.RenderConvertedVillager());
 
+        cpw.mods.fml.client.registry.RenderingRegistry
+            .registerBlockHandler(com.marrybye.neorism.client.render.JsonBlockModelRenderer.INSTANCE);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS
+            .register(com.marrybye.neorism.client.render.JsonBlockModelRenderer.INSTANCE);
+        try {
+            net.minecraft.client.resources.IResourceManager rm = mc.getResourceManager();
+            if (rm instanceof net.minecraft.client.resources.IReloadableResourceManager) {
+                ((net.minecraft.client.resources.IReloadableResourceManager) rm)
+                    .registerReloadListener(com.marrybye.neorism.client.render.JsonBlockModelRenderer.INSTANCE);
+            }
+        } catch (Throwable ignored) {}
+
         java.util.List<net.minecraft.block.Block> modeledList = new java.util.ArrayList<net.minecraft.block.Block>();
+        modeledList.add(com.marrybye.neorism.common.core.ModBlocks.tent);
+        modeledList.add(com.marrybye.neorism.common.core.ModBlocks.hangingRoots);
         modeledList.add(com.marrybye.neorism.common.core.ModBlocks.bloodPedestal);
         modeledList.add(com.marrybye.neorism.common.core.ModBlocks.altarInfusion);
         modeledList.add(com.marrybye.neorism.common.core.ModBlocks.altarInspiration);
@@ -297,7 +407,7 @@ public class ClientProxy extends CommonProxy {
                 net.minecraft.item.Item item = net.minecraft.item.Item.getItemFromBlock(block);
                 if (item != null) {
                     net.minecraftforge.client.MinecraftForgeClient
-                        .registerItemRenderer(item, com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.INSTANCE.get());
+                        .registerItemRenderer(item, com.marrybye.neorism.client.render.JsonBlockModelRenderer.INSTANCE);
                 }
             }
         }
@@ -314,11 +424,17 @@ public class ClientProxy extends CommonProxy {
             com.marrybye.neorism.common.tileentity.TileEntityBloodPedestal.class,
             new com.marrybye.neorism.client.render.tileentity.TileEntityBloodPedestalRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+            com.marrybye.neorism.common.tileentity.TileEntityBloodContainer.class,
+            new com.marrybye.neorism.client.render.tileentity.TileEntityBloodContainerRenderer());
+        cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityCoffin.class,
             new com.marrybye.neorism.client.render.tileentity.TileEntityCoffinRenderer());
         cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             com.marrybye.neorism.common.tileentity.TileEntityTotem.class,
             new com.marrybye.neorism.client.render.tileentity.TileEntityTotemRenderer());
+        cpw.mods.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+            com.marrybye.neorism.common.tileentity.TileEntityVelmorraPortal.class,
+            new com.marrybye.neorism.client.render.tileentity.TileEntityVelmorraPortalRenderer());
     }
 
     private void registerItemRenderers() {

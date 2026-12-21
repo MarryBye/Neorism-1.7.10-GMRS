@@ -71,13 +71,18 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
 
         int lordLvl = fph != null ? fph.getLordLevel() : 0;
 
+        if (lordLvl >= 1 && fph != null) {
+            tryGrantMinionBinding(player, fph);
+        }
+
         switch (lordLvl) {
             case 0:
                 if (hasPureBloodTier5(player, 5) && countItem(player, Items.gold_ingot) >= 32) {
                     consumePureBloodTier5(player, 5);
                     consumeItem(player, Items.gold_ingot, 32);
                     fph.setLordLevel(1);
-                    player.inventory.addItemStackToInventory(new ItemStack(ModItems.vampireMinionBinding, 1));
+                    com.marrybye.neorism.common.util.Helper
+                        .giveItemOrDrop(player, new ItemStack(ModItems.vampireMinionBinding, 1));
                     advanceLordRank(player, 1);
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_req_1"));
@@ -89,7 +94,8 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
                     consumePureBloodTier5(player, 5);
                     consumeItem(player, Items.gold_ingot, 48);
                     fph.setLordLevel(2);
-                    player.inventory.addItemStackToInventory(new ItemStack(ModItems.vampireMinionUpgradeSimple, 1));
+                    com.marrybye.neorism.common.util.Helper
+                        .giveItemOrDrop(player, new ItemStack(ModItems.vampireMinionUpgradeSimple, 1));
                     advanceLordRank(player, 2);
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_req_2"));
@@ -101,7 +107,8 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
                     consumePureBloodTier5(player, 5);
                     consumeItem(player, Items.gold_ingot, 48);
                     fph.setLordLevel(3);
-                    player.inventory.addItemStackToInventory(new ItemStack(ModItems.vampireMinionUpgradeEnhanced, 1));
+                    com.marrybye.neorism.common.util.Helper
+                        .giveItemOrDrop(player, new ItemStack(ModItems.vampireMinionUpgradeEnhanced, 1));
                     advanceLordRank(player, 3);
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_req_3"));
@@ -125,7 +132,8 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
                     consumePureBloodTier5(player, 10);
                     consumeItem(player, Item.getItemFromBlock(Blocks.gold_block), 16);
                     fph.setLordLevel(5);
-                    player.inventory.addItemStackToInventory(new ItemStack(ModItems.vampireMinionUpgradeSpecial, 1));
+                    com.marrybye.neorism.common.util.Helper
+                        .giveItemOrDrop(player, new ItemStack(ModItems.vampireMinionUpgradeSpecial, 1));
                     advanceLordRank(player, 5);
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_req_5"));
@@ -138,6 +146,22 @@ public class EntityVampireTaskmaster extends EntityVampireBase {
         }
 
         return true;
+    }
+
+    private void tryGrantMinionBinding(EntityPlayer player, FactionPlayerHandler fph) {
+        com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData
+            .get(this.worldObj);
+        if (wd == null) return;
+        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd
+            .getOrCreateController(player.getUniqueID());
+        if (controller == null) return;
+        controller.setMaxMinions(fph.getMaxMinions());
+        if (!controller.hasFreeMinionSlot()) return;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (stack != null && stack.getItem() == ModItems.vampireMinionBinding) return;
+        }
+        Helper.giveItemOrDrop(player, new ItemStack(ModItems.vampireMinionBinding, 1));
+        player.addChatMessage(new ChatComponentTranslation("chat.neorism.minion_binding_received"));
     }
 
     private void advanceLordRank(EntityPlayer player, int rank) {

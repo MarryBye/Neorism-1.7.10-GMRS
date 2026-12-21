@@ -384,7 +384,10 @@ public class SkillRegistry {
             new Skill("crossbow_technique", hunterFaction, 5, 2, true, "crossbow_technique"));
         Skill sMasterCraft = regSkill(
             new Skill("master_craftsmanship", hunterFaction, 5, 2, true, "master_craftsmanship"));
-        Skill sStake2 = regSkill(new Skill("stake2", hunterFaction, 6, 2, true, "stake2"));
+        Skill sDoubleIt = regSkill(new Skill("double_it", hunterFaction, 6, 2, true, "double_it"));
+        Skill sArtisan = regSkill(
+            new Skill("artisan_craftsmanship", hunterFaction, 7, 2, true, "artisan_craftsmanship"));
+        Skill sStake2 = regSkill(new Skill("stake2", hunterFaction, 7, 2, true, "stake2"));
 
         regSeg(hunterLevel, new SkillSegment("hunter/level_root", sHunterRoot));
         regSeg(hunterLevel, new SkillSegment("hunter/stake", sStake1).parents("hunter/level_root"));
@@ -430,7 +433,9 @@ public class SkillRegistry {
         regSeg(
             hunterLevel,
             new SkillSegment("hunter/master_craftsmanship", sMasterCraft).parents("hunter/crossbow_technique"));
-        regSeg(hunterLevel, new SkillSegment("hunter/stake2", sStake2).parents("hunter/master_craftsmanship"));
+        regSeg(hunterLevel, new SkillSegment("hunter/double_it", sDoubleIt).parents("hunter/master_craftsmanship"));
+        regSeg(hunterLevel, new SkillSegment("hunter/artisan_craftsmanship", sArtisan).parents("hunter/double_it"));
+        regSeg(hunterLevel, new SkillSegment("hunter/stake2", sStake2).parents("hunter/artisan_craftsmanship"));
 
         regTree(hunterLevel);
 

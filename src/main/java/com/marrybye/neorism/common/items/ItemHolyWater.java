@@ -79,8 +79,10 @@ public class ItemHolyWater extends ItemNeorism implements IItemWithTier, IFactio
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (FactionRestriction.canUse(player, stack, true)) {
+        if (!Helper.isVampire(player)) {
             player.setItemInUse(stack, getMaxItemUseDuration(stack));
+        } else if (!FactionRestriction.canUse(player, stack, true)) {
+            return stack;
         }
         return stack;
     }

@@ -30,7 +30,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Hunter Hat headwear with Broad (meta 0) and Tall (meta 1) variants.
  * Iconic vampire hunter brimmed hats.
  */
-public class ItemHunterHat extends ItemArmor implements IFactionRestriction {
+public class ItemHunterHat extends ItemArmor implements IFactionRestriction, net.minecraftforge.common.ISpecialArmor {
 
     @SideOnly(Side.CLIENT)
     private IIcon iconBroad;
@@ -40,9 +40,58 @@ public class ItemHunterHat extends ItemArmor implements IFactionRestriction {
     public ItemHunterHat(ArmorMaterial material) {
         super(material, 0, 0); // Helmet slot
         setHasSubtypes(true);
-        setMaxDamage(220);
+        setMaxDamage(0);
         setUnlocalizedName("neorism.hunter_hat");
         setCreativeTab(ModCreativeTabs.tabHunter);
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return 0;
+    }
+
+    @Override
+    public boolean showDurabilityBar(ItemStack stack) {
+        return DurabilityHelper.getWearDamage(stack) > 0;
+    }
+
+    @Override
+    public double getDurabilityForDisplay(ItemStack stack) {
+        return DurabilityHelper.getDurabilityForDisplay(stack, 220);
+    }
+
+    @Override
+    public int getDisplayDamage(ItemStack stack) {
+        return DurabilityHelper.getWearDamage(stack);
+    }
+
+    @Override
+    public boolean isDamaged(ItemStack stack) {
+        return DurabilityHelper.getWearDamage(stack) > 0;
+    }
+
+    @Override
+    public net.minecraftforge.common.ISpecialArmor.ArmorProperties getProperties(
+        net.minecraft.entity.EntityLivingBase player, ItemStack armor, net.minecraft.util.DamageSource source,
+        double damage, int slot) {
+        if (source != null && source.isUnblockable())
+            return new net.minecraftforge.common.ISpecialArmor.ArmorProperties(0, 0.0D, 0);
+        int absorbMax = Math.max(1, 220 - DurabilityHelper.getWearDamage(armor));
+        return new net.minecraftforge.common.ISpecialArmor.ArmorProperties(
+            0,
+            this.damageReduceAmount / 25.0D,
+            absorbMax);
+    }
+
+    @Override
+    public int getArmorDisplay(EntityPlayer player, ItemStack armor, int slot) {
+        return this.damageReduceAmount;
+    }
+
+    @Override
+    public void damageArmor(net.minecraft.entity.EntityLivingBase entity, ItemStack stack,
+        net.minecraft.util.DamageSource source, int damage, int slot) {
+        DurabilityHelper.damageStack(stack, damage, entity, 220);
     }
 
     @Override

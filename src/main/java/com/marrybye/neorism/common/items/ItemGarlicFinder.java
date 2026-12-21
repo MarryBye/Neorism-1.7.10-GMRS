@@ -6,9 +6,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 
 import cpw.mods.fml.relauncher.Side;
@@ -16,7 +18,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Garlic Finder item helping detect garlic sources.
- * Ported 1:1 from TeamLapen's garlic_finder item.
  */
 public class ItemGarlicFinder extends ItemNeorism {
 
@@ -29,17 +30,19 @@ public class ItemGarlicFinder extends ItemNeorism {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            int px = (int) player.posX;
-            int py = (int) player.posY;
-            int pz = (int) player.posZ;
+            int px = MathHelper.floor_double(player.posX);
+            int py = MathHelper.floor_double(player.posY);
+            int pz = MathHelper.floor_double(player.posZ);
             int radius = 16;
             int found = 0;
 
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dy = -4; dy <= 4; dy++) {
                     for (int dz = -radius; dz <= radius; dz++) {
-                        if (world.getBlock(px + dx, py + dy, pz + dz)
-                            == com.marrybye.neorism.common.core.ModBlocks.garlicDiffuser) {
+                        net.minecraft.block.Block block = world.getBlock(px + dx, py + dy, pz + dz);
+                        if (block != null && (block == ModBlocks.garlicDiffuser || block == ModBlocks.garlicDiffuserLong
+                            || block == ModBlocks.garlicDiffuserStrong
+                            || block == ModBlocks.garlic)) {
                             found++;
                         }
                     }

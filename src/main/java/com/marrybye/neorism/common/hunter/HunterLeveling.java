@@ -62,11 +62,11 @@ public class HunterLeveling {
     };
 
     private static final AdvancedTrainingRequirement[] ADVANCED_REQUIREMENTS = { null, null, null, null, null,
-        new AdvancedTrainingRequirement(5, 0, 5, 0, 0), new AdvancedTrainingRequirement(6, 1, 10, 0, 0),
-        new AdvancedTrainingRequirement(7, 2, 15, 0, 0), new AdvancedTrainingRequirement(8, 3, 40, 0, 0),
-        new AdvancedTrainingRequirement(9, 4, 20, 10, 0), new AdvancedTrainingRequirement(10, 5, 20, 20, 1),
-        new AdvancedTrainingRequirement(11, 6, 20, 10, 1), new AdvancedTrainingRequirement(12, 7, 30, 10, 1),
-        new AdvancedTrainingRequirement(13, 8, 40, 20, 2), new AdvancedTrainingRequirement(14, 9, 40, 40, 2) };
+        new AdvancedTrainingRequirement(5, 0, 8, 0, 0), new AdvancedTrainingRequirement(6, 1, 12, 0, 0),
+        new AdvancedTrainingRequirement(7, 2, 16, 0, 0), new AdvancedTrainingRequirement(8, 3, 20, 0, 0),
+        new AdvancedTrainingRequirement(9, 4, 24, 8, 0), new AdvancedTrainingRequirement(10, 5, 28, 12, 0),
+        new AdvancedTrainingRequirement(11, 6, 32, 16, 0), new AdvancedTrainingRequirement(12, 7, 36, 24, 0),
+        new AdvancedTrainingRequirement(13, 8, 40, 32, 0), new AdvancedTrainingRequirement(14, 9, 48, 40, 0) };
 
     public static class HunterTableRequirement {
 
@@ -250,16 +250,24 @@ public class HunterLeveling {
 
     public static void consumeHunterIntel(EntityPlayer player, int tier) {
         if (player == null) return;
+        int bestSlot = -1;
+        int bestDamage = Integer.MAX_VALUE;
         for (int i = 0; i < player.inventory.mainInventory.length; i++) {
             ItemStack stack = player.inventory.mainInventory[i];
-            if (stack != null && stack.getItem() == ModItems.hunterIntel && stack.getItemDamage() == tier) {
-                stack.stackSize--;
-                if (stack.stackSize <= 0) {
-                    player.inventory.mainInventory[i] = null;
-                }
-                player.inventoryContainer.detectAndSendChanges();
-                return;
+            if (stack != null && stack.getItem() == ModItems.hunterIntel
+                && stack.getItemDamage() >= tier
+                && stack.getItemDamage() < bestDamage) {
+                bestSlot = i;
+                bestDamage = stack.getItemDamage();
             }
+        }
+        if (bestSlot >= 0) {
+            ItemStack stack = player.inventory.mainInventory[bestSlot];
+            stack.stackSize--;
+            if (stack.stackSize <= 0) {
+                player.inventory.mainInventory[bestSlot] = null;
+            }
+            player.inventoryContainer.detectAndSendChanges();
         }
     }
 }

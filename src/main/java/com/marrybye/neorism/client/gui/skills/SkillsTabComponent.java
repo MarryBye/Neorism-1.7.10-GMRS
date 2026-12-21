@@ -95,7 +95,7 @@ public class SkillsTabComponent {
         int minAllowedX = -100 - halfW;
         int maxAllowedX = 100 + halfW;
         if (layout != null) {
-            minAllowedX = -layout.getMaxX() - 40 + halfW;
+            minAllowedX = -layout.getMaxX() - 40 - halfW;
             maxAllowedX = -layout.getMinX() + 40 + halfW;
         }
         scrollX = MathHelper
@@ -164,6 +164,16 @@ public class SkillsTabComponent {
         tess.addVertexWithUV(x, y, 0, u1, v1);
         tess.draw();
         GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+    public boolean isMouseOver(SkillSegmentComponent component, int mouseX, int mouseY, int guiLeft, int guiTop) {
+        if (component == null || mouseX < guiLeft + 9
+            || mouseX > guiLeft + 9 + 234
+            || mouseY < guiTop + 18
+            || mouseY > guiTop + 18 + 173) return false;
+        int offsetX = (int) (guiLeft + 9 + 234 / 2 + scrollX);
+        int offsetY = (int) (guiTop + 18 + 20 + scrollY);
+        return component.isMouseOver(mouseX, mouseY, offsetX, offsetY);
     }
 
     public SkillSegmentComponent getComponentAt(int mouseX, int mouseY, int guiLeft, int guiTop, int viewX, int viewY,

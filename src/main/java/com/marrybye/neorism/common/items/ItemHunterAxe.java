@@ -10,7 +10,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
-import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
@@ -23,7 +22,6 @@ import com.marrybye.neorism.api.items.IItemWithTier;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.faction.FactionRestriction;
 import com.marrybye.neorism.common.faction.IFactionRestriction;
 import com.marrybye.neorism.common.util.Helper;
@@ -135,6 +133,18 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
     }
 
     @Override
+    public com.google.common.collect.Multimap getAttributeModifiers(ItemStack stack) {
+        com.google.common.collect.Multimap multimap = super.getAttributeModifiers(stack);
+        int tier = Math.max(0, Math.min(stack != null ? stack.getItemDamage() : 0, TIERS - 1));
+        float total = 6.0F + tier * 1.5F;
+        multimap.removeAll(net.minecraft.entity.SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
+        multimap.put(
+            net.minecraft.entity.SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName(),
+            new net.minecraft.entity.ai.attributes.AttributeModifier(field_111210_e, "Weapon modifier", total, 0));
+        return multimap;
+    }
+
+    @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         if (attacker instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) attacker;
@@ -153,17 +163,11 @@ public class ItemHunterAxe extends ItemSword implements IItemWithTier, IFactionR
 
         if (isVampire && !target.worldObj.isRemote) {
             float mult = VAMPIRE_MULT[tier];
-            float extraDamage = 6.0F * (mult - 1.0F);
-            target.attackEntityFrom(DamageSource.causeIndirectMagicDamage(attacker, attacker), extraDamage);
-            ModSounds.playAtEntity(target, ModSounds.STAKE, 1.0F, 0.8F);
             ModLogger.combat(
-                "Hunter Axe (Tier %d) dealt %.1f extra damage to vampire %s (mult: %.1fx)",
+                "Hunter Axe (Tier %d) struck vampire %s (mult applied in LivingHurtEvent: %.1fx)",
                 tier + 1,
-                extraDamage,
                 target.getCommandSenderName(),
                 mult);
-
-            // Drop vampire soul on kill
             if (target.getHealth() <= 0.0F && ModItems.soulOrbVampire != null) {
                 target.entityDropItem(new ItemStack(ModItems.soulOrbVampire, 1), 0.5F);
             }

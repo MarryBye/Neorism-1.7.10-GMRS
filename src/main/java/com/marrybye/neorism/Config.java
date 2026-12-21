@@ -10,7 +10,7 @@ public class Config {
 
     // --- Debug & Diagnostic Logging ---
     public static final String CATEGORY_DEBUG = "debug";
-    public static boolean debugLogging = false;
+    public static boolean enableDebugLogging = false;
     public static boolean debugCombat = false;
     public static boolean debugAI = false;
     public static boolean debugLeveling = false;
@@ -21,6 +21,7 @@ public class Config {
     // --- World Generation ---
     public static final String CATEGORY_WORLD = "world";
     public static int biomeVampireForestId = 115;
+    public static int biomeVelmorraId = 116;
     public static int dimensionVelmorraId = -25;
     public static boolean generateVampireForest = true;
     public static boolean generateVampireCrypt = true;
@@ -39,13 +40,22 @@ public class Config {
     public static int garlicDiffuserEnhancedDist = 1;
     public static int garlicDiffuserWeakDist = 2;
 
+    // --- Village Capture ---
+    public static int villageCaptureDurationSeconds = 300;
+    public static int villageCaptureKillsToFill = 30;
+    public static int villageCaptureMaxAlivePerSide = 12;
+    public static int villageRandomRaidMinIntervalSeconds = 600;
+    public static int villageRandomRaidChancePerThousand = 5;
+
     public static void synchronizeConfiguration(File configFile) {
         configuration = new Configuration(configFile);
         configuration.load();
 
         // World settings
         biomeVampireForestId = configuration
-            .getInt("biomeVampireForestId", CATEGORY_WORLD, 115, 40, 255, "Biome ID for the Vampire Forest");
+            .getInt("biomeVampireForestId", CATEGORY_WORLD, 115, 40, 127, "Biome ID for the Vampire Forest");
+        biomeVelmorraId = configuration
+            .getInt("biomeVelmorraId", CATEGORY_WORLD, 116, 40, 127, "Biome ID for the Velmorra dimension");
         dimensionVelmorraId = configuration.getInt(
             "dimensionVelmorraId",
             CATEGORY_WORLD,
@@ -79,7 +89,7 @@ public class Config {
             "generateDraculaCastle",
             CATEGORY_WORLD,
             true,
-            "Enable generation of Dracula Castle boss arenas in Vampire Forests");
+            "Enable generation of Dracula's Grand Castle in the Velmorra dimension. When disabled, the return portal is generated at the entry point instead.");
         generateVelmorraPortal = configuration.getBoolean(
             "generateVelmorraPortal",
             CATEGORY_WORLD,
@@ -130,9 +140,45 @@ public class Config {
             5,
             "Chunk distance radius around a Long Garlic Diffuser (2 = 5x5 chunks)");
 
+        villageCaptureDurationSeconds = configuration.getInt(
+            "villageCaptureDurationSeconds",
+            CATEGORY_WORLD,
+            300,
+            30,
+            1200,
+            "Fixed duration of a village capture battle in seconds");
+        villageCaptureKillsToFill = configuration.getInt(
+            "villageCaptureKillsToFill",
+            CATEGORY_WORLD,
+            30,
+            1,
+            100,
+            "Enemy defender kills needed to fill the village capture bar (attacker kills roll it back by the same step)");
+        villageCaptureMaxAlivePerSide = configuration.getInt(
+            "villageCaptureMaxAlivePerSide",
+            CATEGORY_WORLD,
+            12,
+            4,
+            32,
+            "Maximum number of live NPC combatants per side during a village capture battle");
+        villageRandomRaidMinIntervalSeconds = configuration.getInt(
+            "villageRandomRaidMinIntervalSeconds",
+            CATEGORY_WORLD,
+            180,
+            30,
+            7200,
+            "Minimum seconds between automatic village raids without a player");
+        villageRandomRaidChancePerThousand = configuration.getInt(
+            "villageRandomRaidChancePerThousand",
+            CATEGORY_WORLD,
+            5,
+            1,
+            1000,
+            "Per-second chance in permille to start an automatic raid once the minimum interval has elapsed");
+
         // Debug settings
-        debugLogging = configuration.getBoolean(
-            "debugLogging",
+        enableDebugLogging = configuration.getBoolean(
+            "enableDebugLogging",
             CATEGORY_DEBUG,
             false,
             "Master switch for detailed diagnostic logging during development. Set false in production.");
@@ -177,8 +223,8 @@ public class Config {
             return;
         }
 
-        configuration.get(CATEGORY_DEBUG, "debugLogging", false, "Master debug logging switch.")
-            .set(debugLogging);
+        configuration.get(CATEGORY_DEBUG, "enableDebugLogging", false, "Master debug logging switch.")
+            .set(enableDebugLogging);
         configuration.get(CATEGORY_DEBUG, "debugCombat", false, "Combat debug logging.")
             .set(debugCombat);
         configuration.get(CATEGORY_DEBUG, "debugAI", false, "AI debug logging.")
@@ -214,9 +260,10 @@ public class Config {
             .set(generateMotherTree);
         configuration.get(CATEGORY_WORLD, "biomeVampireForestId", 115, "Vampire Forest biome id.")
             .set(biomeVampireForestId);
+        configuration.get(CATEGORY_WORLD, "biomeVelmorraId", 116, "Velmorra dimension biome id.")
+            .set(biomeVelmorraId);
         configuration.get(CATEGORY_WORLD, "dimensionVelmorraId", -25, "Velmorra dimension id.")
             .set(dimensionVelmorraId);
-
         configuration.get(CATEGORY_WORLD, "garlicDiffuserStartupTime", 100, "Garlic diffuser startup time.")
             .set(garlicDiffuserStartupTime);
         configuration.get(CATEGORY_WORLD, "garlicDiffuserNormalDist", 0, "Normal garlic diffuser range.")
@@ -225,6 +272,22 @@ public class Config {
             .set(garlicDiffuserEnhancedDist);
         configuration.get(CATEGORY_WORLD, "garlicDiffuserWeakDist", 2, "Weak garlic diffuser range.")
             .set(garlicDiffuserWeakDist);
+        configuration.get(CATEGORY_WORLD, "villageCaptureDurationSeconds", 300, "Village capture duration in seconds.")
+            .set(villageCaptureDurationSeconds);
+        configuration.get(CATEGORY_WORLD, "villageCaptureKillsToFill", 30, "Kills needed to fill the capture bar.")
+            .set(villageCaptureKillsToFill);
+        configuration.get(CATEGORY_WORLD, "villageCaptureMaxAlivePerSide", 12, "Live NPC cap per side.")
+            .set(villageCaptureMaxAlivePerSide);
+        configuration
+            .get(CATEGORY_WORLD, "villageRandomRaidMinIntervalSeconds", 600, "Minimum seconds between automatic raids.")
+            .set(villageRandomRaidMinIntervalSeconds);
+        configuration
+            .get(
+                CATEGORY_WORLD,
+                "villageRandomRaidChancePerThousand",
+                5,
+                "Automatic raid chance per second in permille.")
+            .set(villageRandomRaidChancePerThousand);
 
         configuration.save();
     }

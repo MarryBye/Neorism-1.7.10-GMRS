@@ -136,23 +136,21 @@ public class WorldGenVampireDungeon extends WorldGenerator {
     }
 
     private static void populateDungeonChest(TileEntityChest chest, Random rand) {
-        // Pool 1: 7 rolls — vampire_fang (35), blood_bottle max=5 (20)
+        ChestLoot.clear(chest);
+        // Pool 1: 7 rolls - vampire_fang (35), blood_bottle max=5 (20)
         for (int i = 0; i < 7; i++) {
-            int slot = rand.nextInt(chest.getSizeInventory());
             if (rand.nextInt(55) < 35) {
                 if (ModItems.vampireFang != null) {
-                    chest.setInventorySlotContents(slot, new ItemStack(ModItems.vampireFang, 1));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireFang, 1));
                 }
             } else if (ModItems.bloodBottle != null) {
-                chest.setInventorySlotContents(slot, new ItemStack(ModItems.bloodBottle, 1, 5));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodBottle, 1, 5));
             }
         }
 
         // Pool 2: 70% vampire_book
         if (rand.nextInt(100) < 70 && ModItems.vampireBook != null) {
-            chest.setInventorySlotContents(
-                rand.nextInt(chest.getSizeInventory()),
-                new ItemStack(ModItems.vampireBook, 1, 0));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
         }
 
         // Pool 3: 60% vampire sword (70% enhanced/diamond tier 1, 30% ultimate/netherite tier 2)
@@ -160,25 +158,21 @@ public class WorldGenVampireDungeon extends WorldGenerator {
             int tier = rand.nextInt(10) < 7 ? 1 : 2;
             BlockOrItem: {
                 if (rand.nextBoolean() && ModItems.heartSeeker != null) {
-                    chest.setInventorySlotContents(
-                        rand.nextInt(chest.getSizeInventory()),
-                        new ItemStack(ModItems.heartSeeker, 1, tier));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.heartSeeker, 1, tier));
                     break BlockOrItem;
                 }
                 if (ModItems.heartStriker != null) {
-                    chest.setInventorySlotContents(
-                        rand.nextInt(chest.getSizeInventory()),
-                        new ItemStack(ModItems.heartStriker, 1, tier));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.heartStriker, 1, tier));
                 }
             }
         }
 
-        // Pool 4: 3 rolls — amulet / ring / obi_belt
+        // Pool 4: 3 rolls - amulet / ring / obi_belt
         for (int i = 0; i < 3; i++) {
             int pick = rand.nextInt(3);
             net.minecraft.item.Item ref = pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
             if (ref != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ref, 1));
+                ChestLoot.put(chest, rand, new ItemStack(ref, 1));
             }
         }
     }

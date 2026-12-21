@@ -49,4 +49,8 @@ public class ModDamageSource extends DamageSource {
         return new EntityDamageSourceIndirect("neorism.holy_water", projectile, thrower).setDamageBypassesArmor()
             .setMagicDamage();
     }
+
+    public static DamageSource causeStakeDamage(Entity attacker) {
+        return new EntityDamageSource("neorism.stake", attacker).setDamageBypassesArmor();
+    }
 }

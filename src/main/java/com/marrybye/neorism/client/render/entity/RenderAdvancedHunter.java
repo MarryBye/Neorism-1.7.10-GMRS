@@ -8,7 +8,7 @@ import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 
 /**
- * Angelica-compatible renderer for advanced hunter marksmen with 64x64 skins.
+ * Renderer for advanced hunter marksmen with 64x64 skins.
  */
 public class RenderAdvancedHunter extends RenderBiped64 {
 

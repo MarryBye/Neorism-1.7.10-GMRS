@@ -10,7 +10,7 @@ import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.client.model.ModelBaron;
 
 /**
- * Angelica-compatible renderer for Vampire Mother boss encounter.
+ * Renderer for Vampire Mother boss encounter.
  */
 public class RenderVampireMother extends RenderBiped64 {
 

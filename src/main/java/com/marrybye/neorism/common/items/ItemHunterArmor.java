@@ -6,8 +6,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
@@ -19,7 +17,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ISpecialArmor;
 
-import com.google.common.collect.Multimap;
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IItemWithTier;
@@ -39,7 +36,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactionRestriction, ISpecialArmor {
 
     public static final int TIERS = 3;
-    private static final String[] SLOTS = { "head", "chest", "legs", "feet" };
     private static final String[] SUFFIXES = { "normal", "enhanced", "ultimate" };
 
     private final String partName;
@@ -163,6 +159,9 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
 
     @Override
     public void onArmorTick(World world, EntityPlayer player, ItemStack itemStack) {
+        if (!world.isRemote) {
+            com.marrybye.neorism.common.util.Helper.updateArmorSpeedModifiers(player);
+        }
         if (!world.isRemote && player.ticksExisted % 16 == 8) {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
             if (fph == null || !fph.isHunter()) {
@@ -173,17 +172,6 @@ public class ItemHunterArmor extends ItemArmor implements IItemWithTier, IFactio
                         1));
             }
         }
-    }
-
-    @Override
-    public Multimap getAttributeModifiers(ItemStack stack) {
-        Multimap multimap = super.getAttributeModifiers(stack);
-        int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
-        double speedBonus = (tier + 1) * 0.03D; // +3% / +6% / +9% speed per piece
-        multimap.put(
-            SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
-            new AttributeModifier(field_111210_e, "Hunter Armor Speed", speedBonus, 1));
-        return multimap;
     }
 
     @Override

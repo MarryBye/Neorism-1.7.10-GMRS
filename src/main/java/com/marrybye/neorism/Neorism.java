@@ -16,7 +16,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     version = Tags.VERSION,
     guiFactory = "com.marrybye.neorism.client.NeorismGuiFactory",
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:Forge@[10.13.4.1614,);required-after:gtnhlib@[0.12.17,);required-after:mbui;required-after:worldclimatecontroller")
+    dependencies = "required-after:Forge@[10.13.4.1614,);required-after:mbui@[2.1.0,);required-after:unimixins")
 public class Neorism {
 
     public static final String MODID = "neorism";

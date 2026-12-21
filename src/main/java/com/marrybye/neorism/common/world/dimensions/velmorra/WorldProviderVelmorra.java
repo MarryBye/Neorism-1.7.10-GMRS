@@ -22,7 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class WorldProviderVelmorra extends WorldProvider {
 
     public static void register() {
-        DimensionManager.registerProviderType(Config.dimensionVelmorraId, WorldProviderVelmorra.class, false);
+        DimensionManager.registerProviderType(Config.dimensionVelmorraId, WorldProviderVelmorra.class, true);
         DimensionManager.registerDimension(Config.dimensionVelmorraId, Config.dimensionVelmorraId);
     }
 

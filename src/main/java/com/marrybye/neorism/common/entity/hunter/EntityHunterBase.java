@@ -7,11 +7,12 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIAttackOnCollide;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
-import net.minecraft.entity.ai.EntityAIOpenDoor;
 import net.minecraft.entity.ai.EntityAISwimming;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 
@@ -19,6 +20,8 @@ import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
+import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -34,6 +37,10 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     private ICaptureAttributes captureInfo;
     private boolean isAttackingVillage;
     private boolean isDefendingVillage;
+    private boolean pendingCaptureInfo;
+    private int pendingCaptureX;
+    private int pendingCaptureY;
+    private int pendingCaptureZ;
 
     public EntityHunterBase(World world) {
         super(world);
@@ -43,26 +50,33 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
 
     protected void setupAI() {
         this.getNavigator()
+            .setEnterDoors(true);
+        this.getNavigator()
             .setBreakDoors(true);
         this.getNavigator()
             .setAvoidsWater(true);
         this.tasks.addTask(0, new EntityAISwimming(this));
-        this.tasks.addTask(1, new EntityAIOpenDoor(this, true));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, false));
-        this.tasks.addTask(3, new EntityAIMoveTowardsRestriction(this, 1.0D));
-        this.tasks.addTask(4, new EntityAIWander(this, 0.9D));
-        this.tasks.addTask(5, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
-        this.tasks.addTask(6, new EntityAILookIdle(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
+        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(3, new EntityAIMoveToTotem(this));
+        this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
+        this.tasks.addTask(5, new EntityAIWander(this, 0.9D));
+        this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
+        this.tasks.addTask(7, new EntityAILookIdle(this));
 
         this.targetTasks.addTask(
             1,
             new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.HUNTER));
         this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
-        this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.HUNTER, true));
+        this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.HUNTER, false));
     }
 
     @Override
     public void setAttackTarget(EntityLivingBase target) {
+        if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
+            return;
+        }
         if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer)
             && (target instanceof IHunterEntity || Helper.isHunter(target))) {
             return;
@@ -72,6 +86,9 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
 
     @Override
     public void setRevengeTarget(EntityLivingBase target) {
+        if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
+            return;
+        }
         if (target != null && !(target instanceof net.minecraft.entity.player.EntityPlayer)
             && (target instanceof IHunterEntity || Helper.isHunter(target))) {
             return;
@@ -202,8 +219,52 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     }
 
     @Override
+    public void writeEntityToNBT(NBTTagCompound tag) {
+        super.writeEntityToNBT(tag);
+        tag.setBoolean("NeorismCaptureAttacking", this.isAttackingVillage);
+        tag.setBoolean("NeorismCaptureDefending", this.isDefendingVillage);
+        ICaptureAttributes info = this.getCaptureInfo();
+        if (info instanceof TileEntityTotem) {
+            TileEntityTotem totem = (TileEntityTotem) info;
+            tag.setBoolean("NeorismCaptureHasTotem", true);
+            tag.setInteger("NeorismCaptureX", totem.xCoord);
+            tag.setInteger("NeorismCaptureY", totem.yCoord);
+            tag.setInteger("NeorismCaptureZ", totem.zCoord);
+        }
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound tag) {
+        super.readEntityFromNBT(tag);
+        this.isAttackingVillage = tag.getBoolean("NeorismCaptureAttacking");
+        this.isDefendingVillage = tag.getBoolean("NeorismCaptureDefending");
+        if (tag.getBoolean("NeorismCaptureHasTotem")) {
+            this.pendingCaptureInfo = true;
+            this.pendingCaptureX = tag.getInteger("NeorismCaptureX");
+            this.pendingCaptureY = tag.getInteger("NeorismCaptureY");
+            this.pendingCaptureZ = tag.getInteger("NeorismCaptureZ");
+            this.resolveCaptureInfo();
+        }
+    }
+
+    private void resolveCaptureInfo() {
+        if (this.captureInfo != null || !this.pendingCaptureInfo || this.worldObj == null) return;
+        if (!this.worldObj.blockExists(this.pendingCaptureX, this.pendingCaptureY, this.pendingCaptureZ)) return;
+        TileEntity te = this.worldObj.getTileEntity(this.pendingCaptureX, this.pendingCaptureY, this.pendingCaptureZ);
+        if (te instanceof TileEntityTotem) {
+            this.captureInfo = (TileEntityTotem) te;
+            this.pendingCaptureInfo = false;
+        } else {
+            this.pendingCaptureInfo = false;
+            this.isAttackingVillage = false;
+            this.isDefendingVillage = false;
+        }
+    }
+
+    @Override
     public void attackVillage(ICaptureAttributes totem) {
         this.captureInfo = totem;
+        this.pendingCaptureInfo = false;
         this.isAttackingVillage = true;
         this.isDefendingVillage = false;
     }
@@ -211,12 +272,14 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     public void defendVillage(ICaptureAttributes totem) {
         this.captureInfo = totem;
+        this.pendingCaptureInfo = false;
         this.isDefendingVillage = true;
         this.isAttackingVillage = false;
     }
 
     @Override
     public ICaptureAttributes getCaptureInfo() {
+        resolveCaptureInfo();
         return this.captureInfo;
     }
 
@@ -238,6 +301,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     public void stopVillageAttackDefense() {
         this.captureInfo = null;
+        this.pendingCaptureInfo = false;
         this.isAttackingVillage = false;
         this.isDefendingVillage = false;
     }

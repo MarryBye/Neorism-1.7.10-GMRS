@@ -20,9 +20,13 @@ public class DarkStalkerAction extends ActionBase {
         super("dark_stalker", 1200, 600, false, 2);
     }
 
+    private int getModifiedDuration(EntityPlayer player) {
+        return com.marrybye.neorism.common.items.RefinementRegistry.modifyDuration(player, "dark_stalker", 600);
+    }
+
     @Override
     public boolean onActivated(EntityPlayer player) {
-        player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 600, 0, true));
+        player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, getModifiedDuration(player), 0, true));
         ModSounds.playAtEntity(player, ModSounds.BEAM_ENTER, 0.7F, 1.5F);
         return true;
     }
@@ -49,7 +53,8 @@ public class DarkStalkerAction extends ActionBase {
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.moveSpeed)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.moveSpeed);
+        if (eff != null && eff.getAmplifier() <= 0 && eff.getDuration() <= getModifiedDuration(player)) {
             player.removePotionEffect(Potion.moveSpeed.id);
         }
     }

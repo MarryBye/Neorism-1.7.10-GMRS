@@ -50,14 +50,14 @@ public class EntityConvertedVillager extends EntityVillager implements IVampireE
         MerchantRecipeList list = new MerchantRecipeList();
 
         MerchantRecipe buyHearts = new MerchantRecipe(
-            new ItemStack(Items.emerald, 1),
-            new ItemStack(ModItems.humanHeart, 8));
+            new ItemStack(Items.emerald, 3),
+            new ItemStack(ModItems.humanHeart, 1));
         buyHearts.func_82783_a(5);
         list.add(buyHearts);
 
         MerchantRecipe sellHearts = new MerchantRecipe(
-            new ItemStack(ModItems.humanHeart, 1),
-            new ItemStack(Items.emerald, 3));
+            new ItemStack(ModItems.humanHeart, 3),
+            new ItemStack(Items.emerald, 1));
         sellHearts.func_82783_a(5);
         list.add(sellHearts);
 

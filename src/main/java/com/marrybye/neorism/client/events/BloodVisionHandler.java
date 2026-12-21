@@ -1,5 +1,8 @@
 package com.marrybye.neorism.client.events;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.entity.EntityLivingBase;
@@ -15,7 +18,7 @@ import org.lwjgl.opengl.GL11;
 import com.marrybye.neorism.client.gui.overlay.SunOverlay;
 import com.marrybye.neorism.common.action.ActionHandler;
 import com.marrybye.neorism.common.action.ActionRegistry;
-import com.marrybye.neorism.common.entity.hunter.EntityHunter;
+import com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary;
 import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -25,7 +28,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 /**
  * Client rendering handler for Blood Vision.
  * Canonical port of TeamLapen's BloodVision shader and creature highlighting.
- * Fully compatible with Angelica and Sodium pipelines without breaking shaders.
+ * Client-side post-processing handler compatible with shader pipelines.
  */
 @SideOnly(Side.CLIENT)
 public class BloodVisionHandler {
@@ -33,11 +36,45 @@ public class BloodVisionHandler {
     private static final ResourceLocation AWARENESS_TEXTURE = new ResourceLocation(
         "neorism",
         "textures/gui/overlay/awareness.png");
-    private boolean visionActive = false;
+    private static final Set<Integer> RAID_HIGHLIGHT_IDS = new HashSet<Integer>();
+    private static long raidHighlightExpireTick = 0L;
+    private static float raidHighlightR = 1.0F;
+    private static float raidHighlightG = 0.33F;
+    private static float raidHighlightB = 0.13F;
+
+    private int visionDepth = 0;
+    private boolean savedDepthTest = true;
+    private boolean savedBlend = false;
+
+    public static void setRaidHighlights(int[] entityIds, int durationTicks, int colorRgb) {
+        Minecraft mc = Minecraft.getMinecraft();
+        RAID_HIGHLIGHT_IDS.clear();
+        if (entityIds == null || entityIds.length == 0 || durationTicks <= 0 || mc.theWorld == null) {
+            raidHighlightExpireTick = 0L;
+            return;
+        }
+        for (int id : entityIds) {
+            RAID_HIGHLIGHT_IDS.add(id);
+        }
+        raidHighlightExpireTick = mc.theWorld.getTotalWorldTime() + durationTicks;
+        raidHighlightR = ((colorRgb >> 16) & 0xFF) / 255.0F;
+        raidHighlightG = ((colorRgb >> 8) & 0xFF) / 255.0F;
+        raidHighlightB = (colorRgb & 0xFF) / 255.0F;
+    }
+
+    private boolean isRaidHighlighted(EntityLivingBase entity) {
+        if (entity == null || RAID_HIGHLIGHT_IDS.isEmpty()) return false;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.theWorld.getTotalWorldTime() > raidHighlightExpireTick) {
+            RAID_HIGHLIGHT_IDS.clear();
+            return false;
+        }
+        return RAID_HIGHLIGHT_IDS.contains(entity.getEntityId());
+    }
 
     private boolean isBloodVisionActive() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || !Helper.isVampire(mc.thePlayer)) {
+        if (mc.thePlayer == null || mc.gameSettings.hideGUI || !Helper.isVampire(mc.thePlayer)) {
             return false;
         }
         ActionHandler handler = ActionHandler.get(mc.thePlayer);
@@ -49,32 +86,84 @@ public class BloodVisionHandler {
         if (Helper.isVampire(entity)) return false;
         return entity instanceof EntityPlayer || entity instanceof EntityVillager
             || entity instanceof EntityAnimal
-            || entity instanceof EntityHunter;
+            || Helper.isHunter(entity)
+            || entity instanceof EntityNeutralMercenary;
     }
 
-    @SubscribeEvent
+    private boolean isGarlicHighlight(EntityLivingBase entity) {
+        if (entity == null) return false;
+        com.marrybye.neorism.common.entity.ExtendedCreature ec = com.marrybye.neorism.common.entity.ExtendedCreature
+            .get(entity);
+        if (ec != null && ec.hasPoisonousBlood()) return true;
+        if (Helper.isHunter(entity)) return true;
+        if (entity instanceof EntityPlayer) {
+            EntityPlayer p = (EntityPlayer) entity;
+            return com.marrybye.neorism.common.world.garlic.GarlicHandler.instance()
+                .isHoldingGarlic(p)
+                || com.marrybye.neorism.common.world.garlic.GarlicHandler.instance()
+                    .hasGarlicInInventory(p);
+        }
+        return false;
+    }
+
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
     public void onRenderLivingPre(RenderLivingEvent.Pre event) {
-        if (!isBloodVisionActive()) return;
-
+        if (event.isCanceled()) return;
+        Minecraft mc = Minecraft.getMinecraft();
         EntityLivingBase target = event.entity;
-        if (target == Minecraft.getMinecraft().thePlayer) return;
+        if (mc.thePlayer == null || target == null || target == mc.thePlayer) return;
 
-        if (isWarmBlooded(target)) {
-            visionActive = true;
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
-            GL11.glEnable(GL11.GL_BLEND);
-            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-            GL11.glColor4f(1.0F, 0.25F, 0.25F, 0.85F);
+        boolean bloodVision = isBloodVisionActive();
+        boolean raidHighlight = isRaidHighlighted(target);
+        if (!bloodVision && !raidHighlight) return;
+
+        boolean garlic = false;
+        boolean warm = false;
+        if (bloodVision) {
+            boolean garlicVision = com.marrybye.neorism.common.skills.SkillHandler
+                .hasSkill(mc.thePlayer, "garlic_blood_vision");
+            warm = isWarmBlooded(target);
+            garlic = garlicVision && isGarlicHighlight(target);
+        }
+        if (!warm && !garlic && !raidHighlight) return;
+
+        if (visionDepth == 0) {
+            savedDepthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+            savedBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        }
+        visionDepth++;
+        // Keep depth testing enabled and squash entity depth into the near range so models
+        // render through walls while preserving proper 3D self-occlusion (no inside-out faces).
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthFunc(GL11.GL_LEQUAL);
+        GL11.glDepthMask(true);
+        GL11.glDepthRange(0.0D, 0.1D);
+        GL11.glDisable(GL11.GL_BLEND);
+        if (raidHighlight) {
+            GL11.glColor4f(raidHighlightR, raidHighlightG, raidHighlightB, 1.0F);
+        } else if (garlic) {
+            GL11.glColor4f(0.35F, 1.0F, 0.35F, 1.0F);
+        } else {
+            GL11.glColor4f(1.0F, 0.25F, 0.25F, 1.0F);
         }
     }
 
     @SubscribeEvent
     public void onRenderLivingPost(RenderLivingEvent.Post event) {
-        if (visionActive) {
-            visionActive = false;
-            GL11.glEnable(GL11.GL_DEPTH_TEST);
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (visionDepth > 0) {
+            visionDepth--;
+            if (visionDepth == 0) {
+                GL11.glDepthRange(0.0D, 1.0D);
+                if (savedDepthTest) GL11.glEnable(GL11.GL_DEPTH_TEST);
+                else GL11.glDisable(GL11.GL_DEPTH_TEST);
+                if (savedBlend) {
+                    GL11.glEnable(GL11.GL_BLEND);
+                    OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+                } else {
+                    GL11.glDisable(GL11.GL_BLEND);
+                }
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            }
         }
     }
 

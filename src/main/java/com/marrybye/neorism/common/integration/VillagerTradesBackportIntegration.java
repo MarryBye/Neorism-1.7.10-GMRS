@@ -27,6 +27,12 @@ public class VillagerTradesBackportIntegration {
     public static void applyHunterDiscounts(EntityVillager villager, EntityPlayer player) {
         if (villager == null || player == null) return;
         try {
+            if (villager.getEntityData()
+                .getBoolean("NeorismHunterDiscountApplied")) {
+                return;
+            }
+            villager.getEntityData()
+                .setBoolean("NeorismHunterDiscountApplied", true);
             MerchantRecipeList recipes = villager.getRecipes(player);
             if (recipes == null) return;
 

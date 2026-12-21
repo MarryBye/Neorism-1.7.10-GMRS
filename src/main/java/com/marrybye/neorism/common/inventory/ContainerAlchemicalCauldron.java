@@ -70,12 +70,14 @@ public class ContainerAlchemicalCauldron extends Container {
         crafter.sendProgressBarUpdate(this, 0, this.cauldron.cookTime);
         crafter.sendProgressBarUpdate(this, 1, this.cauldron.burnTime);
         crafter.sendProgressBarUpdate(this, 2, this.cauldron.currentItemBurnTime);
+        crafter.sendProgressBarUpdate(this, 3, this.cauldron.getEffectiveCookTime());
     }
 
     @Override
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
 
+        int effectiveCook = this.cauldron.getEffectiveCookTime();
         for (int i = 0; i < this.crafters.size(); ++i) {
             ICrafting icrafting = (ICrafting) this.crafters.get(i);
 
@@ -88,11 +90,15 @@ public class ContainerAlchemicalCauldron extends Container {
             if (this.lastItemBurnTime != this.cauldron.currentItemBurnTime) {
                 icrafting.sendProgressBarUpdate(this, 2, this.cauldron.currentItemBurnTime);
             }
+            if (this.cauldron.syncedCookTimeTotal != effectiveCook) {
+                icrafting.sendProgressBarUpdate(this, 3, effectiveCook);
+            }
         }
 
         this.lastCookTime = this.cauldron.cookTime;
         this.lastBurnTime = this.cauldron.burnTime;
         this.lastItemBurnTime = this.cauldron.currentItemBurnTime;
+        this.cauldron.syncedCookTimeTotal = effectiveCook;
     }
 
     @SideOnly(Side.CLIENT)
@@ -104,6 +110,8 @@ public class ContainerAlchemicalCauldron extends Container {
             this.cauldron.burnTime = data;
         } else if (id == 2) {
             this.cauldron.currentItemBurnTime = data;
+        } else if (id == 3) {
+            this.cauldron.syncedCookTimeTotal = Math.max(20, data);
         }
     }
 
@@ -126,19 +134,39 @@ public class ContainerAlchemicalCauldron extends Container {
                     return null;
                 }
                 slot.onSlotChange(itemstack1, itemstack);
-            } else if (index != 1 && index != 0 && index != 3) { // From inventory
-                if (TileEntityFurnace.isItemFuel(itemstack1)) {
-                    if (!this.mergeItemStack(itemstack1, 3, 4, false)) {
-                        return null;
-                    }
-                } else if (!this.mergeItemStack(itemstack1, 0, 2, false)) {
-                    return null;
-                } else if (index >= 4 && index < 31) {
-                    if (!this.mergeItemStack(itemstack1, 31, 40, false)) return null;
-                } else if (index >= 31 && index < 40 && !this.mergeItemStack(itemstack1, 4, 31, false)) {
+            } else if (index >= 0 && index < 4) {
+                // From machine slots back to player inventory
+                if (!this.mergeItemStack(itemstack1, 4, 40, false)) {
                     return null;
                 }
-            } else if (!this.mergeItemStack(itemstack1, 4, 40, false)) {
+            } else if (index >= 4 && index < 40) {
+                boolean moved = false;
+                boolean recipeInput = TileEntityAlchemicalCauldron.isRecipeInput(itemstack1);
+                boolean fuel = TileEntityFurnace.isItemFuel(itemstack1);
+                if (recipeInput) {
+                    if (this.mergeItemStack(itemstack1, 0, 2, false)) {
+                        moved = true;
+                    } else if (fuel && this.mergeItemStack(itemstack1, 3, 4, false)) {
+                        moved = true;
+                    }
+                } else if (fuel) {
+                    if (this.mergeItemStack(itemstack1, 3, 4, false)) {
+                        moved = true;
+                    } else if (this.mergeItemStack(itemstack1, 0, 2, false)) {
+                        moved = true;
+                    }
+                } else if (this.mergeItemStack(itemstack1, 0, 2, false)) {
+                    moved = true;
+                }
+
+                if (!moved || itemstack1.stackSize > 0) {
+                    if (index >= 4 && index < 31) {
+                        if (!this.mergeItemStack(itemstack1, 31, 40, false)) return null;
+                    } else if (index >= 31 && index < 40) {
+                        if (!this.mergeItemStack(itemstack1, 4, 31, false)) return null;
+                    }
+                }
+            } else {
                 return null;
             }
 

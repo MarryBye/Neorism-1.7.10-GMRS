@@ -31,7 +31,8 @@ public class NightVisionAction extends ActionBase {
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.nightVision)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.nightVision);
+        if (eff != null && eff.getAmplifier() <= 0 && eff.getDuration() <= 400) {
             player.removePotionEffect(Potion.nightVision.id);
         }
     }

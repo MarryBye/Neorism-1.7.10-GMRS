@@ -30,7 +30,8 @@ import com.marrybye.neorism.common.util.ModLogger;
  * 2: Result
  * 3: Fuel
  */
-public class TileEntityAlchemicalCauldron extends TileEntity implements IInventory {
+public class TileEntityAlchemicalCauldron extends TileEntity
+    implements IInventory, net.minecraft.inventory.ISidedInventory {
 
     private ItemStack[] inventory = new ItemStack[4];
 
@@ -38,6 +39,8 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
     public int currentItemBurnTime = 0;
     public int cookTime = 0;
     public static final int TOTAL_COOK_TIME = 200; // 10 seconds
+    private EntityPlayer cachedBrewer;
+    private int brewerCheckTicks = 0;
 
     @Override
     public int getSizeInventory() {
@@ -123,6 +126,47 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         return true;
     }
 
+    public static boolean isRecipeInput(ItemStack stack) {
+        if (stack == null) return false;
+        for (CauldronRecipe recipe : getRecipes()) {
+            if (matchesAnyList(recipe.fluidInputs, stack) || matchesAnyList(recipe.ingredients, stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesAnyList(List<ItemStack> candidates, ItemStack actual) {
+        if (actual == null) return false;
+        for (ItemStack cand : candidates) {
+            if (cand == null || cand.getItem() != actual.getItem()) continue;
+            int dmg = cand.getItemDamage();
+            if (dmg == OreDictionary.WILDCARD_VALUE || dmg == actual.getItemDamage()) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public int[] getAccessibleSlotsFromSide(int side) {
+        if (side == net.minecraftforge.common.util.ForgeDirection.DOWN.ordinal()) {
+            return new int[] { 2 };
+        }
+        return new int[] { 0, 1, 3 };
+    }
+
+    @Override
+    public boolean canInsertItem(int slot, ItemStack stack, int side) {
+        if (slot == 2) return false;
+        if (side == net.minecraftforge.common.util.ForgeDirection.DOWN.ordinal()) return false;
+        if (slot == 3) return TileEntityFurnace.isItemFuel(stack);
+        return slot == 0 || slot == 1;
+    }
+
+    @Override
+    public boolean canExtractItem(int slot, ItemStack stack, int side) {
+        return side == net.minecraftforge.common.util.ForgeDirection.DOWN.ordinal() && slot == 2;
+    }
+
     public boolean isBurning() {
         return this.burnTime > 0;
     }
@@ -137,8 +181,21 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         }
 
         if (!this.worldObj.isRemote) {
+            if (--this.brewerCheckTicks <= 0) {
+                this.cachedBrewer = this.worldObj
+                    .getClosestPlayer(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, 8.0D);
+                this.brewerCheckTicks = 20;
+            }
             if (this.burnTime == 0 && this.canBrew()) {
-                this.currentItemBurnTime = this.burnTime = TileEntityFurnace.getItemBurnTime(this.inventory[3]);
+                int baseBurn = TileEntityFurnace.getItemBurnTime(this.inventory[3]);
+                float fuelMult = 1.0F;
+                if (cachedBrewer != null) {
+                    if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(cachedBrewer, "multitask_brewing"))
+                        fuelMult += 0.5F;
+                    if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(cachedBrewer, "master_brewer"))
+                        fuelMult += 0.25F;
+                }
+                this.currentItemBurnTime = this.burnTime = Math.min(32000, (int) (baseBurn * fuelMult));
                 if (this.burnTime > 0) {
                     dirty = true;
                     if (this.inventory[3] != null) {
@@ -153,7 +210,8 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
 
             if (this.isBurning() && this.canBrew()) {
                 ++this.cookTime;
-                if (this.cookTime >= TOTAL_COOK_TIME) {
+                int targetCook = getEffectiveCookTime();
+                if (this.cookTime >= targetCook) {
                     this.cookTime = 0;
                     this.brewItem();
                     dirty = true;
@@ -172,6 +230,27 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
         }
     }
 
+    public int syncedCookTimeTotal = TOTAL_COOK_TIME;
+
+    public int getEffectiveCookTime() {
+        if (this.worldObj != null && this.worldObj.isRemote) {
+            return Math.max(20, this.syncedCookTimeTotal);
+        }
+        float speed = 1.0F;
+        if (cachedBrewer != null) {
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(cachedBrewer, "swift_brewing")) {
+                speed += 0.33F;
+            }
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(cachedBrewer, "master_brewer")) {
+                speed += 0.5F;
+            }
+            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(cachedBrewer, "multitask_brewing")) {
+                speed += 0.25F;
+            }
+        }
+        return Math.max(20, (int) (TOTAL_COOK_TIME / speed));
+    }
+
     private boolean canBrew() {
         if (this.inventory[0] == null || this.inventory[1] == null) {
             return false;
@@ -179,6 +258,10 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
 
         ItemStack result = getBrewingResult(this.inventory[0], this.inventory[1]);
         if (result == null) return false;
+        if (result.getItem() == ModItems.oilBottle && (this.cachedBrewer == null
+            || !com.marrybye.neorism.common.skills.SkillHandler.hasSkill(this.cachedBrewer, "master_alchemist"))) {
+            return false;
+        }
 
         if (this.inventory[2] == null) return true;
         if (!this.inventory[2].isItemEqual(result) || !ItemStack.areItemStackTagsEqual(this.inventory[2], result))
@@ -413,11 +496,6 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
                                                                                                              // vampire_blood
         list.add(
             new CauldronRecipe(
-                plantOil,
-                new ItemStack(ModItems.sovereignBlood),
-                new ItemStack(ModItems.oilBottle, 1, 2))); // 2 sovereign_blood
-        list.add(
-            new CauldronRecipe(
                 Collections.singletonList(vampireBloodOil),
                 stacksOf(Items.potionitem, 8196, 8228, 8260),
                 new ItemStack(ModItems.oilBottle, 1, 3),
@@ -492,16 +570,6 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
                 TOTAL_COOK_TIME)); // 14 invisibility
         list.add(
             new CauldronRecipe(
-                vampireBloodOil,
-                new ItemStack(Items.feather),
-                new ItemStack(ModItems.oilBottle, 1, 15))); // 15 slow_falling (1.7.10 adaptation)
-        list.add(
-            new CauldronRecipe(
-                vampireBloodOil,
-                new ItemStack(Items.emerald),
-                new ItemStack(ModItems.oilBottle, 1, 16))); // 16 luck (1.7.10 adaptation)
-        list.add(
-            new CauldronRecipe(
                 Collections.singletonList(vampireBloodOil),
                 stacksOf(Items.potionitem, 8204, 8236),
                 new ItemStack(ModItems.oilBottle, 1, 17),
@@ -565,17 +633,17 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
             }
         }
 
-        this.burnTime = tag.getShort("BurnTime");
-        this.cookTime = tag.getShort("CookTime");
-        this.currentItemBurnTime = tag.getShort("CurrentItemBurnTime");
+        this.burnTime = tag.getInteger("BurnTime");
+        this.cookTime = tag.getInteger("CookTime");
+        this.currentItemBurnTime = tag.getInteger("CurrentItemBurnTime");
     }
 
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
-        tag.setShort("BurnTime", (short) this.burnTime);
-        tag.setShort("CookTime", (short) this.cookTime);
-        tag.setShort("CurrentItemBurnTime", (short) this.currentItemBurnTime);
+        tag.setInteger("BurnTime", this.burnTime);
+        tag.setInteger("CookTime", this.cookTime);
+        tag.setInteger("CurrentItemBurnTime", this.currentItemBurnTime);
 
         NBTTagList nbttaglist = new NBTTagList();
         for (int i = 0; i < this.inventory.length; ++i) {
@@ -587,5 +655,26 @@ public class TileEntityAlchemicalCauldron extends TileEntity implements IInvento
             }
         }
         tag.setTag("Items", nbttaglist);
+    }
+
+    @Override
+    public net.minecraft.network.Packet getDescriptionPacket() {
+        NBTTagCompound tag = new NBTTagCompound();
+        this.writeToNBT(tag);
+        return new net.minecraft.network.play.server.S35PacketUpdateTileEntity(
+            this.xCoord,
+            this.yCoord,
+            this.zCoord,
+            1,
+            tag);
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.NetworkManager net,
+        net.minecraft.network.play.server.S35PacketUpdateTileEntity pkt) {
+        this.readFromNBT(pkt.func_148857_g());
+        if (this.worldObj != null) {
+            this.worldObj.func_147479_m(this.xCoord, this.yCoord, this.zCoord);
+        }
     }
 }

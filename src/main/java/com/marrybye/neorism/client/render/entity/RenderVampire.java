@@ -8,7 +8,7 @@ import com.marrybye.neorism.client.model.ModelBiped64;
 import com.marrybye.neorism.common.entity.vampire.EntityVampire;
 
 /**
- * Angelica-compatible renderer for basic vampires with multi-skin selection in 64x64 format.
+ * Renderer for basic vampires with multi-skin selection in 64x64 format.
  */
 public class RenderVampire extends RenderBiped64 {
 

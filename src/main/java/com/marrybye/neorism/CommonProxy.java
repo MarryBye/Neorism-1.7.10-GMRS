@@ -20,6 +20,19 @@ public class CommonProxy {
      */
     public void handleClientPacket(IMessage message, MessageContext ctx) {}
 
+    /**
+     * Client-only GUI factory. Overridden by ClientProxy so common code never references GUI classes.
+     */
+    public Object getClientGuiElement(int ID, net.minecraft.entity.player.EntityPlayer player,
+        net.minecraft.world.World world, int x, int y, int z) {
+        return null;
+    }
+
+    /**
+     * Client-only boss bar update. Overridden by ClientProxy; no-op on a dedicated server.
+     */
+    public void setBossStatus(net.minecraft.entity.boss.IBossDisplayData boss) {}
+
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
 

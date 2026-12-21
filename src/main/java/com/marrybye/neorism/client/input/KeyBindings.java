@@ -3,13 +3,11 @@ package com.marrybye.neorism.client.input;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import org.lwjgl.input.Keyboard;
 
 import com.marrybye.neorism.client.gui.FactionMenuScreen;
-import com.marrybye.neorism.client.gui.GuiMinion;
 import com.marrybye.neorism.client.gui.radial.SelectActionRadialScreen;
 import com.marrybye.neorism.client.gui.radial.SelectAmmoScreen;
 import com.marrybye.neorism.client.gui.skills.SkillsScreen;
@@ -60,11 +58,15 @@ public class KeyBindings {
     private static boolean wasSelectAmmoKeyDown = false;
     private static boolean wasVisionKeyDown = false;
     private static boolean wasWingsKeyDown = false;
+    private static boolean wasAction1Down = false;
+    private static boolean wasAction2Down = false;
 
     public static void init() {
         keyAction = new KeyBinding("key.neorism.action", Keyboard.KEY_R, CATEGORY);
         ClientRegistry.registerKeyBinding(keyAction);
-        keyAction1 = keyAction;
+
+        keyAction1 = new KeyBinding("key.neorism.action_primary", Keyboard.KEY_NONE, CATEGORY);
+        ClientRegistry.registerKeyBinding(keyAction1);
 
         keyFactionMenu = new KeyBinding("key.neorism.faction_menu", Keyboard.KEY_P, CATEGORY);
         ClientRegistry.registerKeyBinding(keyFactionMenu);
@@ -106,12 +108,16 @@ public class KeyBindings {
             wasSelectAmmoKeyDown = false;
             wasVisionKeyDown = false;
             wasWingsKeyDown = false;
+            wasAction1Down = false;
+            wasAction2Down = false;
             return;
         }
 
+        boolean inGame = mc.currentScreen == null;
+
         // 1. Suck Blood ([V])
         boolean isBiteDown = keyBite.getIsKeyPressed();
-        if (isBiteDown && !wasBiteKeyDown) {
+        if (isBiteDown && !wasBiteKeyDown && inGame) {
             if (Helper.isVampire(mc.thePlayer)) {
                 if (mc.objectMouseOver != null
                     && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
@@ -132,62 +138,48 @@ public class KeyBindings {
 
         // 2. Open Action Radial Menu ([R])
         boolean isActionDown = keyAction.getIsKeyPressed();
-        if (isActionDown && !wasActionKeyDown) {
-            if (mc.currentScreen == null) {
-                SelectActionRadialScreen.show(keyAction);
-            }
+        if (isActionDown && !wasActionKeyDown && inGame) {
+            SelectActionRadialScreen.show(keyAction);
         }
         wasActionKeyDown = isActionDown;
 
         // 3. Open Faction Menu ([P])
         boolean isFactionMenuDown = keyFactionMenu.getIsKeyPressed();
-        if (isFactionMenuDown && !wasFactionMenuKeyDown) {
-            if (mc.currentScreen == null) {
-                mc.displayGuiScreen(new FactionMenuScreen(mc.thePlayer));
-            }
+        if (isFactionMenuDown && !wasFactionMenuKeyDown && inGame) {
+            mc.displayGuiScreen(new FactionMenuScreen(mc.thePlayer));
         }
         wasFactionMenuKeyDown = isFactionMenuDown;
 
-        // 4. Open Minion Radial / Management Menu ([M])
+        // 4. Open Minion menu ([M]) via server-validated container packet
         boolean isMinionDown = keyMinion.getIsKeyPressed();
-        if (isMinionDown && !wasMinionKeyDown) {
-            if (mc.currentScreen == null) {
-                MovingObjectPosition mop = mc.objectMouseOver;
-                if (mop != null
-                    && mop.entityHit instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
-                    mc.displayGuiScreen(
-                        new GuiMinion(
-                            mc.thePlayer.inventory,
-                            (com.marrybye.neorism.common.entity.minion.EntityMinionBase) mop.entityHit));
-                } else {
-                    mc.thePlayer
-                        .addChatMessage(new ChatComponentTranslation("gui.neorism.minion_radial.no_minion_tasks"));
-                }
+        if (isMinionDown && !wasMinionKeyDown && inGame) {
+            MovingObjectPosition mop = mc.objectMouseOver;
+            if (mop != null && mop.entityHit instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {
+                PacketHandler.sendToServer(
+                    new com.marrybye.neorism.common.network.packets.OpenMinionGuiPacket(mop.entityHit.getEntityId()));
+            } else {
+                mc.displayGuiScreen(new com.marrybye.neorism.client.gui.MinionManagementScreen());
             }
         }
         wasMinionKeyDown = isMinionDown;
 
         // 5. Open Skill Screen ([K])
         boolean isSkillsDown = keySkills.getIsKeyPressed();
-        if (isSkillsDown && !wasSkillsKeyDown) {
-            if (mc.currentScreen == null) {
-                mc.displayGuiScreen(new SkillsScreen(mc.thePlayer));
-            }
+        if (isSkillsDown && !wasSkillsKeyDown && inGame) {
+            mc.displayGuiScreen(new SkillsScreen(mc.thePlayer));
         }
         wasSkillsKeyDown = isSkillsDown;
 
         // 6. Select Quarrel Type ([C])
         boolean isSelectAmmoDown = keySelectAmmo.getIsKeyPressed();
-        if (isSelectAmmoDown && !wasSelectAmmoKeyDown) {
-            if (mc.currentScreen == null) {
-                SelectAmmoScreen.show(keySelectAmmo);
-            }
+        if (isSelectAmmoDown && !wasSelectAmmoKeyDown && inGame) {
+            SelectAmmoScreen.show(keySelectAmmo);
         }
         wasSelectAmmoKeyDown = isSelectAmmoDown;
 
         // 7. Toggle Vampire Vision ([N])
         boolean isVisionDown = keyVision.getIsKeyPressed();
-        if (isVisionDown && !wasVisionKeyDown) {
+        if (isVisionDown && !wasVisionKeyDown && inGame) {
             if (Helper.isVampire(mc.thePlayer)) {
                 PacketHandler
                     .sendToServer(new com.marrybye.neorism.common.network.packets.ToggleActionPacket("night_vision"));
@@ -197,16 +189,25 @@ public class KeyBindings {
 
         // 8. Toggle Wings ([COMMA])
         boolean isWingsDown = keyWings.getIsKeyPressed();
-        if (isWingsDown && !wasWingsKeyDown) {
+        if (isWingsDown && !wasWingsKeyDown && inGame) {
             if (Helper.isVampire(mc.thePlayer)) {
                 PacketHandler.sendToServer(new com.marrybye.neorism.common.network.packets.ToggleWingsPacket());
             }
         }
         wasWingsKeyDown = isWingsDown;
 
+        // Primary Action (separate hotkey, bound from the radial menu)
+        boolean isAction1Down = keyAction1 != null && keyAction1.getIsKeyPressed();
+        if (isAction1Down && !wasAction1Down && inGame) {
+            PacketHandler.sendToServer(new com.marrybye.neorism.common.network.packets.ActionKeyPacket(0));
+        }
+        wasAction1Down = isAction1Down;
+
         // Secondary Action ([Z])
-        if (keyAction2 != null && keyAction2.isPressed()) {
+        boolean isAction2Down = keyAction2 != null && keyAction2.getIsKeyPressed();
+        if (isAction2Down && !wasAction2Down && inGame) {
             PacketHandler.sendToServer(new com.marrybye.neorism.common.network.packets.ActionKeyPacket(1));
         }
+        wasAction2Down = isAction2Down;
     }
 }

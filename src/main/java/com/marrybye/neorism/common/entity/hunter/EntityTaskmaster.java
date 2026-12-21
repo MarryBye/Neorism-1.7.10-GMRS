@@ -69,59 +69,79 @@ public class EntityTaskmaster extends EntityHunterBase {
             FactionPlayerHandler fph = FactionPlayerHandler.get(player);
             int lordLvl = fph != null ? fph.getLordLevel() : 0;
 
-            if (lordLvl == 0 && countItem(player, Items.gold_ingot) >= 32
-                && countItem(player, ModItems.vampireFang) >= 16) {
-                consumeItem(player, Items.gold_ingot, 32);
-                consumeItem(player, ModItems.vampireFang, 16);
-                fph.setLordLevel(1);
-                player.inventory.addItemStackToInventory(new ItemStack(ModItems.hunterMinionEquipment, 1));
-                advanceHunterLord(player, 1);
+            if (lordLvl >= 1) {
+                tryGrantMinionEquipment(player, fph);
+            }
+
+            if (lordLvl == 0) {
+                if (countItem(player, Items.gold_ingot) >= 32 && countItem(player, ModItems.vampireFang) >= 16) {
+                    consumeItem(player, Items.gold_ingot, 32);
+                    consumeItem(player, ModItems.vampireFang, 16);
+                    fph.setLordLevel(1);
+                    Helper.giveItemOrDrop(player, new ItemStack(ModItems.hunterMinionEquipment, 1));
+                    advanceHunterLord(player, 1);
+                } else {
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_lord_req_1"));
+                }
                 return true;
-            } else if (lordLvl == 1 && countItem(player, Items.gold_ingot) >= 32
-                && countItem(player, ModItems.vampireFang) >= 24) {
+            } else if (lordLvl == 1) {
+                if (countItem(player, Items.gold_ingot) >= 32 && countItem(player, ModItems.vampireFang) >= 24) {
                     consumeItem(player, Items.gold_ingot, 32);
                     consumeItem(player, ModItems.vampireFang, 24);
                     fph.setLordLevel(2);
-                    player.inventory.addItemStackToInventory(new ItemStack(ModItems.hunterMinionUpgradeSimple, 1));
+                    Helper.giveItemOrDrop(player, new ItemStack(ModItems.hunterMinionUpgradeSimple, 1));
                     advanceHunterLord(player, 2);
-                    return true;
-                } else if (lordLvl == 2 && countItem(player, Items.gold_ingot) >= 32
-                    && countItem(player, ModItems.vampireFang) >= 32) {
-                        consumeItem(player, Items.gold_ingot, 32);
-                        consumeItem(player, ModItems.vampireFang, 32);
-                        fph.setLordLevel(3);
-                        player.inventory
-                            .addItemStackToInventory(new ItemStack(ModItems.hunterMinionUpgradeEnhanced, 1));
-                        advanceHunterLord(player, 3);
-                        return true;
-                    } else if (lordLvl == 3 && countItem(player, Items.gold_ingot) >= 64
-                        && countItem(player, ModItems.vampireFang) >= 48) {
-                            consumeItem(player, Items.gold_ingot, 64);
-                            consumeItem(player, ModItems.vampireFang, 48);
-                            fph.setLordLevel(4);
-                            advanceHunterLord(player, 4);
-                            return true;
-                        } else if (lordLvl == 4 && countItem(player, Items.gold_ingot) >= 64
-                            && countItem(player, Item.getItemFromBlock(net.minecraft.init.Blocks.gold_block)) >= 16) {
-                                consumeItem(player, Items.gold_ingot, 64);
-                                consumeItem(player, Item.getItemFromBlock(net.minecraft.init.Blocks.gold_block), 16);
-                                fph.setLordLevel(5);
-                                player.inventory
-                                    .addItemStackToInventory(new ItemStack(ModItems.hunterMinionUpgradeSpecial, 1));
-                                advanceHunterLord(player, 5);
-                                return true;
-                            }
+                } else {
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_lord_req_2"));
+                }
+                return true;
+            } else if (lordLvl == 2) {
+                if (countItem(player, Items.gold_ingot) >= 32 && countItem(player, ModItems.vampireFang) >= 32) {
+                    consumeItem(player, Items.gold_ingot, 32);
+                    consumeItem(player, ModItems.vampireFang, 32);
+                    fph.setLordLevel(3);
+                    Helper.giveItemOrDrop(player, new ItemStack(ModItems.hunterMinionUpgradeEnhanced, 1));
+                    advanceHunterLord(player, 3);
+                } else {
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_lord_req_3"));
+                }
+                return true;
+            } else if (lordLvl == 3) {
+                if (countItem(player, Items.gold_ingot) >= 64 && countItem(player, ModItems.vampireFang) >= 48) {
+                    consumeItem(player, Items.gold_ingot, 64);
+                    consumeItem(player, ModItems.vampireFang, 48);
+                    fph.setLordLevel(4);
+                    advanceHunterLord(player, 4);
+                } else {
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_lord_req_4"));
+                }
+                return true;
+            } else if (lordLvl == 4) {
+                if (countItem(player, Items.gold_ingot) >= 64
+                    && countItem(player, Item.getItemFromBlock(net.minecraft.init.Blocks.gold_block)) >= 16) {
+                    consumeItem(player, Items.gold_ingot, 64);
+                    consumeItem(player, Item.getItemFromBlock(net.minecraft.init.Blocks.gold_block), 16);
+                    fph.setLordLevel(5);
+                    Helper.giveItemOrDrop(player, new ItemStack(ModItems.hunterMinionUpgradeSpecial, 1));
+                    advanceHunterLord(player, 5);
+                } else {
+                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.hunter_lord_req_5"));
+                }
+                return true;
+            } else {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.lord_max_rank"));
+                return true;
+            }
         }
 
-        // Bounty Turn-in: 4 Vampire Fangs -> 1 Hunter Intel & 2 Emeralds
-        if (countItem(player, ModItems.vampireFang) >= 4) {
-            consumeItem(player, ModItems.vampireFang, 4);
-            player.inventory.addItemStackToInventory(new ItemStack(ModItems.hunterIntel, 1));
-            player.inventory.addItemStackToInventory(new ItemStack(Items.emerald, 2));
+        // Bounty Turn-in: 12 Vampire Fangs -> 1 Emerald (no free Hunter Intel bypass)
+        if (countItem(player, ModItems.vampireFang) >= 12) {
+            consumeItem(player, ModItems.vampireFang, 12);
+            Helper.giveItemOrDrop(player, new ItemStack(Items.emerald, 1));
             player.addChatMessage(new ChatComponentTranslation("chat.neorism.taskmaster_bounty_reward"));
             this.worldObj.playSoundAtEntity(player, "random.orb", 1.0F, 1.0F);
             ModLogger.trade(
-                "Player %s exchanged 4 Vampire Fangs for Hunter Intel & 2 Emeralds with Taskmaster",
+                "Player %s exchanged 12 Vampire Fangs for 1 Emerald with Taskmaster",
                 player.getCommandSenderName());
             return true;
         } else {
@@ -129,6 +149,22 @@ public class EntityTaskmaster extends EntityHunterBase {
         }
 
         return super.interact(player);
+    }
+
+    private void tryGrantMinionEquipment(EntityPlayer player, FactionPlayerHandler fph) {
+        com.marrybye.neorism.common.entity.minion.MinionWorldData wd = com.marrybye.neorism.common.entity.minion.MinionWorldData
+            .get(this.worldObj);
+        if (wd == null) return;
+        com.marrybye.neorism.common.entity.minion.PlayerMinionController controller = wd
+            .getOrCreateController(player.getUniqueID());
+        if (controller == null) return;
+        controller.setMaxMinions(fph.getMaxMinions());
+        if (!controller.hasFreeMinionSlot()) return;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (stack != null && stack.getItem() == ModItems.hunterMinionEquipment) return;
+        }
+        Helper.giveItemOrDrop(player, new ItemStack(ModItems.hunterMinionEquipment, 1));
+        player.addChatMessage(new ChatComponentTranslation("chat.neorism.minion_binding_received"));
     }
 
     private void advanceHunterLord(EntityPlayer player, int rank) {

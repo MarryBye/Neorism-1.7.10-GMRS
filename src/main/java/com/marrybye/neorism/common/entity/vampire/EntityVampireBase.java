@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
@@ -23,8 +24,10 @@ import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIBiteLiving;
+import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
 import com.marrybye.neorism.common.entity.ai.EntityAISunFlee;
 import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -37,12 +40,18 @@ import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
  */
 public abstract class EntityVampireBase extends EntityCreature implements IVampireEntity, IMob, IVillageCaptureEntity {
 
+    private static final int DATA_BAT_LEAP = 28;
+
     private boolean ignoringSundamage = false;
     private int bloodLevel = 20;
     private int maxBloodLevel = 20;
     private ICaptureAttributes captureInfo;
     private boolean isAttackingVillage;
     private boolean isDefendingVillage;
+    private boolean pendingCaptureInfo;
+    private int pendingCaptureX;
+    private int pendingCaptureY;
+    private int pendingCaptureZ;
 
     public EntityVampireBase(World world) {
         super(world);
@@ -50,27 +59,49 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.setupAI();
     }
 
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        this.dataWatcher.addObject(DATA_BAT_LEAP, Byte.valueOf((byte) 0));
+    }
+
+    public boolean isBatLeaping() {
+        return this.dataWatcher.getWatchableObjectByte(DATA_BAT_LEAP) != 0;
+    }
+
+    public void setBatLeaping(boolean leaping) {
+        this.dataWatcher.updateObject(DATA_BAT_LEAP, Byte.valueOf((byte) (leaping ? 1 : 0)));
+    }
+
     protected void setupAI() {
+        this.getNavigator()
+            .setEnterDoors(true);
         this.getNavigator()
             .setBreakDoors(true);
         this.tasks.addTask(0, new EntityAISwimming(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOpenDoorAndGate(this));
+        this.tasks.addTask(1, new com.marrybye.neorism.common.entity.ai.EntityAIOvercomeObstacle(this));
         this.tasks.addTask(1, new EntityAISunFlee(this, 1.25D));
-        this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.1D, false));
-        this.tasks.addTask(3, new EntityAIBiteLiving(this, 1.15D));
-        this.tasks.addTask(4, new EntityAIMoveTowardsRestriction(this, 1.0D));
-        this.tasks.addTask(5, new EntityAIWander(this, 0.9D));
-        this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
-        this.tasks.addTask(7, new EntityAILookIdle(this));
+        this.tasks.addTask(2, new EntityAIBiteLiving(this, 1.15D));
+        this.tasks.addTask(3, new EntityAIAttackOnCollide(this, EntityLivingBase.class, 1.15D, true));
+        this.tasks.addTask(4, new EntityAIMoveToTotem(this));
+        this.tasks.addTask(5, new EntityAIMoveTowardsRestriction(this, 1.0D));
+        this.tasks.addTask(6, new EntityAIWander(this, 0.9D));
+        this.tasks.addTask(7, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
+        this.tasks.addTask(8, new EntityAILookIdle(this));
 
         this.targetTasks.addTask(
             1,
             new com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction(this, ModFactions.VAMPIRE));
         this.targetTasks.addTask(2, new com.marrybye.neorism.common.entity.ai.EntityAIVillageCapture(this));
-        this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.VAMPIRE, true));
+        this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.VAMPIRE, false));
     }
 
     @Override
     public void setAttackTarget(EntityLivingBase target) {
+        if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
+            return;
+        }
         if (target != null && !(target instanceof EntityPlayer)) {
             if (Helper.isVampire(target) || target instanceof IVampireEntity) {
                 if (!(this instanceof EntityVampireBaron && target instanceof EntityVampireBaron)) {
@@ -79,9 +110,10 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             }
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
-            if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(target)) {
+            if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
                 return;
             }
+            // Only thralls of an established vampire village are off-limits outside active raids.
             com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
                 .getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
             if (totem != null && totem.getControllingFactionId()
@@ -94,6 +126,9 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
 
     @Override
     public void setRevengeTarget(EntityLivingBase target) {
+        if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
+            return;
+        }
         if (target != null && !(target instanceof EntityPlayer)) {
             if (Helper.isVampire(target) || target instanceof IVampireEntity) {
                 if (!(this instanceof EntityVampireBaron && target instanceof EntityVampireBaron)) {
@@ -102,7 +137,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             }
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
-            if (com.marrybye.neorism.common.tileentity.TileEntityTotem.isEntityProtectedByVampireVillage(target)) {
+            if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
                 return;
             }
             com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
@@ -180,6 +215,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         if (isIgnoringSundamage() || this.worldObj.isRemote) return false;
         if (this.isPotionActive(com.marrybye.neorism.common.core.ModPotions.sunscreen)) return false;
         if (!this.worldObj.isDaytime()) return false;
+        if (this.worldObj.isRaining()) return false;
         if (this.isInWater()) return false;
 
         int x = MathHelper.floor_double(this.posX);
@@ -262,6 +298,16 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         super.writeEntityToNBT(tag);
         tag.setBoolean("IgnoringSundamage", this.ignoringSundamage);
         tag.setInteger("BloodLevel", this.bloodLevel);
+        tag.setBoolean("NeorismCaptureAttacking", this.isAttackingVillage);
+        tag.setBoolean("NeorismCaptureDefending", this.isDefendingVillage);
+        ICaptureAttributes info = this.getCaptureInfo();
+        if (info instanceof TileEntityTotem) {
+            TileEntityTotem totem = (TileEntityTotem) info;
+            tag.setBoolean("NeorismCaptureHasTotem", true);
+            tag.setInteger("NeorismCaptureX", totem.xCoord);
+            tag.setInteger("NeorismCaptureY", totem.yCoord);
+            tag.setInteger("NeorismCaptureZ", totem.zCoord);
+        }
     }
 
     @Override
@@ -270,6 +316,29 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.ignoringSundamage = tag.getBoolean("IgnoringSundamage");
         if (tag.hasKey("BloodLevel")) {
             this.bloodLevel = tag.getInteger("BloodLevel");
+        }
+        this.isAttackingVillage = tag.getBoolean("NeorismCaptureAttacking");
+        this.isDefendingVillage = tag.getBoolean("NeorismCaptureDefending");
+        if (tag.getBoolean("NeorismCaptureHasTotem")) {
+            this.pendingCaptureInfo = true;
+            this.pendingCaptureX = tag.getInteger("NeorismCaptureX");
+            this.pendingCaptureY = tag.getInteger("NeorismCaptureY");
+            this.pendingCaptureZ = tag.getInteger("NeorismCaptureZ");
+            this.resolveCaptureInfo();
+        }
+    }
+
+    private void resolveCaptureInfo() {
+        if (this.captureInfo != null || !this.pendingCaptureInfo || this.worldObj == null) return;
+        if (!this.worldObj.blockExists(this.pendingCaptureX, this.pendingCaptureY, this.pendingCaptureZ)) return;
+        TileEntity te = this.worldObj.getTileEntity(this.pendingCaptureX, this.pendingCaptureY, this.pendingCaptureZ);
+        if (te instanceof TileEntityTotem) {
+            this.captureInfo = (TileEntityTotem) te;
+            this.pendingCaptureInfo = false;
+        } else {
+            this.pendingCaptureInfo = false;
+            this.isAttackingVillage = false;
+            this.isDefendingVillage = false;
         }
     }
 
@@ -311,6 +380,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public void attackVillage(ICaptureAttributes totem) {
         this.captureInfo = totem;
+        this.pendingCaptureInfo = false;
         this.isAttackingVillage = true;
         this.isDefendingVillage = false;
     }
@@ -318,12 +388,14 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public void defendVillage(ICaptureAttributes totem) {
         this.captureInfo = totem;
+        this.pendingCaptureInfo = false;
         this.isDefendingVillage = true;
         this.isAttackingVillage = false;
     }
 
     @Override
     public ICaptureAttributes getCaptureInfo() {
+        resolveCaptureInfo();
         return this.captureInfo;
     }
 
@@ -345,6 +417,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public void stopVillageAttackDefense() {
         this.captureInfo = null;
+        this.pendingCaptureInfo = false;
         this.isAttackingVillage = false;
         this.isDefendingVillage = false;
     }

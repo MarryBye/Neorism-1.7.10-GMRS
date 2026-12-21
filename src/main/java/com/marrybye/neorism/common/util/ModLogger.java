@@ -8,7 +8,7 @@ import com.marrybye.neorism.Neorism;
 /**
  * Diagnostic logger for Neorism development.
  * Allows on-the-fly tracing of combat, AI, leveling, spawns, trades, and rituals.
- * Gated by Config.debugLogging so it has zero overhead when disabled in production.
+ * Gated by Config.enableDebugLogging so it has zero overhead when disabled in production.
  */
 public class ModLogger {
 
@@ -17,7 +17,7 @@ public class ModLogger {
     }
 
     public static void debug(String format, Object... args) {
-        if (Config.debugLogging) {
+        if (Config.enableDebugLogging) {
             Neorism.LOG.info("[DEBUG] " + String.format(format, args));
         }
     }
@@ -31,43 +31,39 @@ public class ModLogger {
     }
 
     public static void combat(String format, Object... args) {
-        if (Config.debugLogging && Config.debugCombat) {
+        if (Config.enableDebugLogging && Config.debugCombat) {
             Neorism.LOG.info("[DEBUG:COMBAT] " + String.format(format, args));
         }
     }
 
     public static void ai(String format, Object... args) {
-        if (Config.debugLogging && Config.debugAI) {
+        if (Config.enableDebugLogging && Config.debugAI) {
             Neorism.LOG.info("[DEBUG:AI] " + String.format(format, args));
         }
     }
 
     public static void leveling(String format, Object... args) {
-        if (Config.debugLogging && Config.debugLeveling) {
+        if (Config.enableDebugLogging && Config.debugLeveling) {
             Neorism.LOG.info("[DEBUG:LEVEL] " + String.format(format, args));
         }
     }
 
     public static void spawn(String format, Object... args) {
-        if (Config.debugLogging && Config.debugSpawning) {
+        if (Config.enableDebugLogging && Config.debugSpawning) {
             Neorism.LOG.info("[DEBUG:SPAWN] " + String.format(format, args));
         }
     }
 
     public static void trade(String format, Object... args) {
-        if (Config.debugLogging && Config.debugTrading) {
+        if (Config.enableDebugLogging && Config.debugTrading) {
             Neorism.LOG.info("[DEBUG:TRADE] " + String.format(format, args));
         }
     }
 
     public static void ritual(String format, Object... args) {
-        if (Config.debugLogging && Config.debugRituals) {
+        if (Config.enableDebugLogging && Config.debugRituals) {
             Neorism.LOG.info("[DEBUG:RITUAL] " + String.format(format, args));
         }
-    }
-
-    public static void rituals(String format, Object... args) {
-        ritual(format, args);
     }
 
     public static String formatEntity(Entity entity) {

@@ -18,20 +18,34 @@ public class RenderConvertedCow extends RenderCow {
         Neorism.MODID,
         "textures/entity/overlay/converted_cow.png");
 
+    private static final class InflatedCow extends ModelCow {
+
+        @Override
+        public void render(net.minecraft.entity.Entity entity, float limbSwing, float limbSwingAmount, float age,
+            float yaw, float headPitch, float scale) {
+            GL11.glPushMatrix();
+            GL11.glScalef(1.015F, 1.015F, 1.015F);
+            super.render(entity, limbSwing, limbSwingAmount, age, yaw, headPitch, scale);
+            GL11.glPopMatrix();
+        }
+    }
+
     public RenderConvertedCow() {
         super(new ModelCow(), 0.7F);
-        this.setRenderPassModel(new ModelCow());
+        this.setRenderPassModel(new InflatedCow());
     }
 
     @Override
     protected int shouldRenderPass(EntityLivingBase entity, int pass, float partialTickTime) {
         if (pass == 0) {
-            this.setRenderPassModel(this.mainModel);
             this.bindTexture(OVERLAY);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+            GL11.glPolygonOffset(-1.0F, -1.0F);
             return 1;
         }
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
         return -1;
     }
 }

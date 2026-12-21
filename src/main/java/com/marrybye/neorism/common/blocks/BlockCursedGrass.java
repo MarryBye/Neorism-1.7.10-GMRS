@@ -81,7 +81,8 @@ public class BlockCursedGrass extends BlockNeorism implements IGrowable {
         if (held != null && held.getItem() instanceof ItemHolyWater) {
             if (!world.isRemote) {
                 world.setBlock(x, y, z, Blocks.grass, 0, 3);
-                if (!player.capabilities.isCreativeMode) {
+                int uses = held.getItemDamage() == 2 ? 100 : (held.getItemDamage() == 1 ? 50 : 25);
+                if (!player.capabilities.isCreativeMode && world.rand.nextInt(uses) == 0) {
                     held.stackSize--;
                     if (held.stackSize <= 0) {
                         player.setCurrentItemOrArmor(0, null);

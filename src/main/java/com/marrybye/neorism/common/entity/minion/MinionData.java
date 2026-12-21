@@ -15,10 +15,11 @@ public class MinionData {
 
     private String name = "Minion";
     private float health = 20.0F;
-    private float maxHealth = 20.0F;
     private int level = 1;
     private boolean taskLocked = false;
     private int skinType = 0;
+    private java.util.UUID entityUUID;
+    private int dimension = 0;
 
     // Stat levels (0 to 5)
     private int statHealth = 0;
@@ -28,6 +29,9 @@ public class MinionData {
 
     private final MinionInventory inventory = new MinionInventory(9);
     private IMinionTask.IMinionTaskDesc currentTaskDesc;
+    private Runnable changeCallback;
+    private boolean skillStatsBonus;
+    private boolean skillRecovery;
 
     public MinionData() {
         this("Minion");
@@ -36,6 +40,33 @@ public class MinionData {
     public MinionData(String name) {
         this.name = name;
         this.currentTaskDesc = ModMinionTasks.FOLLOW_LORD.activateTask(null, null, this);
+        this.inventory.setDirtyCallback(new Runnable() {
+
+            @Override
+            public void run() {
+                markDirty();
+            }
+        });
+    }
+
+    public void setChangeCallback(Runnable callback) {
+        this.changeCallback = callback;
+    }
+
+    public void markDirty() {
+        if (this.changeCallback != null) this.changeCallback.run();
+    }
+
+    public void setSkillStatsBonus(boolean bonus) {
+        this.skillStatsBonus = bonus;
+    }
+
+    public void setSkillRecovery(boolean recovery) {
+        this.skillRecovery = recovery;
+    }
+
+    public boolean hasSkillRecovery() {
+        return skillRecovery;
     }
 
     public MinionData(String name, int skinType) {
@@ -43,13 +74,39 @@ public class MinionData {
         this.skinType = skinType;
     }
 
+    public java.util.UUID getEntityUUID() {
+        return entityUUID;
+    }
+
+    public void setEntityUUID(java.util.UUID entityUUID) {
+        if (entityUUID == null ? this.entityUUID != null : !entityUUID.equals(this.entityUUID)) {
+            this.entityUUID = entityUUID;
+            markDirty();
+        }
+    }
+
+    public int getDimension() {
+        return dimension;
+    }
+
+    public void setDimension(int dimension) {
+        if (this.dimension != dimension) {
+            this.dimension = dimension;
+            markDirty();
+        }
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
-        this.name = (name != null && !name.trim()
+        String newName = (name != null && !name.trim()
             .isEmpty()) ? name.trim() : "Minion";
+        if (!newName.equals(this.name)) {
+            this.name = newName;
+            markDirty();
+        }
     }
 
     public float getHealth() {
@@ -57,15 +114,19 @@ public class MinionData {
     }
 
     public void setHealth(float health) {
-        this.health = Math.max(0, Math.min(health, getMaxHealth()));
+        float clamped = Math.max(0, Math.min(health, getMaxHealth()));
+        if (clamped != this.health) {
+            this.health = clamped;
+            markDirty();
+        }
     }
 
     public float getMaxHealth() {
-        return 20.0F + (statHealth * 4.0F); // up to 40 HP
+        return 20.0F + (statHealth * 4.0F) + (skillStatsBonus ? 6.0F : 0.0F);
     }
 
     public float getAttackDamage() {
-        return 4.0F + (statDamage * 1.5F); // up to 11.5 damage
+        return 4.0F + (statDamage * 1.5F) + (skillStatsBonus ? 2.0F : 0.0F);
     }
 
     public double getMovementSpeedModifier() {
@@ -77,7 +138,11 @@ public class MinionData {
     }
 
     public void setLevel(int level) {
-        this.level = Math.max(1, level);
+        int clamped = Math.max(1, level);
+        if (clamped != this.level) {
+            this.level = clamped;
+            markDirty();
+        }
     }
 
     public boolean isTaskLocked() {
@@ -85,7 +150,10 @@ public class MinionData {
     }
 
     public void setTaskLocked(boolean taskLocked) {
-        this.taskLocked = taskLocked;
+        if (this.taskLocked != taskLocked) {
+            this.taskLocked = taskLocked;
+            markDirty();
+        }
     }
 
     public int getSkinType() {
@@ -93,7 +161,11 @@ public class MinionData {
     }
 
     public void setSkinType(int skinType) {
-        this.skinType = Math.max(0, skinType);
+        int clamped = Math.max(0, skinType);
+        if (clamped != this.skinType) {
+            this.skinType = clamped;
+            markDirty();
+        }
     }
 
     public MinionInventory getInventory() {
@@ -113,6 +185,7 @@ public class MinionData {
                 .deactivateTask(this.currentTaskDesc);
         }
         this.currentTaskDesc = taskDesc;
+        markDirty();
     }
 
     public int getStatHealth() {
@@ -143,21 +216,23 @@ public class MinionData {
 
     public boolean upgradeStat(String statName) {
         if (getRemainingSkillPoints() <= 0) return false;
+        boolean changed = false;
         if ("health".equalsIgnoreCase(statName) && statHealth < 5) {
             statHealth++;
-            return true;
+            changed = true;
         } else if ("damage".equalsIgnoreCase(statName) && statDamage < 5) {
             statDamage++;
-            return true;
+            changed = true;
         } else if ("speed".equalsIgnoreCase(statName) && statSpeed < 5) {
             statSpeed++;
-            return true;
+            changed = true;
         } else if ("inventory".equalsIgnoreCase(statName) && statInventory < 2) {
             statInventory++;
             inventory.setAvailableSize(9 + statInventory * 3);
-            return true;
+            changed = true;
         }
-        return false;
+        if (changed) markDirty();
+        return changed;
     }
 
     public void resetStats() {
@@ -166,6 +241,7 @@ public class MinionData {
         statSpeed = 0;
         statInventory = 0;
         inventory.setAvailableSize(9);
+        markDirty();
     }
 
     public void writeToNBT(NBTTagCompound tag) {
@@ -178,6 +254,11 @@ public class MinionData {
         tag.setInteger("StatDamage", statDamage);
         tag.setInteger("StatSpeed", statSpeed);
         tag.setInteger("StatInventory", statInventory);
+        tag.setInteger("Dimension", dimension);
+        if (entityUUID != null) {
+            tag.setLong("EntityUUIDMost", entityUUID.getMostSignificantBits());
+            tag.setLong("EntityUUIDLeast", entityUUID.getLeastSignificantBits());
+        }
 
         NBTTagCompound invTag = new NBTTagCompound();
         inventory.writeToNBT(invTag);
@@ -202,6 +283,12 @@ public class MinionData {
         if (tag.hasKey("StatInventory")) {
             this.statInventory = tag.getInteger("StatInventory");
             this.inventory.setAvailableSize(9 + statInventory * 3);
+        }
+        if (tag.hasKey("Dimension")) {
+            this.dimension = tag.getInteger("Dimension");
+        }
+        if (tag.hasKey("EntityUUIDMost") && tag.hasKey("EntityUUIDLeast")) {
+            this.entityUUID = new java.util.UUID(tag.getLong("EntityUUIDMost"), tag.getLong("EntityUUIDLeast"));
         }
 
         if (tag.hasKey("Inventory")) {

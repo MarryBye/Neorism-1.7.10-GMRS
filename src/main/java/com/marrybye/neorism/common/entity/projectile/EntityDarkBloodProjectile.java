@@ -53,16 +53,15 @@ public class EntityDarkBloodProjectile extends EntityThrowable {
                 DamageSource source = thrower != null ? DamageSource.causeIndirectMagicDamage(this, thrower)
                     : DamageSource.magic;
 
-                target.attackEntityFrom(source, damage);
-
-                // Life-steal: restore blood and health to vampire caster
-                if (thrower instanceof EntityPlayer && Helper.isVampire((EntityPlayer) thrower)) {
+                // Gate life-steal on actual hit so invulnerable/i-frame hits do not grant free sustain.
+                if (target.attackEntityFrom(source, damage) && thrower instanceof EntityPlayer
+                    && Helper.isVampire((EntityPlayer) thrower)) {
                     EntityPlayer caster = (EntityPlayer) thrower;
                     VampirePlayer vp = VampirePlayer.get(caster);
                     if (vp != null) {
-                        vp.drinkBlood(3, 1.0F);
+                        vp.drinkBlood(1, 0.3F);
                     }
-                    caster.heal(3.0F);
+                    caster.heal(2.0F);
                     ModLogger.combat(
                         "Dark blood projectile hit %s for %.1f damage (healed caster %s)",
                         target.getCommandSenderName(),

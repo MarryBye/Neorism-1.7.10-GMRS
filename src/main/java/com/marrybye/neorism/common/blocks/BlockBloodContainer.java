@@ -15,9 +15,6 @@ import com.marrybye.neorism.common.items.ItemBloodBottle;
 import com.marrybye.neorism.common.items.ItemBloodFlask;
 import com.marrybye.neorism.common.tileentity.TileEntityBloodContainer;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 /**
  * Blood Container multiblock storage block.
  * Supports full bidirectional interaction with buckets, blood bottles, and flasks.
@@ -59,6 +56,9 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                 container.drainBlood(1000);
                 if (!player.capabilities.isCreativeMode) {
                     held.stackSize--;
+                    if (held.stackSize <= 0) {
+                        player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                    }
                     if (!player.inventory.addItemStackToInventory(new ItemStack(ModFluids.bloodBucket))) {
                         player.dropPlayerItemWithRandomChoice(new ItemStack(ModFluids.bloodBucket), false);
                     }
@@ -70,6 +70,9 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                     container.addBlood(1000);
                     if (!player.capabilities.isCreativeMode) {
                         held.stackSize--;
+                        if (held.stackSize <= 0) {
+                            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                        }
                         if (!player.inventory.addItemStackToInventory(new ItemStack(Items.bucket))) {
                             player.dropPlayerItemWithRandomChoice(new ItemStack(Items.bucket), false);
                         }
@@ -79,10 +82,13 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                 }
 
             // 2. Empty vanilla glass bottle -> fill from container
-            if (held.getItem() == Items.glass_bottle && container.getBloodAmount() >= 200) {
-                container.drainBlood(200);
+            if (held.getItem() == Items.glass_bottle && container.getBloodAmount() >= 100) {
+                container.drainBlood(100);
                 if (!player.capabilities.isCreativeMode) {
                     held.stackSize--;
+                    if (held.stackSize <= 0) {
+                        player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                    }
                     ItemStack bottle = new ItemStack(ModItems.bloodBottle, 1, 1);
                     if (!player.inventory.addItemStackToInventory(bottle)) {
                         player.dropPlayerItemWithRandomChoice(bottle, false);
@@ -101,7 +107,9 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                     int transfer = Math.min(curDamage, canAcceptUnits);
                     if (transfer > 0) {
                         container.addBlood(transfer * 100);
-                        held.setItemDamage(curDamage - transfer);
+                        if (!player.capabilities.isCreativeMode) {
+                            ItemBloodBottle.replaceOneBottle(player, held, curDamage - transfer);
+                        }
                         world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "liquid.water", 0.8F, 1.0F);
                         return true;
                     }
@@ -112,7 +120,9 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
                     int transfer = Math.min(neededUnits, availUnits);
                     if (transfer > 0) {
                         container.drainBlood(transfer * 100);
-                        held.setItemDamage(curDamage + transfer);
+                        if (!player.capabilities.isCreativeMode) {
+                            ItemBloodBottle.replaceOneBottle(player, held, curDamage + transfer);
+                        }
                         world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "game.potion.smash", 0.7F, 1.2F);
                         return true;
                     }
@@ -189,38 +199,32 @@ public class BlockBloodContainer extends BlockModeled implements ITileEntityProv
     }
 
     @Override
-    public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
-        if (!world.isRemote && !player.capabilities.isCreativeMode) {
-            TileEntity te = world.getTileEntity(x, y, z);
-            if (te instanceof TileEntityBloodContainer) {
-                TileEntityBloodContainer container = (TileEntityBloodContainer) te;
-                int blood = container.getBloodAmount();
-                ItemStack drop = new ItemStack(this, 1);
-                if (blood > 0) {
-                    net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
-                    tag.setInteger("FluidAmount", blood);
-                    drop.setTagCompound(tag);
-                }
-                dropBlockAsItem(world, x, y, z, drop);
-            }
-        }
-        super.onBlockHarvested(world, x, y, z, meta, player);
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
+        // Delay removal until harvestBlock so getDrops can still read the tile entity.
+        if (willHarvest && !world.isRemote) return true;
+        return super.removedByPlayer(world, player, x, y, z, willHarvest);
+    }
+
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
+        super.harvestBlock(world, player, x, y, z, meta);
+        world.setBlockToAir(x, y, z);
     }
 
     @Override
     public java.util.ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int metadata, int fortune) {
-        return new java.util.ArrayList<ItemStack>();
-    }
-
-    @SideOnly(Side.CLIENT)
-    @Override
-    public int getRenderBlockPass() {
-        return 1;
-    }
-
-    @SideOnly(Side.CLIENT)
-    @Override
-    public boolean canRenderInPass(int pass) {
-        return pass == 0 || pass == 1;
+        java.util.ArrayList<ItemStack> drops = new java.util.ArrayList<ItemStack>();
+        ItemStack drop = new ItemStack(this, 1);
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (te instanceof TileEntityBloodContainer) {
+            int blood = ((TileEntityBloodContainer) te).getBloodAmount();
+            if (blood > 0) {
+                net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+                tag.setInteger("FluidAmount", blood);
+                drop.setTagCompound(tag);
+            }
+        }
+        drops.add(drop);
+        return drops;
     }
 }

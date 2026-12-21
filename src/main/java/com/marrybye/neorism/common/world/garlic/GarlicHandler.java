@@ -166,6 +166,10 @@ public class GarlicHandler {
         return false;
     }
 
+    public synchronized void clearDimension(int dimensionId) {
+        emitters.remove(dimensionId);
+    }
+
     public synchronized void clearCache() {
         emitters.clear();
     }

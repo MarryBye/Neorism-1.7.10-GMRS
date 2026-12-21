@@ -35,7 +35,8 @@ public class HalfInvulnerableAction extends ActionBase {
 
     @Override
     public void onDeactivated(EntityPlayer player) {
-        if (player.isPotionActive(Potion.moveSlowdown)) {
+        net.minecraft.potion.PotionEffect eff = player.getActivePotionEffect(Potion.moveSlowdown);
+        if (eff != null && eff.getAmplifier() <= 0 && eff.getDuration() <= 25) {
             player.removePotionEffect(Potion.moveSlowdown.id);
         }
     }

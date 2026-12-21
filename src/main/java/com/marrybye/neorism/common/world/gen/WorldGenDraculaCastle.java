@@ -636,28 +636,28 @@ public class WorldGenDraculaCastle extends WorldGenerator {
         TileEntityChest chest = (TileEntityChest) world.getTileEntity(x, y, z);
         if (chest == null) return;
 
+        ChestLoot.clear(chest);
         if (ModItems.pureBlood != null) {
-            chest
-                .setInventorySlotContents(0, new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), Math.min(4, tier)));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.pureBlood, 1 + rand.nextInt(2), Math.min(4, tier)));
         }
         if (ModItems.vampireBloodBottle != null) {
-            chest.setInventorySlotContents(3, new ItemStack(ModItems.vampireBloodBottle, 1 + rand.nextInt(3)));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBloodBottle, 1 + rand.nextInt(3)));
         }
         if (ModItems.bloodInfusedDiamond != null && rand.nextInt(2) == 0) {
-            chest.setInventorySlotContents(6, new ItemStack(ModItems.bloodInfusedDiamond, 1 + rand.nextInt(2)));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodInfusedDiamond, 1 + rand.nextInt(2)));
         } else if (ModItems.bloodInfusedIron != null) {
-            chest.setInventorySlotContents(6, new ItemStack(ModItems.bloodInfusedIron, 2 + rand.nextInt(4)));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodInfusedIron, 2 + rand.nextInt(4)));
         }
         if (ModItems.vampireFang != null) {
-            chest.setInventorySlotContents(9, new ItemStack(ModItems.vampireFang, 2 + rand.nextInt(3)));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireFang, 2 + rand.nextInt(3)));
         }
         if (ModItems.heartSeeker != null && rand.nextInt(4) == 0) {
-            chest.setInventorySlotContents(13, new ItemStack(ModItems.heartSeeker, 1));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.heartSeeker, 1));
         } else if (ModItems.vampireCloak != null && rand.nextInt(3) == 0) {
-            chest.setInventorySlotContents(13, new ItemStack(ModItems.vampireCloak, 1));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireCloak, 1));
         }
-        chest.setInventorySlotContents(18, new ItemStack(Items.diamond, 1 + rand.nextInt(3)));
-        chest.setInventorySlotContents(21, new ItemStack(Items.gold_ingot, 3 + rand.nextInt(5)));
+        ChestLoot.put(chest, rand, new ItemStack(Items.diamond, 1 + rand.nextInt(3)));
+        ChestLoot.put(chest, rand, new ItemStack(Items.gold_ingot, 3 + rand.nextInt(5)));
 
         // Mix in the castle's specialised vanilla/Vampirism pools: kitchen, library, bedroom and guard tower.
         ChestLoot.put(chest, rand, new ItemStack(ModItems.humanHeart, 1 + rand.nextInt(3)));

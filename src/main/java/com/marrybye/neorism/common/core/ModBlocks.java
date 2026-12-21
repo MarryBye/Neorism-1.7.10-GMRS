@@ -749,20 +749,7 @@ public class ModBlocks {
                 0.9F,
                 1.0F,
                 true).setLightLevel(0.2F));
-        injectionChair = register(
-            "injection_chair",
-            new BlockNeorismDecor(
-                "injection_chair",
-                "coffin_base",
-                Material.wood,
-                ModCreativeTabs.tabHunter,
-                0.1F,
-                0.0F,
-                0.1F,
-                0.9F,
-                0.9F,
-                0.9F,
-                true));
+        injectionChair = register("injection_chair", new com.marrybye.neorism.common.blocks.BlockInjectionChair());
         altarCleansing = register(
             "altar_cleansing",
             new BlockNeorismDecor(
@@ -797,8 +784,12 @@ public class ModBlocks {
                 com.marrybye.neorism.Config.garlicDiffuserEnhancedDist));
         sunscreenBeacon = register(
             "sunscreen_beacon",
-            new BlockNeorismDecor("sunscreen_beacon", "sunscreen_beacon", Material.iron, ModCreativeTabs.tabHunter)
-                .setLightLevel(1.0F));
+            new com.marrybye.neorism.common.blocks.BlockAuraBeacon(
+                "sunscreen_beacon",
+                "sunscreen_beacon",
+                Material.iron,
+                ModCreativeTabs.tabHunter,
+                false).setLightLevel(1.0F));
 
         coffin = register("coffin_red", new BlockCoffin("red"));
         String[] coffinColors = { "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
@@ -832,8 +823,12 @@ public class ModBlocks {
             new BlockModeled("blood_infuser", "infuser", Material.iron, ModCreativeTabs.tabVampire).setHardness(3.0F));
         vampireBeacon = register(
             "vampire_beacon",
-            new BlockNeorismDecor("vampire_beacon", "vampire_beacon", Material.iron, ModCreativeTabs.tabVampire)
-                .setLightLevel(1.0F));
+            new com.marrybye.neorism.common.blocks.BlockAuraBeacon(
+                "vampire_beacon",
+                "vampire_beacon",
+                Material.iron,
+                ModCreativeTabs.tabVampire,
+                true).setLightLevel(1.0F));
 
         // TileEntity Registration
         GameRegistry.registerTileEntity(TileEntityBloodContainer.class, "neorism:blood_container");
@@ -848,6 +843,12 @@ public class ModBlocks {
             com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron.class,
             "neorism:alchemical_cauldron");
         GameRegistry.registerTileEntity(com.marrybye.neorism.common.tileentity.TileEntityTotem.class, "neorism:totem");
+        GameRegistry.registerTileEntity(
+            com.marrybye.neorism.common.tileentity.TileEntityAuraBeacon.class,
+            "neorism:aura_beacon");
+        GameRegistry.registerTileEntity(
+            com.marrybye.neorism.common.tileentity.TileEntityVelmorraPortal.class,
+            "neorism:velmorra_portal");
 
         ModLogger.debug("Initialized core Neorism blocks and TileEntities");
     }

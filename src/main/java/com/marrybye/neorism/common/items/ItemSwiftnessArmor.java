@@ -6,8 +6,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
@@ -21,7 +19,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ISpecialArmor;
 
-import com.google.common.collect.Multimap;
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.api.items.IItemWithTier;
@@ -119,18 +116,6 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
     }
 
     @Override
-    public Multimap getAttributeModifiers(ItemStack stack) {
-        Multimap multimap = super.getAttributeModifiers(stack);
-        int tier = Math.max(0, Math.min(stack.getItemDamage(), TIERS - 1));
-        // Canonical speed bonuses: Normal 0.035, Enhanced 0.075, Ultimate 0.10
-        double speedBonus = tier == 2 ? 0.10D : (tier == 1 ? 0.075D : 0.035D);
-        multimap.put(
-            SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
-            new AttributeModifier(field_111210_e, "Swiftness Armor Speed", speedBonus, 1));
-        return multimap;
-    }
-
-    @Override
     public String getUnlocalizedName(ItemStack stack) {
         return super.getUnlocalizedName(stack) + "." + stack.getItemDamage();
     }
@@ -186,6 +171,7 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
     @Override
     public void onArmorTick(World world, EntityPlayer player, ItemStack itemStack) {
         if (world.isRemote) return;
+        com.marrybye.neorism.common.util.Helper.updateArmorSpeedModifiers(player);
         long time = world.getTotalWorldTime();
 
         // Toxicant penalty for non-hunters every 16 ticks
@@ -210,7 +196,7 @@ public class ItemSwiftnessArmor extends ItemArmor implements IItemWithTier, IFac
                 }
             }
 
-            if (fullSet) {
+            if (fullSet && Helper.isHunter(player)) {
                 // Tier 2 (Ultimate): Jump Boost II (amplifier 1)
                 // Tier 1 (Enhanced): Jump Boost I (amplifier 0)
                 // Tier 0 (Normal): No jump boost (-1)

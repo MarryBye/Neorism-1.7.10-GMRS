@@ -7,23 +7,34 @@ lists what is available in game.
 
 - **Vampires**
   - Levels 1-14 through the Altar of Inspiration and the Altar of Infusion.
-  - Vampire Lord levels 1-5: rise above ordinary vampires by defeating Barons and obtaining Sovereign Blood from
-    Dracula.
-  - Blood thirst, fangs, biting NPCs and players, and vulnerability to sunlight, garlic, fire, and holy water.
+  - Vampire Lord levels 1-5: advance through the Vampire Taskmaster with Pure Blood (Tier 5) and gold ingots; Barons
+    drop Pure Blood matching their level.
+  - Blood thirst, fangs, biting NPCs and players, and vulnerability to sunlight, garlic, fire, and holy water. A fang
+    crosshair replaces the crosshair over a valid bite target and drains from red to white as the target loses blood.
   - Radial ability menu with active and passive skills: bat form, dash, vampire rage, vampire vision, freezing,
     teleportation, and a swarm of bats.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.
   - Garlic diffusers, holy water, crosses, stakes, crossbows, and bolt quivers.
+- **Accessory refinements:** Amulet, Ring and Obi Belt slots in the faction menu are server-validated, synchronised on
+  login and clone, and apply duration, cooldown, blood and ability bonuses with wear.
+- **Lord minions:** `[M]` opens a server-validated minion container when looking at a minion, or the minion management
+  screen otherwise. Lords can summon, recall, free slots, allocate level stats and cycle tasks (follow, stay, defend
+  area, protect, collect resources) while equipment and inventory persist across restarts.
 
 ## Velmorra pocket dimension
 
 - **Dracula's realm (dimension -25):** eternal twilight, thick crimson-violet fog, a dark sky, and ancient stone
   monoliths.
-- **Portal ruins** generate in the Vampire Forest of the Overworld. The portal is opened with the canonical ritual that
-  fills a Blood Chalice with Pure Blood tier 5.
-- **Return portal** opens after Dracula is defeated.
+- **Portal ruins** generate in the Vampire Forest of the Overworld inside a 3 wide by 4 high gothic frame. The portal
+  is opened at the Velmorra Altar with an Infused Ritual Knife by a Vampire Lord Rank 5. Generated portal positions
+  persist in world data so Pure Blood veil whispers keep working after a server restart. Velmorra is a Vampire Lord
+  endgame dimension, so Hunter Lords cannot ignite the altar.
+- **Return portal** opens after Dracula is defeated inside a matching 3 wide by 4 high frame. Returning from Velmorra
+  restores the entry dimension and checks that the destination has two free blocks above a solid floor; if the castle
+  is disabled it generates a return portal near the entry point. Leaving and re-entering Velmorra resets the arena,
+  extinguishes the return portal, empties the chalices and respawns the dormant Dracula on the throne.
 
 ## Lord Dracula boss
 
@@ -33,12 +44,12 @@ Three phases:
 2. Swarms of blood bats, bat swarm dash with blindness, backstab teleport, volleys of dark blood projectiles.
 3. Mist form when hit by explosion damage, radial blood siphon from nearby creatures, circular blood waves.
 
-Phase transitions push and damage everything nearby. The canonical drop is 15-48 Sovereign Blood, required for the
-final Lord level.
+Phase transitions push and damage everything nearby. The canonical drop is 15-48 Sovereign Blood, used for
+Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blood Chalices.
 
 ## Vampire Forest and world structures
 
-- **Vampire Forest biome:** dense violet fog compatible with Angelica, dark spruce and cursed spruce trees with leaves,
+- **Vampire Forest biome:** dense violet fog, dark spruce and cursed spruce trees with leaves,
   fruit, and saplings, cursed earth, ambient sounds, and vampire and bat spawns.
 - **Vampire crypts:** underground brick halls with coffins and Baron mini-bosses.
 - **Altar ruins:** ancient stone shrines on the surface.
@@ -48,30 +59,61 @@ final Lord level.
 
 ## Vampire Barons and finders
 
-- **Vampire Barons, levels 1-5:** procedural gothic names and titles above the head, spawn rarity that scales with
-  level, unique combat abilities (bat swarm, blood siphon, shadow dash, vampire rage), and Pure Blood drops of the
-  matching tier.
-- **Blood Finder and Garlic Finder:** tiered radars for locating Barons and Trainers by level.
+- **Vampire Barons, levels 1-5:** procedural gothic names and titles above the head in the active game language, spawn
+  rarity that scales with level, unique combat abilities (bat swarm, blood siphon, shadow dash, vampire rage), and Pure
+  Blood drops of the matching tier.
+- **Blood Finder:** dowsing instrument locating the nearest Vampire Baron, with a shift-use level filter.
+- **Garlic Finder:** right-click detector for garlic diffusers and garlic plants within 16 blocks.
 
 ## Village capture and faction trading
 
-- **Faction totems:** capture villages for vampires or hunters, with raids, defender waves, and attacker waves.
+- **Faction totems:** capture villages for vampires or hunters through a timed 5 minute Tug-of-War battle.
+  Killing enemy defenders fills the capture bar by a fixed step while killing attackers rolls it back; reaching full
+  capture wins immediately, otherwise the defenders win when time expires. Escalating reinforcement waves spawn from
+  both sides just outside the village boundary on valid surface ground. The totem beam shows defender color from the
+  bottom and attacker color from the top, with the split moving smoothly with capture progress. Capture duration,
+  kills needed to fill the bar, and per-side live NPC cap are configurable. A boss-bar HUD shows the remaining time
+  and capture percentage while near an active raid.
+- **Neutral mercenaries:** neutral villages maintain a garrison of Neutral Mercenaries with a villager-with-arms
+  model and their own weapons. Basic mercenaries carry pitchforks and veterans carry iron swords; both vampires and
+  hunters can raid neutral villages. Neutral mercenaries defend neutral villages during raids and in peacetime.
+- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player, with a global chat
+  announcement naming the village, coordinates, and attacking faction. Players of either faction can join an
+  automatic raid and contribute kills to their side. Minimum interval and per-second chance are configurable.
+- **Villager shelter:** during a raid villagers run into houses and cannot be targeted or harmed by the fighting
+  factions. When defenders win the villagers remain unchanged; a vampire victory converts the villagers into
+  vampire-controlled villagers with vampire trades; a hunter victory cures them and applies hunter protection with a
+  hunter trainer.
 - **Trading rules:**
-  - neutral villages trade with humans and hunters; vampires are refused;
+  - neutral villages trade with humans and hunters; vampires are refused, except vampire trade with converted
+    villagers outside a totem radius;
   - vampire villages trade only with vampires (converted villagers);
   - hunter villages trade only with vampire hunters.
+- **Village names:** the VillageNames integration loads with the correct mod id, generates settlement names, and stores
+  the chosen name on the totem so it survives restarts.
 - **Villager Trades Backport:** custom trades and workstations keep the faction ownership of the settlement.
 
 ## Integration
 
 | Mod | Integration |
 | --- | --- |
+| MBUI | required configuration screen only |
+| UniMixins | required Mixin loader |
 | Et Futurum Requiem | modern items, blocks, crossbows, and entities; ranged weapons and effects |
-| GTNHLib | math, rendering, and particle helpers for blood and ritual effects |
-| Hodgepodge | engine fixes and day/night light handling |
-| Angelica | Sodium/Iris/Optifine-style render pipeline, vampire vision overlays, biome fog |
 | VillageNames | village structure, vampire and hunter settlement names, NPC names |
-| lwjgl3ify | LWJGL 3 input and Java 17-25 runtime |
-| UniMixins | mixin loader for entity and rendering hooks |
+| Not Enough Items | recipe and information handlers for cauldron, altars, tables, and structures |
 | Combat Backport | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
 | Villager Trades Backport | 1.14+ trading: villager levels, workstations, trade rebalance; vampire villages and hunter trades |
+
+## Interface and configuration
+
+- Every option in `Config` is available from the MBUI configuration screen, including `enableDebugLogging`, which is off
+  by default, and both biome IDs. Diagnostic log categories write only when the master switch and their category are
+  enabled.
+- Gameplay screens and container controls use the base Minecraft widget style and the ported Vampirism textures; MBUI
+  is used only for the configuration screen. The action radial supports binding the primary and secondary action
+  slots; rebindable shortcuts cover the radial menu, faction menu, minion menu, skills, ammo selection, biting, vision
+  and wings.
+- JSON block and item models are rendered by the built-in `JsonBlockModelRenderer`.
+- All text is localised in English and Russian through native `.lang` files shared across the `neorism`, `factionapi`
+  and `neorismguide` asset domains.

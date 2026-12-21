@@ -1,10 +1,15 @@
 package com.marrybye.neorism.common.events;
 
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityIronGolem;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.EntityInteractEvent;
@@ -17,6 +22,8 @@ import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import de.teamlapen.faction.api.world.ICaptureAttributes;
+import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
 
 /**
  * Handles village faction territory mechanics:
@@ -30,7 +37,7 @@ public class VillageFactionHandler {
         if (world == null) return null;
         double bestDistance = radius * radius;
         TileEntityTotem best = null;
-        for (TileEntityTotem totem : TileEntityTotem.ACTIVE_TOTEMS) {
+        for (TileEntityTotem totem : TileEntityTotem.getActiveTotems(world)) {
             if (totem == null || totem.getWorldObj() != world || totem.isInvalid()) continue;
             double distance = totem.getDistanceFrom(x, y, z);
             if (distance <= bestDistance) {
@@ -54,12 +61,15 @@ public class VillageFactionHandler {
         int controllingFaction = totem != null ? totem.getControllingFactionId() : TileEntityTotem.FACTION_NEUTRAL;
 
         boolean isVampire = Helper.isVampire(player);
+        boolean appearsAsVampire = Helper.appearsAsVampire(player, villager);
         boolean isHunter = Helper.isHunter(player);
+        if (isVampire && !appearsAsVampire) isVampire = false;
 
         // Rule 1: In neutral territory (no totem or FACTION_NEUTRAL), only Humans and Hunters can trade. Vampires
-        // CANNOT.
+        // CANNOT, except their own converted villagers outside any totem radius.
         if (controllingFaction == TileEntityTotem.FACTION_NEUTRAL) {
-            if (isVampire) {
+            boolean convertedVillager = villager instanceof com.marrybye.neorism.common.entity.converted.EntityConvertedVillager;
+            if (isVampire && !convertedVillager) {
                 event.setCanceled(true);
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.villager_vampire_trade_refused"));
                 return;
@@ -75,23 +85,41 @@ public class VillageFactionHandler {
 
             // Vampire territory: shift-right-click feeds on villager peacefully
             if (player.isSneaking() && player.getCurrentEquippedItem() == null) {
+                long now = world.getTotalWorldTime();
+                long lastFeed = player.getEntityData()
+                    .getLong("NeorismLastPeacefulFeed");
+                if (lastFeed > 0L && now - lastFeed < VampirePlayer.FEED_TIMER) {
+                    event.setCanceled(true);
+                    return;
+                }
                 VampirePlayer vp = VampirePlayer.get(player);
                 if (vp != null && vp.getBloodStats()
                     .getBloodLevel()
                     < vp.getBloodStats()
                         .getMaxBlood()) {
-                    vp.getBloodStats()
-                        .addBlood(4, 1.0F);
-                    world.playSoundAtEntity(villager, "random.drink", 0.8F, 1.0F);
-                    player.addChatMessage(new ChatComponentTranslation("chat.neorism.peaceful_feed"));
-                    event.setCanceled(true);
-                    ModLogger.debug(
-                        "Vampire %s peacefully drank blood in Vampire village at [%d, %d, %d]",
-                        player.getCommandSenderName(),
-                        (int) villager.posX,
-                        (int) villager.posY,
-                        (int) villager.posZ);
-                    return;
+                    com.marrybye.neorism.common.entity.ExtendedCreature ext = com.marrybye.neorism.common.entity.ExtendedCreature
+                        .get(villager);
+                    if (ext != null && ext.canBeBitten(null)) {
+                        int drained = ext.onBite(null);
+                        if (drained > 0) {
+                            vp.getBloodStats()
+                                .addBlood(drained, ext.getBloodSaturation());
+                            vp.syncBlood();
+                            player.getEntityData()
+                                .setLong("NeorismLastPeacefulFeed", now);
+                            world.playSoundAtEntity(villager, "random.drink", 0.8F, 1.0F);
+                            player.addChatMessage(new ChatComponentTranslation("chat.neorism.peaceful_feed"));
+                            event.setCanceled(true);
+                            ModLogger.debug(
+                                "Vampire %s peacefully drank %d blood in Vampire village at [%d, %d, %d]",
+                                player.getCommandSenderName(),
+                                drained,
+                                (int) villager.posX,
+                                (int) villager.posY,
+                                (int) villager.posZ);
+                            return;
+                        }
+                    }
                 }
             }
         }
@@ -119,16 +147,119 @@ public class VillageFactionHandler {
     }
 
     @SubscribeEvent
+    public void onLivingDeath(LivingDeathEvent event) {
+        EntityLivingBase victim = event.entityLiving;
+        if (victim == null || victim.worldObj == null || victim.worldObj.isRemote) return;
+
+        TileEntityTotem totem = null;
+        if (victim instanceof IVillageCaptureEntity) {
+            ICaptureAttributes captureInfo = ((IVillageCaptureEntity) victim).getCaptureInfo();
+            if (captureInfo instanceof TileEntityTotem && ((TileEntityTotem) captureInfo).isRaidActive()) {
+                totem = (TileEntityTotem) captureInfo;
+            }
+        }
+        if (totem == null) {
+            totem = TileEntityTotem.getRaidTotemNear(victim.worldObj, victim.posX, victim.posY, victim.posZ, 32.0D);
+        }
+        if (totem != null) {
+            totem.onEntityDeath(victim, event.source);
+        }
+    }
+
+    @SubscribeEvent
+    public void onVillagerAttack(LivingAttackEvent event) {
+        if (!(event.entityLiving instanceof EntityVillager)) return;
+        EntityVillager villager = (EntityVillager) event.entityLiving;
+        if (villager.worldObj == null || villager.worldObj.isRemote) return;
+        if (!TileEntityTotem.isVillagerProtectedInActiveRaid(villager)) return;
+        if (event.source == null) return;
+        if (!(event.source.getEntity() instanceof EntityLivingBase)
+            && !(event.source.getSourceOfDamage() instanceof EntityLivingBase)) {
+            return;
+        }
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onVillagerTarget(LivingSetAttackTargetEvent event) {
+        if (!(event.entityLiving instanceof EntityLiving) || !(event.target instanceof EntityVillager)) return;
+        EntityVillager villager = (EntityVillager) event.target;
+        if (villager.worldObj == null || villager.worldObj.isRemote) return;
+        if (!TileEntityTotem.isVillagerProtectedInActiveRaid(villager)) return;
+        EntityLivingBase attacker = event.entityLiving;
+        if (attacker instanceof com.marrybye.neorism.api.entity.IVampireEntity
+            || attacker instanceof com.marrybye.neorism.api.entity.IHunterEntity
+            || attacker instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary) {
+            EntityLiving living = (EntityLiving) attacker;
+            living.setAttackTarget(null);
+            living.setRevengeTarget(null);
+        }
+    }
+
+    @SubscribeEvent
+    public void onGolemJoinWorld(EntityJoinWorldEvent event) {
+        if (event.world == null || event.world.isRemote) return;
+        if (event.entity instanceof EntityIronGolem) {
+            com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense.ensureSmartAI((EntityIronGolem) event.entity);
+        }
+    }
+
+    @SubscribeEvent
+    public void onGolemAttack(LivingAttackEvent event) {
+        if (event.source == null || !(event.source.getEntity() instanceof EntityIronGolem)) return;
+        EntityIronGolem golem = (EntityIronGolem) event.source.getEntity();
+        if (golem.worldObj == null || golem.worldObj.isRemote) return;
+        long now = golem.worldObj.getTotalWorldTime();
+        long lastHit = golem.getEntityData()
+            .getLong("NeorismGolemLastHit");
+        // Prevent vanilla 1.7.10 EntityIronGolem zero-CD spam when switching targets on collideWithEntity.
+        if (lastHit > 0L && now - lastHit < 28L) {
+            event.setCanceled(true);
+            return;
+        }
+        golem.getEntityData()
+            .setLong("NeorismGolemLastHit", now);
+    }
+
+    @SubscribeEvent
     public void onGolemTarget(LivingSetAttackTargetEvent event) {
         if (!(event.entityLiving instanceof EntityIronGolem) || event.target == null) return;
+        EntityIronGolem golem = (EntityIronGolem) event.entityLiving;
+        World world = golem.worldObj;
+        if (world == null || world.isRemote) return;
 
-        World world = event.entityLiving.worldObj;
-        TileEntityTotem totem = getNearbyTotem(
-            world,
-            event.entityLiving.posX,
-            event.entityLiving.posY,
-            event.entityLiving.posZ,
-            48.0D);
+        if (event.target instanceof EntityPlayer && ((EntityPlayer) event.target).capabilities.isCreativeMode) {
+            golem.setAttackTarget(null);
+            return;
+        }
+
+        // Prevent vanilla EntityIronGolem.collideWithEntity from ping-ponging attackTarget every tick
+        // while still allowing immediate switch when a much closer attacker hits from behind.
+        net.minecraft.nbt.NBTTagCompound data = golem.getEntityData();
+        if (!data.getBoolean("NeorismGolemTargetGuard")) {
+            long now = world.getTotalWorldTime();
+            int prevId = data.getInteger("NeorismGolemTargetId");
+            long lastSwitch = data.getLong("NeorismGolemTargetTick");
+            if (prevId != 0 && prevId != event.target.getEntityId() && now - lastSwitch < 16L) {
+                net.minecraft.entity.Entity prevEnt = world.getEntityByID(prevId);
+                if (prevEnt instanceof EntityLivingBase && prevEnt.isEntityAlive()) {
+                    double prevDistSq = golem.getDistanceSqToEntity(prevEnt);
+                    double newDistSq = golem.getDistanceSqToEntity(event.target);
+                    if (prevDistSq < 25.0D && newDistSq >= prevDistSq * 0.70D) {
+                        data.setBoolean("NeorismGolemTargetGuard", true);
+                        golem.setAttackTarget((EntityLivingBase) prevEnt);
+                        data.setBoolean("NeorismGolemTargetGuard", false);
+                        return;
+                    }
+                }
+            }
+            if (prevId != event.target.getEntityId()) {
+                data.setInteger("NeorismGolemTargetId", event.target.getEntityId());
+                data.setLong("NeorismGolemTargetTick", now);
+            }
+        }
+
+        TileEntityTotem totem = getNearbyTotem(world, golem.posX, golem.posY, golem.posZ, 48.0D);
         if (totem == null) return;
 
         int controlling = totem.getControllingFactionId();
@@ -136,8 +267,8 @@ public class VillageFactionHandler {
             // Canonical GolemTargetNonVillageFactionGoal: Iron Golems in Vampire villages do not attack Vampires
             if (Helper.isVampire(event.target)
                 || event.target instanceof com.marrybye.neorism.api.entity.IVampireEntity) {
-                ((EntityIronGolem) event.entityLiving).setAttackTarget(null);
-                ((EntityIronGolem) event.entityLiving).setRevengeTarget(null);
+                golem.setAttackTarget(null);
+                golem.setRevengeTarget(null);
             }
         }
     }
@@ -159,6 +290,7 @@ public class VillageFactionHandler {
             if (world.rand.nextInt(5) == 0) {
                 EntityVampire v = new EntityVampire(world);
                 v.setPosition(event.x, event.y, event.z);
+                v.onSpawnWithEgg(null);
                 world.spawnEntityInWorld(v);
                 event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
             }
@@ -167,6 +299,7 @@ public class VillageFactionHandler {
             if (event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie && world.rand.nextInt(5) == 0) {
                 EntityHunter h = new EntityHunter(world);
                 h.setPosition(event.x, event.y, event.z);
+                h.onSpawnWithEgg(null);
                 world.spawnEntityInWorld(h);
                 event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
             }

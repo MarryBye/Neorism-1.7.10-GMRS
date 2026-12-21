@@ -176,6 +176,23 @@ public abstract class ItemVampireSword extends ItemSword
     }
 
     @Override
+    public com.google.common.collect.Multimap getAttributeModifiers(ItemStack stack) {
+        com.google.common.collect.Multimap multimap = super.getAttributeModifiers(stack);
+        int tier = Math.max(0, Math.min(stack != null ? stack.getItemDamage() : 0, TIERS - 1));
+        float base = 7.0F + tier * 2.0F;
+        float trained = stack != null && stack.hasTagCompound() ? stack.getTagCompound()
+            .getFloat("trained") : 0.0F;
+        float charge = getChargePercentage(stack);
+        float total = base + Math.max(0.0F, Math.min(1.0F, trained)) * 2.0F
+            + Math.max(0.0F, Math.min(1.0F, charge)) * 2.0F;
+        multimap.removeAll(net.minecraft.entity.SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
+        multimap.put(
+            net.minecraft.entity.SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName(),
+            new net.minecraft.entity.ai.attributes.AttributeModifier(field_111210_e, "Weapon modifier", total, 0));
+        return multimap;
+    }
+
+    @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         if (attacker instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) attacker;
@@ -184,13 +201,15 @@ public abstract class ItemVampireSword extends ItemSword
             }
 
             if (Helper.isVampire(player)) {
-                // Vampire Finisher calculation
-                if (!Helper.isVampire(target) && target.getMaxHealth() > 0) {
-                    SkillHandler sh = SkillHandler.get(player);
-                    boolean hasFinisher = sh != null && sh.isSkillUnlocked("sword_finisher");
-                    if (hasFinisher && target.getHealth() <= target.getMaxHealth() * 0.35F) {
-                        if (!target.worldObj.isRemote) {
-                            target.attackEntityFrom(DamageSource.causePlayerDamage(player), 10000.0F);
+                if (!target.worldObj.isRemote) {
+                    // Vampire Finisher calculation (not against bosses)
+                    if (!Helper.isVampire(target) && !(target instanceof net.minecraft.entity.boss.IBossDisplayData)
+                        && target.getMaxHealth() > 0) {
+                        SkillHandler sh = SkillHandler.get(player);
+                        boolean hasFinisher = sh != null && sh.isSkillUnlocked("sword_finisher");
+                        if (hasFinisher && target.getHealth() <= target.getMaxHealth() * 0.25F) {
+                            float finisherDmg = (target instanceof EntityPlayer) ? 10.0F : 10000.0F;
+                            target.attackEntityFrom(DamageSource.causePlayerDamage(player), finisherDmg);
                             target.worldObj.playAuxSFX(
                                 2002,
                                 (int) target.posX,
@@ -204,19 +223,19 @@ public abstract class ItemVampireSword extends ItemSword
                                 target.getCommandSenderName());
                         }
                     }
-                }
 
-                // Update sword training on kill
-                if (target.getHealth() <= 0.0F) {
-                    float trained = getTrained(stack, player);
-                    float newTrained = (1.0F - trained) / 15.0F;
-                    setTrained(stack, player, trained + newTrained);
-                }
+                    // Update sword training on kill
+                    if (target.getHealth() <= 0.0F) {
+                        float trained = getTrained(stack, player);
+                        float newTrained = (1.0F - trained) / 15.0F;
+                        setTrained(stack, player, trained + newTrained);
+                    }
 
-                // Consume blood charge
-                float charged = getChargePercentage(stack);
-                charged -= getChargeUsage(stack);
-                setChargePercentage(stack, Math.max(0.0F, charged));
+                    // Consume blood charge
+                    float charged = getChargePercentage(stack);
+                    charged -= getChargeUsage(stack);
+                    setChargePercentage(stack, Math.max(0.0F, charged));
+                }
             }
         }
 

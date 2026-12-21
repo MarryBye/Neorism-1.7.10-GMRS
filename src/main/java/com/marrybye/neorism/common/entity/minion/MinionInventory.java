@@ -33,6 +33,11 @@ public class MinionInventory implements IMinionInventory {
 
     private final ItemStack[] inventory = new ItemStack[TOTAL_SLOTS];
     private int availableStorage = 9;
+    private Runnable dirtyCallback;
+
+    public void setDirtyCallback(Runnable callback) {
+        this.dirtyCallback = callback;
+    }
 
     public MinionInventory() {
         this(9);
@@ -122,7 +127,9 @@ public class MinionInventory implements IMinionInventory {
     }
 
     @Override
-    public void markDirty() {}
+    public void markDirty() {
+        if (dirtyCallback != null) dirtyCallback.run();
+    }
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {

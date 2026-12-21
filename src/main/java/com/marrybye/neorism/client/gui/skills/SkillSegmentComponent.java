@@ -34,13 +34,6 @@ public class SkillSegmentComponent {
     private static final ResourceLocation TEX_START_NODE = new ResourceLocation(
         "factionapi",
         "textures/gui/sprites/skills_screen/start_node.png");
-    private static final ResourceLocation TEX_UNLOCK = new ResourceLocation(
-        "factionapi",
-        "textures/gui/sprites/skills_screen/node_unlock.png");
-    private static final ResourceLocation TEX_RESET = new ResourceLocation(
-        "factionapi",
-        "textures/gui/sprites/skills_screen/node_reset.png");
-
     private final SkillSegment segment;
     private final SkillHandler skillHandler;
     private final List<SkillSegmentComponent> parents = new ArrayList<SkillSegmentComponent>();
@@ -115,7 +108,12 @@ public class SkillSegmentComponent {
         ISkill skill = getSkill();
         if (skill == null) return true;
         Minecraft mc = Minecraft.getMinecraft();
-        return mc.thePlayer != null && Helper.getLevel(mc.thePlayer) >= skill.getRequiredLevel();
+        if (mc.thePlayer == null) return false;
+        String treeId = segment != null && segment.getTree() != null ? segment.getTree()
+            .getTreeId() : "";
+        boolean lordTree = treeId != null && treeId.endsWith("_lord");
+        int current = lordTree ? Helper.getLordLevel(mc.thePlayer) : Helper.getLevel(mc.thePlayer);
+        return current >= skill.getRequiredLevel();
     }
 
     public boolean hasPoints() {
@@ -216,9 +214,7 @@ public class SkillSegmentComponent {
 
         if (unlocked) {
             lines.add(EnumChatFormatting.GREEN + EnumChatFormatting.BOLD.toString() + name);
-            lines.add(
-                EnumChatFormatting.DARK_GREEN + "✔ "
-                    + StatCollector.translateToLocal("gui.factionapi.skills.unlocked"));
+            lines.add(EnumChatFormatting.DARK_GREEN + StatCollector.translateToLocal("gui.factionapi.skills.unlocked"));
             lines.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.factionapi.skills.refund"));
         } else if (exclusive) {
             lines.add(EnumChatFormatting.GRAY + EnumChatFormatting.BOLD.toString() + name);
@@ -283,6 +279,11 @@ public class SkillSegmentComponent {
 
         int tipX = mouseX + 12;
         int tipY = mouseY - 12;
+        net.minecraft.client.gui.GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (screen != null) {
+            tipX = Math.max(4, Math.min(tipX, screen.width - tooltipWidth - 4));
+            tipY = Math.max(4, Math.min(tipY, screen.height - tooltipHeight - 4));
+        }
 
         GL11.glPushMatrix();
         GL11.glTranslatef(0, 0, 300);

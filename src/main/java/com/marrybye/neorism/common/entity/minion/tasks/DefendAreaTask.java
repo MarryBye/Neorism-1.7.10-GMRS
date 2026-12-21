@@ -25,7 +25,7 @@ public class DefendAreaTask implements IMinionTask {
 
     @Override
     public boolean isAvailable(ILordPlayer lord) {
-        return true;
+        return lord != null && lord.getPlayer() != null;
     }
 
     @Override

@@ -1,9 +1,7 @@
 package com.marrybye.neorism.client.gui;
 
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiInventory;
-import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -19,7 +17,6 @@ import com.marrybye.neorism.client.gui.radial.SelectActionRadialScreen;
 import com.marrybye.neorism.client.gui.skills.SkillsScreen;
 import com.marrybye.neorism.client.input.KeyBindings;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.items.ItemRefinement;
 import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.relauncher.Side;
@@ -49,12 +46,21 @@ public class FactionMenuScreen extends GuiScreen {
     private static final ResourceLocation SKILLS_ICON = new ResourceLocation(
         Neorism.MODID,
         "textures/gui/sprites/widget/skills.png");
+    private static final ResourceLocation SKILLS_ICON_HOVERED = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/skills_highlighted.png");
     private static final ResourceLocation APPEARANCE_ICON = new ResourceLocation(
         Neorism.MODID,
         "textures/gui/sprites/widget/appearance.png");
+    private static final ResourceLocation APPEARANCE_ICON_HOVERED = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/appearance_highlighted.png");
     private static final ResourceLocation SETTINGS_ICON = new ResourceLocation(
         Neorism.MODID,
         "textures/gui/sprites/widget/settings.png");
+    private static final ResourceLocation SETTINGS_ICON_HOVERED = new ResourceLocation(
+        Neorism.MODID,
+        "textures/gui/sprites/widget/settings_highlighted.png");
 
     private static final RenderItem itemRender = new RenderItem();
 
@@ -63,9 +69,9 @@ public class FactionMenuScreen extends GuiScreen {
 
     private int guiLeft;
     private int guiTop;
-    private GuiButton btnSkills;
-    private GuiButton btnAppearance;
-    private GuiButton btnSettings;
+    private NeorismButton btnSkills;
+    private NeorismButton btnAppearance;
+    private NeorismButton btnSettings;
 
     public FactionMenuScreen(EntityPlayer player) {
         this.player = player;
@@ -83,62 +89,40 @@ public class FactionMenuScreen extends GuiScreen {
         this.guiLeft = (width - MENU_WIDTH) / 2;
         this.guiTop = (height - MENU_HEIGHT) / 2;
 
-        this.buttonList.clear();
-
         // 1. Skills button (20x20 at guiLeft + 7, guiTop + 90)
-        btnSkills = new CustomImageButton(1, guiLeft + 7, guiTop + 90, 20, 20, SKILLS_ICON);
-        buttonList.add(btnSkills);
+        btnSkills = NeorismButton.iconButton(guiLeft + 7, guiTop + 90, 20, 20, SKILLS_ICON, SKILLS_ICON_HOVERED)
+            .setOnClick(new Runnable() {
 
-        // 2. Appearance button (20x20 at guiLeft + 29, guiTop + 90)
-        btnAppearance = new CustomImageButton(2, guiLeft + 29, guiTop + 90, 20, 20, APPEARANCE_ICON);
-        buttonList.add(btnAppearance);
+                @Override
+                public void run() {
+                    mc.displayGuiScreen(new SkillsScreen(player, FactionMenuScreen.this));
+                }
+            });
+
+        // 2. Appearance button (only for vampires)
+        if (Helper.isVampire(player)) {
+            btnAppearance = NeorismButton
+                .iconButton(guiLeft + 29, guiTop + 90, 20, 20, APPEARANCE_ICON, APPEARANCE_ICON_HOVERED)
+                .setOnClick(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        mc.displayGuiScreen(new VampirePlayerAppearanceScreen(player, FactionMenuScreen.this));
+                    }
+                });
+        } else {
+            btnAppearance = null;
+        }
 
         // 3. Action radial configuration button (20x20 at guiLeft + 7, guiTop + 115)
-        btnSettings = new CustomImageButton(3, guiLeft + 7, guiTop + 115, 20, 20, SETTINGS_ICON);
-        buttonList.add(btnSettings);
-    }
+        btnSettings = NeorismButton.iconButton(guiLeft + 7, guiTop + 115, 20, 20, SETTINGS_ICON, SETTINGS_ICON_HOVERED)
+            .setOnClick(new Runnable() {
 
-    private static class CustomImageButton extends GuiButton {
-
-        private final ResourceLocation icon;
-
-        public CustomImageButton(int id, int x, int y, int w, int h, ResourceLocation icon) {
-            super(id, x, y, w, h, "");
-            this.icon = icon;
-        }
-
-        @Override
-        public void drawButton(net.minecraft.client.Minecraft mc, int mouseX, int mouseY) {
-            if (this.visible) {
-                mc.getTextureManager()
-                    .bindTexture(icon);
-                GL11.glEnable(GL11.GL_BLEND);
-                OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-                boolean hovered = mouseX >= this.xPosition && mouseY >= this.yPosition
-                    && mouseX < this.xPosition + this.width
-                    && mouseY < this.yPosition + this.height;
-                if (hovered) {
-                    GL11.glColor4f(1.0f, 0.9f, 0.4f, 1.0f);
-                } else {
-                    GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+                @Override
+                public void run() {
+                    SelectActionRadialScreen.show(null, true);
                 }
-                func_146110_a(this.xPosition, this.yPosition, 0, 0, this.width, this.height, this.width, this.height);
-                GL11.glDisable(GL11.GL_BLEND);
-            }
-        }
-    }
-
-    @Override
-    protected void actionPerformed(GuiButton button) {
-        if (button.id == 1) { // Skills
-            mc.displayGuiScreen(new SkillsScreen(player, this));
-        } else if (button.id == 2) { // Appearance
-            mc.displayGuiScreen(new VampirePlayerAppearanceScreen(player, this));
-        } else if (button.id == 3) { // Actions
-            if (KeyBindings.keyAction != null) {
-                SelectActionRadialScreen.show(KeyBindings.keyAction);
-            }
-        }
+            });
     }
 
     @Override
@@ -161,19 +145,19 @@ public class FactionMenuScreen extends GuiScreen {
         String factionName = factionPlayer != null ? StatCollector.translateToLocal(
             factionPlayer.getCurrentFaction()
                 .getTranslationKey())
-            : "Neutral";
+            : StatCollector.translateToLocal("gui.neorism.faction_menu.neutral");
         int curLevel = factionPlayer != null ? factionPlayer.getCurrentLevel() : 0;
         int maxLevel = 14;
 
         String lvlWord = StatCollector.translateToLocal("text.vampirism.level");
-        if (lvlWord.equals("text.vampirism.level") || fontRendererObj.getStringWidth(lvlWord + " " + curLevel) > 42) {
-            String shortLvl = StatCollector.translateToLocal("text.neorism.short_level");
-            lvlWord = !shortLvl.equals("text.neorism.short_level") ? shortLvl : "Lvl";
+        String shortLvl = StatCollector.translateToLocal("text.neorism.short_level");
+        if (fontRendererObj.getStringWidth(lvlWord + " " + curLevel) > 42) {
+            lvlWord = shortLvl;
         }
-        String levelText = curLevel > 0 ? (lvlWord + " " + curLevel) : (lvlWord + " 0");
+        String levelText = lvlWord + " " + curLevel;
         int lvlW = fontRendererObj.getStringWidth(levelText);
         if (lvlW > 44) {
-            levelText = "Lvl " + curLevel;
+            levelText = shortLvl + " " + curLevel;
             lvlW = fontRendererObj.getStringWidth(levelText);
         }
         int lvlX = guiLeft + 31 - lvlW / 2;
@@ -203,10 +187,12 @@ public class FactionMenuScreen extends GuiScreen {
                 int sy = guiTop + slotPos[i][1];
                 if (refStack != null) {
                     GL11.glPushMatrix();
+                    net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
                     GL11.glEnable(GL11.GL_DEPTH_TEST);
                     itemRender.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), refStack, sx, sy);
                     itemRender.renderItemOverlayIntoGUI(fontRendererObj, mc.getTextureManager(), refStack, sx, sy);
                     GL11.glDisable(GL11.GL_DEPTH_TEST);
+                    net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
                     GL11.glPopMatrix();
                 }
             }
@@ -224,10 +210,14 @@ public class FactionMenuScreen extends GuiScreen {
 
         int lineY = rightY + 13;
         int lordLvl = factionPlayer != null ? factionPlayer.getLordLevel() : 0;
+        String rankValue = lordLvl > 0
+            ? StatCollector.translateToLocalFormatted("gui.neorism.faction_menu.rank_value", lordLvl)
+            : StatCollector.translateToLocal("gui.neorism.faction_menu.none");
         lineY = drawBoundedLine(
-            EnumChatFormatting.DARK_GRAY + "Lord Rank: "
+            EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.lord_rank")
+                + ": "
                 + EnumChatFormatting.BLACK
-                + (lordLvl > 0 ? "Rank " + lordLvl : "None"),
+                + rankValue,
             rightX,
             lineY,
             maxRightW,
@@ -242,17 +232,22 @@ public class FactionMenuScreen extends GuiScreen {
             int maxBlood = vp != null ? vp.getBloodStats()
                 .getMaxBlood() : 20;
             lineY = drawBoundedLine(
-                EnumChatFormatting.DARK_GRAY + "Blood: " + EnumChatFormatting.RED + blood + "/" + maxBlood,
+                EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocalFormatted(
+                    "gui.neorism.faction_menu.blood",
+                    EnumChatFormatting.RED + String.valueOf(blood) + "/" + maxBlood),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x222222);
 
-            String nextAltar = curLevel < 4 ? "Altar of Inspiration"
-                : (curLevel < 14 ? "Altar of Infusion" : "Max Level");
+            String nextAltarKey = curLevel < 4 ? "gui.neorism.faction_menu.altar_inspiration"
+                : (curLevel < 14 ? "gui.neorism.faction_menu.altar_infusion" : "gui.neorism.faction_menu.max_level");
             lineY = drawBoundedLine(
-                EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.DARK_PURPLE + nextAltar,
+                EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.next")
+                    + ": "
+                    + EnumChatFormatting.DARK_PURPLE
+                    + StatCollector.translateToLocal(nextAltarKey),
                 rightX,
                 lineY,
                 maxRightW,
@@ -261,30 +256,35 @@ public class FactionMenuScreen extends GuiScreen {
             lineY += 3;
 
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Bite prey for blood",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.vampire_line_bite"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Avoid direct sunlight",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.vampire_line_sun"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Infuse at vampire altar",
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocal("gui.neorism.faction_menu.vampire_line_infuse"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
         } else if (Helper.isHunter(player)) {
-            String nextTier = curLevel < 4 ? "Basic Hunter" : (curLevel < 14 ? "Hunter Table" : "Max Level");
+            String nextTierKey = curLevel < 4 ? "gui.neorism.faction_menu.basic_hunter"
+                : (curLevel < 14 ? "gui.neorism.faction_menu.hunter_table" : "gui.neorism.faction_menu.max_level");
             lineY = drawBoundedLine(
-                EnumChatFormatting.DARK_GRAY + "Next: " + EnumChatFormatting.BLUE + nextTier,
+                EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.next")
+                    + ": "
+                    + EnumChatFormatting.BLUE
+                    + StatCollector.translateToLocal(nextTierKey),
                 rightX,
                 lineY,
                 maxRightW,
@@ -293,21 +293,22 @@ public class FactionMenuScreen extends GuiScreen {
             lineY += 3;
 
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Slay night vampires",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.hunter_line_slay"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Research at hunter table",
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocal("gui.neorism.faction_menu.hunter_line_research"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Craft stakes & crossbows",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.hunter_line_craft"),
                 rightX,
                 lineY,
                 maxRightW,
@@ -315,7 +316,10 @@ public class FactionMenuScreen extends GuiScreen {
                 0x555555);
         } else {
             lineY = drawBoundedLine(
-                EnumChatFormatting.DARK_GRAY + "Faction: " + EnumChatFormatting.DARK_GREEN + "Neutral",
+                EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.faction")
+                    + ": "
+                    + EnumChatFormatting.DARK_GREEN
+                    + StatCollector.translateToLocal("gui.neorism.faction_menu.neutral"),
                 rightX,
                 lineY,
                 maxRightW,
@@ -323,14 +327,14 @@ public class FactionMenuScreen extends GuiScreen {
                 0x222222);
             lineY += 3;
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Get bitten by vampire",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.neutral_line_bite"),
                 rightX,
                 lineY,
                 maxRightW,
                 maxRightY,
                 0x555555);
             lineY = drawBoundedLine(
-                EnumChatFormatting.GRAY + "- Or train with hunter",
+                EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.neorism.faction_menu.neutral_line_train"),
                 rightX,
                 lineY,
                 maxRightW,
@@ -339,27 +343,34 @@ public class FactionMenuScreen extends GuiScreen {
         }
 
         // 6. Draw Buttons
-        super.drawScreen(mouseX, mouseY, partialTicks);
+        btnSkills.render(mc, mouseX, mouseY);
+        if (btnAppearance != null) btnAppearance.render(mc, mouseX, mouseY);
+        btnSettings.render(mc, mouseX, mouseY);
 
         // 7. Draw Tooltips
-        if (btnSkills.func_146115_a()) {
-            String tooltip = StatCollector.translateToLocal("gui.factionapi.faction_menu.skill_screen");
-            if (tooltip.equals("gui.factionapi.faction_menu.skill_screen")) tooltip = "Skill Tree ([K])";
-            drawCreativeTabHoveringText(tooltip, mouseX, mouseY);
-        } else if (btnAppearance.func_146115_a()) {
-            String tooltip = StatCollector.translateToLocal("gui.factionapi.faction_menu.appearance_menu");
-            if (tooltip.equals("gui.factionapi.faction_menu.appearance_menu")) tooltip = "Customize Appearance";
-            drawCreativeTabHoveringText(tooltip, mouseX, mouseY);
-        } else if (btnSettings.func_146115_a()) {
-            String tooltip = StatCollector.translateToLocal("gui.factionapi.faction_menu.edit_actions");
-            if (tooltip.equals("gui.factionapi.faction_menu.edit_actions")) tooltip = "Configure Action Radial ([R])";
-            drawCreativeTabHoveringText(tooltip, mouseX, mouseY);
+        if (btnSkills.isHovered(mouseX, mouseY)) {
+            drawCreativeTabHoveringText(
+                StatCollector.translateToLocal("gui.neorism.faction_menu.skill_tooltip"),
+                mouseX,
+                mouseY);
+        } else if (btnAppearance != null && btnAppearance.isHovered(mouseX, mouseY)) {
+            drawCreativeTabHoveringText(
+                StatCollector.translateToLocal("gui.factionapi.faction_menu.appearance_menu"),
+                mouseX,
+                mouseY);
+        } else if (btnSettings.isHovered(mouseX, mouseY)) {
+            drawCreativeTabHoveringText(
+                StatCollector.translateToLocal("gui.neorism.faction_menu.edit_actions_tooltip"),
+                mouseX,
+                mouseY);
         }
 
         // 8. Refinement Slot Tooltips
         if (factionPlayer != null) {
             int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
-            String[] slotNames = { "Amulet Slot", "Ring Slot", "Obi Belt Slot" };
+            String[] slotNames = { StatCollector.translateToLocal("gui.neorism.faction_menu.slot_amulet"),
+                StatCollector.translateToLocal("gui.neorism.faction_menu.slot_ring"),
+                StatCollector.translateToLocal("gui.neorism.faction_menu.slot_obi_belt") };
             for (int i = 0; i < 3; i++) {
                 int sx = guiLeft + slotPos[i][0];
                 int sy = guiTop + slotPos[i][1];
@@ -384,41 +395,34 @@ public class FactionMenuScreen extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) {
+        if (btnSkills.mouseClicked(mc, mouseX, mouseY, button)
+            || (btnAppearance != null && btnAppearance.mouseClicked(mc, mouseX, mouseY, button))
+            || btnSettings.mouseClicked(mc, mouseX, mouseY, button)) {
+            return;
+        }
         // Refinement slot click to equip/unequip
         if (button == 0 && factionPlayer != null) {
             int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
-            ItemRefinement.Type[] expectedTypes = { ItemRefinement.Type.AMULET, ItemRefinement.Type.RING,
-                ItemRefinement.Type.OBI_BELT };
 
             for (int i = 0; i < 3; i++) {
                 int sx = guiLeft + slotPos[i][0];
                 int sy = guiTop + slotPos[i][1];
                 if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
-                    ItemStack equipped = factionPlayer.getRefinement(i);
-                    if (equipped != null) {
-                        // Unequip to player inventory
-                        if (player.inventory.addItemStackToInventory(equipped)) {
-                            factionPlayer.setRefinement(i, null);
-                        }
-                    } else {
-                        // Look in player inventory for matching refinement item
-                        for (int inv = 0; inv < player.inventory.mainInventory.length; inv++) {
-                            ItemStack invStack = player.inventory.mainInventory[inv];
-                            if (invStack != null && invStack.getItem() instanceof ItemRefinement) {
-                                ItemRefinement refItem = (ItemRefinement) invStack.getItem();
-                                if (refItem.getAccessoryType() == expectedTypes[i]) {
-                                    factionPlayer.setRefinement(i, invStack.copy());
-                                    player.inventory.setInventorySlotContents(inv, null);
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                    com.marrybye.neorism.common.network.PacketHandler
+                        .sendToServer(new com.marrybye.neorism.common.network.packets.EquipRefinementPacket(i));
                     return;
                 }
             }
         }
         super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected void mouseMovedOrUp(int mouseX, int mouseY, int button) {
+        btnSkills.mouseReleased(mouseX, mouseY, button);
+        if (btnAppearance != null) btnAppearance.mouseReleased(mouseX, mouseY, button);
+        btnSettings.mouseReleased(mouseX, mouseY, button);
+        super.mouseMovedOrUp(mouseX, mouseY, button);
     }
 
     @Override

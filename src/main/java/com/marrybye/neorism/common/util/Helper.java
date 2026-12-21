@@ -1,5 +1,7 @@
 package com.marrybye.neorism.common.util;
 
+import java.util.UUID;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -78,6 +80,77 @@ public class Helper {
         return handler != null && handler.canJoin(ModFactions.HUNTER);
     }
 
+    /**
+     * Verifies that a destination has two non-solid blocks for feet/head and a solid non-liquid floor below.
+     */
+    public static boolean isSafeTeleportSpot(net.minecraft.world.World world, int x, int y, int z) {
+        if (world == null || y <= 1 || y >= world.getHeight() - 1) return false;
+        if (!world.isRemote) {
+            world.getChunkFromChunkCoords(x >> 4, z >> 4);
+        }
+        if (!world.blockExists(x, y, z)) return false;
+        net.minecraft.block.Block feet = world.getBlock(x, y, z);
+        net.minecraft.block.Block head = world.getBlock(x, y + 1, z);
+        net.minecraft.block.Block floor = world.getBlock(x, y - 1, z);
+        if (feet != null && feet.getMaterial()
+            .isSolid()) return false;
+        if (head != null && head.getMaterial()
+            .isSolid()) return false;
+        if (floor == null || !floor.getMaterial()
+            .isSolid()) return false;
+        return !floor.getMaterial()
+            .isLiquid();
+    }
+
+    /**
+     * Finds the nearest safe standing spot around the given position, never returning a spot
+     * inside a Velmorra portal block.
+     */
+    public static int[] findSafeSpotNear(World world, int x, int y, int z, int horizontalRadius, int verticalRadius) {
+        if (world == null) return null;
+        int bestX = 0, bestY = 0, bestZ = 16777216; // deliberately outside the local search volume
+        double bestDistSq = Double.MAX_VALUE;
+        for (int dx = -horizontalRadius; dx <= horizontalRadius; dx++) {
+            for (int dz = -horizontalRadius; dz <= horizontalRadius; dz++) {
+                for (int dy = -verticalRadius; dy <= verticalRadius; dy++) {
+                    int cx = x + dx;
+                    int cy = y + dy;
+                    int cz = z + dz;
+                    if (!isSafeTeleportSpot(world, cx, cy, cz)) continue;
+                    net.minecraft.block.Block feet = world.getBlock(cx, cy, cz);
+                    net.minecraft.block.Block head = world.getBlock(cx, cy + 1, cz);
+                    if (feet == com.marrybye.neorism.common.core.ModBlocks.velmorraPortal
+                        || head == com.marrybye.neorism.common.core.ModBlocks.velmorraPortal) {
+                        continue;
+                    }
+                    double distSq = dx * dx + dz * dz + dy * dy * 4.0D;
+                    if (distSq < bestDistSq) {
+                        bestDistSq = distSq;
+                        bestX = cx;
+                        bestY = cy;
+                        bestZ = cz;
+                    }
+                }
+            }
+        }
+        if (bestDistSq == Double.MAX_VALUE) return null;
+        return new int[] { bestX, bestY, bestZ };
+    }
+
+    /**
+     * Spawns particles from common code. World#spawnParticle is a no-op on the dedicated server in 1.7.10,
+     * so server worlds must use WorldServer#func_147487_a.
+     */
+    public static void spawnParticles(net.minecraft.world.World world, String name, double x, double y, double z,
+        int count, double dx, double dy, double dz, double speed) {
+        if (world == null) return;
+        if (world instanceof net.minecraft.world.WorldServer) {
+            ((net.minecraft.world.WorldServer) world).func_147487_a(name, x, y, z, count, dx, dy, dz, speed);
+        } else if (world.isRemote) {
+            world.spawnParticle(name, x, y, z, dx, dy, dz);
+        }
+    }
+
     public static boolean appearsAsVampire(Entity entity, Entity viewer) {
         if (entity instanceof EntityPlayer) {
             return appearsAsVampire((EntityPlayer) entity, viewer);
@@ -102,9 +175,6 @@ public class Helper {
         if (world == null || world.provider == null || !world.provider.isSurfaceWorld()) {
             return false;
         }
-        if (com.marrybye.neorism.common.integration.IntegrationManager.isHodgepodgeLoaded()) {
-            return com.marrybye.neorism.common.integration.HodgepodgeIntegration.isSunPresent(world);
-        }
         float angle = world.getCelestialAngle(1.0F);
         return angle > 0.78F || angle < 0.24F;
     }
@@ -114,7 +184,10 @@ public class Helper {
      */
     public static boolean isEntityInVampireBiome(Entity entity) {
         if (entity == null || entity.worldObj == null) return false;
-        return isVampireBiome(entity.worldObj.getBiomeGenForCoords((int) entity.posX, (int) entity.posZ));
+        return isVampireBiome(
+            entity.worldObj.getBiomeGenForCoords(
+                net.minecraft.util.MathHelper.floor_double(entity.posX),
+                net.minecraft.util.MathHelper.floor_double(entity.posZ)));
     }
 
     /**
@@ -178,7 +251,7 @@ public class Helper {
                         com.marrybye.neorism.common.core.ModPotions.garlic.id,
                         20,
                         1));
-                if (entity instanceof EntityPlayer) {
+                if (entity instanceof EntityPlayer && !entity.worldObj.isRemote) {
                     EntityPlayer player = (EntityPlayer) entity;
                     player.dropPlayerItemWithRandomChoice(stack, true);
                     player.destroyCurrentEquippedItem();
@@ -187,6 +260,56 @@ public class Helper {
             }
         }
         return false;
+    }
+
+    private static final UUID[] ARMOR_SPEED_UUIDS = new UUID[] {
+        UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a5410201"),
+        UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a5410202"),
+        UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a5410203"),
+        UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a5410204") };
+
+    /**
+     * Recomputes movement speed modifiers from worn Hunter Coat / Armor of Swiftness pieces using
+     * a unique UUID per armor slot so 1-4 pieces stack correctly and removal cleans up.
+     */
+    public static void updateArmorSpeedModifiers(EntityPlayer player) {
+        if (player == null) return;
+        net.minecraft.entity.ai.attributes.IAttributeInstance speed = player
+            .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed);
+        if (speed == null) return;
+        boolean hunter = isHunter(player);
+        for (int slot = 0; slot < 4; slot++) {
+            UUID id = ARMOR_SPEED_UUIDS[slot];
+            double bonus = 0.0D;
+            ItemStack armor = player.getCurrentArmor(slot);
+            if (hunter && armor != null && armor.getItem() != null) {
+                if (armor.getItem() instanceof com.marrybye.neorism.common.items.ItemHunterArmor) {
+                    int tier = Math.max(0, Math.min(2, armor.getItemDamage()));
+                    bonus = (tier + 1) * 0.03D;
+                } else if (armor.getItem() instanceof com.marrybye.neorism.common.items.ItemSwiftnessArmor) {
+                    int tier = Math.max(0, Math.min(2, armor.getItemDamage()));
+                    bonus = tier == 2 ? 0.10D : (tier == 1 ? 0.075D : 0.035D);
+                }
+            }
+            net.minecraft.entity.ai.attributes.AttributeModifier old = speed.getModifier(id);
+            if (bonus <= 0.0D) {
+                if (old != null) speed.removeModifier(old);
+            } else if (old == null || old.getOperation() != 1 || Math.abs(old.getAmount() - bonus) > 0.000001D) {
+                if (old != null) speed.removeModifier(old);
+                speed.applyModifier(
+                    new net.minecraft.entity.ai.attributes.AttributeModifier(id, "Neorism Armor Speed", bonus, 1));
+            }
+        }
+    }
+
+    public static void giveItemOrDrop(EntityPlayer player, ItemStack stack) {
+        if (player == null || stack == null) return;
+        if (!player.inventory.addItemStackToInventory(stack)) {
+            player.entityDropItem(stack, 0.5F);
+        }
+        if (player.inventoryContainer != null) {
+            player.inventoryContainer.detectAndSendChanges();
+        }
     }
 
     /**

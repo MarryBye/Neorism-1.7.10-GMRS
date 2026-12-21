@@ -19,8 +19,6 @@ public class EntityAdvancedVampire extends EntityVampireBase {
     /** Canonical {@code IBasicVampire.TYPES = 126} skin distribution count. */
     public static final int SKIN_TYPES = 126;
 
-    private int teleportCooldown = 0;
-
     public EntityAdvancedVampire(World world) {
         super(world);
         this.setSize(0.6F, 1.85F);
@@ -142,12 +140,9 @@ public class EntityAdvancedVampire extends EntityVampireBase {
             this.entityDropItem(new ItemStack(ModItems.vampireBook, 1, 0), 0.0F);
         }
         if (this.rand.nextFloat() < 0.05F + looting * 0.01F) {
-            this.dropItem(randomRefinement(), 1);
+            this.entityDropItem(
+                com.marrybye.neorism.common.items.RefinementRegistry.createRandomRefinementStack(this.rand),
+                0.0F);
         }
-    }
-
-    private net.minecraft.item.Item randomRefinement() {
-        int pick = this.rand.nextInt(3);
-        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 }

@@ -3,7 +3,6 @@ package com.marrybye.neorism.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -13,11 +12,15 @@ import org.lwjgl.opengl.GL11;
 
 import com.marrybye.neorism.common.entity.minion.ContainerMinion;
 import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
+import com.marrybye.neorism.common.entity.minion.tasks.CollectResourcesTask;
 import com.marrybye.neorism.common.entity.minion.tasks.ModMinionTasks;
+import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.SelectMinionTaskPacket;
 import com.marrybye.neorism.common.network.packets.ToggleMinionTaskLockPacket;
+import com.marrybye.neorism.common.network.packets.UpgradeMinionStatPacket;
 
+import de.teamlapen.faction.api.factions.lord.ILordPlayer;
 import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
 
 public class GuiMinion extends GuiContainer {
@@ -31,8 +34,9 @@ public class GuiMinion extends GuiContainer {
 
     private final EntityMinionBase minion;
     private final ContainerMinion minionContainer;
-    private GuiButton taskButton;
-    private GuiButton lockButton;
+    private NeorismButton taskButton;
+    private NeorismButton lockButton;
+    private final List<NeorismButton> statButtons = new ArrayList<NeorismButton>();
     private final List<IMinionTask> availableTasks = new ArrayList<IMinionTask>();
 
     public GuiMinion(InventoryPlayer playerInv, EntityMinionBase minion) {
@@ -41,55 +45,126 @@ public class GuiMinion extends GuiContainer {
         this.minionContainer = (ContainerMinion) this.inventorySlots;
         this.xSize = 214;
         this.ySize = 185;
+        refreshAvailableTasks();
+    }
 
-        availableTasks.addAll(
-            ModMinionTasks.getAllTasks()
-                .values());
+    private void refreshAvailableTasks() {
+        availableTasks.clear();
+        ILordPlayer lord = minion.getLord();
+        if (lord == null && mc != null && mc.thePlayer != null) {
+            lord = FactionPlayerHandler.get(mc.thePlayer);
+        }
+        for (IMinionTask task : ModMinionTasks.getAllTasks()
+            .values()) {
+            if (task == null || !task.isAvailable(lord)) continue;
+            if (task instanceof CollectResourcesTask && !((CollectResourcesTask) task).getFaction()
+                .equals(minion.getFaction())) {
+                continue;
+            }
+            availableTasks.add(task);
+        }
+    }
+
+    private IMinionTask getSyncedCurrentTask() {
+        return ModMinionTasks.getTask(minion.getCurrentTaskId());
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void initGui() {
         super.initGui();
-        this.buttonList.clear();
+        refreshAvailableTasks();
 
         String currentTaskName = "Task";
-        IMinionTask.IMinionTaskDesc currentDesc = minion.getCurrentTask();
-        if (currentDesc != null && currentDesc.getTask() != null) {
-            currentTaskName = currentDesc.getTask()
-                .getName()
+        IMinionTask syncedTask = getSyncedCurrentTask();
+        if (syncedTask != null) {
+            currentTaskName = syncedTask.getName()
                 .getFormattedText();
         }
 
         // Task switch button
-        this.taskButton = new GuiButton(0, this.guiLeft + 118, this.guiTop + 22, 88, 20, currentTaskName);
-        this.buttonList.add(this.taskButton);
+        this.taskButton = new NeorismButton(this.guiLeft + 118, this.guiTop + 22, 88, 20, currentTaskName)
+            .setOnClick(new Runnable() {
+
+                @Override
+                public void run() {
+                    if (availableTasks.isEmpty()) return;
+                    IMinionTask current = getSyncedCurrentTask();
+                    int currentIndex = current != null ? availableTasks.indexOf(current) : -1;
+                    int nextIndex = (currentIndex + 1) % availableTasks.size();
+                    IMinionTask nextTask = availableTasks.get(nextIndex);
+                    taskButton.setLabel(
+                        nextTask.getName()
+                            .getFormattedText());
+                    PacketHandler.sendToServer(new SelectMinionTaskPacket(minion.getEntityId(), nextTask.getId()));
+                }
+            });
 
         // Lock button
         String lockLabel = minion.isTaskLocked() ? "[X]" : "[O]";
-        this.lockButton = new GuiButton(1, this.guiLeft + 98, this.guiTop + 22, 18, 20, lockLabel);
-        this.buttonList.add(this.lockButton);
+        this.lockButton = new NeorismButton(this.guiLeft + 98, this.guiTop + 22, 18, 20, lockLabel)
+            .setOnClick(new Runnable() {
+
+                @Override
+                public void run() {
+                    boolean newLock = !minion.isTaskLocked();
+                    lockButton.setLabel(newLock ? "[X]" : "[O]");
+                    PacketHandler.sendToServer(new ToggleMinionTaskLockPacket(minion.getEntityId()));
+                }
+            });
+
+        // Stat allocation buttons (spend minion level points)
+        statButtons.clear();
+        final String[] stats = { "health", "damage", "speed", "inventory" };
+        final String[] labelKeys = { "gui.neorism.minion.stat.health", "gui.neorism.minion.stat.damage",
+            "gui.neorism.minion.stat.speed", "gui.neorism.minion.stat.inventory" };
+        for (int i = 0; i < stats.length; i++) {
+            final String stat = stats[i];
+            NeorismButton statButton = new NeorismButton(
+                this.guiLeft + 118 + (i % 2) * 44,
+                this.guiTop + 62 + (i / 2) * 20,
+                42,
+                18,
+                StatCollector.translateToLocal(labelKeys[i])).setOnClick(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        PacketHandler.sendToServer(new UpgradeMinionStatPacket(minion.getEntityId(), stat));
+                    }
+                });
+            statButtons.add(statButton);
+        }
     }
 
     @Override
-    protected void actionPerformed(GuiButton button) {
-        if (button.id == 0) {
-            // Cycle through available tasks
-            IMinionTask.IMinionTaskDesc currentDesc = minion.getCurrentTask();
-            IMinionTask current = currentDesc != null ? currentDesc.getTask() : null;
-            int currentIndex = availableTasks.indexOf(current);
-            int nextIndex = (currentIndex + 1) % availableTasks.size();
-            IMinionTask nextTask = availableTasks.get(nextIndex);
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
 
-            taskButton.displayString = nextTask.getName()
-                .getFormattedText();
-            PacketHandler.sendToServer(new SelectMinionTaskPacket(minion.getEntityId(), nextTask.getId()));
-        } else if (button.id == 1) {
-            boolean currentLock = minion.isTaskLocked();
-            boolean newLock = !currentLock;
-            lockButton.displayString = newLock ? "[X]" : "[O]";
-            PacketHandler.sendToServer(new ToggleMinionTaskLockPacket(minion.getEntityId()));
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        if (taskButton != null && taskButton.mouseClicked(mc, mouseX, mouseY, button)) {
+            return;
         }
+        if (lockButton != null && lockButton.mouseClicked(mc, mouseX, mouseY, button)) {
+            return;
+        }
+        for (NeorismButton statButton : statButtons) {
+            if (statButton.mouseClicked(mc, mouseX, mouseY, button)) {
+                return;
+            }
+        }
+        super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected void mouseMovedOrUp(int mouseX, int mouseY, int button) {
+        if (taskButton != null) taskButton.mouseReleased(mouseX, mouseY, button);
+        if (lockButton != null) lockButton.mouseReleased(mouseX, mouseY, button);
+        for (NeorismButton statButton : statButtons) {
+            statButton.mouseReleased(mouseX, mouseY, button);
+        }
+        super.mouseMovedOrUp(mouseX, mouseY, button);
     }
 
     @Override
@@ -103,6 +178,34 @@ public class GuiMinion extends GuiContainer {
         String taskLabel = StatCollector.translateToLocal("gui.factionapi.minion.active_task");
         if (taskLabel.startsWith("gui.")) taskLabel = "Active Task:";
         this.fontRendererObj.drawString(taskLabel, 118, 11, 0x404040);
+
+        int points = minion.getRemainingSkillPoints();
+        String pointsText = StatCollector.translateToLocal("gui.neorism.minion.points") + ": " + points;
+        this.fontRendererObj.drawString(pointsText, 118, 50, points > 0 ? 0x228822 : 0x555555);
+
+        // Draw buttons in the foreground layer so item tooltips stay on top of them.
+        GL11.glPushMatrix();
+        GL11.glTranslatef(-this.guiLeft, -this.guiTop, 0.0F);
+        if (taskButton != null) {
+            IMinionTask syncedTask = getSyncedCurrentTask();
+            if (syncedTask != null) {
+                taskButton.setLabel(
+                    syncedTask.getName()
+                        .getFormattedText());
+            }
+            taskButton.enabled = !availableTasks.isEmpty();
+            taskButton.render(mc, mouseX, mouseY);
+        }
+        if (lockButton != null) {
+            lockButton.setLabel(minion.isTaskLocked() ? "[X]" : "[O]");
+            lockButton.render(mc, mouseX, mouseY);
+        }
+        boolean canSpend = points > 0;
+        for (NeorismButton statButton : statButtons) {
+            statButton.enabled = canSpend;
+            statButton.render(mc, mouseX, mouseY);
+        }
+        GL11.glPopMatrix();
     }
 
     @Override
@@ -113,6 +216,8 @@ public class GuiMinion extends GuiContainer {
         this.drawTexturedModalRect(this.guiLeft, this.guiTop, 0, 0, this.xSize, this.ySize);
 
         // Draw locked overlay for locked extra slots
+        GL11.glEnable(GL11.GL_BLEND);
+        net.minecraft.client.renderer.OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
         int extraSlots = minionContainer.getExtraSlots();
         for (int k = extraSlots; k < 15; k++) {
             int col = k / 3;
@@ -130,5 +235,6 @@ public class GuiMinion extends GuiContainer {
             tess.addVertexWithUV(slotX + 1, slotY + 1, this.zLevel, 0.0D, 0.0D);
             tess.draw();
         }
+        GL11.glDisable(GL11.GL_BLEND);
     }
 }

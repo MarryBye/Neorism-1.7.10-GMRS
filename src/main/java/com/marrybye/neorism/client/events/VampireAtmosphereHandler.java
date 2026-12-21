@@ -22,7 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 /**
  * Client atmosphere and ambient renderer for Vampire Forest, fog diffusers, and gothic structures.
  * Canonical port of TeamLapen's atmospheric fog and environment attributes.
- * Seamlessly compatible with Angelica, Sodium, and GTNH rendering pipelines.
+ * Client-side atmosphere handler.
  */
 @SideOnly(Side.CLIENT)
 public class VampireAtmosphereHandler {
@@ -45,7 +45,9 @@ public class VampireAtmosphereHandler {
         }
 
         EntityPlayer player = mc.thePlayer;
-        BiomeGenBase biome = mc.theWorld.getBiomeGenForCoords((int) player.posX, (int) player.posZ);
+        BiomeGenBase biome = mc.theWorld.getBiomeGenForCoords(
+            net.minecraft.util.MathHelper.floor_double(player.posX),
+            net.minecraft.util.MathHelper.floor_double(player.posZ));
         boolean inVampireFog = (biome == ModBiomes.vampireForest) || (biome == ModBiomes.velmorra)
             || (player.dimension == com.marrybye.neorism.Config.dimensionVelmorraId)
             || (biome != null && biome.biomeName != null

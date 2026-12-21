@@ -60,8 +60,10 @@ public class BiomeGenVampireForest extends BiomeGenBase {
         this.spawnableCaveCreatureList.clear();
 
         this.spawnableMonsterList.add(new SpawnListEntry(EntityVampire.class, 80, 1, 3));
-        this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaron.class, 14, 1, 1));
-        this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaroness.class, 13, 1, 1));
+        this.spawnableMonsterList
+            .add(new SpawnListEntry(com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire.class, 15, 1, 2));
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaron.class, 5, 1, 1));
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaroness.class, 4, 1, 1));
         this.spawnableCaveCreatureList.add(new SpawnListEntry(EntityBloodBat.class, 60, 2, 4));
 
         // Canonical converted fauna spawns (total creature weight 80 matching dummy_creature)

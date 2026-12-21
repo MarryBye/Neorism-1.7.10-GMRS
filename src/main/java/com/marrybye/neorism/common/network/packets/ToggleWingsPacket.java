@@ -32,11 +32,15 @@ public class ToggleWingsPacket implements IMessage {
 
             if (Helper.isVampire(player)) {
                 FactionPlayerHandler fph = FactionPlayerHandler.get(player);
-                if (fph != null
+                if (fph != null && fph.hasWings()
                     && (fph.getCurrentLevel() >= 14 || fph.getLordLevel() > 0 || player.capabilities.isCreativeMode)) {
-                    player.capabilities.allowFlying = !player.capabilities.allowFlying;
-                    if (!player.capabilities.allowFlying) {
-                        player.capabilities.isFlying = false;
+                    if (player.capabilities.isCreativeMode) {
+                        player.capabilities.allowFlying = true;
+                    } else {
+                        player.capabilities.allowFlying = !player.capabilities.allowFlying;
+                        if (!player.capabilities.allowFlying) {
+                            player.capabilities.isFlying = false;
+                        }
                     }
                     player.sendPlayerAbilities();
                 }

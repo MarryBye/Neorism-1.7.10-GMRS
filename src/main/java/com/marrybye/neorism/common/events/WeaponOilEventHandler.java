@@ -36,6 +36,8 @@ public class WeaponOilEventHandler {
         if (event.entityLiving == null || event.entityLiving.worldObj == null || event.entityLiving.worldObj.isRemote)
             return;
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
+        if (event.source.isProjectile() || event.source.isMagicDamage()) return;
+        if (!"player".equals(event.source.damageType)) return;
 
         EntityPlayer attacker = (EntityPlayer) event.source.getEntity();
         ItemStack weapon = attacker.getHeldItem();
@@ -46,12 +48,14 @@ public class WeaponOilEventHandler {
         if (oilType == null || oilMeta < 0 || !ItemOilBottle.isWeaponOil(oilMeta)) return;
 
         EntityLivingBase target = event.entityLiving;
+        boolean applied = false;
 
         if ("vampire_killer".equals(oilType)) {
             if (Helper.isVampire(target)) {
                 float oldAmt = event.ammount;
                 event.ammount += 6.0F;
                 target.setFire(4);
+                applied = true;
                 ModSounds.playAtEntity(target, "random.fizz", 1.0F, 1.4F);
                 ModLogger.combat(
                     "Vampire Killer Oil triggered on vampire %s (+6.0 damage: %.1f -> %.1f, ignited)",
@@ -62,18 +66,24 @@ public class WeaponOilEventHandler {
         } else if ("garlic".equals(oilType)) {
             if (Helper.isVampire(target)) {
                 target.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 140, 1));
+                applied = true;
                 ModLogger.combat("Garlic Oil afflicted vampire %s with garlic sickness", target.getCommandSenderName());
             }
         } else if ("bleeding".equals(oilType)) {
-            target.attackEntityFrom(DamageSource.generic, 3.0F);
+            event.ammount += 3.0F;
+            target.addPotionEffect(new PotionEffect(ModPotions.bleeding.id, 100, 0));
             target.worldObj.playAuxSFX(2002, (int) target.posX, (int) target.posY, (int) target.posZ, 0x880000);
-            ModLogger.combat("Bleeding Oil inflicted blood drain on %s", target.getCommandSenderName());
+            applied = true;
+            ModLogger.combat("Bleeding Oil inflicted bleeding on %s", target.getCommandSenderName());
         } else if ("spitfire".equals(oilType)) {
             target.setFire(5);
+            applied = true;
         } else {
             applyPotionOilEffect(target, oilType);
+            applied = true;
         }
 
+        if (!applied) return;
         // Consume 1 oil hit charge
         ItemOilBottle.consumeOilCharge(weapon);
         int remaining = ItemOilBottle.getAppliedOilCharges(weapon);

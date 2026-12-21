@@ -38,6 +38,7 @@ public class ActionCooldownOverlay {
             return;
         }
 
+        if (mc.gameSettings.hideGUI) return;
         EntityPlayer player = mc.thePlayer;
         if (player == null) return;
 
@@ -58,6 +59,7 @@ public class ActionCooldownOverlay {
         int startY = screenHeight / 2 - 40;
         int index = 0;
 
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_BLEND);
         OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 
@@ -94,7 +96,7 @@ public class ActionCooldownOverlay {
                 mc.fontRenderer.drawStringWithShadow(cdText, startX + (iconSize - textW) / 2, curY + 5, 0xFFFF5555);
             } else if (active) {
                 int leftTicks = handler.getActiveTicksLeft(action);
-                if (leftTicks > 0) {
+                if (leftTicks > 0 && leftTicks < Integer.MAX_VALUE / 2) {
                     int sec = (leftTicks + 19) / 20;
                     String secText = sec + "s";
                     int textW = mc.fontRenderer.getStringWidth(secText);
@@ -106,7 +108,7 @@ public class ActionCooldownOverlay {
             index++;
         }
 
-        GL11.glDisable(GL11.GL_BLEND);
+        if (!prevBlend) GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         mc.getTextureManager()
             .bindTexture(net.minecraft.client.gui.Gui.icons);

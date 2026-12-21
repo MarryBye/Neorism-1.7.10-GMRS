@@ -58,7 +58,6 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
 
     public static class ComponentVillageHunterTrainer extends StructureVillagePieces.Village {
 
-        private int averageGroundLevel = -1;
         private boolean hasSpawnedTrainer = false;
 
         public ComponentVillageHunterTrainer() {}
@@ -84,22 +83,26 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
         protected void func_143012_a(NBTTagCompound tag) {
             super.func_143012_a(tag);
             tag.setBoolean("HasSpawnedTrainer", this.hasSpawnedTrainer);
+            tag.setInteger("AverageGroundLevel", this.field_143015_k);
         }
 
         @Override
         protected void func_143011_b(NBTTagCompound tag) {
             super.func_143011_b(tag);
             this.hasSpawnedTrainer = tag.getBoolean("HasSpawnedTrainer");
+            if (tag.hasKey("AverageGroundLevel")) {
+                this.field_143015_k = tag.getInteger("AverageGroundLevel");
+            }
         }
 
         @Override
         public boolean addComponentParts(World world, Random rand, StructureBoundingBox sbb) {
-            if (this.averageGroundLevel < 0) {
-                this.averageGroundLevel = this.getAverageGroundLevel(world, sbb);
-                if (this.averageGroundLevel < 0) {
+            if (this.field_143015_k < 0) {
+                this.field_143015_k = this.getAverageGroundLevel(world, sbb);
+                if (this.field_143015_k < 0) {
                     return true;
                 }
-                this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 6 - 1, 0);
+                this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 6 - 1, 0);
             }
 
             Block cobble = this.func_151558_b(Blocks.cobblestone, 0);
@@ -165,11 +168,11 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
             }
 
             // Interior lighting & furnishings: Torch, Bed, Hunter Table, Weapon Table
-            this.placeBlockAtCurrentPosition(world, Blocks.torch, 0, 3, 3, 1, sbb);
+            this.placeBlockAtCurrentPosition(world, Blocks.torch, 5, 3, 1, 5, sbb);
             this.placeBlockAtCurrentPosition(
                 world,
                 Blocks.bed,
-                this.getMetadataWithOffset(Blocks.bed, 0),
+                this.getMetadataWithOffset(Blocks.bed, 2),
                 1,
                 1,
                 4,
@@ -177,7 +180,7 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
             this.placeBlockAtCurrentPosition(
                 world,
                 Blocks.bed,
-                this.getMetadataWithOffset(Blocks.bed, 0) | 8,
+                this.getMetadataWithOffset(Blocks.bed, 2) | 8,
                 1,
                 1,
                 5,
@@ -227,32 +230,28 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
         }
 
         private static void populateTrainerChest(TileEntityChest chest, Random rand) {
-            // Pool 1: 5..9 rolls — iron_ingot (40), vampire_blood_bottle (20), garlic (40)
+            ChestLoot.clear(chest);
+            // Pool 1: 5..9 rolls - iron_ingot (40), vampire_blood_bottle (20), garlic (40)
             int p1 = 5 + rand.nextInt(5);
             for (int i = 0; i < p1; i++) {
-                int slot = rand.nextInt(chest.getSizeInventory());
                 int w = rand.nextInt(100);
                 if (w < 40) {
-                    chest.setInventorySlotContents(slot, new ItemStack(Items.iron_ingot, 1));
+                    ChestLoot.put(chest, rand, new ItemStack(Items.iron_ingot, 1));
                 } else if (w < 60 && ModItems.vampireBloodBottle != null) {
-                    chest.setInventorySlotContents(slot, new ItemStack(ModItems.vampireBloodBottle, 1));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBloodBottle, 1));
                 } else if (ModItems.garlic != null) {
-                    chest.setInventorySlotContents(slot, new ItemStack(ModItems.garlic, 1));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.garlic, 1));
                 }
             }
 
             // Pool 2: 50/145 (~34%) hunter vampire_book
             if (rand.nextInt(145) < 50 && ModItems.vampireBook != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.vampireBook, 1, 0));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
             }
 
             // Pool 3: 10/105 (~9.5%) ultimate hunter_axe (tier 2)
             if (rand.nextInt(105) < 10 && ModItems.hunterAxe != null) {
-                chest.setInventorySlotContents(
-                    rand.nextInt(chest.getSizeInventory()),
-                    new ItemStack(ModItems.hunterAxe, 1, 2));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.hunterAxe, 1, 2));
             }
 
             // Pool 4: 40% random piece of ultimate armor_of_swiftness (tier 2)
@@ -261,7 +260,7 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
                     ModItems.swiftnessFeet };
                 Item pick = swift[rand.nextInt(swift.length)];
                 if (pick != null) {
-                    chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(pick, 1, 2));
+                    ChestLoot.put(chest, rand, new ItemStack(pick, 1, 2));
                 }
             }
 
@@ -271,19 +270,18 @@ public class VillageHunterTrainerCreationHandler implements IVillageCreationHand
                     ModItems.hunterCoatFeet };
                 Item pick = coat[rand.nextInt(coat.length)];
                 if (pick != null) {
-                    chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(pick, 1, 2));
+                    ChestLoot.put(chest, rand, new ItemStack(pick, 1, 2));
                 }
             }
 
-            // Pool 6: 5 rolls — pure_salt (50), holy_water_bottle normal (20), enhanced (20), ultimate (10)
+            // Pool 6: 5 rolls - pure_salt (50), holy_water_bottle normal (20), enhanced (20), ultimate (10)
             for (int i = 0; i < 5; i++) {
-                int slot = rand.nextInt(chest.getSizeInventory());
                 int w = rand.nextInt(100);
                 if (w < 50 && ModItems.pureSalt != null) {
-                    chest.setInventorySlotContents(slot, new ItemStack(ModItems.pureSalt, 1));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.pureSalt, 1));
                 } else if (ModItems.holyWaterBottle != null) {
                     int tier = w < 70 ? 0 : (w < 90 ? 1 : 2);
-                    chest.setInventorySlotContents(slot, new ItemStack(ModItems.holyWaterBottle, 1, tier));
+                    ChestLoot.put(chest, rand, new ItemStack(ModItems.holyWaterBottle, 1, tier));
                 }
             }
         }

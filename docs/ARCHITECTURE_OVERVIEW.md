@@ -86,7 +86,7 @@ Modern Vampirism is divided into two major architectural layers:
 | **Block Models** | JSON Blockstates (`assets/models/block/`) | `ISimpleBlockRenderingHandler` + `TileEntitySpecialRenderer` (TESR) |
 | **Complex 3D Items** | Modern baked models | `IItemRenderer` (equipped, inventory, ground rendering) |
 | **Entity AI** | Modern `Brain<E>` / `GoalSelector` | Forge 1.7.10 `EntityAIBase` and `EntityAITasks` |
-| **Shaders & Blood Vision** | Post-processing JSON shaders | Custom Angelica shader pipeline (`RenderGameOverlayEvent.Pre`) |
+| **Shaders & Blood Vision** | Post-processing JSON shaders | Custom client overlay pipeline (RenderGameOverlayEvent.Pre) (`RenderGameOverlayEvent.Pre`) |
 | **Damage System** | `DamageType` datapack registries | Custom `DamageSource` instances with localized death messages |
 | **Multiblock Detection** | BlockState pattern matching | Coordinate relative scanner with block/metadata validation |
 | **Localization** | JSON files (`en_us.json`) | Forge `.lang` format (`en_US.lang`, `ru_RU.lang`) |

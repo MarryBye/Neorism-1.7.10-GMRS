@@ -112,7 +112,7 @@ public class TileEntityBloodPedestal extends TileEntityNeorism implements IInven
         TileEntity teBelow = worldObj.getTileEntity(xCoord, yCoord - 1, zCoord);
         if (teBelow instanceof IFluidHandler) {
             IFluidHandler handler = (IFluidHandler) teBelow;
-            FluidStack drained = handler.drain(ForgeDirection.UP, 100, true);
+            FluidStack drained = handler.drain(ForgeDirection.UP, new FluidStack(ModFluids.fluidBlood, 100), true);
             if (drained != null && drained.getFluid() == ModFluids.fluidBlood) {
                 this.bloodStored += drained.amount;
             }

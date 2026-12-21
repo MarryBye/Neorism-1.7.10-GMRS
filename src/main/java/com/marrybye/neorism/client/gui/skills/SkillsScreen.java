@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
@@ -16,6 +15,7 @@ import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
+import com.marrybye.neorism.client.gui.NeorismButton;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.ForgetSkillPacket;
@@ -57,6 +57,8 @@ public class SkillsScreen extends GuiScreen {
 
     private final List<SkillsTabComponent> tabs = new ArrayList<SkillsTabComponent>();
     private SkillsTabComponent selectedTab;
+    private String selectedTabId;
+    private final RenderItem cachedItemRender = new RenderItem();
 
     private int guiLeft;
     private int guiTop;
@@ -71,9 +73,9 @@ public class SkillsScreen extends GuiScreen {
     private SkillSegmentComponent heldComponent = null;
     private int holdingTicks = 0;
 
-    private GuiButton btnDone;
-    private GuiButton btnResetAll;
-    private GuiButton btnBack;
+    private NeorismButton btnDone;
+    private NeorismButton btnResetAll;
+    private NeorismButton btnBack;
 
     public SkillsScreen(EntityPlayer player, GuiScreen backScreen) {
         this.player = player;
@@ -108,41 +110,62 @@ public class SkillsScreen extends GuiScreen {
             }
         }
 
-        if (!tabs.isEmpty() && selectedTab == null) {
-            selectedTab = tabs.get(0);
+        selectedTab = null;
+        if (!tabs.isEmpty()) {
+            if (selectedTabId != null) {
+                for (SkillsTabComponent tab : tabs) {
+                    if (selectedTabId.equals(
+                        tab.getTree()
+                            .getTreeId())) {
+                        selectedTab = tab;
+                        break;
+                    }
+                }
+            }
+            if (selectedTab == null) {
+                selectedTab = tabs.get(0);
+                selectedTabId = selectedTab.getTree()
+                    .getTreeId();
+            }
         }
 
         // Add action buttons
-        this.buttonList.clear();
         int btnY = guiTop + 194;
         if (backScreen != null) {
-            btnBack = new GuiButton(0, guiLeft + 8, btnY, 70, 20, StatCollector.translateToLocal("gui.back"));
-            buttonList.add(btnBack);
+            btnBack = new NeorismButton(guiLeft + 8, btnY, 70, 20, StatCollector.translateToLocal("gui.back"))
+                .setOnClick(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        mc.displayGuiScreen(backScreen);
+                    }
+                });
+        } else {
+            btnBack = null;
         }
 
-        btnResetAll = new GuiButton(
-            1,
+        btnResetAll = new NeorismButton(
             guiLeft + 82,
             btnY,
             82,
             20,
-            StatCollector.translateToLocal("gui.factionapi.skills.resetall"));
-        buttonList.add(btnResetAll);
+            StatCollector.translateToLocal("gui.factionapi.skills.resetall")).setOnClick(new Runnable() {
 
-        btnDone = new GuiButton(2, guiLeft + 168, btnY, 76, 20, StatCollector.translateToLocal("gui.done"));
-        buttonList.add(btnDone);
-    }
+                @Override
+                public void run() {
+                    PacketHandler.sendToServer(new ResetAllSkillsPacket());
+                    mc.thePlayer.playSound("random.levelup", 1.0f, 0.8f);
+                }
+            });
 
-    @Override
-    protected void actionPerformed(GuiButton button) {
-        if (button.id == 0 && backScreen != null) {
-            mc.displayGuiScreen(backScreen);
-        } else if (button.id == 1) {
-            PacketHandler.sendToServer(new ResetAllSkillsPacket());
-            mc.thePlayer.playSound("random.levelup", 1.0f, 0.8f);
-        } else if (button.id == 2) {
-            mc.displayGuiScreen(null);
-        }
+        btnDone = new NeorismButton(guiLeft + 168, btnY, 76, 20, StatCollector.translateToLocal("gui.done"))
+            .setOnClick(new Runnable() {
+
+                @Override
+                public void run() {
+                    mc.displayGuiScreen(null);
+                }
+            });
     }
 
     @Override
@@ -203,7 +226,9 @@ public class SkillsScreen extends GuiScreen {
         fontRendererObj.drawString(ptsText, guiLeft + 242 - ptsW, guiTop + 6, 0x404040);
 
         // 4. Draw Buttons
-        super.drawScreen(mouseX, mouseY, partialTicks);
+        if (btnBack != null) btnBack.render(mc, mouseX, mouseY);
+        btnResetAll.render(mc, mouseX, mouseY);
+        btnDone.render(mc, mouseX, mouseY);
 
         // 5. Draw Tooltip for hovered node or tab at the very end on top of everything
         if (!isDraggingCanvas && selectedTab != null) {
@@ -248,8 +273,7 @@ public class SkillsScreen extends GuiScreen {
             // Tab icon (item stack)
             if (tab.getDisplayStack() != null) {
                 RenderHelper.enableGUIStandardItemLighting();
-                RenderItem itemRender = new RenderItem();
-                itemRender.renderItemAndEffectIntoGUI(
+                cachedItemRender.renderItemAndEffectIntoGUI(
                     fontRendererObj,
                     mc.getTextureManager(),
                     tab.getDisplayStack(),
@@ -266,7 +290,11 @@ public class SkillsScreen extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) {
-        super.mouseClicked(mouseX, mouseY, button);
+        if ((btnBack != null && btnBack.mouseClicked(mc, mouseX, mouseY, button))
+            || btnResetAll.mouseClicked(mc, mouseX, mouseY, button)
+            || btnDone.mouseClicked(mc, mouseX, mouseY, button)) {
+            return;
+        }
 
         // Check tab clicks
         if (tabs.size() > 1 && mouseY >= guiTop - 26 && mouseY <= guiTop) {
@@ -274,6 +302,8 @@ public class SkillsScreen extends GuiScreen {
             for (SkillsTabComponent tab : tabs) {
                 if (mouseX >= tabX && mouseX <= tabX + 28) {
                     this.selectedTab = tab;
+                    this.selectedTabId = tab.getTree()
+                        .getTreeId();
                     mc.thePlayer.playSound("random.click", 0.5f, 1.0f);
                     return;
                 }
@@ -315,6 +345,9 @@ public class SkillsScreen extends GuiScreen {
 
     @Override
     protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
+        if (btnBack != null) btnBack.mouseReleased(mouseX, mouseY, which);
+        btnResetAll.mouseReleased(mouseX, mouseY, which);
+        btnDone.mouseReleased(mouseX, mouseY, which);
         super.mouseMovedOrUp(mouseX, mouseY, which);
         isDraggingCanvas = false;
         heldComponent = null;
@@ -334,6 +367,18 @@ public class SkillsScreen extends GuiScreen {
     @Override
     public void updateScreen() {
         super.updateScreen();
+
+        // Reset hold progress if the cursor leaves the held node
+        if (heldComponent != null && selectedTab != null) {
+            int mouseX = org.lwjgl.input.Mouse.getEventX() * this.width / this.mc.displayWidth;
+            int mouseY = this.height - org.lwjgl.input.Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+            if (!selectedTab.isMouseOver(heldComponent, mouseX, mouseY, guiLeft, guiTop)) {
+                heldComponent = null;
+                holdingButton = -1;
+                holdingTicks = 0;
+                return;
+            }
+        }
 
         // Increment hold ticks while holding down on a node
         if (heldComponent != null && holdingButton >= 0) {

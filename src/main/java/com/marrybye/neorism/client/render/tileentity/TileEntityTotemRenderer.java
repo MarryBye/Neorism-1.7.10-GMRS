@@ -18,12 +18,13 @@ import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 
 /**
  * TESR for the Faction Totem crown.
- * Canonical port of TeamLapen's TotemRenderer:
- * - Renders the two-part vertical sky beacon beam (factionapi:textures/entity/totem_beam.png) during active raids:
- * lower segment (0 .. progress * HEIGHT / 100) in attacking faction color,
- * upper segment (offset .. HEIGHT) in defending faction color.
+ * - Renders the two-part vertical sky beacon beam (factionapi:textures/entity/totem_beam.png) during raids:
+ * bottom segment (0 .. defender height) in the defending faction color,
+ * top segment (defender height .. HEIGHT) in the attacking faction color.
+ * The split location follows the smoothly interpolated capture progress:
+ * 0.0 is 100% defender color, 1.0 is 100% attacker color.
  * - When not under attack and controlled by a faction, renders the floating faction/village nameplate above the totem.
- * 100% Angelica and Sodium safe.
+ * Client renderer.
  */
 public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
 
@@ -42,18 +43,19 @@ public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
         int controllingId = totem.getControllingFactionId();
 
         if (textureScale > 0.0F) {
-            int captureProgress = MathHelper.clamp_int(totem.getRaidProgress(), 0, 100);
-            int attackingId = totem.getAttackingFactionId();
+            float captureProgress = MathHelper.clamp_float(totem.getRenderCaptureProgress(partialTick), 0.0F, 1.0F);
+            int defenderId = totem.getBeamDefenderFactionId();
+            int attackerId = totem.getBeamAttackerFactionId();
 
-            float[] baseColor = getFactionRGB(controllingId);
-            float[] captureColor = getFactionRGB(attackingId);
+            float[] defenderColor = getFactionRGB(defenderId);
+            float[] attackerColor = getFactionRGB(attackerId);
 
-            double offset = 0.0D;
+            double defenderHeight = (1.0D - captureProgress) * HEIGHT;
+            double attackerHeight = captureProgress * HEIGHT;
             long totalTime = totem.getWorldObj()
                 .getTotalWorldTime();
 
-            if (captureProgress > 0) {
-                offset = (captureProgress * HEIGHT) / 100.0D;
+            if (defenderHeight > 0.0D) {
                 renderBeamSegment(
                     x,
                     y,
@@ -62,12 +64,12 @@ public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
                     textureScale,
                     totalTime,
                     0.0D,
-                    offset,
-                    captureColor[0],
-                    captureColor[1],
-                    captureColor[2]);
+                    defenderHeight,
+                    defenderColor[0],
+                    defenderColor[1],
+                    defenderColor[2]);
             }
-            if (HEIGHT - offset > 0.0D) {
+            if (attackerHeight > 0.0D) {
                 renderBeamSegment(
                     x,
                     y,
@@ -75,11 +77,11 @@ public class TileEntityTotemRenderer extends TileEntitySpecialRenderer {
                     partialTick,
                     textureScale,
                     totalTime,
-                    offset,
-                    HEIGHT - offset,
-                    baseColor[0],
-                    baseColor[1],
-                    baseColor[2]);
+                    defenderHeight,
+                    attackerHeight,
+                    attackerColor[0],
+                    attackerColor[1],
+                    attackerColor[2]);
             }
         } else if (controllingId != TileEntityTotem.FACTION_NEUTRAL) {
             double distSq = totem.getDistanceFrom(

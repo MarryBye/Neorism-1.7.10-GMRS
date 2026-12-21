@@ -36,16 +36,41 @@ public class VampireAppearanceRenderHandler {
         }
     }
 
-    private final net.minecraft.client.model.ModelBat batModel = new net.minecraft.client.model.ModelBat();
-    private static final ResourceLocation BAT_TEXTURE = new ResourceLocation("textures/entity/bat.png");
+    private static final ResourceLocation[] WING_TEXTURES = {
+        new ResourceLocation("neorism", "textures/entity/wings/wings.png"),
+        new ResourceLocation("neorism", "textures/entity/wings/wings_castle_contest.png"),
+        new ResourceLocation("neorism", "textures/entity/wings/wings_dev.png") };
+
     private final ModelRenderer headModel;
     private net.minecraft.entity.passive.EntityBat dummyBat;
+    private final ModelBase wingBase;
+    private final ModelRenderer wingLeft;
+    private final ModelRenderer wingRight;
 
     public VampireAppearanceRenderHandler() {
         headModel = new ModelRenderer(new ModelBase() {}, 0, 0);
         headModel.setTextureSize(64, 64);
         headModel.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 0.05F);
         headModel.setRotationPoint(0.0F, 0.0F, 0.0F);
+
+        wingBase = new ModelBase() {};
+        wingBase.textureWidth = 64;
+        wingBase.textureHeight = 64;
+        wingLeft = new ModelRenderer(wingBase, 0, 0);
+        wingLeft.setTextureSize(64, 64);
+        wingLeft.addBox(-13.0F, -6.0F, 0.0F, 13, 18, 1, 0.0F);
+        wingLeft.setRotationPoint(0.0F, 2.0F, 2.15F);
+        wingLeft.rotateAngleY = 0.1745F;
+        wingLeft.rotateAngleZ = 0.0F;
+        wingRight = new ModelRenderer(wingBase, 0, 0);
+        wingRight.setTextureSize(64, 64);
+        wingRight.mirror = true;
+        wingRight.addBox(0.0F, -6.0F, 0.0F, 13, 18, 1, 0.0F);
+        wingRight.setRotationPoint(0.0F, 2.0F, 2.15F);
+        wingRight.rotateAngleY = -0.1745F;
+        wingRight.rotateAngleZ = 0.0F;
+        wingBase.boxList.add(wingLeft);
+        wingBase.boxList.add(wingRight);
     }
 
     @SubscribeEvent
@@ -78,12 +103,16 @@ public class VampireAppearanceRenderHandler {
                 }
 
                 float partialTicks = event.partialRenderTick;
-                double renderX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks
-                    - net.minecraft.client.renderer.entity.RenderManager.renderPosX;
-                double renderY = (player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks
-                    - (double) player.yOffset) - net.minecraft.client.renderer.entity.RenderManager.renderPosY;
-                double renderZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks
-                    - net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
+                boolean guiRender = net.minecraft.client.renderer.entity.RenderManager.instance.playerViewY == 180.0F;
+                double renderX = guiRender ? 0.0D
+                    : player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks
+                        - net.minecraft.client.renderer.entity.RenderManager.renderPosX;
+                double renderY = guiRender ? 0.0D
+                    : (player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks
+                        - (double) player.yOffset) - net.minecraft.client.renderer.entity.RenderManager.renderPosY;
+                double renderZ = guiRender ? 0.0D
+                    : player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks
+                        - net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
 
                 // Sync all rotation, animation, and hurt state to dummy bat.
                 // Sync body yaw to rotationYaw so the bat always turns with the player crosshair.
@@ -153,13 +182,6 @@ public class VampireAppearanceRenderHandler {
         }
     }
 
-    private float interpolateRotation(float prev, float current, float partialTicks) {
-        float diff = current - prev;
-        while (diff < -180.0F) diff += 360.0F;
-        while (diff >= 180.0F) diff -= 360.0F;
-        return prev + partialTicks * diff;
-    }
-
     @SubscribeEvent
     public void onRenderPlayerSpecialsPost(RenderPlayerEvent.Specials.Post event) {
         EntityPlayer player = event.entityPlayer;
@@ -174,7 +196,8 @@ public class VampireAppearanceRenderHandler {
             return;
         }
 
-        boolean inAppearanceScreen = Minecraft.getMinecraft().currentScreen instanceof VampirePlayerAppearanceScreen;
+        boolean inAppearanceScreen = Minecraft.getMinecraft().currentScreen instanceof VampirePlayerAppearanceScreen
+            && player == Minecraft.getMinecraft().thePlayer;
         if (!inAppearanceScreen) {
             if (!fph.isVampire() || fph.isDisguised() || player.isInvisible()) {
                 return;
@@ -237,6 +260,25 @@ public class VampireAppearanceRenderHandler {
             .getTextureManager()
             .bindTexture(FANG_TEXTURES[fangIdx]);
         headModel.render(0.0625F);
+
+        if (fph.hasWings() && !player.isInvisible()) {
+            int wingIdx = Math.max(0, Math.min(WING_TEXTURES.length - 1, fph.getWingsType()));
+            // Wings are geometry, not a decal: render them with depth writes and without the eye/fang polygon offset.
+            GL11.glDepthMask(true);
+            GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+            GL11.glDisable(GL11.GL_BLEND);
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(WING_TEXTURES[wingIdx]);
+            float flap = (float) Math.sin((player.ticksExisted + event.partialRenderTick) * 0.22F) * 0.35F;
+            wingLeft.rotateAngleY = 0.1745F + flap;
+            wingRight.rotateAngleY = -0.1745F - flap;
+            wingLeft.rotateAngleZ = -Math.abs(flap) * 0.15F;
+            wingRight.rotateAngleZ = Math.abs(flap) * 0.15F;
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            wingLeft.render(0.0625F);
+            wingRight.render(0.0625F);
+        }
 
         GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
         GL11.glDepthMask(true);

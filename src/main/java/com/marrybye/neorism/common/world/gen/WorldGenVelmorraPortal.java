@@ -25,6 +25,18 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
         GENERATED_PORTALS.clear();
     }
 
+    /**
+     * Looks up the nearest generated portal using persistent world data so the result survives server restarts.
+     */
+    public static ChunkCoordinates getNearestPortal(World world, int px, int pz) {
+        VelmorraPortalWorldData data = VelmorraPortalWorldData.get(world);
+        if (data != null) {
+            ChunkCoordinates nearest = data.getNearest(px, pz);
+            if (nearest != null) return nearest;
+        }
+        return getNearestPortal(px, pz);
+    }
+
     public static ChunkCoordinates getNearestPortal(int px, int pz) {
         if (GENERATED_PORTALS.isEmpty()) {
             return null;
@@ -122,6 +134,10 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
         }
 
         GENERATED_PORTALS.add(new ChunkCoordinates(x, y, z));
+        VelmorraPortalWorldData data = VelmorraPortalWorldData.get(world);
+        if (data != null) {
+            data.addPortal(x, y, z);
+        }
         return true;
     }
 }

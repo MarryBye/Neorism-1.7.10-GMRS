@@ -4,8 +4,6 @@ import java.util.Random;
 
 import com.marrybye.neorism.common.util.ModLogger;
 
-import astrotibs.villagenames.name.NameGenerator;
-
 /**
  * Integration with VillageNames mod.
  * Supports:
@@ -26,12 +24,35 @@ public class VillageNamesIntegration {
     /**
      * Generates a procedural gothic village or structure name.
      */
+    /**
+     * Isolated class-loading delegate so the optional VillageNames classes are only resolved when the mod is present.
+     */
+    private static final class VillageNamesDelegate {
+
+        static String newRandomName(Random random) {
+            String[] generated = astrotibs.villagenames.name.NameGenerator.newRandomName("village", random);
+            if (generated != null && generated.length >= 4) {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 1; i <= 3; i++) {
+                    String part = generated[i];
+                    if (part == null) continue;
+                    part = part.trim();
+                    if (part.isEmpty()) continue;
+                    if (sb.length() > 0) sb.append(' ');
+                    sb.append(part);
+                }
+                if (sb.length() > 0) return sb.toString();
+            }
+            return null;
+        }
+    }
+
     public static String generateGothicName(Random random) {
         if (random == null) random = new Random();
         try {
-            String[] generated = NameGenerator.newRandomName("vampire", random);
-            if (generated != null && generated.length > 0 && generated[0] != null && !generated[0].isEmpty()) {
-                return generated[0];
+            String generated = VillageNamesDelegate.newRandomName(random);
+            if (generated != null) {
+                return generated;
             }
         } catch (Throwable ignored) {}
 

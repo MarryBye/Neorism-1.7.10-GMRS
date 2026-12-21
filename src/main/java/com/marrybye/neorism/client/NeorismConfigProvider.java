@@ -104,7 +104,16 @@ public class NeorismConfigProvider implements MbConfigScreenProvider {
             value -> Config.biomeVampireForestId = value,
             115,
             40,
-            255);
+            127);
+        builder.integer(
+            ids,
+            "config.neorism.biomeVelmorraId",
+            "config.neorism.biomeVelmorraId.tooltip",
+            () -> Config.biomeVelmorraId,
+            value -> Config.biomeVelmorraId = value,
+            116,
+            40,
+            127);
         builder.integer(
             ids,
             "config.neorism.dimensionVelmorraId",
@@ -123,8 +132,8 @@ public class NeorismConfigProvider implements MbConfigScreenProvider {
             () -> Config.garlicDiffuserStartupTime,
             value -> Config.garlicDiffuserStartupTime = value,
             100,
-            0,
-            1000);
+            1,
+            24000);
         builder.integer(
             garlic,
             "config.neorism.garlicDiffuserNormalDist",
@@ -153,16 +162,63 @@ public class NeorismConfigProvider implements MbConfigScreenProvider {
             0,
             5);
 
+        MbConfigCategory village = builder.category(world, "village", "config.neorism.category.village", UiIcons.HOME);
+        builder.integer(
+            village,
+            "config.neorism.villageCaptureDurationSeconds",
+            "config.neorism.villageCaptureDurationSeconds.tooltip",
+            () -> Config.villageCaptureDurationSeconds,
+            value -> Config.villageCaptureDurationSeconds = value,
+            300,
+            30,
+            1200);
+        builder.integer(
+            village,
+            "config.neorism.villageCaptureKillsToFill",
+            "config.neorism.villageCaptureKillsToFill.tooltip",
+            () -> Config.villageCaptureKillsToFill,
+            value -> Config.villageCaptureKillsToFill = value,
+            16,
+            1,
+            100);
+        builder.integer(
+            village,
+            "config.neorism.villageCaptureMaxAlivePerSide",
+            "config.neorism.villageCaptureMaxAlivePerSide.tooltip",
+            () -> Config.villageCaptureMaxAlivePerSide,
+            value -> Config.villageCaptureMaxAlivePerSide = value,
+            12,
+            4,
+            32);
+        builder.integer(
+            village,
+            "config.neorism.villageRandomRaidMinIntervalSeconds",
+            "config.neorism.villageRandomRaidMinIntervalSeconds.tooltip",
+            () -> Config.villageRandomRaidMinIntervalSeconds,
+            value -> Config.villageRandomRaidMinIntervalSeconds = value,
+            180,
+            30,
+            7200);
+        builder.integer(
+            village,
+            "config.neorism.villageRandomRaidChancePerThousand",
+            "config.neorism.villageRandomRaidChancePerThousand.tooltip",
+            () -> Config.villageRandomRaidChancePerThousand,
+            value -> Config.villageRandomRaidChancePerThousand = value,
+            5,
+            1,
+            1000);
+
         MbConfigCategory advanced = builder
             .category("advanced", "config.neorism.category.advanced", UiIcons.REDSTONE_TORCH);
         MbConfigCategory debug = builder
             .category(advanced, "debug", "config.neorism.category.debug", UiIcons.REDSTONE_TORCH);
         builder.bool(
             debug,
-            "config.neorism.debugLogging",
-            "config.neorism.debugLogging.tooltip",
-            () -> Config.debugLogging,
-            value -> Config.debugLogging = value,
+            "config.neorism.enableDebugLogging",
+            "config.neorism.enableDebugLogging.tooltip",
+            () -> Config.enableDebugLogging,
+            value -> Config.enableDebugLogging = value,
             false);
         builder.bool(
             debug,

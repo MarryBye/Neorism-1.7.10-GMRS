@@ -26,6 +26,7 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
 
     private final EnumStrength strength;
     private final int chunkRadius;
+    private final boolean advanced;
 
     public BlockGarlicDiffuser() {
         this("garlic_diffuser_normal", EnumStrength.WEAK, Config.garlicDiffuserNormalDist);
@@ -35,9 +36,28 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
         super(name, "garlic_diffuser", Material.iron);
         this.strength = strength;
         this.chunkRadius = chunkRadius;
+        this.advanced = !"garlic_diffuser_normal".equals(name);
         setHardness(3.5F);
         setStepSound(soundTypeMetal);
         setBlockBounds(0.125F, 0.0F, 0.125F, 0.875F, 0.75F, 0.875F);
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, int x, int y, int z, net.minecraft.entity.EntityLivingBase placer,
+        ItemStack stack) {
+        super.onBlockPlacedBy(world, x, y, z, placer, stack);
+        if (world.isRemote || !advanced || !(placer instanceof EntityPlayer)) return;
+        EntityPlayer player = (EntityPlayer) placer;
+        if (!com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "garlic_diffuser")) {
+            if (!player.capabilities.isCreativeMode) {
+                net.minecraft.block.Block block = world.getBlock(x, y, z);
+                if (block == this) {
+                    world.setBlockToAir(x, y, z);
+                    dropBlockAsItem(world, x, y, z, new ItemStack(this, 1));
+                }
+            }
+            player.addChatMessage(new ChatComponentTranslation("message.neorism.restriction.garlic_diffuser"));
+        }
     }
 
     public EnumStrength getStrength() {
@@ -75,9 +95,16 @@ public class BlockGarlicDiffuser extends BlockModeled implements ITileEntityProv
             TileEntityGarlicDiffuser diffuser = (TileEntityGarlicDiffuser) te;
             ItemStack held = player.getHeldItem();
             if (held != null && held.getItem() == ModItems.purifiedGarlic) {
+                if (!com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "purified_garlic")) {
+                    player.addChatMessage(new ChatComponentTranslation("message.neorism.restriction.purified_garlic"));
+                    return true;
+                }
                 diffuser.addFuel(TileEntityGarlicDiffuser.PURIFIED_GARLIC_BURN_TICKS);
                 if (!player.capabilities.isCreativeMode) {
                     held.stackSize--;
+                    if (held.stackSize <= 0) {
+                        player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                    }
                 }
                 player.addChatMessage(
                     new ChatComponentTranslation(

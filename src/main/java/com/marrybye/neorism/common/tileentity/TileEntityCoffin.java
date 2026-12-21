@@ -23,6 +23,12 @@ public class TileEntityCoffin extends TileEntityNeorism {
         return occupied;
     }
 
+    public void setOccupied(boolean occupied) {
+        this.occupied = occupied;
+        markForUpdate();
+        markDirty();
+    }
+
     public boolean isClosed() {
         return closed;
     }
@@ -122,9 +128,5 @@ public class TileEntityCoffin extends TileEntityNeorism {
         super.readFromNBT(tag);
         this.occupied = tag.getBoolean("occupied");
         this.closed = tag.getBoolean("closed");
-        if (this.closed) {
-            this.lidAngle = 0.0F;
-            this.prevLidAngle = 0.0F;
-        }
     }
 }

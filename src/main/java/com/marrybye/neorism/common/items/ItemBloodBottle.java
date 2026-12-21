@@ -54,6 +54,28 @@ public class ItemBloodBottle extends Item {
         }
     }
 
+    /**
+     * Replaces one bottle in a stack with a bottle of the given blood amount without mutating the whole stack.
+     */
+    public static void replaceOneBottle(EntityPlayer player, ItemStack held, int newDamage) {
+        if (player == null || held == null) return;
+        int clamped = Math.max(0, Math.min(MAX_BLOOD, newDamage));
+        if (held.stackSize > 1) {
+            held.stackSize--;
+            ItemStack single = new ItemStack(held.getItem(), 1, clamped);
+            if (held.hasTagCompound()) {
+                single.setTagCompound(
+                    (net.minecraft.nbt.NBTTagCompound) held.getTagCompound()
+                        .copy());
+            }
+            if (!player.inventory.addItemStackToInventory(single)) {
+                player.dropPlayerItemWithRandomChoice(single, false);
+            }
+        } else {
+            held.setItemDamage(clamped);
+        }
+    }
+
     @Override
     public int getItemStackLimit(ItemStack stack) {
         if (stack == null) return 16;
@@ -140,23 +162,8 @@ public class ItemBloodBottle extends Item {
                 ModSounds.playAtEntity(player, ModSounds.BLOOD_DRIP, 0.6F, 1.0F);
 
                 int remaining = bloodInBottle - drank;
-                if (remaining > 0) {
-                    stack.setItemDamage(remaining);
-                    return stack;
-                } else {
-                    // Turn into empty blood bottle (damage 0)
-                    if (stack.stackSize <= 1) {
-                        stack.setItemDamage(0);
-                        return stack;
-                    } else {
-                        stack.stackSize--;
-                        ItemStack emptyBottle = new ItemStack(this, 1, 0);
-                        if (!player.inventory.addItemStackToInventory(emptyBottle)) {
-                            player.dropPlayerItemWithRandomChoice(emptyBottle, false);
-                        }
-                        return stack;
-                    }
-                }
+                replaceOneBottle(player, stack, remaining > 0 ? remaining : 0);
+                return stack;
             }
         }
         return stack;

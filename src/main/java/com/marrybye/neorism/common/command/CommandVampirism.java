@@ -74,9 +74,133 @@ public class CommandVampirism extends CommandBase {
             handleHeal(sender, args);
         } else if ("velmorra".equals(sub)) {
             handleVelmorra(sender, args);
+        } else if ("raid".equals(sub)) {
+            handleRaid(sender, args);
+        } else if ("village".equals(sub)) {
+            handleVillage(sender, args);
         } else {
             throw new WrongUsageException(getCommandUsage(sender));
         }
+    }
+
+    private void handleVillage(ICommandSender sender, String[] args) {
+        if (args.length < 2) {
+            throw new WrongUsageException(getCommandUsage(sender));
+        }
+        EntityPlayerMP player = getCommandSenderAsPlayer(sender);
+        World world = player.worldObj;
+        com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.tileentity.TileEntityTotem
+            .getTotemNear(world, player.posX, player.posY, player.posZ, 1024.0D);
+        if (totem == null) {
+            throw new CommandException("command.neorism.raid.no_totem");
+        }
+        String subArg = args[1].toLowerCase();
+        if ("level".equals(subArg)) {
+            if (args.length < 3) {
+                throw new WrongUsageException(getCommandUsage(sender));
+            }
+            int lv = parseIntBounded(
+                sender,
+                args[2],
+                com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MIN_LEVEL,
+                com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MAX_LEVEL);
+            totem.setVillageLevel(lv);
+            func_152373_a(
+                sender,
+                this,
+                "command.neorism.village.level_set",
+                totem.getVillageName(),
+                Integer.valueOf(lv),
+                Integer.valueOf(totem.xCoord),
+                Integer.valueOf(totem.yCoord),
+                Integer.valueOf(totem.zCoord));
+            return;
+        }
+        IPlayableFaction faction = CommandFactions.parseFaction(subArg);
+        if (faction == null) {
+            throw new WrongUsageException(getCommandUsage(sender));
+        }
+        int factionId = com.marrybye.neorism.common.tileentity.TileEntityTotem.getIdByFaction(faction);
+        totem.forceFaction(factionId);
+        func_152373_a(
+            sender,
+            this,
+            "command.neorism.village.faction_set",
+            totem.getVillageName(),
+            faction.getName(),
+            Integer.valueOf(totem.xCoord),
+            Integer.valueOf(totem.yCoord),
+            Integer.valueOf(totem.zCoord));
+    }
+
+    private void handleRaid(ICommandSender sender, String[] args) {
+        if (args.length < 2) {
+            throw new WrongUsageException(getCommandUsage(sender));
+        }
+        EntityPlayerMP player = getCommandSenderAsPlayer(sender);
+        World world = player.worldObj;
+        String mode = args[1].toLowerCase();
+
+        if ("stop".equals(mode)) {
+            com.marrybye.neorism.common.tileentity.TileEntityTotem active = com.marrybye.neorism.common.tileentity.TileEntityTotem
+                .getActiveRaidTotem(world);
+            if (active == null) {
+                throw new CommandException("command.neorism.raid.none_active");
+            }
+            active.breakCapture();
+            func_152373_a(
+                sender,
+                this,
+                "command.neorism.raid.stopped",
+                active.getVillageName(),
+                Integer.valueOf(active.xCoord),
+                Integer.valueOf(active.yCoord),
+                Integer.valueOf(active.zCoord));
+            return;
+        }
+
+        IPlayableFaction faction = CommandFactions.parseFaction(mode);
+        if (faction == null || faction.isNeutral()) {
+            throw new WrongUsageException(getCommandUsage(sender));
+        }
+        int attackingId = com.marrybye.neorism.common.tileentity.TileEntityTotem.getIdByFaction(faction);
+        com.marrybye.neorism.common.tileentity.TileEntityTotem existing = com.marrybye.neorism.common.tileentity.TileEntityTotem
+            .getActiveRaidTotem(world);
+        if (existing != null) {
+            throw new CommandException(
+                "chat.neorism.totem_raid_already_active",
+                existing.getVillageName(),
+                Integer.valueOf(existing.xCoord),
+                Integer.valueOf(existing.yCoord),
+                Integer.valueOf(existing.zCoord));
+        }
+
+        com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.tileentity.TileEntityTotem
+            .getTotemNear(world, player.posX, player.posY, player.posZ, 1024.0D);
+        if (totem == null) {
+            throw new CommandException("command.neorism.raid.no_totem");
+        }
+        if (totem.getControllingFactionId() == attackingId) {
+            throw new CommandException("command.neorism.raid.same_faction", totem.getVillageName(), faction.getName());
+        }
+        int explicitLevel = 0;
+        if (args.length >= 3 && CommandFactions.isInteger(args[2])) {
+            explicitLevel = parseIntBounded(
+                sender,
+                args[2],
+                com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MIN_LEVEL,
+                com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MAX_LEVEL);
+        }
+        totem.startRaid(attackingId, player, explicitLevel);
+        func_152373_a(
+            sender,
+            this,
+            "command.neorism.raid.started",
+            faction.getName(),
+            totem.getVillageName(),
+            Integer.valueOf(totem.xCoord),
+            Integer.valueOf(totem.yCoord),
+            Integer.valueOf(totem.zCoord));
     }
 
     private void handleLevel(ICommandSender sender, String[] args) {
@@ -339,12 +463,22 @@ public class CommandVampirism extends CommandBase {
             }
 
             if (target.dimension != Config.dimensionVelmorraId) {
+                int rx = (int) Math.floor(target.posX);
+                int ry = (int) Math.floor(target.posY);
+                int rz = (int) Math.floor(target.posZ);
+                int[] safe = com.marrybye.neorism.common.util.Helper
+                    .findSafeSpotNear(target.worldObj, rx, ry, rz, 3, 3);
+                if (safe == null) {
+                    safe = new int[] { rx, ry, rz };
+                }
                 target.getEntityData()
-                    .setInteger("VelmorraReturnX", (int) Math.floor(target.posX));
+                    .setInteger("VelmorraReturnDim", target.dimension);
                 target.getEntityData()
-                    .setInteger("VelmorraReturnY", (int) Math.floor(target.posY));
+                    .setInteger("VelmorraReturnX", safe[0]);
                 target.getEntityData()
-                    .setInteger("VelmorraReturnZ", (int) Math.floor(target.posZ));
+                    .setInteger("VelmorraReturnY", safe[1]);
+                target.getEntityData()
+                    .setInteger("VelmorraReturnZ", safe[2]);
                 server.getConfigurationManager()
                     .transferPlayerToDimension(
                         target,
@@ -397,6 +531,15 @@ public class CommandVampirism extends CommandBase {
                     phase,
                     sender.getCommandSenderName());
                 func_152373_a(sender, this, "command.neorism.velmorra.fight.phase", Integer.valueOf(phase));
+            } else if ("reset".equals(fightOp)) {
+                DraculaFightManager mgr = DraculaFightManager.get(world);
+                if (mgr == null) {
+                    throw new CommandException("command.vampirism.failed_to_execute");
+                }
+                mgr.resetArena();
+                ModLogger
+                    .debug("Command /vampirism velmorra fight reset executed by %s", sender.getCommandSenderName());
+                func_152373_a(sender, this, "command.neorism.velmorra.fight.reset");
             } else {
                 throw new WrongUsageException(getCommandUsage(sender));
             }
@@ -411,7 +554,7 @@ public class CommandVampirism extends CommandBase {
         AxisAlignedBB arenaBB = AxisAlignedBB.getBoundingBox(-64.0D, 0.0D, -64.0D, 64.0D, 256.0D, 64.0D);
         List<EntityDracula> list = world.getEntitiesWithinAABB(EntityDracula.class, arenaBB);
         for (EntityDracula d : list) {
-            if (d != null && d.isEntityAlive()) {
+            if (d != null && d.isEntityAlive() && !d.isDormant()) {
                 return d;
             }
         }
@@ -429,7 +572,9 @@ public class CommandVampirism extends CommandBase {
                 "appearance",
                 "sword",
                 "heal",
-                "velmorra");
+                "velmorra",
+                "raid",
+                "village");
         }
         String sub = args[0].toLowerCase();
         if ("level".equals(sub)) {
@@ -484,11 +629,25 @@ public class CommandVampirism extends CommandBase {
                     return getListOfStringsMatchingLastWord(args, CommandFactions.getOnlinePlayerNames());
                 }
                 if ("fight".equalsIgnoreCase(args[1])) {
-                    return getListOfStringsMatchingLastWord(args, "start", "phase");
+                    return getListOfStringsMatchingLastWord(args, "start", "phase", "reset");
                 }
             }
             if (args.length == 4 && "fight".equalsIgnoreCase(args[1]) && "phase".equalsIgnoreCase(args[2])) {
                 return getListOfStringsMatchingLastWord(args, "1", "2", "3");
+            }
+        } else if ("raid".equals(sub)) {
+            if (args.length == 2) {
+                return getListOfStringsMatchingLastWord(args, "vampire", "hunter", "stop");
+            }
+            if (args.length == 3 && !"stop".equalsIgnoreCase(args[1])) {
+                return getListOfStringsMatchingLastWord(args, "1", "2", "3", "4", "5", "6", "7", "8");
+            }
+        } else if ("village".equals(sub)) {
+            if (args.length == 2) {
+                return getListOfStringsMatchingLastWord(args, "neutral", "vampire", "hunter", "level");
+            }
+            if (args.length == 3 && "level".equalsIgnoreCase(args[1])) {
+                return getListOfStringsMatchingLastWord(args, "1", "2", "3", "4", "5", "6", "7", "8");
             }
         }
         return null;

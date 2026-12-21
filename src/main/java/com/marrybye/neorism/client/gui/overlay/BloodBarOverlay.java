@@ -61,6 +61,7 @@ public class BloodBarOverlay {
             return;
         }
         if (event.type == RenderGameOverlayEvent.ElementType.FOOD) {
+            if (mc.gameSettings.hideGUI) return;
             EntityPlayer player = mc.thePlayer;
             if (player != null && Helper.isVampire(player)) {
                 // Cancel vanilla hunger drumsticks
@@ -68,6 +69,7 @@ public class BloodBarOverlay {
 
                 if (mc.playerController != null && mc.playerController.shouldDrawHUD()) {
                     renderBloodBar(event.resolution);
+                    net.minecraftforge.client.GuiIngameForge.right_height += 10;
                 }
             }
         }
@@ -103,6 +105,7 @@ public class BloodBarOverlay {
         int blood = stats.getBloodLevel();
         int blood2 = blood - 20;
 
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_BLEND);
         OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -124,7 +127,8 @@ public class BloodBarOverlay {
             }
         }
 
-        GL11.glDisable(GL11.GL_BLEND);
+        if (!prevBlend) GL11.glDisable(GL11.GL_BLEND);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         // Bind vanilla GUI texture back to ensure no state contamination
         mc.getTextureManager()
             .bindTexture(mc.ingameGUI.icons);

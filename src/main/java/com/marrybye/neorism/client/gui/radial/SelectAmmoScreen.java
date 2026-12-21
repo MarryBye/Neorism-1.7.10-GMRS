@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 
@@ -148,10 +147,10 @@ public class SelectAmmoScreen extends GuiRadialMenu {
                 AmmoEntry chosen = ammoEntries.get(adjusted);
                 ItemStack held = mc.thePlayer.getHeldItem();
                 if (held != null && held.getItem() instanceof ItemCrossbow) {
-                    if (!held.hasTagCompound()) held.setTagCompound(new NBTTagCompound());
-                    held.getTagCompound()
-                        .setInteger("selectedAmmoType", chosen.quarrelType);
-                    mc.thePlayer.addChatMessage(new ChatComponentTranslation("Selected ammo: " + chosen.name));
+                    com.marrybye.neorism.common.network.PacketHandler.sendToServer(
+                        new com.marrybye.neorism.common.network.packets.SelectAmmoPacket(chosen.quarrelType));
+                    mc.thePlayer
+                        .addChatMessage(new ChatComponentTranslation("chat.neorism.ammo_selected", chosen.name));
                 }
             }
         }

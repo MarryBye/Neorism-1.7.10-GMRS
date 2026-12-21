@@ -83,36 +83,28 @@ public class ItemPureBlood extends ItemNeorism {
 
                     if (Helper.getLordLevel(player) >= 1) {
                         net.minecraft.util.ChunkCoordinates portalPos = com.marrybye.neorism.common.world.gen.WorldGenVelmorraPortal
-                            .getNearestPortal((int) player.posX, (int) player.posZ);
+                            .getNearestPortal(world, (int) player.posX, (int) player.posZ);
                         if (portalPos != null) {
                             double dx = portalPos.posX - player.posX;
                             double dz = portalPos.posZ - player.posZ;
                             double dist = Math.sqrt(dx * dx + dz * dz);
-                            String heading = ItemBloodFinder.getDirectionString(dx, dz);
+                            String headingKey = ItemBloodFinder.getDirectionKey(dx, dz);
                             player.addChatMessage(
                                 new net.minecraft.util.ChatComponentTranslation(
                                     "message.neorism.veil_whispers",
-                                    heading,
+                                    new net.minecraft.util.ChatComponentTranslation(headingKey),
                                     (int) dist));
                             double normX = dx / Math.max(1.0D, dist);
                             double normZ = dz / Math.max(1.0D, dist);
-                            for (int i = 0; i < 15; i++) {
-                                world.spawnParticle(
-                                    "portal",
-                                    player.posX + normX * (i * 0.4D),
-                                    player.posY + 1.2D,
-                                    player.posZ + normZ * (i * 0.4D),
-                                    normX * 0.2D,
-                                    0.05D,
-                                    normZ * 0.2D);
-                                world.spawnParticle(
-                                    "reddust",
-                                    player.posX + normX * (i * 0.4D),
-                                    player.posY + 1.2D,
-                                    player.posZ + normZ * (i * 0.4D),
-                                    0.5D,
-                                    0.0D,
-                                    0.0D);
+                            if (world instanceof net.minecraft.world.WorldServer) {
+                                net.minecraft.world.WorldServer ws = (net.minecraft.world.WorldServer) world;
+                                for (int i = 0; i < 15; i++) {
+                                    double px = player.posX + normX * (i * 0.4D);
+                                    double py = player.posY + 1.2D;
+                                    double pz = player.posZ + normZ * (i * 0.4D);
+                                    ws.func_147487_a("portal", px, py, pz, 1, normX * 0.2D, 0.05D, normZ * 0.2D, 0.0D);
+                                    ws.func_147487_a("reddust", px, py, pz, 1, 0.5D, 0.0D, 0.0D, 0.0D);
+                                }
                             }
                         } else {
                             player.addChatMessage(

@@ -93,6 +93,12 @@ public class BlockThrone extends Block {
 
     @Override
     @SideOnly(Side.CLIENT)
+    public int getRenderType() {
+        return com.marrybye.neorism.client.render.JsonBlockModelRenderer.RENDER_ID;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         this.blockIcon = register.registerIcon(Neorism.MODID + ":throne");
     }

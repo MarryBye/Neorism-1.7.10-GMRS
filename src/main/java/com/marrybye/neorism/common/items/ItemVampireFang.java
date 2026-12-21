@@ -35,16 +35,15 @@ public class ItemVampireFang extends ItemNeorism {
                 player.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 2400, 0));
                 player.addPotionEffect(new PotionEffect(net.minecraft.potion.Potion.poison.id, 60, 0));
                 ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 1.0F, 1.0F);
+                if (!player.capabilities.isCreativeMode) {
+                    stack.stackSize--;
+                }
             } else {
                 if (Helper.isVampire(player)) {
                     player.addChatMessage(new ChatComponentTranslation("message.vampirism.already_vampire"));
                 } else {
                     player.addChatMessage(new ChatComponentTranslation("message.vampirism.immune_to_sanguinare"));
                 }
-            }
-
-            if (!player.capabilities.isCreativeMode) {
-                stack.stackSize--;
             }
         }
         return stack;

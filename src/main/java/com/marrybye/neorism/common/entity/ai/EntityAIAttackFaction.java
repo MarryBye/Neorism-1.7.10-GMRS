@@ -31,6 +31,7 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
                 if (!(entity instanceof EntityLivingBase) || entity == creature) return false;
                 EntityLivingBase living = (EntityLivingBase) entity;
                 if (!living.isEntityAlive()) return false;
+                if (UnreachableTargetTracker.isIgnored(creature, living)) return false;
 
                 boolean isBaronOrBoss = creature instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireBaron
                     || creature instanceof com.marrybye.neorism.common.entity.vampire.EntityDracula
@@ -45,20 +46,23 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
                         if (isBaronOrBoss) {
                             return true;
                         }
-                        return !Helper.isVampire(p);
+                        return !Helper.appearsAsVampire(p, creature);
                     } else if (faction == ModFactions.HUNTER) {
                         // Canonical BasicHunterEntity / AdvancedHunterEntity (.notNeutral()) attack Vampire players
-                        return Helper.isVampire(p);
+                        return Helper.appearsAsVampire(p, creature);
                     }
                     return false;
                 }
 
                 if (faction == ModFactions.VAMPIRE) {
-                    if (living instanceof IHunterEntity) return true;
-                    // In vampire-controlled villages, villagers are protected citizens/thralls and must NOT be attacked
+                    if (living instanceof IHunterEntity
+                        || living instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary) {
+                        return true;
+                    }
+                    // Villagers hide in houses during an active raid and are ignored by faction NPCs.
                     if (living instanceof net.minecraft.entity.passive.EntityVillager) {
                         if (com.marrybye.neorism.common.tileentity.TileEntityTotem
-                            .isEntityProtectedByVampireVillage(living)) {
+                            .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) living)) {
                             return false;
                         }
                         com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
@@ -92,5 +96,14 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
         });
         this.attacker = creature;
         this.faction = faction;
+    }
+
+    @Override
+    public boolean continueExecuting() {
+        EntityLivingBase target = this.taskOwner.getAttackTarget();
+        if (target != null && UnreachableTargetTracker.isIgnored(this.attacker, target)) {
+            return false;
+        }
+        return super.continueExecuting();
     }
 }

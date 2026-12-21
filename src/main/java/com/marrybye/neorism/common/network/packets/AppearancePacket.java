@@ -1,18 +1,15 @@
 package com.marrybye.neorism.common.network.packets;
 
-import net.minecraft.entity.player.EntityPlayerMP;
-
 import com.marrybye.neorism.Neorism;
-import com.marrybye.neorism.common.faction.FactionPlayerHandler;
-import com.marrybye.neorism.common.network.PacketHandler;
-import com.marrybye.neorism.common.util.ModLogger;
 
-import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
 
+/**
+ * Server to client synchronization of a player's vampire appearance.
+ */
 public class AppearancePacket implements IMessage {
 
     private int entityId;
@@ -23,10 +20,6 @@ public class AppearancePacket implements IMessage {
     private int wingsType;
 
     public AppearancePacket() {}
-
-    public AppearancePacket(int fangType, int eyeType, boolean glowingEyes, boolean wings, int wingsType) {
-        this(-1, fangType, eyeType, glowingEyes, wings, wingsType);
-    }
 
     public AppearancePacket(int entityId, int fangType, int eyeType, boolean glowingEyes, boolean wings,
         int wingsType) {
@@ -56,43 +49,6 @@ public class AppearancePacket implements IMessage {
         buf.writeBoolean(glowingEyes);
         buf.writeBoolean(wings);
         buf.writeInt(wingsType);
-    }
-
-    public static class ServerHandler implements IMessageHandler<AppearancePacket, IMessage> {
-
-        @Override
-        public IMessage onMessage(AppearancePacket message, MessageContext ctx) {
-            EntityPlayerMP player = ctx.getServerHandler().playerEntity;
-            if (player != null) {
-                FactionPlayerHandler fph = FactionPlayerHandler.get(player);
-                if (fph != null) {
-                    fph.setFangType(message.fangType);
-                    fph.setEyeType(message.eyeType);
-                    fph.setGlowingEyes(message.glowingEyes);
-                    fph.setWings(message.wings);
-                    fph.setWingsType(message.wingsType);
-                    ModLogger.debug(
-                        "Updated vampire appearance for %s (fangs: %d, eyes: %d, glowing: %s, wings: %s)",
-                        player.getCommandSenderName(),
-                        message.fangType,
-                        message.eyeType,
-                        message.glowingEyes,
-                        message.wings);
-                }
-                AppearancePacket syncMsg = new AppearancePacket(
-                    player.getEntityId(),
-                    message.fangType,
-                    message.eyeType,
-                    message.glowingEyes,
-                    message.wings,
-                    message.wingsType);
-                PacketHandler.sendTo(syncMsg, player);
-                PacketHandler.sendToAllAround(
-                    syncMsg,
-                    new NetworkRegistry.TargetPoint(player.dimension, player.posX, player.posY, player.posZ, 64.0D));
-            }
-            return null;
-        }
     }
 
     public int getEntityId() {

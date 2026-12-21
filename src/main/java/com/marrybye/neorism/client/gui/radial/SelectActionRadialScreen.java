@@ -29,11 +29,19 @@ public class SelectActionRadialScreen extends GuiRadialMenu {
     private final EntityPlayer player;
 
     public SelectActionRadialScreen(List<IAction> actions, KeyBinding triggerKey) {
-        super(createRadialMenu(actions), triggerKey);
+        this(actions, triggerKey, false);
+    }
+
+    public SelectActionRadialScreen(List<IAction> actions, KeyBinding triggerKey, boolean toggleMode) {
+        super(createRadialMenu(actions), triggerKey, toggleMode);
         this.player = Minecraft.getMinecraft().thePlayer;
     }
 
     public static void show(KeyBinding triggerKey) {
+        show(triggerKey, false);
+    }
+
+    public static void show(KeyBinding triggerKey, boolean toggleMode) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null) return;
 
@@ -57,7 +65,54 @@ public class SelectActionRadialScreen extends GuiRadialMenu {
             return;
         }
 
-        mc.displayGuiScreen(new SelectActionRadialScreen(available, triggerKey));
+        mc.displayGuiScreen(new SelectActionRadialScreen(available, triggerKey, toggleMode));
+    }
+
+    private IAction getHoveredAction() {
+        if (selectedItem == -1 || slots.isEmpty()) return null;
+        int numberOfSlices = slots.size();
+        int slotIndex = (selectedItem + numberOfSlices / 2) % numberOfSlices;
+        if (slotIndex < 0 || slotIndex >= slots.size()) return null;
+        return slots.get(slotIndex)
+            .getAction();
+    }
+
+    private void bindHoveredAction(int slot) {
+        IAction action = getHoveredAction();
+        if (action == null) return;
+        PacketHandler
+            .sendToServer(new com.marrybye.neorism.common.network.packets.SelectActionPacket(slot, action.getId()));
+        mc.thePlayer.addChatMessage(
+            new ChatComponentTranslation(
+                slot == 1 ? "chat.neorism.action_slot_primary" : "chat.neorism.action_slot_secondary",
+                StatCollector.translateToLocal(action.getUnlocalizedName())));
+        mc.displayGuiScreen(null);
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        if (button == 1 && selectedItem != -1) {
+            bindHoveredAction(1);
+            return;
+        }
+        if (button == 2 && selectedItem != -1) {
+            bindHoveredAction(2);
+            return;
+        }
+        super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) {
+        if (typedChar == '1' && selectedItem != -1) {
+            bindHoveredAction(1);
+            return;
+        }
+        if (typedChar == '2' && selectedItem != -1) {
+            bindHoveredAction(2);
+            return;
+        }
+        super.keyTyped(typedChar, keyCode);
     }
 
     private static RadialMenu createRadialMenu(final List<IAction> actions) {

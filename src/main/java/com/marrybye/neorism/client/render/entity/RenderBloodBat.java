@@ -9,7 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Angelica-compatible renderer for hostile Blood Bats with blood-red crimson tinting.
+ * Renderer for hostile Blood Bats with blood-red crimson tinting.
  */
 public class RenderBloodBat extends RenderLiving {
 
@@ -25,6 +25,15 @@ public class RenderBloodBat extends RenderLiving {
         GL11.glScalef(0.65F, 0.65F, 0.65F);
         // Blood bat crimson hue
         GL11.glColor4f(0.85F, 0.2F, 0.2F, 1.0F);
+    }
+
+    @Override
+    public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTickTime) {
+        try {
+            super.doRender(entity, x, y, z, yaw, partialTickTime);
+        } finally {
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 
     @Override

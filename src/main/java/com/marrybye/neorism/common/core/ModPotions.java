@@ -1,7 +1,7 @@
 package com.marrybye.neorism.common.core;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
+import java.lang.reflect.Method;
 
 import net.minecraft.potion.Potion;
 
@@ -17,6 +17,8 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Registry and management of custom Potion effects in Neorism.
+ * Uses the free vanilla tail slots (24-31) deterministically; only expands the shared potion array
+ * through Unsafe if those slots are occupied by another mod.
  */
 public class ModPotions {
 
@@ -30,8 +32,6 @@ public class ModPotions {
     public static Potion lordAttackSpeed;
 
     public static void init() {
-        ensurePotionArrayCapacity(256);
-
         sanguinare = new PotionSanguinare(getNextFreePotionId());
         sunscreen = new PotionSunscreen(getNextFreePotionId());
         garlic = new PotionGarlic(getNextFreePotionId());
@@ -52,45 +52,64 @@ public class ModPotions {
     }
 
     private static int getNextFreePotionId() {
-        for (int i = 32; i < Potion.potionTypes.length; i++) {
+        int id = findFreePotionId();
+        if (id < 0) {
+            expandPotionArray(Math.max(64, Potion.potionTypes.length * 2));
+            id = findFreePotionId();
+        }
+        if (id < 0) {
+            throw new IllegalStateException("No free potion IDs available in Potion.potionTypes array!");
+        }
+        return id;
+    }
+
+    private static int findFreePotionId() {
+        // Vanilla 1.7.10 leaves IDs 24-31 unused in the default 32-slot potion array.
+        int start = Math.min(24, Potion.potionTypes.length);
+        for (int i = start; i < Potion.potionTypes.length; i++) {
             if (Potion.potionTypes[i] == null) {
                 return i;
             }
         }
-        throw new IllegalStateException("No free potion IDs available in Potion.potionTypes array!");
+        return -1;
     }
 
-    private static void ensurePotionArrayCapacity(int targetSize) {
-        if (Potion.potionTypes.length < targetSize) {
-            try {
-                Field potionTypesField = null;
-                for (Field field : Potion.class.getDeclaredFields()) {
-                    if (field.getType()
-                        .isArray()
-                        && field.getType()
-                            .getComponentType()
-                            .equals(Potion.class)) {
-                        potionTypesField = field;
-                        break;
-                    }
+    private static void expandPotionArray(int targetSize) {
+        if (Potion.potionTypes.length >= targetSize) return;
+        try {
+            Field potionTypesField = null;
+            for (Field field : Potion.class.getDeclaredFields()) {
+                if (field.getType()
+                    .isArray()
+                    && field.getType()
+                        .getComponentType()
+                        .equals(Potion.class)) {
+                    potionTypesField = field;
+                    break;
                 }
-                if (potionTypesField != null) {
-                    potionTypesField.setAccessible(true);
-                    Field modifiersField = Field.class.getDeclaredField("modifiers");
-                    modifiersField.setAccessible(true);
-                    modifiersField.setInt(potionTypesField, potionTypesField.getModifiers() & ~Modifier.FINAL);
-
-                    Potion[] newPotionTypes = new Potion[targetSize];
-                    System.arraycopy(Potion.potionTypes, 0, newPotionTypes, 0, Potion.potionTypes.length);
-                    potionTypesField.set(null, newPotionTypes);
-                    ModLogger.debug(
-                        "Expanded Potion.potionTypes array from %d to %d",
-                        Potion.potionTypes.length,
-                        targetSize);
-                }
-            } catch (Exception e) {
-                ModLogger.debug("Note: Potion array expansion bypassed: %s", e.getMessage());
             }
+            if (potionTypesField == null) {
+                ModLogger.error("Failed to locate Potion.potionTypes field for expansion");
+                return;
+            }
+            potionTypesField.setAccessible(true);
+
+            Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+            Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+            theUnsafeField.setAccessible(true);
+            Object unsafe = theUnsafeField.get(null);
+            Method staticFieldBase = unsafeClass.getMethod("staticFieldBase", Field.class);
+            Method staticFieldOffset = unsafeClass.getMethod("staticFieldOffset", Field.class);
+            Method putObject = unsafeClass.getMethod("putObject", Object.class, long.class, Object.class);
+
+            Object base = staticFieldBase.invoke(unsafe, potionTypesField);
+            long offset = ((Long) staticFieldOffset.invoke(unsafe, potionTypesField)).longValue();
+            Potion[] newPotionTypes = new Potion[targetSize];
+            System.arraycopy(Potion.potionTypes, 0, newPotionTypes, 0, Potion.potionTypes.length);
+            putObject.invoke(unsafe, base, Long.valueOf(offset), newPotionTypes);
+            ModLogger.debug("Expanded Potion.potionTypes array to %d", targetSize);
+        } catch (Throwable t) {
+            ModLogger.error("Failed to expand Potion.potionTypes array: %s", t.toString());
         }
     }
 }

@@ -106,7 +106,16 @@ public class ItemRefinement extends ItemNeorism implements IFactionRestriction {
     }
 
     @Override
+    public void onUpdate(ItemStack stack, net.minecraft.world.World world, net.minecraft.entity.Entity entity,
+        int itemSlot, boolean isSelected) {
+        if (!world.isRemote) {
+            RefinementRegistry.ensureRefinement(stack);
+        }
+    }
+
+    @Override
     @SideOnly(Side.CLIENT)
+    @SuppressWarnings("unchecked")
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         FactionRestriction.addInformation(stack, player, list);
         list.add(
@@ -115,6 +124,15 @@ public class ItemRefinement extends ItemNeorism implements IFactionRestriction {
         String descKey = "tooltip.neorism." + accessoryType.name + ".desc";
         if (StatCollector.canTranslate(descKey)) {
             list.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal(descKey));
+        }
+        RefinementRegistry.Refinement refinement = RefinementRegistry.getRefinement(stack);
+        if (refinement != null) {
+            String key = refinement.getTranslationKey();
+            if (StatCollector.canTranslate(key)) {
+                list.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal(key));
+            } else {
+                list.add(EnumChatFormatting.AQUA + refinement.getId());
+            }
         }
     }
 }

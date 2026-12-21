@@ -6,7 +6,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Base class for blocks that render using GTNHLib JSON models.
+ * Base class for blocks that render using Neorism JSON models.
  */
 public class BlockModeled extends BlockNeorism {
 
@@ -36,6 +36,6 @@ public class BlockModeled extends BlockNeorism {
     @SideOnly(Side.CLIENT)
     @Override
     public int getRenderType() {
-        return com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.JSON_ISBRH_ID;
+        return com.marrybye.neorism.client.render.JsonBlockModelRenderer.RENDER_ID;
     }
 }

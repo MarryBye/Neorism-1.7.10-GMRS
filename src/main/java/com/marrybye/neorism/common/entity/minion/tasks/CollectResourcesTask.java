@@ -42,7 +42,7 @@ public class CollectResourcesTask implements IMinionTask {
             "collect_blood",
             "minion_task.vampirism.collect_blood",
             ModFactions.VAMPIRE,
-            1200);
+            60);
         ItemStack bloodBottle = new ItemStack(ModItems.bloodBottle);
         bloodBottle.setItemDamage(ItemBloodBottle.MAX_BLOOD);
         task.addDrop(bloodBottle, 20);
@@ -57,13 +57,17 @@ public class CollectResourcesTask implements IMinionTask {
             "collect_hunter_items",
             "minion_task.vampirism.collect_hunter_items",
             ModFactions.HUNTER,
-            1200);
+            60);
         task.addDrop(new ItemStack(ModItems.garlicBread), 10);
         task.addDrop(new ItemStack(Items.iron_ingot), 20);
         task.addDrop(new ItemStack(Items.gold_nugget, 4), 10);
         task.addDrop(new ItemStack(ModItems.garlic, 2), 15);
         task.addDrop(new ItemStack(Items.coal, 4), 20);
         return task;
+    }
+
+    public IFaction getFaction() {
+        return faction;
     }
 
     public void addDrop(ItemStack stack, int weight) {
@@ -82,7 +86,9 @@ public class CollectResourcesTask implements IMinionTask {
 
     @Override
     public boolean isAvailable(ILordPlayer lord) {
-        return true;
+        if (lord == null || lord.getPlayer() == null) return false;
+        String skill = faction == ModFactions.VAMPIRE ? "vampire_minion_collect" : "hunter_minion_collect";
+        return com.marrybye.neorism.common.skills.SkillHandler.hasSkill(lord.getPlayer(), skill);
     }
 
     @Override
@@ -116,6 +122,7 @@ public class CollectResourcesTask implements IMinionTask {
                 if (reward != null) {
                     data.getInventory()
                         .addItemStack(reward.copy());
+                    data.markDirty();
                 }
             }
         }

@@ -88,9 +88,57 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
         } else {
             world.setBlockToAir(x, y, z);
             if (entity instanceof EntityPlayer && !((EntityPlayer) entity).capabilities.isCreativeMode) {
-                dropBlockAsItem(world, x, y, z, stack);
+                dropBlockAsItem(world, x, y, z, new ItemStack(this, 1));
             }
         }
+    }
+
+    @Override
+    public boolean isBed(net.minecraft.world.IBlockAccess world, int x, int y, int z,
+        net.minecraft.entity.EntityLivingBase player) {
+        return true;
+    }
+
+    @Override
+    public net.minecraft.util.ChunkCoordinates getBedSpawnPosition(net.minecraft.world.IBlockAccess world, int x, int y,
+        int z, EntityPlayer player) {
+        int meta = world.getBlockMetadata(x, y, z);
+        int dir = meta & 3;
+        boolean isHead = (meta & 8) != 0;
+        int dx = 0;
+        int dz = 0;
+        if (dir == 0) dz = 1;
+        else if (dir == 1) dx = -1;
+        else if (dir == 2) dz = -1;
+        else if (dir == 3) dx = 1;
+        int footX = isHead ? x - dx : x;
+        int footZ = isHead ? z - dz : z;
+        return new net.minecraft.util.ChunkCoordinates(footX, y, footZ);
+    }
+
+    @Override
+    public void setBedOccupied(net.minecraft.world.IBlockAccess world, int x, int y, int z, EntityPlayer player,
+        boolean occupied) {
+        int meta = world.getBlockMetadata(x, y, z);
+        int dir = meta & 3;
+        boolean isHead = (meta & 8) != 0;
+        int dx = 0;
+        int dz = 0;
+        if (dir == 0) dz = 1;
+        else if (dir == 1) dx = -1;
+        else if (dir == 2) dz = -1;
+        else if (dir == 3) dx = 1;
+        int footX = isHead ? x - dx : x;
+        int footZ = isHead ? z - dz : z;
+        TileEntity te = world.getTileEntity(footX, y, footZ);
+        if (te instanceof TileEntityCoffin) {
+            ((TileEntityCoffin) te).setOccupied(occupied);
+        }
+    }
+
+    @Override
+    public boolean isBedFoot(net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+        return (world.getBlockMetadata(x, y, z) & 8) == 0;
     }
 
     @Override
@@ -116,7 +164,41 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
 
     @Override
     public Item getItemDropped(int meta, Random rand, int fortune) {
-        return (meta & 8) != 0 ? null : Item.getItemFromBlock(this);
+        return Item.getItemFromBlock(this);
+    }
+
+    @Override
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
+        // Delay removal until harvestBlock so getDrops still sees the partner half.
+        if (willHarvest && !world.isRemote) return true;
+        return super.removedByPlayer(world, player, x, y, z, willHarvest);
+    }
+
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
+        super.harvestBlock(world, player, x, y, z, meta);
+        world.setBlockToAir(x, y, z);
+    }
+
+    @Override
+    public java.util.ArrayList<net.minecraft.item.ItemStack> getDrops(World world, int x, int y, int z, int metadata,
+        int fortune) {
+        java.util.ArrayList<net.minecraft.item.ItemStack> drops = new java.util.ArrayList<net.minecraft.item.ItemStack>();
+        int dir = metadata & 3;
+        boolean isHead = (metadata & 8) != 0;
+        int dx = 0;
+        int dz = 0;
+        if (dir == 0) dz = 1;
+        else if (dir == 1) dx = -1;
+        else if (dir == 2) dz = -1;
+        else if (dir == 3) dx = 1;
+        int otherX = isHead ? x - dx : x + dx;
+        int otherZ = isHead ? z - dz : z + dz;
+        // Drop exactly once per foot+head pair while the partner block is still present.
+        if (world.getBlock(otherX, y, otherZ) == this) {
+            drops.add(new ItemStack(this, 1));
+        }
+        return drops;
     }
 
     @Override
@@ -155,6 +237,7 @@ public class BlockCoffin extends BlockModeled implements ITileEntityProvider {
                 }
                 return true;
             }
+            if (world.isRemote) return true;
             return coffin.trySleep(player);
         }
         return false;

@@ -27,6 +27,7 @@ public class FollowLordGoal extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
+        if (minion.getAttackTarget() != null) return false;
         IMinionTask.IMinionTaskDesc taskDesc = minion.getCurrentTask();
         if (taskDesc == null || (taskDesc.getTask() != null
             && !(taskDesc.getTask() instanceof FollowLordTask || taskDesc.getTask() instanceof ProtectLordTask))) {
@@ -42,8 +43,10 @@ public class FollowLordGoal extends EntityAIBase {
 
     @Override
     public boolean continueExecuting() {
-        return lord != null && !minion.getNavigator()
-            .noPath() && minion.getDistanceSqToEntity(lord) > 9.0D;
+        return minion.getAttackTarget() == null && lord != null
+            && !minion.getNavigator()
+                .noPath()
+            && minion.getDistanceSqToEntity(lord) > 9.0D;
     }
 
     @Override
@@ -69,14 +72,21 @@ public class FollowLordGoal extends EntityAIBase {
             if (!this.minion.getNavigator()
                 .tryMoveToEntityLiving(lord, this.speed)) {
                 if (minion.getDistanceSqToEntity(lord) > 256.0D) {
-                    int x = (int) (lord.posX + (minion.getRNG()
-                        .nextDouble() - 0.5D) * 4.0D);
-                    int z = (int) (lord.posZ + (minion.getRNG()
-                        .nextDouble() - 0.5D) * 4.0D);
-                    int y = (int) lord.posY;
-                    minion.setLocationAndAngles(x + 0.5D, y, z + 0.5D, minion.rotationYaw, minion.rotationPitch);
-                    minion.getNavigator()
-                        .clearPathEntity();
+                    int lx = net.minecraft.util.MathHelper.floor_double(lord.posX);
+                    int ly = net.minecraft.util.MathHelper.floor_double(lord.posY);
+                    int lz = net.minecraft.util.MathHelper.floor_double(lord.posZ);
+                    int[] safe = com.marrybye.neorism.common.util.Helper
+                        .findSafeSpotNear(lord.worldObj, lx, ly, lz, 3, 2);
+                    if (safe != null) {
+                        minion.setLocationAndAngles(
+                            safe[0] + 0.5D,
+                            safe[1],
+                            safe[2] + 0.5D,
+                            minion.rotationYaw,
+                            minion.rotationPitch);
+                        minion.getNavigator()
+                            .clearPathEntity();
+                    }
                 }
             }
         }

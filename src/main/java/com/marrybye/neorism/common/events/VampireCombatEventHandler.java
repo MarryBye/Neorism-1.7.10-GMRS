@@ -50,29 +50,56 @@ public class VampireCombatEventHandler {
                     extraMod * 100.0D);
             }
 
-            // Half Invulnerable skill: cap incoming hits exceeding 40% max HP
             com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
                 .get((EntityPlayer) target);
-            if (ah != null
-                && ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("half_invulnerable"))) {
-                float threshold = target.getMaxHealth() * 0.40F;
-                if (event.ammount >= threshold && event.ammount < 999.0F) {
-                    com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
-                        .get((EntityPlayer) target);
-                    if (vp != null && vp.getBloodStats()
-                        .getBloodLevel() >= 4) {
-                        vp.getBloodStats()
-                            .consumeBlood(4);
-                        event.ammount = Math.min(event.ammount, threshold);
-                        ModSounds.playAtEntity(target, ModSounds.BEAM_ENTER, 0.8F, 1.2F);
-                        ModLogger.combat(
-                            "Vampire %s mitigated large hit via Half Invulnerable: capped at %.1f",
-                            target.getCommandSenderName(),
-                            event.ammount);
-                    } else {
-                        ah.deactivateAction(
-                            com.marrybye.neorism.common.action.ActionRegistry.getAction("half_invulnerable"));
-                    }
+            // Bat Form grants no benefit from worn armor: compensate for vanilla armor reduction.
+            // Unblockable damage ignores armor in the first place, so it must not be amplified.
+            if (ah != null && ah.isBatFormActive() && !source.isUnblockable()) {
+                int armor = Math.min(20, ((EntityPlayer) target).getTotalArmorValue());
+                if (armor > 0) {
+                    event.ammount *= 25.0F / (25 - armor);
+                }
+            }
+        }
+
+        // Quarrel special bolt effects (handled before armor / damage application)
+        if (source.getSourceOfDamage() instanceof com.marrybye.neorism.common.entity.projectile.EntityQuarrel) {
+            com.marrybye.neorism.common.entity.projectile.EntityQuarrel bolt = (com.marrybye.neorism.common.entity.projectile.EntityQuarrel) source
+                .getSourceOfDamage();
+            int btype = bolt.getQuarrelType();
+            if (btype == 4
+                && (Helper.isVampire(target) || target instanceof com.marrybye.neorism.api.entity.IVampireEntity)) {
+                event.ammount *= 1.5F;
+            } else if (btype == 2) {
+                target.setFire(5);
+            } else if (btype == 3
+                && (Helper.isVampire(target) || target instanceof com.marrybye.neorism.api.entity.IVampireEntity)) {
+                    target.addPotionEffect(new PotionEffect(ModPotions.garlic.id, 140, 1));
+                } else if (btype == 6) {
+                    target.addPotionEffect(new PotionEffect(ModPotions.bleeding.id, 100, 0));
+                } else if (btype == 5 && bolt.shootingEntity instanceof EntityPlayer) {
+                    EntityPlayer shooter = (EntityPlayer) bolt.shootingEntity;
+                    shooter.setPositionAndUpdate(target.posX, target.posY, target.posZ);
+                    shooter.fallDistance = 0.0F;
+                }
+        }
+
+        // Hunter Axe bonus damage against vampires (applied before armor so i-frames never eat it)
+        if (source.getEntity() instanceof EntityPlayer && "player".equals(source.damageType)) {
+            EntityPlayer axeWielder = (EntityPlayer) source.getEntity();
+            net.minecraft.item.ItemStack axe = axeWielder.getHeldItem();
+            if (axe != null && axe.getItem() instanceof com.marrybye.neorism.common.items.ItemHunterAxe) {
+                boolean isVampire = Helper.isVampire(target)
+                    || target instanceof com.marrybye.neorism.api.entity.IVampireEntity
+                    || target.getClass()
+                        .getName()
+                        .toLowerCase()
+                        .contains("vampire");
+                if (isVampire) {
+                    int tier = Math.max(0, Math.min(2, axe.getItemDamage()));
+                    float mult = tier == 2 ? 1.4F : (tier == 1 ? 1.3F : 1.2F);
+                    event.ammount *= mult;
+                    ModSounds.playAtEntity(target, ModSounds.STAKE, 1.0F, 0.8F);
                 }
             }
         }
@@ -80,7 +107,7 @@ public class VampireCombatEventHandler {
         // Shield blocking check (Et-Futurum shield mitigation)
         if (com.marrybye.neorism.common.integration.IntegrationManager.isEtFuturumLoaded()) {
             if (com.marrybye.neorism.common.integration.EtFuturumIntegration.isBlockingWithShield(target)) {
-                if (source.isProjectile() || source.damageType.equals("stake")) {
+                if (source.isProjectile() || source.damageType.equals("neorism.stake")) {
                     event.ammount *= 0.25F; // 75% damage mitigation on shield block
                     ModLogger.combat(
                         "Entity %s blocked attack with shield: remaining damage %.1f",
@@ -90,8 +117,8 @@ public class VampireCombatEventHandler {
             }
         }
 
-        // Crossbow Technique Hunter skill bonus damage
-        if (source.getSourceOfDamage() instanceof net.minecraft.entity.projectile.EntityArrow
+        // Crossbow Technique Hunter skill bonus damage (crossbow quarrels only, not vanilla bows)
+        if (source.getSourceOfDamage() instanceof com.marrybye.neorism.common.entity.projectile.EntityQuarrel
             && source.getEntity() instanceof EntityPlayer) {
             EntityPlayer shooter = (EntityPlayer) source.getEntity();
             if (Helper.isHunter(shooter)) {
@@ -116,16 +143,6 @@ public class VampireCombatEventHandler {
             com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
                 .get(attacker);
             if (sh != null) {
-                if (sh.isSkillUnlocked("sword_finisher") && target.getHealth() <= target.getMaxHealth() * 0.25F) {
-                    float oldAmt = event.ammount;
-                    event.ammount *= 1.50F;
-                    ModLogger.combat(
-                        "Attacker %s executed Sword Finisher on %s (%.1f -> %.1f)",
-                        attacker.getCommandSenderName(),
-                        target.getCommandSenderName(),
-                        oldAmt,
-                        event.ammount);
-                }
                 if (sh.isSkillUnlocked("stake2") && Helper.isVampire(target)) {
                     if (attacker.getHeldItem() != null && attacker.getHeldItem()
                         .getItem() instanceof com.marrybye.neorism.common.items.ItemStake) {
@@ -133,9 +150,34 @@ public class VampireCombatEventHandler {
                     }
                 }
             }
-            if (com.marrybye.neorism.common.integration.IntegrationManager.isCombatBackportLoaded()) {
-                com.marrybye.neorism.common.integration.CombatBackportIntegration
-                    .triggerSweepAttack(attacker, target, event.ammount);
+        }
+
+        // Half Invulnerable skill: cap incoming hits exceeding 40% max HP.
+        // Applied after all other damage bonuses so the final amount is capped.
+        if (target instanceof EntityPlayer && Helper.isVampire((EntityPlayer) target)) {
+            com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+                .get((EntityPlayer) target);
+            if (ah != null
+                && ah.isActive(com.marrybye.neorism.common.action.ActionRegistry.getAction("half_invulnerable"))) {
+                float threshold = target.getMaxHealth() * 0.40F;
+                if (event.ammount > threshold && event.ammount < 999.0F) {
+                    com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
+                        .get((EntityPlayer) target);
+                    if (vp != null && vp.getBloodStats()
+                        .getBloodLevel() >= 4) {
+                        vp.getBloodStats()
+                            .consumeBlood(4);
+                        event.ammount = Math.min(event.ammount, threshold);
+                        ModSounds.playAtEntity(target, ModSounds.BEAM_ENTER, 0.8F, 1.2F);
+                        ModLogger.combat(
+                            "Vampire %s mitigated large hit via Half Invulnerable: capped at %.1f",
+                            target.getCommandSenderName(),
+                            event.ammount);
+                    } else {
+                        ah.deactivateAction(
+                            com.marrybye.neorism.common.action.ActionRegistry.getAction("half_invulnerable"));
+                    }
+                }
             }
         }
 

@@ -16,7 +16,7 @@ import com.marrybye.neorism.client.model.ModelDraculaPhase3;
 import com.marrybye.neorism.common.entity.vampire.EntityDracula;
 
 /**
- * Angelica-compatible renderer for Lord Dracula with canonical 256x256 phase models and textures.
+ * Renderer for Lord Dracula with canonical 256x256 phase models and textures.
  */
 public class RenderDracula extends RenderLiving {
 

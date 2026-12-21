@@ -13,7 +13,7 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness;
 
 /**
- * Angelica-compatible renderer for Vampire Baron and Baroness minibosses (64x64 with claws).
+ * Renderer for Vampire Baron and Baroness minibosses (64x64 with claws).
  */
 public class RenderVampireBaron extends RenderBiped64 {
 

@@ -15,6 +15,7 @@ import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.hunter.HunterLeveling;
 import com.marrybye.neorism.common.hunter.HunterLeveling.HunterTableRequirement;
+import com.marrybye.neorism.common.util.Helper;
 
 /**
  * Container for the Hunter Table workstation.
@@ -38,6 +39,7 @@ public class ContainerHunterTable extends Container {
     private final int posX;
     private final int posY;
     private final int posZ;
+    private HunterTableRequirement matchedRequirement;
 
     public ContainerHunterTable(InventoryPlayer playerInv, World world, int x, int y, int z) {
         this.player = playerInv.player;
@@ -93,11 +95,9 @@ public class ContainerHunterTable extends Container {
 
             @Override
             public void onPickupFromSlot(EntityPlayer playerIn, ItemStack stack) {
-                FactionPlayerHandler fph = FactionPlayerHandler.get(playerIn);
-                int targetLevel = (fph != null ? fph.getCurrentLevel() : 0) + 1;
-                HunterTableRequirement req = HunterLeveling.getTableRequirement(targetLevel);
-                if (req != null) {
-                    craftMatrix.decrStackSize(0, 1);
+                HunterTableRequirement req = matchedRequirement;
+                if (!worldObj.isRemote && req != null && Helper.isHunter(playerIn)) {
+                    craftMatrix.decrStackSize(0, req.bookQuantity);
                     if (req.vampireFangQuantity > 0) {
                         craftMatrix.decrStackSize(1, req.vampireFangQuantity);
                     }
@@ -107,9 +107,13 @@ public class ContainerHunterTable extends Container {
                     if (req.vampireBookQuantity > 0) {
                         craftMatrix.decrStackSize(3, req.vampireBookQuantity);
                     }
+                    matchedRequirement = null;
+                    worldObj.playSoundAtEntity(playerIn, "random.levelup", 0.75F, 1.2F);
                 }
-                worldObj.playSoundAtEntity(playerIn, "random.levelup", 0.75F, 1.2F);
                 super.onPickupFromSlot(playerIn, stack);
+                if (!worldObj.isRemote) {
+                    onCraftMatrixChanged(craftMatrix);
+                }
             }
         });
 
@@ -130,13 +134,20 @@ public class ContainerHunterTable extends Container {
 
     @Override
     public void onCraftMatrixChanged(IInventory inv) {
+        if (!worldObj.isRemote && !Helper.isHunter(this.player)) {
+            this.matchedRequirement = null;
+            this.craftResult.setInventorySlotContents(0, null);
+            return;
+        }
         FactionPlayerHandler fph = FactionPlayerHandler.get(this.player);
         int targetLevel = (fph != null ? fph.getCurrentLevel() : 0) + 1;
         HunterTableRequirement req = HunterLeveling.getTableRequirement(targetLevel);
 
         if (req != null && isRequirementFulfilled(req)) {
+            this.matchedRequirement = req;
             this.craftResult.setInventorySlotContents(0, new ItemStack(ModItems.hunterIntel, 1, req.resultIntelTier));
         } else {
+            this.matchedRequirement = null;
             this.craftResult.setInventorySlotContents(0, null);
         }
     }

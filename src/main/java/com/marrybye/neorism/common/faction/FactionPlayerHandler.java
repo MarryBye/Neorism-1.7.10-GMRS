@@ -18,8 +18,6 @@ import com.marrybye.neorism.common.network.packets.AppearancePacket;
 import com.marrybye.neorism.common.network.packets.SyncFactionPacket;
 import com.marrybye.neorism.common.util.ModLogger;
 
-import cpw.mods.fml.common.network.NetworkRegistry;
-
 /**
  * Extended entity property managing player faction membership, levels, lord ranks, and disguise state.
  * Implements both Neorism and TeamLapen FactionAPI interfaces.
@@ -152,6 +150,32 @@ public class FactionPlayerHandler
         }
     }
 
+    public void setClientRefinements(net.minecraft.item.ItemStack[] stacks) {
+        for (int i = 0; i < 3; i++) {
+            refinements[i] = stacks != null && i < stacks.length && stacks[i] != null ? stacks[i].copy() : null;
+        }
+    }
+
+    public void syncRefinements() {
+        if (!player.worldObj.isRemote && player instanceof EntityPlayerMP) {
+            com.marrybye.neorism.common.network.PacketHandler.sendTo(
+                new com.marrybye.neorism.common.network.packets.SyncRefinementsPacket(refinements),
+                (EntityPlayerMP) player);
+        }
+    }
+
+    public void onRefinementsChanged() {
+        if (player.worldObj.isRemote) return;
+        if (isVampire()) {
+            com.marrybye.neorism.common.vampire.VampirePlayer vp = com.marrybye.neorism.common.vampire.VampirePlayer
+                .get(player);
+            if (vp != null) {
+                vp.refreshMaxBlood();
+            }
+        }
+        syncRefinements();
+    }
+
     public int getFangType() {
         return fangType;
     }
@@ -268,23 +292,51 @@ public class FactionPlayerHandler
     }
 
     public void setFaction(IPlayableFaction faction, int level) {
-        int oldLevel = this.currentLevel;
         IPlayableFaction oldFaction = this.currentFaction;
         this.currentFaction = faction != null ? faction : ModFactions.NEUTRAL;
-        this.currentLevel = level;
+        this.currentLevel = Math.max(0, Math.min(level, this.currentFaction.getMaxLevel()));
 
-        com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
             .get(player);
-        if (oldFaction != null && !oldFaction.equals(this.currentFaction) && sh != null) {
-            sh.resetSkills();
-            sh.setPrimaryAction("");
-            sh.setSecondaryAction("");
+        if (oldFaction != null && !oldFaction.equals(this.currentFaction)) {
+            if (ah != null) {
+                ah.deactivateAll();
+                ah.resetTimers();
+            }
+            com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
+                .get(player);
+            if (sh != null) {
+                sh.resetSkills();
+                sh.setPrimaryAction("");
+                sh.setSecondaryAction("");
+            }
             this.lordLevel = 0;
+            returnRefinements();
         }
         if (this.currentFaction.isNeutral()) {
             this.lordLevel = 0;
-            this.disguised = false;
         }
+        this.disguised = false;
+        this.lordLevel = Math.max(0, Math.min(this.lordLevel, getMaxLordLevel()));
+
+        if (!isVampire() && !player.capabilities.isCreativeMode) {
+            player.capabilities.allowFlying = false;
+            player.capabilities.isFlying = false;
+            player.sendPlayerAbilities();
+        }
+        player.refreshDisplayName();
+        updateScoreboard();
+        if (!player.worldObj.isRemote && !this.currentFaction.isNeutral()) {
+            if (oldFaction == null || oldFaction.isNeutral()) {
+                if (com.marrybye.neorism.common.achievement.ModAchievements.root != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.root);
+                }
+                if (isHunter() && com.marrybye.neorism.common.achievement.ModAchievements.becomeHunter != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.becomeHunter);
+                }
+            }
+        }
+
         recalculateSkillPoints();
         ModLogger.leveling(
             "Player %s faction changed to %s (level %d)",
@@ -308,10 +360,31 @@ public class FactionPlayerHandler
         sync();
     }
 
+    private int getFactionId() {
+        if (isVampire()) return 1;
+        if (isHunter()) return 2;
+        return 0;
+    }
+
+    private void returnRefinements() {
+        for (int i = 0; i < 3; i++) {
+            if (refinements[i] != null) {
+                net.minecraft.item.ItemStack stack = refinements[i];
+                refinements[i] = null;
+                if (!player.worldObj.isRemote) {
+                    if (!player.inventory.addItemStackToInventory(stack)) {
+                        player.dropPlayerItemWithRandomChoice(stack, false);
+                    }
+                }
+            }
+        }
+    }
+
     public void setLevel(int level) {
         int max = currentFaction.getMaxLevel();
         this.currentLevel = Math.max(0, Math.min(level, max));
         recalculateSkillPoints();
+        updateScoreboard();
         ModLogger.leveling(
             "Player %s level updated to %d (faction: %s)",
             player.getCommandSenderName(),
@@ -327,15 +400,62 @@ public class FactionPlayerHandler
         if (hp != null && isHunter()) {
             hp.onLevelChanged(this.currentLevel);
         }
+        grantLevelAchievements();
         sync();
+    }
+
+    private void updateScoreboard() {
+        com.marrybye.neorism.common.util.ScoreboardUtil
+            .updateScore(player, com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_FACTION, getFactionId());
+        com.marrybye.neorism.common.util.ScoreboardUtil.updateScore(
+            player,
+            com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_VAMPIRE,
+            isVampire() ? this.currentLevel : 0);
+        com.marrybye.neorism.common.util.ScoreboardUtil.updateScore(
+            player,
+            com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_HUNTER,
+            isHunter() ? this.currentLevel : 0);
+        com.marrybye.neorism.common.util.ScoreboardUtil
+            .updateScore(player, com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_LORD, this.lordLevel);
+    }
+
+    private void grantLevelAchievements() {
+        if (player.worldObj.isRemote) return;
+        if (isVampire()) {
+            if (this.currentLevel >= com.marrybye.neorism.common.vampire.VampireLeveling.MAX_LEVEL
+                && com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLevel != null) {
+                player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLevel);
+            }
+            if (this.lordLevel > 0
+                && com.marrybye.neorism.common.achievement.ModAchievements.vampireBecomeLord != null) {
+                player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.vampireBecomeLord);
+            }
+            if (this.lordLevel >= 3 && com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLord != null) {
+                player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLord);
+            }
+        } else if (isHunter()) {
+            if (this.currentLevel >= com.marrybye.neorism.common.hunter.HunterLeveling.MAX_LEVEL
+                && com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLevel != null) {
+                player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLevel);
+            }
+            if (this.lordLevel > 0) {
+                if (com.marrybye.neorism.common.achievement.ModAchievements.worthIt != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.worthIt);
+                }
+                if (this.lordLevel >= 3
+                    && com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLord != null) {
+                    player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLord);
+                }
+            }
+        }
     }
 
     public void setLordLevel(int lordLevel) {
         int max = getMaxLordLevel();
         this.lordLevel = Math.max(0, Math.min(lordLevel, max));
         recalculateSkillPoints();
-        com.marrybye.neorism.common.util.ScoreboardUtil
-            .updateScore(player, com.marrybye.neorism.common.util.ScoreboardUtil.CRITERIA_LORD, this.lordLevel);
+        updateScoreboard();
+        grantLevelAchievements();
         player.refreshDisplayName();
         ModLogger.leveling(
             "Player %s lord rank updated to %d (faction: %s)",
@@ -402,12 +522,14 @@ public class FactionPlayerHandler
                 lordLevel,
                 disguised,
                 (byte) this.titleGender.ordinal());
-            // Send to the player
-            PacketHandler.sendTo(packet, (EntityPlayerMP) player);
-            // Send to tracking players nearby
-            PacketHandler.sendToAllAround(
-                packet,
-                new NetworkRegistry.TargetPoint(player.dimension, player.posX, player.posY, player.posZ, 64.0D));
+            PacketHandler.sendToAllTrackingAndSelf(packet, player);
+            syncAppearance();
+            syncRefinements();
+        }
+    }
+
+    public void syncAppearance() {
+        if (!player.worldObj.isRemote && player instanceof EntityPlayerMP) {
             AppearancePacket appPacket = new AppearancePacket(
                 player.getEntityId(),
                 fangType,
@@ -415,10 +537,7 @@ public class FactionPlayerHandler
                 glowingEyes,
                 wings,
                 wingsType);
-            PacketHandler.sendTo(appPacket, (EntityPlayerMP) player);
-            PacketHandler.sendToAllAround(
-                appPacket,
-                new NetworkRegistry.TargetPoint(player.dimension, player.posX, player.posY, player.posZ, 64.0D));
+            PacketHandler.sendToAllTrackingAndSelf(appPacket, player);
         }
     }
 

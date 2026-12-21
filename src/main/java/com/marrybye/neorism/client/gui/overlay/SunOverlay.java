@@ -42,6 +42,7 @@ public class SunOverlay {
             return;
         }
 
+        if (mc.gameSettings.hideGUI) return;
         EntityPlayer player = mc.thePlayer;
         if (player == null || !Helper.isVampire(player) || player.capabilities.isCreativeMode) {
             return;
@@ -73,6 +74,8 @@ public class SunOverlay {
 
     public static void renderVignette(ResourceLocation texture, int width, int height, float alpha, float r, float g,
         float b) {
+        boolean prevDepth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_BLEND);
@@ -91,8 +94,10 @@ public class SunOverlay {
         tess.draw();
 
         GL11.glDepthMask(true);
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_BLEND);
+        if (prevDepth) GL11.glEnable(GL11.GL_DEPTH_TEST);
+        else GL11.glDisable(GL11.GL_DEPTH_TEST);
+        if (prevBlend) GL11.glEnable(GL11.GL_BLEND);
+        else GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         Minecraft.getMinecraft()
             .getTextureManager()

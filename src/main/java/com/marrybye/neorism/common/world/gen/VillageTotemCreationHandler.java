@@ -179,7 +179,6 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
 
     public static class ComponentVillageTotem extends StructureVillagePieces.Village {
 
-        private int averageGroundLevel = -1;
         private boolean hasPlacedTotem = false;
 
         public ComponentVillageTotem() {}
@@ -205,22 +204,26 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
         protected void func_143012_a(net.minecraft.nbt.NBTTagCompound tag) {
             super.func_143012_a(tag);
             tag.setBoolean("HasPlacedTotem", this.hasPlacedTotem);
+            tag.setInteger("AverageGroundLevel", this.field_143015_k);
         }
 
         @Override
         protected void func_143011_b(net.minecraft.nbt.NBTTagCompound tag) {
             super.func_143011_b(tag);
             this.hasPlacedTotem = tag.getBoolean("HasPlacedTotem");
+            if (tag.hasKey("AverageGroundLevel")) {
+                this.field_143015_k = tag.getInteger("AverageGroundLevel");
+            }
         }
 
         @Override
         public boolean addComponentParts(World world, Random rand, StructureBoundingBox sbb) {
-            if (this.averageGroundLevel < 0) {
-                this.averageGroundLevel = this.getAverageGroundLevel(world, sbb);
-                if (this.averageGroundLevel < 0) {
+            if (this.field_143015_k < 0) {
+                this.field_143015_k = this.getAverageGroundLevel(world, sbb);
+                if (this.field_143015_k < 0) {
                     return true;
                 }
-                this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 6 - 1, 0);
+                this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 6 - 1, 0);
             }
 
             // Clear air above 5x5 plaza

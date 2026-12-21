@@ -56,6 +56,10 @@ public class EntityVampire extends EntityVampireBase {
     }
 
     public void setEntityLevel(int level) {
+        setEntityLevel(level, true);
+    }
+
+    public void setEntityLevel(int level, boolean heal) {
         int clamped = Math.max(0, Math.min(2, level));
         this.dataWatcher.updateObject(DATA_LEVEL, (byte) clamped);
         if (!this.worldObj.isRemote) {
@@ -63,15 +67,19 @@ public class EntityVampire extends EntityVampireBase {
                 .setBaseValue(24.0D + 6.0D * clamped);
             this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
                 .setBaseValue(4.0D + 1.0D * clamped);
-            this.setHealth(this.getMaxHealth());
+            if (heal) {
+                this.setHealth(this.getMaxHealth());
+            } else if (this.getHealth() > this.getMaxHealth()) {
+                this.setHealth(this.getMaxHealth());
+            }
             if (clamped == 1) {
-                this.setCurrentItemOrArmor(0, new ItemStack(Items.iron_sword));
+                this.setCurrentItemOrArmor(0, new ItemStack(Items.stone_sword));
                 this.equipmentDropChances[0] = 0.0F;
             } else {
                 this.setCurrentItemOrArmor(0, null);
             }
             if (clamped == 2) {
-                this.addPotionEffect(new PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 1));
+                this.addPotionEffect(new PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
             }
         }
     }
@@ -163,16 +171,17 @@ public class EntityVampire extends EntityVampireBase {
                             }
                         }
                         this.worldObj.spawnEntityInWorld(minion);
-                        for (int i = 0; i < 15; i++) {
-                            this.worldObj.spawnParticle(
-                                "smoke",
-                                this.posX + (this.rand.nextDouble() - 0.5D),
-                                this.posY + 1.0D,
-                                this.posZ + (this.rand.nextDouble() - 0.5D),
-                                0.0D,
-                                0.1D,
-                                0.0D);
-                        }
+                        com.marrybye.neorism.common.util.Helper.spawnParticles(
+                            this.worldObj,
+                            "smoke",
+                            this.posX,
+                            this.posY + 1.0D,
+                            this.posZ,
+                            15,
+                            0.5D,
+                            0.5D,
+                            0.5D,
+                            0.02D);
                         this.worldObj.playSoundAtEntity(minion, "random.pop", 1.0F, 1.0F);
                         player.addChatMessage(
                             new net.minecraft.util.ChatComponentTranslation(
@@ -188,6 +197,10 @@ public class EntityVampire extends EntityVampireBase {
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
+        if (target instanceof EntityVillager && com.marrybye.neorism.common.tileentity.TileEntityTotem
+            .isVillagerProtectedInActiveRaid((EntityVillager) target)) {
+            return false;
+        }
         boolean flag = super.attackEntityAsMob(target);
         if (flag) {
             // Chance to infect victim with Sanguinare Vampiris
@@ -236,26 +249,40 @@ public class EntityVampire extends EntityVampireBase {
 
         // Canonical vampire.json: rare vampire refinement.
         if (this.rand.nextFloat() < 0.02F + looting * 0.01F) {
-            this.dropItem(randomRefinement(), 1);
+            this.entityDropItem(
+                com.marrybye.neorism.common.items.RefinementRegistry.createRandomRefinementStack(this.rand),
+                0.0F);
         }
-    }
-
-    private Item randomRefinement() {
-        int pick = this.rand.nextInt(3);
-        return pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
     }
 
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setByte("SkinType", (byte) this.getSkinType());
+        tag.setByte("VampireLevel", (byte) this.getEntityLevel());
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
+        boolean hasLevel = tag.hasKey("VampireLevel");
+        int savedLevel = hasLevel ? tag.getByte("VampireLevel") : 0;
+        if (hasLevel) {
+            int clamped = Math.max(0, Math.min(2, savedLevel));
+            this.dataWatcher.updateObject(DATA_LEVEL, (byte) clamped);
+            if (!this.worldObj.isRemote) {
+                // Apply level attributes before the health value is read by super.
+                this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+                    .setBaseValue(24.0D + 6.0D * clamped);
+                this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+                    .setBaseValue(4.0D + 1.0D * clamped);
+            }
+        }
         super.readEntityFromNBT(tag);
         if (tag.hasKey("SkinType")) {
             this.setSkinType(tag.getByte("SkinType") & 0xFF);
+        }
+        if (!tag.hasKey("Health") && this.getMaxHealth() > 0.0F) {
+            this.setHealth(this.getMaxHealth());
         }
     }
 

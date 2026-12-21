@@ -43,13 +43,15 @@ public class ToggleMinionTaskLockPacket implements IMessage {
                 Entity entity = player.worldObj.getEntityByID(message.entityId);
                 if (entity instanceof EntityMinionBase) {
                     EntityMinionBase minion = (EntityMinionBase) entity;
-                    if (minion.isLord(player)) {
+                    if (minion.isLord(player) && player.getDistanceSqToEntity(minion) <= 256.0D) {
                         MinionData data = minion.getMinionData();
                         if (data != null) {
                             boolean newState = !data.isTaskLocked();
                             data.setTaskLocked(newState);
                             minion.getDataWatcher()
                                 .updateObject(EntityMinionBase.DW_TASK_LOCKED, (byte) (newState ? 1 : 0));
+                            com.marrybye.neorism.common.entity.minion.MinionWorldData.get(player.worldObj)
+                                .markDirty();
                         }
                     }
                 }

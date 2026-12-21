@@ -2,6 +2,7 @@ package com.marrybye.neorism.common.core;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBucket;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
@@ -9,7 +10,6 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.marrybye.neorism.common.blocks.BlockFluidBlood;
-import com.marrybye.neorism.common.items.ItemNeorism;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -36,7 +36,10 @@ public class ModFluids {
         GameRegistry.registerBlock(blockBlood, "blood_fluid");
         fluidBlood.setBlock(blockBlood);
 
-        bloodBucket = new ItemNeorism("blood_bucket").setMaxStackSize(1);
+        bloodBucket = new ItemBucket(blockBlood).setUnlocalizedName("neorism.blood_bucket")
+            .setTextureName(com.marrybye.neorism.Neorism.MODID + ":blood_bucket")
+            .setContainerItem(Items.bucket)
+            .setMaxStackSize(1);
         GameRegistry.registerItem(bloodBucket, "blood_bucket");
 
         FluidContainerRegistry.registerFluidContainer(

@@ -46,6 +46,11 @@ public class SkillHandler implements IExtendedEntityProperties {
         return (SkillHandler) player.getExtendedProperties(PROPERTY_ID);
     }
 
+    public static boolean hasSkill(EntityPlayer player, String skillId) {
+        SkillHandler sh = get(player);
+        return sh != null && sh.isSkillUnlocked(skillId);
+    }
+
     public static void register(EntityPlayer player) {
         if (player != null && player.getExtendedProperties(PROPERTY_ID) == null) {
             player.registerExtendedProperties(PROPERTY_ID, new SkillHandler(player));
@@ -178,14 +183,20 @@ public class SkillHandler implements IExtendedEntityProperties {
         }
         if (isSkillUnlocked(skill.getSkillId())) return false;
         if (skillPoints < skill.getSkillPointCost()) return false;
-        if (Helper.getLevel(player) < skill.getRequiredLevel()) return false;
 
+        if (fph.getCurrentFaction() == null) return false;
         for (ISkillTree tree : SkillRegistry.getTreesForFaction(fph.getCurrentFaction())) {
+            if (tree == null) continue;
+            boolean lordTree = "vampire_lord".equals(tree.getTreeId()) || "hunter_lord".equals(tree.getTreeId());
             for (ISkillSegment iseg : tree.getAllSegments()) {
+                if (!(iseg instanceof SkillSegment)) continue;
                 SkillSegment seg = (SkillSegment) iseg;
                 for (ISkill s : seg.getSkills()) {
+                    if (s == null) continue;
                     if (s.getSkillId()
                         .equals(skill.getSkillId())) {
+                        int currentLevel = lordTree ? Helper.getLordLevel(player) : Helper.getLevel(player);
+                        if (currentLevel < skill.getRequiredLevel()) return false;
                         // Check exclusive segments
                         for (ISkillSegment ex : seg.getExclusiveSegments()) {
                             for (ISkill exSkill : ex.getSkills()) {
@@ -208,15 +219,24 @@ public class SkillHandler implements IExtendedEntityProperties {
                 }
             }
         }
-        return true;
+        return false;
     }
 
     public boolean isActionUnlocked(String actionId) {
         if (actionId == null || actionId.isEmpty()) return false;
 
-        // Canonical: Night vision is innate for vampires
-        if ("night_vision".equals(actionId)) {
-            return Helper.isVampire(player);
+        // Lord actions are available to both factions but require the matching lord tree skill.
+        if ("lord_speed".equals(actionId) || "lord_attack_speed".equals(actionId)) {
+            if (Helper.getLordLevel(player) <= 0) return false;
+            if (Helper.isVampire(player)) {
+                return isSkillUnlocked(
+                    "lord_speed".equals(actionId) ? "vampire_lord_speed" : "vampire_lord_attack_speed");
+            }
+            if (Helper.isHunter(player)) {
+                return isSkillUnlocked(
+                    "lord_speed".equals(actionId) ? "hunter_lord_speed" : "hunter_lord_attack_speed");
+            }
+            return false;
         }
 
         // Vampire actions check
@@ -248,14 +268,6 @@ public class SkillHandler implements IExtendedEntityProperties {
             if ("infect".equals(actionId)) {
                 return isSkillUnlocked("no_longer_fledgling") || isSkillUnlocked("fledgling");
             }
-            if ("lord_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0
-                    && (isSkillUnlocked("vampire_lord_speed") || isSkillUnlocked("lord_speed"));
-            }
-            if ("lord_attack_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0
-                    && (isSkillUnlocked("vampire_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
-            }
             if ("blood_vision".equals(actionId)) {
                 return isSkillUnlocked("blood_vision");
             }
@@ -279,14 +291,6 @@ public class SkillHandler implements IExtendedEntityProperties {
             }
             if ("disguise_hunter".equals(actionId) || "hunter_disguise".equals(actionId)) {
                 return isSkillUnlocked("hunter_disguise") || isSkillUnlocked("disguise_hunter");
-            }
-            if ("lord_attack_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0
-                    && (isSkillUnlocked("hunter_lord_attack_speed") || isSkillUnlocked("lord_attack_speed"));
-            }
-            if ("lord_speed".equals(actionId)) {
-                return Helper.getLordLevel(player) > 0
-                    && (isSkillUnlocked("hunter_lord_speed") || isSkillUnlocked("lord_speed"));
             }
             return isSkillUnlocked(actionId);
         }
@@ -319,8 +323,6 @@ public class SkillHandler implements IExtendedEntityProperties {
             case "jump_boost":
             case "dark_stalker":
             case "infect":
-            case "lord_speed":
-            case "lord_attack_speed":
                 return true;
             default:
                 return false;
@@ -336,8 +338,6 @@ public class SkillHandler implements IExtendedEntityProperties {
             case "potion_resistance_hunter":
             case "disguise_hunter":
             case "hunter_disguise":
-            case "lord_attack_speed":
-            case "lord_speed":
                 return true;
             default:
                 return false;
@@ -346,14 +346,14 @@ public class SkillHandler implements IExtendedEntityProperties {
 
     public boolean unlockSkill(String skillId) {
         ISkill skill = SkillRegistry.getSkill(skillId);
-        if (skill != null && !canSkillBeEnabled(skill)) {
-            return false;
-        }
-        int cost = skill != null ? skill.getSkillPointCost() : 1;
+        if (skill == null) return false;
+        if (!canSkillBeEnabled(skill)) return false;
+        int cost = skill.getSkillPointCost();
         if (skillPoints < cost || isSkillUnlocked(skillId)) return false;
 
         unlockedSkills.add(skillId);
         skillPoints -= cost;
+        refreshSkillAttributes();
         ModLogger.leveling(
             "Player %s unlocked skill '%s' (cost: %d, remaining points: %d)",
             player.getCommandSenderName(),
@@ -362,6 +362,15 @@ public class SkillHandler implements IExtendedEntityProperties {
             skillPoints);
         sync();
         return true;
+    }
+
+    private void refreshSkillAttributes() {
+        if (player.worldObj != null && player.worldObj.isRemote) return;
+        if (Helper.isVampire(player)) {
+            com.marrybye.neorism.common.vampire.LevelAttributeModifier.applySkillModifiers(player);
+        } else if (Helper.isHunter(player)) {
+            com.marrybye.neorism.common.hunter.HunterPlayer.applyHunterSkillModifiers(player);
+        }
     }
 
     /**
@@ -389,6 +398,7 @@ public class SkillHandler implements IExtendedEntityProperties {
 
         unlockedSkills.add(skillId);
         forceUnlockedSkills.add(skillId);
+        refreshSkillAttributes();
         ModLogger.leveling("Player %s force-unlocked skill '%s'", player.getCommandSenderName(), skillId);
         if (doSync) {
             sync();
@@ -408,6 +418,7 @@ public class SkillHandler implements IExtendedEntityProperties {
             }
         }
         if (count > 0) {
+            refreshSkillAttributes();
             sync();
         }
         return count;
@@ -415,40 +426,79 @@ public class SkillHandler implements IExtendedEntityProperties {
 
     public boolean forgetSkill(String skillId) {
         if (!unlockedSkills.contains(skillId)) return false;
-        unlockedSkills.remove(skillId);
-        int refund = 0;
-        if (!forceUnlockedSkills.remove(skillId)) {
-            ISkill skill = SkillRegistry.getSkill(skillId);
-            refund = skill != null ? skill.getSkillPointCost() : 1;
-            skillPoints += refund;
+        ISkill skill = SkillRegistry.getSkill(skillId);
+        if (skill == null) return false;
+        // Refuse to forget a parent while any dependent child skill remains unlocked.
+        for (ISkillTree tree : SkillRegistry.getTreesForFaction(
+            FactionPlayerHandler.get(player)
+                .getCurrentFaction())) {
+            for (ISkillSegment iseg : tree.getAllSegments()) {
+                SkillSegment seg = (SkillSegment) iseg;
+                boolean ownsSkill = false;
+                for (ISkill s : seg.getSkills()) {
+                    if (skillId.equals(s.getSkillId())) {
+                        ownsSkill = true;
+                        break;
+                    }
+                }
+                if (!ownsSkill) continue;
+                for (ISkillSegment child : seg.getChildren()) {
+                    for (ISkill childSkill : child.getSkills()) {
+                        if (isSkillUnlocked(childSkill.getSkillId())) {
+                            return false;
+                        }
+                    }
+                }
+            }
         }
+        unlockedSkills.remove(skillId);
+        forceUnlockedSkills.remove(skillId);
+        if (skill.getAction() != null) {
+            com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+                .get(player);
+            if (ah != null) {
+                com.marrybye.neorism.api.action.IAction registered = com.marrybye.neorism.common.action.ActionRegistry
+                    .getAction(
+                        skill.getAction()
+                            .getActionId());
+                if (registered != null) {
+                    ah.deactivateAction(registered);
+                }
+            }
+        }
+        recalculateRemainingPoints();
+        refreshSkillAttributes();
         ModLogger.leveling(
-            "Player %s forgot skill '%s' (refund: %d, total points: %d)",
+            "Player %s forgot skill '%s' (total points: %d)",
             player.getCommandSenderName(),
             skillId,
-            refund,
             skillPoints);
         sync();
         return true;
     }
 
     public void resetSkills() {
-        int refund = 0;
-        for (String skillId : unlockedSkills) {
-            if (!forceUnlockedSkills.contains(skillId)) {
-                ISkill skill = SkillRegistry.getSkill(skillId);
-                refund += skill != null ? skill.getSkillPointCost() : 1;
-            }
-        }
         unlockedSkills.clear();
         forceUnlockedSkills.clear();
-        skillPoints += refund;
-        ModLogger.leveling(
-            "Player %s reset skills (refunded %d points, total: %d)",
-            player.getCommandSenderName(),
-            refund,
-            skillPoints);
+        com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
+            .get(player);
+        if (ah != null) {
+            ah.deactivateAll();
+        }
+        recalculateRemainingPoints();
+        refreshSkillAttributes();
+        ModLogger.leveling("Player %s reset skills (total points: %d)", player.getCommandSenderName(), skillPoints);
         sync();
+    }
+
+    private int getTotalAllowedPoints() {
+        FactionPlayerHandler fph = FactionPlayerHandler.get(player);
+        if (fph == null || fph.getCurrentFaction() == null || fph.isNeutral()) return 0;
+        return Math.max(0, fph.getCurrentLevel() - 1) * 2 + Math.max(0, fph.getLordLevel() - 1) * 2;
+    }
+
+    private void recalculateRemainingPoints() {
+        skillPoints = Math.max(0, getTotalAllowedPoints() - getSpentSkillPoints());
     }
 
     public String getPrimaryAction() {

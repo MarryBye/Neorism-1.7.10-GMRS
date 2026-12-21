@@ -143,30 +143,28 @@ public class WorldGenVampireHut extends WorldGenerator {
     }
 
     private static void populateHutChest(TileEntityChest chest, Random rand) {
-        // Pool 1: 3..5 rolls — vampire_fang (20), blood_bottle meta 0..3 (20)
+        ChestLoot.clear(chest);
+        // Pool 1: 3..5 rolls - vampire_fang (20), blood_bottle meta 0..3 (20)
         int rolls = 3 + rand.nextInt(3);
         for (int i = 0; i < rolls; i++) {
-            int slot = rand.nextInt(chest.getSizeInventory());
             if (rand.nextBoolean() && ModItems.vampireFang != null) {
-                chest.setInventorySlotContents(slot, new ItemStack(ModItems.vampireFang, 1));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireFang, 1));
             } else if (ModItems.bloodBottle != null) {
-                chest.setInventorySlotContents(slot, new ItemStack(ModItems.bloodBottle, 1, rand.nextInt(4)));
+                ChestLoot.put(chest, rand, new ItemStack(ModItems.bloodBottle, 1, rand.nextInt(4)));
             }
         }
 
         // Pool 2: 0..1 vampire_book (weight 70)
         if (rand.nextInt(100) < 70 && ModItems.vampireBook != null) {
-            chest.setInventorySlotContents(
-                rand.nextInt(chest.getSizeInventory()),
-                new ItemStack(ModItems.vampireBook, 1, 0));
+            ChestLoot.put(chest, rand, new ItemStack(ModItems.vampireBook, 1, 0));
         }
 
-        // Pool 3: 2 rolls — amulet / ring / obi_belt
+        // Pool 3: 2 rolls - amulet / ring / obi_belt
         for (int i = 0; i < 2; i++) {
             int pick = rand.nextInt(3);
             Item ref = pick == 0 ? ModItems.amulet : (pick == 1 ? ModItems.ring : ModItems.obiBelt);
             if (ref != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(ref, 1));
+                ChestLoot.put(chest, rand, new ItemStack(ref, 1));
             }
         }
 
@@ -175,7 +173,7 @@ public class WorldGenVampireHut extends WorldGenerator {
             int tier = rand.nextInt(10) < 7 ? 1 : 2;
             Item weapon = rand.nextBoolean() ? ModItems.heartSeeker : ModItems.heartStriker;
             if (weapon != null) {
-                chest.setInventorySlotContents(rand.nextInt(chest.getSizeInventory()), new ItemStack(weapon, 1, tier));
+                ChestLoot.put(chest, rand, new ItemStack(weapon, 1, tier));
             }
         }
     }

@@ -18,9 +18,6 @@ public class EntityAICrossbowAttack extends EntityAIBase {
     private int attackCooldown;
     private final float maxAttackDistance;
     private int seeTime;
-    private boolean strafingClockwise;
-    private boolean strafingBackwards;
-    private int strafingTime = -1;
 
     public EntityAICrossbowAttack(EntityCreature hunter, double speed, float maxDistance) {
         this.hunter = hunter;
@@ -82,14 +79,20 @@ public class EntityAICrossbowAttack extends EntityAIBase {
             if (canSee) {
                 // Shoot crossbow quarrel
                 shootQuarrel(target);
-                this.attackCooldown = 35 + hunter.getRNG()
-                    .nextInt(15);
+                this.attackCooldown = 44 + hunter.getRNG()
+                    .nextInt(14);
             }
         }
     }
 
     private void shootQuarrel(EntityLivingBase target) {
         EntityQuarrel quarrel = new EntityQuarrel(hunter.worldObj, hunter, target, 1.8F, 3.0F);
+        // Scale quarrel damage by the hunter's attackDamage attribute (including village/raid scaling).
+        net.minecraft.entity.ai.attributes.IAttributeInstance atk = hunter
+            .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage);
+        if (atk != null) {
+            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.55D));
+        }
         hunter.worldObj.playSoundAtEntity(
             hunter,
             "random.bow",

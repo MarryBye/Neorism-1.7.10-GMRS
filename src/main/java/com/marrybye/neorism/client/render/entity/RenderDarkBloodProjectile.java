@@ -27,30 +27,37 @@ public class RenderDarkBloodProjectile extends Render {
         if (icon == null) return;
 
         bindEntityTexture(entity);
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
         GL11.glPushMatrix();
-        GL11.glTranslated(x, y, z);
-        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-        GL11.glScalef(0.4F, 0.4F, 0.4F);
-        GL11.glRotatef(180.0F - renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        try {
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glTranslated(x, y, z);
+            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+            GL11.glScalef(0.4F, 0.4F, 0.4F);
+            GL11.glRotatef(180.0F - renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
 
-        Tessellator tessellator = Tessellator.instance;
-        float minU = icon.getMinU();
-        float maxU = icon.getMaxU();
-        float minV = icon.getMinV();
-        float maxV = icon.getMaxV();
+            Tessellator tessellator = Tessellator.instance;
+            float minU = icon.getMinU();
+            float maxU = icon.getMaxU();
+            float minV = icon.getMinV();
+            float maxV = icon.getMaxV();
 
-        tessellator.startDrawingQuads();
-        tessellator.setNormal(0.0F, 1.0F, 0.0F);
-        tessellator.setColorRGBA_F(0.6F, 0.0F, 0.1F, 0.9F);
-        tessellator.addVertexWithUV(-0.5D, -0.25D, 0.0D, minU, maxV);
-        tessellator.addVertexWithUV(0.5D, -0.25D, 0.0D, maxU, maxV);
-        tessellator.addVertexWithUV(0.5D, 0.75D, 0.0D, maxU, minV);
-        tessellator.addVertexWithUV(-0.5D, 0.75D, 0.0D, minU, minV);
-        tessellator.draw();
+            tessellator.startDrawingQuads();
+            tessellator.setNormal(0.0F, 1.0F, 0.0F);
+            tessellator.setColorRGBA_F(0.6F, 0.0F, 0.1F, 0.9F);
+            tessellator.addVertexWithUV(-0.5D, -0.25D, 0.0D, minU, maxV);
+            tessellator.addVertexWithUV(0.5D, -0.25D, 0.0D, maxU, maxV);
+            tessellator.addVertexWithUV(0.5D, 0.75D, 0.0D, maxU, minV);
+            tessellator.addVertexWithUV(-0.5D, 0.75D, 0.0D, minU, minV);
+            tessellator.draw();
 
-        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
-        GL11.glPopMatrix();
+            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+        } finally {
+            GL11.glPopMatrix();
+            if (!prevBlend) GL11.glDisable(GL11.GL_BLEND);
+        }
     }
 
     @Override

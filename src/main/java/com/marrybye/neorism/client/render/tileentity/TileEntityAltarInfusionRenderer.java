@@ -135,6 +135,11 @@ public class TileEntityAltarInfusionRenderer extends TileEntitySpecialRenderer {
         GL11.glRotatef((float) (-Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef((float) (-Math.atan2(distFlat, dy) * 180.0D / Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
 
+        int prevBlendSrc = GL11.glGetInteger(GL11.GL_BLEND_SRC);
+        int prevBlendDst = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean prevLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -175,9 +180,12 @@ public class TileEntityAltarInfusionRenderer extends TileEntitySpecialRenderer {
         tess.draw();
 
         GL11.glDepthMask(true);
-        GL11.glEnable(GL11.GL_CULL_FACE);
-        GL11.glEnable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_BLEND);
+        if (prevCull) GL11.glEnable(GL11.GL_CULL_FACE);
+        else GL11.glDisable(GL11.GL_CULL_FACE);
+        if (prevLighting) GL11.glEnable(GL11.GL_LIGHTING);
+        else GL11.glDisable(GL11.GL_LIGHTING);
+        if (!prevBlend) GL11.glDisable(GL11.GL_BLEND);
+        GL11.glBlendFunc(prevBlendSrc, prevBlendDst);
         GL11.glPopMatrix();
     }
 }

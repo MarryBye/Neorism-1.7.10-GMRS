@@ -32,6 +32,8 @@ import com.marrybye.neorism.common.entity.converted.EntityConvertedCow;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedHorse;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedSheep;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedVillager;
+import com.marrybye.neorism.common.network.PacketHandler;
+import com.marrybye.neorism.common.network.packets.SyncCreatureBloodPacket;
 import com.marrybye.neorism.common.util.ModLogger;
 
 /**
@@ -80,8 +82,44 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         }
     }
 
+    /**
+     * Applies blood data received from the server for the client-side HUD.
+     */
+    public void setClientData(int blood, int maxBlood, boolean poisonous) {
+        this.maxBlood = Math.max(0, maxBlood);
+        this.blood = Math.max(0, Math.min(this.maxBlood, blood));
+        if (poisonous) {
+            if (this.poisonousBlood <= 0) this.poisonousBlood = 1;
+        } else {
+            this.poisonousBlood = 0;
+        }
+        this.initialized = true;
+    }
+
+    private void sync() {
+        if (entity == null || entity.worldObj == null || entity.worldObj.isRemote) return;
+        ensureInitialized();
+        if (maxBlood <= 0) return;
+        PacketHandler.sendToAllTrackingAndSelf(
+            new SyncCreatureBloodPacket(entity.getEntityId(), blood, maxBlood, poisonousBlood > 0),
+            entity);
+    }
+
     private static int calculateMaxBlood(EntityLivingBase e) {
         if (e == null || e instanceof IMob) return 0;
+        if (e instanceof IVampireEntity && !(e instanceof EntityConvertedVillager)
+            && !(e instanceof EntityConvertedCow)
+            && !(e instanceof EntityConvertedSheep)
+            && !(e instanceof EntityConvertedHorse)) {
+            return 0;
+        }
+        if (e instanceof net.minecraft.entity.monster.EntityGolem
+            || e instanceof net.minecraft.entity.monster.EntityIronGolem) return 0;
+        if (e instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase
+            && !(e instanceof com.marrybye.neorism.common.entity.minion.EntityHunterMinion)) return 0;
+        if (e instanceof net.minecraft.entity.player.EntityPlayer) {
+            return 20;
+        }
 
         try {
             IAttributeInstance maxHealth = e.getEntityAttribute(SharedMonsterAttributes.maxHealth);
@@ -167,6 +205,7 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             amt = blood;
         }
         blood -= amt;
+        sync();
 
         if (entity instanceof EntityCreature && biter != null) {
             ((EntityCreature) entity).setTarget(biter.asEntity());
@@ -243,8 +282,10 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         ensureInitialized();
         if (!canDrain(amount)) return 0;
         boolean child = entity instanceof EntityAgeable && ((EntityAgeable) entity).isChild();
-        blood -= amount / (child ? 3 : 1);
-        return amount;
+        int drained = Math.max(1, amount / (child ? 3 : 1));
+        blood = Math.max(0, blood - drained);
+        sync();
+        return drained;
     }
 
     public int drainBlood(int amount, float saturation) {
@@ -334,7 +375,10 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
     }
 
     public void updateLiving() {
+        if (entity.worldObj != null && entity.worldObj.isRemote) return;
         ensureInitialized();
+        int oldBlood = blood;
+        boolean wasPoisonous = poisonousBlood > 0;
         if (poisonousBlood > 0) {
             poisonousBlood--;
         }
@@ -344,11 +388,22 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
                 blood++;
             }
         }
+        if (blood != oldBlood || (poisonousBlood > 0) != wasPoisonous) {
+            sync();
+        }
     }
 
     public void setPoisonousBlood(int duration) {
         ensureInitialized();
-        this.poisonousBlood = Math.max(this.poisonousBlood, duration);
+        boolean wasPoisonous = poisonousBlood > 0;
+        if (duration <= 0) {
+            this.poisonousBlood = 0;
+        } else {
+            this.poisonousBlood = Math.max(this.poisonousBlood, duration);
+        }
+        if (wasPoisonous != (this.poisonousBlood > 0)) {
+            sync();
+        }
     }
 
     public boolean hasPoisonousBlood() {

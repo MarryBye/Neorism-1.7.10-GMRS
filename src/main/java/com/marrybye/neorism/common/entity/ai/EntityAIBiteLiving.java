@@ -39,6 +39,11 @@ public class EntityAIBiteLiving extends EntityAIBase {
             || target instanceof IVampireEntity) {
             return false;
         }
+        if (target instanceof net.minecraft.entity.passive.EntityVillager
+            && com.marrybye.neorism.common.tileentity.TileEntityTotem
+                .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
+            return false;
+        }
 
         // Check if target has blood to drink
         if (target instanceof IBiteableEntity) {
@@ -60,13 +65,18 @@ public class EntityAIBiteLiving extends EntityAIBase {
             || target instanceof com.marrybye.neorism.api.entity.IHunterEntity) {
             return false;
         }
+        if (target instanceof net.minecraft.entity.passive.EntityVillager
+            && com.marrybye.neorism.common.tileentity.TileEntityTotem
+                .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
+            return false;
+        }
 
         ExtendedCreature ext = ExtendedCreature.get(target);
         boolean hasBlood = ext != null ? ext.canBeBitten(vampire)
             : (target instanceof IBiteableEntity && ((IBiteableEntity) target).canBeBitten(vampire));
 
-        return hasBlood && !attacker.getNavigator()
-            .noPath();
+        return hasBlood && (attacker.getDistanceSqToEntity(target) <= 4.0D || !attacker.getNavigator()
+            .noPath());
     }
 
     @Override
@@ -83,8 +93,6 @@ public class EntityAIBiteLiving extends EntityAIBase {
         }
 
         if (distSq <= 4.0D) {
-            attacker.getNavigator()
-                .clearPathEntity();
             if (biteCooldown <= 0) {
                 biteCooldown = 25; // 1.25s between bites
 
@@ -107,15 +115,18 @@ public class EntityAIBiteLiving extends EntityAIBase {
                     attacker.swingItem();
                     ModSounds.playAtEntity(attacker, ModSounds.BITE, 1.0F, 1.0F);
 
-                    // Spawn blood drip particles
-                    for (int i = 0; i < 7; ++i) {
-                        double px = target.posX + (attacker.getRNG()
-                            .nextDouble() - 0.5D) * target.width;
-                        double py = target.posY + target.getEyeHeight() - 0.2D;
-                        double pz = target.posZ + (attacker.getRNG()
-                            .nextDouble() - 0.5D) * target.width;
-                        attacker.worldObj.spawnParticle("reddust", px, py, pz, 0.0D, 0.0D, 0.0D);
-                    }
+                    // Spawn blood drip particles (server-visible for all nearby clients)
+                    com.marrybye.neorism.common.util.Helper.spawnParticles(
+                        attacker.worldObj,
+                        "reddust",
+                        target.posX,
+                        target.posY + target.getEyeHeight() - 0.2D,
+                        target.posZ,
+                        7,
+                        target.width * 0.5D,
+                        target.width * 0.5D,
+                        target.width * 0.5D,
+                        0.5D);
 
                     ModLogger.combat(
                         "Vampire mob %s bit %s, gained %d blood (healed +%.1f HP)",

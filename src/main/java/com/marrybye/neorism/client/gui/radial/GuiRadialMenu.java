@@ -32,10 +32,16 @@ public class GuiRadialMenu extends GuiScreen {
     protected int selectedItem = -1;
     protected long openTime = 0;
     protected boolean closing = false;
+    protected final boolean toggleMode;
 
     public GuiRadialMenu(RadialMenu radialMenu, KeyBinding triggerKey) {
+        this(radialMenu, triggerKey, false);
+    }
+
+    public GuiRadialMenu(RadialMenu radialMenu, KeyBinding triggerKey, boolean toggleMode) {
         this.radialMenu = radialMenu;
         this.triggerKey = triggerKey;
+        this.toggleMode = toggleMode;
         this.slots = radialMenu.getSlots();
     }
 
@@ -220,9 +226,14 @@ public class GuiRadialMenu extends GuiScreen {
     public void updateScreen() {
         super.updateScreen();
         // If trigger key was held and now released, activate selected and close!
-        if (triggerKey != null) {
+        if (triggerKey != null && !toggleMode) {
             int keyCode = triggerKey.getKeyCode();
-            boolean isDown = (keyCode >= 0 && keyCode < 256) ? Keyboard.isKeyDown(keyCode) : false;
+            boolean isDown;
+            if (keyCode < 0) {
+                isDown = org.lwjgl.input.Mouse.isButtonDown(keyCode + 100);
+            } else {
+                isDown = keyCode < 256 && Keyboard.isKeyDown(keyCode);
+            }
             if (!isDown) {
                 activateSelected();
             }

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.world.biome.BiomeGenBase;
 
@@ -18,6 +17,7 @@ import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunterTrainer;
 import com.marrybye.neorism.common.entity.hunter.EntityTaskmaster;
+import com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
 import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
 import com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire;
@@ -98,6 +98,9 @@ public class ModEntities {
             0x4a3c28,
             0x1976d2);
 
+        // Neutral village mercenaries
+        registerMob(EntityNeutralMercenary.class, "neutral_mercenary", 0x8a7a5a, 0xd8c9a3);
+
         // Converted Mobs
         registerMob(EntityConvertedCow.class, "converted_cow", 0x443625, 0x8b0000);
         registerMob(EntityConvertedSheep.class, "converted_sheep", 0xdfdfdf, 0x8b0000);
@@ -109,6 +112,7 @@ public class ModEntities {
         List<BiomeGenBase> overworldBiomes = new ArrayList<BiomeGenBase>();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (biome != null && biome != ModBiomes.vampireForest
+                && biome != ModBiomes.velmorra
                 && biome.biomeID != BiomeGenBase.hell.biomeID
                 && biome.biomeID != BiomeGenBase.sky.biomeID
                 && biome.biomeID != BiomeGenBase.mushroomIsland.biomeID
@@ -119,37 +123,19 @@ public class ModEntities {
         BiomeGenBase[] biomes = overworldBiomes.toArray(new BiomeGenBase[0]);
 
         EntityRegistry.addSpawn(EntityVampire.class, 25, 1, 3, EnumCreatureType.monster, biomes);
-        EntityRegistry.addSpawn(EntityAdvancedVampire.class, 8, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityAdvancedVampire.class, 3, 1, 1, EnumCreatureType.monster, biomes);
         EntityRegistry.addSpawn(EntityBloodBat.class, 15, 1, 3, EnumCreatureType.ambient, biomes);
-        EntityRegistry.addSpawn(EntityHunter.class, 10, 1, 3, EnumCreatureType.creature, biomes);
-        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 3, 1, 2, EnumCreatureType.creature, biomes);
+        EntityRegistry.addSpawn(EntityHunter.class, 5, 1, 2, EnumCreatureType.creature, biomes);
+        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 1, 1, 1, EnumCreatureType.creature, biomes);
 
         ModLogger.debug(
             "Successfully registered all Neorism entities, spawn eggs, and natural world spawns (total: %d entities)",
             nextEntityId);
     }
 
-    @SuppressWarnings("unchecked")
     private static void registerMob(Class<? extends Entity> entityClass, String name, int primaryEgg,
         int secondaryEgg) {
         int modId = ++nextEntityId;
         EntityRegistry.registerModEntity(entityClass, name, modId, Neorism.instance, 80, 3, true);
-
-        try {
-            int globalId = EntityRegistry.findGlobalUniqueEntityId();
-            EntityRegistry.registerGlobalEntityID(entityClass, "neorism." + name, globalId, primaryEgg, secondaryEgg);
-        } catch (Throwable t) {
-            ModLogger.warn("Failed to register global entity ID for %s: %s", name, t.getMessage());
-        }
-
-        // Map all vanilla /summon strings and aliases
-        EntityList.stringToClassMapping.put(name, entityClass);
-        EntityList.stringToClassMapping.put(name.toLowerCase(), entityClass);
-        EntityList.stringToClassMapping.put("neorism." + name, entityClass);
-        EntityList.stringToClassMapping.put("neorism:" + name, entityClass);
-
-        String capitalized = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-        EntityList.stringToClassMapping.put(capitalized, entityClass);
-        EntityList.classToStringMapping.put(entityClass, "neorism." + name);
     }
 }
