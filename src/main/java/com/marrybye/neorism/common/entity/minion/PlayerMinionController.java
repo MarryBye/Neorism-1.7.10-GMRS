@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.common.util.Constants;
 
 import com.marrybye.neorism.common.skills.SkillHandler;
@@ -105,9 +106,17 @@ public class PlayerMinionController {
         for (MinionData data : minions) {
             boolean vampLord = SkillHandler.hasSkill(lord, "vampire_minion_stats_increase");
             boolean hunterLord = SkillHandler.hasSkill(lord, "hunter_minion_stats_increase");
-            boolean recovery = SkillHandler.hasSkill(lord, "vampire_minion_recovery");
+            boolean recovery = SkillHandler.hasSkill(lord, "vampire_minion_recovery")
+                || SkillHandler.hasSkill(lord, "hunter_minion_recovery");
             data.setSkillStatsBonus(vampLord || hunterLord);
             data.setSkillRecovery(recovery);
+            if (data.getDeathCooldown() > 0) {
+                if (data.tickDeathCooldown()) {
+                    lord.addChatMessage(new ChatComponentTranslation("chat.neorism.minion_recovered", data.getName()));
+                }
+                changed = true;
+                continue;
+            }
             if (recovery && data.getHealth() > 0.0F && data.getHealth() < data.getMaxHealth()) {
                 data.setHealth(Math.min(data.getMaxHealth(), data.getHealth() + 2.0F));
                 changed = true;

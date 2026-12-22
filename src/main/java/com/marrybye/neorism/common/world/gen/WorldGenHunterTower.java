@@ -2,7 +2,6 @@ package com.marrybye.neorism.common.world.gen;
 
 import java.util.Random;
 
-import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -10,7 +9,6 @@ import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
-import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
@@ -24,39 +22,15 @@ public class WorldGenHunterTower extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        y = world.getTopSolidOrLiquidBlock(x, z);
-        if (y < 60 || y > 140) {
+        y = StructureSite.findBase(world, x, z, 3, 3, 14);
+        if (y == StructureSite.NO_GROUND) {
             return false;
         }
 
-        Block ground = world.getBlock(x, y - 1, z);
-        if (ground != Blocks.grass && ground != Blocks.dirt
-            && ground != Blocks.sand
-            && ground != ModBlocks.cursedGrass) {
-            return false;
-        }
-
-        // Verify terrain flatness across 7x7 area (max elevation difference 3)
-        for (int dx = -3; dx <= 3; dx += 3) {
-            for (int dz = -3; dz <= 3; dz += 3) {
-                int checkY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                if (Math.abs(checkY - y) > 3) {
-                    return false;
-                }
-            }
-        }
-
-        // 1. Foundation: fill down to bedrock/solid ground so tower never floats on hillsides
+        // 1. Foundation down to solid ground and free space for the tower
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                int curY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                for (int fillY = curY - 1; fillY <= y - 1; fillY++) {
-                    world.setBlock(x + dx, fillY, z + dz, Blocks.cobblestone, 0, 2);
-                }
-                // Clear interior/air above foundation
-                for (int clearY = y; clearY <= y + 11; clearY++) {
-                    world.setBlock(x + dx, clearY, z + dz, Blocks.air, 0, 2);
-                }
+                StructureSite.prepareColumn(world, x + dx, y, z + dz, 12, Blocks.cobblestone);
             }
         }
 

@@ -7,16 +7,15 @@ import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.common.tileentity.TileEntityVelmorraPortal;
-import com.marrybye.neorism.common.world.dimensions.velmorra.TeleporterVelmorra;
+import com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraRealm;
+import com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraTravel;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -99,98 +98,16 @@ public class BlockVelmorraPortal extends BlockBreakable implements ITileEntityPr
             }
 
             player.timeUntilPortal = 100;
-            MinecraftServer server = MinecraftServer.getServer();
-            if (server == null) return;
-
-            int currentDim = player.dimension;
-            boolean leavingVelmorra = currentDim == Config.dimensionVelmorraId;
-            int targetDim;
-            if (leavingVelmorra) {
-                targetDim = player.getEntityData()
-                    .hasKey("VelmorraReturnDim")
-                        ? player.getEntityData()
-                            .getInteger("VelmorraReturnDim")
-                        : 0;
+            if (player.dimension == Config.dimensionVelmorraId) {
+                VelmorraTravel.leave(player);
             } else {
-                targetDim = Config.dimensionVelmorraId;
+                VelmorraRealm realm = VelmorraRealm.get();
+                if (realm != null && !realm.isResetPending()) {
+                    // Portals lit before the realm data existed get registered by their first use
+                    realm.registerPortal(world, x, y, z);
+                    VelmorraTravel.enter(player);
+                }
             }
-
-            WorldServer targetWorld = server.worldServerForDimension(targetDim);
-            if (targetWorld == null) return;
-
-            if (!leavingVelmorra) {
-                // Save a safe point next to the entry portal and the origin dimension so the player returns nearby.
-                int[] safe = com.marrybye.neorism.common.util.Helper.findSafeSpotNear(world, x, y, z, 4, 4);
-                if (safe == null) {
-                    safe = new int[] { x, y, z };
-                }
-                player.getEntityData()
-                    .setInteger("VelmorraReturnDim", currentDim);
-                player.getEntityData()
-                    .setInteger("VelmorraReturnX", safe[0]);
-                player.getEntityData()
-                    .setInteger("VelmorraReturnY", safe[1]);
-                player.getEntityData()
-                    .setInteger("VelmorraReturnZ", safe[2]);
-
-                server.getConfigurationManager()
-                    .transferPlayerToDimension(
-                        player,
-                        targetDim,
-                        new TeleporterVelmorra(targetWorld, 0.5D, 65.0D, -34.0D));
-                targetWorld.playSoundAtEntity(player, "portal.travel", 0.7F, 1.0F);
-            } else {
-                // Return to the safe point next to the origin portal when possible, otherwise fall back to the
-                // bed or world spawn in the origin dimension.
-                double tx = 0.0D, ty = 0.0D, tz = 0.0D;
-                boolean found = false;
-                if (player.getEntityData()
-                    .hasKey("VelmorraReturnX")) {
-                    int rx = player.getEntityData()
-                        .getInteger("VelmorraReturnX");
-                    int ry = player.getEntityData()
-                        .getInteger("VelmorraReturnY");
-                    int rz = player.getEntityData()
-                        .getInteger("VelmorraReturnZ");
-                    int[] safe = com.marrybye.neorism.common.util.Helper
-                        .findSafeSpotNear(targetWorld, rx, ry, rz, 4, 4);
-                    if (safe != null) {
-                        tx = safe[0] + 0.5D;
-                        ty = safe[1];
-                        tz = safe[2] + 0.5D;
-                        found = true;
-                    }
-                }
-                if (!found) {
-                    net.minecraft.util.ChunkCoordinates bed = player.getBedLocation(targetDim);
-                    net.minecraft.util.ChunkCoordinates coords = bed != null
-                        ? net.minecraft.entity.player.EntityPlayer
-                            .verifyRespawnCoordinates(targetWorld, bed, player.isSpawnForced(targetDim))
-                        : null;
-                    if (coords != null) {
-                        int[] safe = com.marrybye.neorism.common.util.Helper
-                            .findSafeSpotNear(targetWorld, coords.posX, coords.posY, coords.posZ, 2, 2);
-                        if (safe != null) {
-                            tx = safe[0] + 0.5D;
-                            ty = safe[1];
-                            tz = safe[2] + 0.5D;
-                            found = true;
-                        }
-                    }
-                }
-                if (!found) {
-                    int sx = targetWorld.getSpawnPoint().posX;
-                    int sz = targetWorld.getSpawnPoint().posZ;
-                    int sy = targetWorld.getTopSolidOrLiquidBlock(sx, sz);
-                    tx = sx + 0.5D;
-                    ty = sy;
-                    tz = sz + 0.5D;
-                }
-                server.getConfigurationManager()
-                    .transferPlayerToDimension(player, targetDim, new TeleporterVelmorra(targetWorld, tx, ty, tz));
-                targetWorld.playSoundAtEntity(player, "portal.travel", 0.7F, 1.0F);
-            }
-            player.timeUntilPortal = 100;
         }
     }
 

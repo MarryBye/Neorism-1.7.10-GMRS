@@ -1,7 +1,5 @@
 package com.marrybye.neorism.common.world.gen;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -13,59 +11,35 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 import com.marrybye.neorism.common.core.ModBlocks;
 
 /**
- * Procedural Velmorra Portal Ruins in the Vampire Forest.
+ * Procedural Velmorra Portal Ruins of the overworld.
  * Canonical port of TeamLapen's velmorra_portal jigsaw structure.
  * Features a weathered gothic gateway arch, sacrificial dais, and Velmorra Altar.
  */
 public class WorldGenVelmorraPortal extends WorldGenerator {
 
-    public static final List<ChunkCoordinates> GENERATED_PORTALS = new ArrayList<ChunkCoordinates>();
-
-    public static void clearCache() {
-        GENERATED_PORTALS.clear();
-    }
-
     /**
-     * Looks up the nearest generated portal using persistent world data so the result survives server restarts.
+     * Nearest portal ruins: generated ones from the world data, or the expected position of the next ruins when none
+     * were generated closer.
      */
     public static ChunkCoordinates getNearestPortal(World world, int px, int pz) {
         VelmorraPortalWorldData data = VelmorraPortalWorldData.get(world);
-        if (data != null) {
-            ChunkCoordinates nearest = data.getNearest(px, pz);
-            if (nearest != null) return nearest;
-        }
-        return getNearestPortal(px, pz);
+        ChunkCoordinates generated = data != null ? data.getNearest(px, pz) : null;
+        ChunkCoordinates predicted = ModWorldGen.predictNearestPortal(world, px, pz);
+        if (generated == null) return predicted;
+        if (predicted == null) return generated;
+        return distanceSq(predicted, px, pz) < distanceSq(generated, px, pz) ? predicted : generated;
     }
 
-    public static ChunkCoordinates getNearestPortal(int px, int pz) {
-        if (GENERATED_PORTALS.isEmpty()) {
-            return null;
-        }
-        ChunkCoordinates nearest = null;
-        double minDistSq = Double.MAX_VALUE;
-        for (ChunkCoordinates pos : GENERATED_PORTALS) {
-            double dx = pos.posX - px;
-            double dz = pos.posZ - pz;
-            double distSq = dx * dx + dz * dz;
-            if (distSq < minDistSq) {
-                minDistSq = distSq;
-                nearest = pos;
-            }
-        }
-        return nearest;
+    private static double distanceSq(ChunkCoordinates pos, int px, int pz) {
+        double dx = pos.posX - px;
+        double dz = pos.posZ - pz;
+        return dx * dx + dz * dz;
     }
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        y = world.getTopSolidOrLiquidBlock(x, z);
-        if (y < 55 || y > 120) {
-            return false;
-        }
-
-        Block ground = world.getBlock(x, y - 1, z);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
-            && ground != Blocks.grass
-            && ground != Blocks.dirt) {
+        y = StructureSite.findBase(world, x, z, 3, 4, 8);
+        if (y == StructureSite.NO_GROUND) {
             return false;
         }
 
@@ -77,17 +51,9 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
         // 1. Level foundation (7x7)
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                int curY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                for (int fillY = curY - 1; fillY <= y - 1; fillY++) {
-                    world.setBlock(x + dx, fillY, z + dz, bricks, 0, 2);
-                }
+                StructureSite.prepareColumn(world, x + dx, y, z + dz, 7, bricks);
                 Block floorBlock = (rand.nextInt(3) == 0) ? cracked : bricks;
                 world.setBlock(x + dx, y - 1, z + dz, floorBlock, 0, 2);
-
-                // Clear air above platform
-                for (int cy = y; cy <= y + 6; cy++) {
-                    world.setBlock(x + dx, cy, z + dz, Blocks.air, 0, 2);
-                }
             }
         }
 
@@ -133,7 +99,6 @@ public class WorldGenVelmorraPortal extends WorldGenerator {
             world.setBlock(x + 2, y, altarZ, ModBlocks.vampireSoulLantern, 0, 2);
         }
 
-        GENERATED_PORTALS.add(new ChunkCoordinates(x, y, z));
         VelmorraPortalWorldData data = VelmorraPortalWorldData.get(world);
         if (data != null) {
             data.addPortal(x, y, z);

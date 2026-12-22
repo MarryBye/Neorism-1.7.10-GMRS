@@ -1,12 +1,13 @@
 package com.marrybye.neorism.common.world.gen;
 
-import java.util.HashSet;
 import java.util.Random;
-import java.util.Set;
 
+import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
@@ -31,6 +32,9 @@ public class ModWorldGen implements IWorldGenerator {
     private static final int SALT_VELMORRA_PORTAL = 362367473;
     private static final int SALT_VAMPIRE_HUT = 1937195837;
     public static final int SALT_MOTHER_TREE = 1897236459;
+    private static final int PORTAL_SPACING = 125;
+    private static final int PORTAL_SEPARATION = 100;
+    private static final int SITE_STEP = 4;
 
     private final WorldGenVampireCrypt cryptGen = new WorldGenVampireCrypt();
     private final WorldGenHunterCamp campGen = new WorldGenHunterCamp();
@@ -40,13 +44,6 @@ public class ModWorldGen implements IWorldGenerator {
     private final WorldGenVampireHut hutGen = new WorldGenVampireHut();
     private final WorldGenVampireDungeon dungeonGen = new WorldGenVampireDungeon();
     private final WorldGenMotherTree motherTreeGen = new WorldGenMotherTree();
-
-    // Tracks generated Velmorra Portal macro-regions per world seed so a Vampire Forest never gets duplicate portals
-    private static final Set<String> generatedPortalRegions = new HashSet<String>();
-
-    public static void clearCache() {
-        generatedPortalRegions.clear();
-    }
 
     public static void init() {
         GameRegistry.registerWorldGenerator(new ModWorldGen(), 10);
@@ -71,24 +68,12 @@ public class ModWorldGen implements IWorldGenerator {
 
         boolean isVampireForest = isVampireBiome(biome);
 
-        // 1. Velmorra Portal Ruins: Canonical SingleOccurrence / landmark placement in Vampire Forest (1 per 48x48
-        // chunk macro-region)
-        if (Config.generateVelmorraPortal && isVampireForest) {
-            if (isStructureChunk(seed, chunkX, chunkZ, 48, 32, SALT_VELMORRA_PORTAL, false)) {
-                int macroX = Math.floorDiv(chunkX, 48);
-                int macroZ = Math.floorDiv(chunkZ, 48);
-                String regionKey = seed + ":" + macroX + ":" + macroZ;
-                if (!generatedPortalRegions.contains(regionKey)) {
-                    if (portalGen.generate(world, random, centerX, 0, centerZ)) {
-                        generatedPortalRegions.add(regionKey);
-                        ModLogger.spawn(
-                            "Generated Velmorra Portal Ruins at chunk (%d, %d) [block %d, %d]",
-                            chunkX,
-                            chunkZ,
-                            centerX,
-                            centerZ);
-                    }
-                }
+        // 1. Velmorra Portal Ruins: Canonical VELMORRA_PORTAL_SET (spacing = 125, separation = 100, triangular,
+        // salt = 362367473) in any overworld land biome
+        if (Config.generateVelmorraPortal && isPortalBiome(biome)
+            && isStructureChunk(seed, chunkX, chunkZ, PORTAL_SPACING, PORTAL_SEPARATION, SALT_VELMORRA_PORTAL, true)) {
+            if (generateOnSite(portalGen, world, random, chunkX, chunkZ, 6)) {
+                ModLogger.spawn("Generated Velmorra Portal Ruins at chunk (%d, %d)", chunkX, chunkZ);
             }
         }
 
@@ -96,9 +81,8 @@ public class ModWorldGen implements IWorldGenerator {
         // Forest
         if (Config.generateVampireCrypt && isVampireForest) {
             if (isStructureChunk(seed, chunkX, chunkZ, 32, 8, SALT_CRYPT, false)) {
-                int cryptY = 20 + random.nextInt(20);
-                if (cryptGen.generate(world, random, centerX, cryptY, centerZ)) {
-                    ModLogger.spawn("Generated Vampire Crypt at (%d, %d, %d)", centerX, cryptY, centerZ);
+                if (generateOnSite(cryptGen, world, random, chunkX, chunkZ, 6)) {
+                    ModLogger.spawn("Generated Vampire Crypt at chunk (%d, %d)", chunkX, chunkZ);
                 }
             }
         }
@@ -107,7 +91,7 @@ public class ModWorldGen implements IWorldGenerator {
         // Canonical ModBiomeTagsProvider.VAMPIRE_ALTAR: Vampire Forest, Spooky, Swamp, Wasteland, Mesa/Plateau, Rare
         if (Config.generateAltarRuins && isValidAltarBiome(biome, isVampireForest)) {
             if (isStructureChunk(seed, chunkX, chunkZ, 32, 15, SALT_VAMPIRE_ALTAR, false)) {
-                if (altarGen.generate(world, random, centerX, 0, centerZ)) {
+                if (generateOnSite(altarGen, world, random, chunkX, chunkZ, 5)) {
                     ModLogger.spawn("Generated Vampire Altar Ruins at (%d, %d)", centerX, centerZ);
                 }
             }
@@ -120,7 +104,7 @@ public class ModWorldGen implements IWorldGenerator {
                 // Exclude chunks near villages (canonical ExclusionZone(villageSet, 2))
                 if (world.villageCollectionObj == null
                     || world.villageCollectionObj.findNearestVillage(centerX, 64, centerZ, 48) == null) {
-                    if (campGen.generate(world, random, centerX, 0, centerZ)) {
+                    if (generateOnSite(campGen, world, random, chunkX, chunkZ, 7)) {
                         ModLogger.spawn("Generated Hunter Camp at (%d, %d)", centerX, centerZ);
                     }
                 }
@@ -133,7 +117,7 @@ public class ModWorldGen implements IWorldGenerator {
             if (isStructureChunk(seed, chunkX, chunkZ, 45, 25, SALT_HUNTER_OUTPOST, false)) {
                 if (world.villageCollectionObj == null
                     || world.villageCollectionObj.findNearestVillage(centerX, 64, centerZ, 48) == null) {
-                    if (towerGen.generate(world, random, centerX, 0, centerZ)) {
+                    if (generateOnSite(towerGen, world, random, chunkX, chunkZ, 4)) {
                         ModLogger.spawn("Generated Hunter Outpost Tower at (%d, %d)", centerX, centerZ);
                     }
                 }
@@ -143,7 +127,7 @@ public class ModWorldGen implements IWorldGenerator {
         // 6. Vampire Hut: Canonical VAMPIRE_HUT (spacing = 32, separation = 10, salt = 1937195837) in Vampire Forest
         if (Config.generateVampireHut && isVampireForest) {
             if (isStructureChunk(seed, chunkX, chunkZ, 32, 10, SALT_VAMPIRE_HUT, false)) {
-                hutGen.generate(world, random, centerX, 0, centerZ);
+                generateOnSite(hutGen, world, random, chunkX, chunkZ, 4);
             }
         }
 
@@ -167,6 +151,66 @@ public class ModWorldGen implements IWorldGenerator {
     }
 
     /**
+     * Tries the chunk centre first and then other spots of the 2x2 chunk population window, so a pond or a cliff in
+     * the centre does not cancel the only structure of a large region. The margin keeps every block of the structure
+     * inside the window.
+     */
+    private static boolean generateOnSite(WorldGenerator generator, World world, Random random, int chunkX, int chunkZ,
+        int margin) {
+        int startX = chunkX * 16;
+        int startZ = chunkZ * 16;
+        if (generator.generate(world, random, startX + 8, 0, startZ + 8)) return true;
+        for (int dx = margin; dx <= 31 - margin; dx += SITE_STEP) {
+            for (int dz = margin; dz <= 31 - margin; dz += SITE_STEP) {
+                if (generator.generate(world, random, startX + dx, 0, startZ + dz)) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Expected position of the closest portal ruins, read from the placement grid and the biome map without loading
+     * chunks.
+     */
+    public static ChunkCoordinates predictNearestPortal(World world, int x, int z) {
+        if (!Config.generateVelmorraPortal || world.provider.dimensionId != 0) return null;
+        int regionX = Math.floorDiv(x >> 4, PORTAL_SPACING);
+        int regionZ = Math.floorDiv(z >> 4, PORTAL_SPACING);
+        ChunkCoordinates nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (int rx = regionX - 2; rx <= regionX + 2; rx++) {
+            for (int rz = regionZ - 2; rz <= regionZ + 2; rz++) {
+                ChunkCoordIntPair chunk = getStructureChunk(
+                    world.getSeed(),
+                    rx,
+                    rz,
+                    PORTAL_SPACING,
+                    PORTAL_SEPARATION,
+                    SALT_VELMORRA_PORTAL,
+                    true);
+                int px = chunk.chunkXPos * 16 + 8;
+                int pz = chunk.chunkZPos * 16 + 8;
+                if (!isPortalBiome(
+                    world.getWorldChunkManager()
+                        .getBiomeGenAt(px, pz)))
+                    continue;
+                double distance = (double) (px - x) * (px - x) + (double) (pz - z) * (pz - z);
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = new ChunkCoordinates(px, 64, pz);
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private static boolean isPortalBiome(BiomeGenBase biome) {
+        return biome != null && !BiomeDictionary.isBiomeOfType(biome, Type.OCEAN)
+            && !BiomeDictionary.isBiomeOfType(biome, Type.RIVER)
+            && !BiomeDictionary.isBiomeOfType(biome, Type.BEACH);
+    }
+
+    /**
      * Canonical port of Minecraft's RandomSpreadStructurePlacement.getPotentialStructureChunk.
      * Guarantees at most 1 structure per (spacing x spacing) chunk grid and at least (separation) chunks between
      * structures.
@@ -175,6 +219,12 @@ public class ModWorldGen implements IWorldGenerator {
         int salt, boolean triangular) {
         int regionX = Math.floorDiv(chunkX, spacing);
         int regionZ = Math.floorDiv(chunkZ, spacing);
+        ChunkCoordIntPair chunk = getStructureChunk(worldSeed, regionX, regionZ, spacing, separation, salt, triangular);
+        return chunk.chunkXPos == chunkX && chunk.chunkZPos == chunkZ;
+    }
+
+    private static ChunkCoordIntPair getStructureChunk(long worldSeed, int regionX, int regionZ, int spacing,
+        int separation, int salt, boolean triangular) {
         long regionSeed = (long) regionX * 341873128712L + (long) regionZ * 132897987541L + worldSeed + (long) salt;
         Random rand = new Random(regionSeed);
         int bound = Math.max(1, spacing - separation);
@@ -187,7 +237,7 @@ public class ModWorldGen implements IWorldGenerator {
             offsetX = rand.nextInt(bound);
             offsetZ = rand.nextInt(bound);
         }
-        return chunkX == regionX * spacing + offsetX && chunkZ == regionZ * spacing + offsetZ;
+        return new ChunkCoordIntPair(regionX * spacing + offsetX, regionZ * spacing + offsetZ);
     }
 
     public static boolean isVampireBiome(BiomeGenBase biome) {

@@ -9,10 +9,8 @@ import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
@@ -31,14 +29,13 @@ import com.marrybye.neorism.common.util.ModLogger;
 
 /**
  * Manages the canonical Lord Dracula boss encounter in Velmorra.
- * Controls ritual chalices, Dracula summoning, phase tracking, return portal opening,
- * and the 10-minute realm collapse timer upon victory.
+ * Controls ritual chalices, Dracula summoning, phase tracking and return portal opening. The collapse of the realm
+ * after the victory belongs to {@link VelmorraRealm}.
  * Ported 1:1 from TeamLapen's DraculaFightData.java.
  */
 public class DraculaFightManager extends WorldSavedData {
 
     public static final String DATA_NAME = "Neorism_DraculaFight";
-    public static final int COLLAPSE_DURATION = 10 * 60 * 20; // 12000 ticks = 10 minutes
     private static final int FIGHT_MISSING_TIMEOUT = 200; // 10 seconds without a loaded Dracula
 
     private static final int THRONE_Y = 67;
@@ -54,29 +51,8 @@ public class DraculaFightManager extends WorldSavedData {
         DEAD
     }
 
-    private static class CollapseWarning {
-
-        final int tick;
-        final String translationKey;
-
-        CollapseWarning(int tick, String translationKey) {
-            this.tick = tick;
-            this.translationKey = translationKey;
-        }
-    }
-
-    private static final CollapseWarning[] WARNINGS = new CollapseWarning[] {
-        new CollapseWarning(1, "message.vampirism.velmorra.crumblin"),
-        new CollapseWarning(COLLAPSE_DURATION - 5 * 60 * 20, "message.vampirism.velmorra.collapse.5min"),
-        new CollapseWarning(COLLAPSE_DURATION - 2 * 60 * 20, "message.vampirism.velmorra.collapse.2min"),
-        new CollapseWarning(COLLAPSE_DURATION - 60 * 20, "message.vampirism.velmorra.crumblin2"),
-        new CollapseWarning(COLLAPSE_DURATION - 30 * 20, "message.vampirism.velmorra.collapse.30s") };
-
     private World world;
     private State state = State.NONE;
-    private int deathTicks = 0;
-    private int warningsSent = 0;
-    private int rumbleCooldown = 0;
     private int missingDraculaTicks = 0;
     private UUID draculaId = null;
     private final Set<ChunkCoordinates> chalicePositions = new HashSet<ChunkCoordinates>();
@@ -186,8 +162,6 @@ public class DraculaFightManager extends WorldSavedData {
 
     private void activateFight(EntityDracula dracula) {
         state = State.FIGHTING;
-        deathTicks = 0;
-        warningsSent = 0;
         missingDraculaTicks = 0;
 
         // Reset chalices to empty (meta 0)
@@ -223,8 +197,6 @@ public class DraculaFightManager extends WorldSavedData {
     public void onDraculaKilled(EntityDracula dracula) {
         if (state == State.DEAD) return;
         state = State.DEAD;
-        deathTicks = 0;
-        warningsSent = 0;
         missingDraculaTicks = 0;
         draculaId = null;
 
@@ -239,82 +211,33 @@ public class DraculaFightManager extends WorldSavedData {
         for (Object pObj : world.playerEntities) {
             if (pObj instanceof EntityPlayer) {
                 EntityPlayer player = (EntityPlayer) pObj;
-                player.addExperience(1000);
+                player.addExperience(500);
                 if (ModAchievements.defeatDracula != null) {
                     player.triggerAchievement(ModAchievements.defeatDracula);
                 }
             }
         }
 
+        VelmorraRealm.get()
+            .startCollapse();
         ModLogger.combat("Lord Dracula defeated! Return portal opened. Realm collapse countdown begun.");
         markDirty();
-    }
-
-    /**
-     * Called when a player enters Velmorra. If the previous visit ended after the victory but the
-     * dimension unloaded before the collapse completed, restore the arena immediately.
-     */
-    public void onPlayerEnter(EntityPlayer entering) {
-        if (world == null || world.isRemote || entering == null) return;
-        if (state != State.DEAD) return;
-        int otherPlayers = 0;
-        for (Object pObj : world.playerEntities) {
-            if (pObj instanceof EntityPlayer && pObj != entering) {
-                otherPlayers++;
-            }
-        }
-        if (otherPlayers == 0) {
-            resetArena();
-        }
     }
 
     public void tick() {
         if (world == null || world.isRemote) return;
 
         if (state == State.DEAD) {
-            deathTicks++;
-
-            // Canonical VelmorraCollapseHandler ambient rumble scaling with eased collapse progress
-            if (--rumbleCooldown <= 0) {
-                float progress = Math.min(1.0F, Math.max(0.0F, (float) deathTicks / (float) COLLAPSE_DURATION));
-                float p = progress * progress;
-                rumbleCooldown = 300 - (int) (200 * p) + world.rand.nextInt(100);
-                float volume = 0.5F + 1.5F * p;
-                float pitch = 0.5F + world.rand.nextFloat() * 0.3F;
-                for (Object pObj : world.playerEntities) {
-                    if (pObj instanceof EntityPlayer) {
-                        world.playSoundAtEntity((EntityPlayer) pObj, ModSounds.VELMORRA_RUMBLE, volume, pitch);
-                    }
-                }
-            }
-
-            // Check staged warnings
-            while (warningsSent < WARNINGS.length && deathTicks >= WARNINGS[warningsSent].tick) {
-                broadcastMessage(WARNINGS[warningsSent].translationKey);
-                warningsSent++;
-                markDirty();
-            }
-
-            // Final 10 seconds countdown
-            int remaining = COLLAPSE_DURATION - deathTicks;
-            if (remaining > 0 && remaining <= 10 * 20 && remaining % 20 == 0) {
-                broadcastMessage("message.vampirism.velmorra.collapse.countdown", String.valueOf(remaining / 20));
-            }
-
-            // If all players have already left Velmorra after defeating Dracula, finish collapse immediately so the
-            // next visit finds a restored arena with a dormant Dracula.
-            if (deathTicks >= 100 && world.playerEntities.isEmpty()) {
-                collapseAndEvict();
-                return;
-            }
-
-            // Time's up - collapse and evict all players
-            if (deathTicks >= COLLAPSE_DURATION) {
-                collapseAndEvict();
-            }
+            // Only restarts a countdown that was not stored, otherwise does nothing
+            VelmorraRealm.get()
+                .startCollapse();
         } else if (state == State.FIGHTING) {
             if (world.getTotalWorldTime() % 20 == 0) {
                 EntityDracula found = findFightDracula();
+                if (found == null) {
+                    loadArena();
+                    found = findFightDracula();
+                }
                 if (found != null) {
                     missingDraculaTicks = 0;
                     if (!found.isEntityAlive()) {
@@ -381,15 +304,17 @@ public class DraculaFightManager extends WorldSavedData {
         }
     }
 
+    private void loadArena() {
+        loadChunkRegion(world, -45, 45, -45, 45);
+    }
+
     /**
      * Fully restores Velmorra to its pre-fight state: closes the return portal, empties all castle
      * chalices, removes leftover combat entities and respawns the dormant Dracula in front of the throne.
      */
     public void resetArena() {
         if (world == null || world.isRemote) return;
-        loadChunkRegion(world, -12, 12, 10, 26);
-        loadChunkRegion(world, -2, 2, PORTAL_Z - 3, PORTAL_Z + 3);
-        loadChunkRegion(world, -2, 2, 18, 25);
+        loadArena();
 
         // Remove leftover combat entities
         List<Entity> loaded = new ArrayList<Entity>(world.loadedEntityList);
@@ -438,76 +363,12 @@ public class DraculaFightManager extends WorldSavedData {
         world.spawnEntityInWorld(dracula);
 
         state = State.NONE;
-        deathTicks = 0;
-        warningsSent = 0;
         missingDraculaTicks = 0;
-        rumbleCooldown = 0;
         draculaId = null;
         markDirty();
+        VelmorraRealm.get()
+            .cancelCollapse();
         ModLogger.info("Velmorra arena reset: portal closed, chalices emptied, dormant Dracula restored.");
-    }
-
-    private void collapseAndEvict() {
-        ModLogger.info("Velmorra dimension collapsed. Evicting players to Overworld.");
-        MinecraftServer server = MinecraftServer.getServer();
-        if (server == null) return;
-
-        WorldServer overworld = server.worldServerForDimension(0);
-        if (overworld == null) return;
-
-        List<EntityPlayerMP> players = new ArrayList<EntityPlayerMP>();
-        for (Object pObj : world.playerEntities) {
-            if (pObj instanceof EntityPlayerMP) {
-                players.add((EntityPlayerMP) pObj);
-            }
-        }
-
-        for (EntityPlayerMP player : players) {
-            int returnDim = player.getEntityData()
-                .hasKey("VelmorraReturnDim")
-                    ? player.getEntityData()
-                        .getInteger("VelmorraReturnDim")
-                    : 0;
-            WorldServer targetWorld = server.worldServerForDimension(returnDim);
-            if (targetWorld == null) {
-                returnDim = 0;
-                targetWorld = overworld;
-            }
-            if (targetWorld == null) continue;
-            double tx, ty, tz;
-            boolean found = false;
-            tx = ty = tz = 0.0D;
-            if (player.getEntityData()
-                .hasKey("VelmorraReturnX")) {
-                int rx = player.getEntityData()
-                    .getInteger("VelmorraReturnX");
-                int ry = player.getEntityData()
-                    .getInteger("VelmorraReturnY");
-                int rz = player.getEntityData()
-                    .getInteger("VelmorraReturnZ");
-                int[] safe = Helper.findSafeSpotNear(targetWorld, rx, ry, rz, 4, 4);
-                if (safe != null) {
-                    tx = safe[0] + 0.5D;
-                    ty = safe[1];
-                    tz = safe[2] + 0.5D;
-                    found = true;
-                }
-            }
-            if (!found) {
-                int sx = targetWorld.getSpawnPoint().posX;
-                int sz = targetWorld.getSpawnPoint().posZ;
-                int sy = targetWorld.getTopSolidOrLiquidBlock(sx, sz);
-                tx = sx + 0.5D;
-                ty = sy;
-                tz = sz + 0.5D;
-            }
-            player.timeUntilPortal = 100;
-            server.getConfigurationManager()
-                .transferPlayerToDimension(player, returnDim, new TeleporterVelmorra(targetWorld, tx, ty, tz));
-            player.timeUntilPortal = 100;
-        }
-
-        resetArena();
     }
 
     @Override
@@ -518,8 +379,6 @@ public class DraculaFightManager extends WorldSavedData {
         } catch (Exception e) {
             state = State.NONE;
         }
-        deathTicks = nbt.getInteger("DeathTicks");
-        warningsSent = nbt.getInteger("WarningsSent");
         missingDraculaTicks = nbt.getInteger("MissingDraculaTicks");
 
         if (nbt.hasKey("DraculaIdMost") && nbt.hasKey("DraculaIdLeast")) {
@@ -545,8 +404,6 @@ public class DraculaFightManager extends WorldSavedData {
     @Override
     public void writeToNBT(NBTTagCompound nbt) {
         nbt.setString("State", state.name());
-        nbt.setInteger("DeathTicks", deathTicks);
-        nbt.setInteger("WarningsSent", warningsSent);
         nbt.setInteger("MissingDraculaTicks", missingDraculaTicks);
 
         if (draculaId != null) {

@@ -21,6 +21,7 @@ import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIBiteLiving;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
@@ -99,17 +100,20 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.VAMPIRE, false));
     }
 
+    /** Vampires never fight each other, except for barons; players decide for themselves. */
+    protected boolean isAlly(EntityLivingBase other) {
+        if (other instanceof EntityPlayer) return false;
+        if (!Helper.isVampire(other) && !(other instanceof IVampireEntity)) return false;
+        return !(this instanceof EntityVampireBaron && other instanceof EntityVampireBaron);
+    }
+
     @Override
     public void setAttackTarget(EntityLivingBase target) {
         if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
             return;
         }
-        if (target != null && !(target instanceof EntityPlayer)) {
-            if (Helper.isVampire(target) || target instanceof IVampireEntity) {
-                if (!(this instanceof EntityVampireBaron && target instanceof EntityVampireBaron)) {
-                    return;
-                }
-            }
+        if (target != null && isAlly(target)) {
+            return;
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
             if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
@@ -131,12 +135,8 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         if (target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.isCreativeMode) {
             return;
         }
-        if (target != null && !(target instanceof EntityPlayer)) {
-            if (Helper.isVampire(target) || target instanceof IVampireEntity) {
-                if (!(this instanceof EntityVampireBaron && target instanceof EntityVampireBaron)) {
-                    return;
-                }
-            }
+        if (target != null && isAlly(target)) {
+            return;
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
             if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
@@ -155,23 +155,11 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public boolean attackEntityFrom(net.minecraft.util.DamageSource source, float amount) {
         if (source != null) {
-            net.minecraft.entity.Entity attacker = source.getEntity();
             // Prevent mob-vs-mob friendly fire within vampire faction, but NEVER block player attacks
-            if (attacker instanceof EntityLivingBase && !(attacker instanceof EntityPlayer)) {
-                if (Helper.isVampire((EntityLivingBase) attacker) || attacker instanceof IVampireEntity) {
-                    if (!(this instanceof EntityVampireBaron && attacker instanceof EntityVampireBaron)) {
-                        return false;
-                    }
-                }
-            }
-            net.minecraft.entity.Entity direct = source.getSourceOfDamage();
-            if (direct instanceof EntityLivingBase && !(direct instanceof EntityPlayer)) {
-                if (Helper.isVampire((EntityLivingBase) direct) || direct instanceof IVampireEntity) {
-                    if (!(this instanceof EntityVampireBaron && direct instanceof EntityVampireBaron)) {
-                        return false;
-                    }
-                }
-            }
+            Entity attacker = source.getEntity();
+            if (attacker instanceof EntityLivingBase && isAlly((EntityLivingBase) attacker)) return false;
+            Entity direct = source.getSourceOfDamage();
+            if (direct instanceof EntityLivingBase && isAlly((EntityLivingBase) direct)) return false;
         }
         boolean hurt = super.attackEntityFrom(source, amount);
         if (hurt && !this.worldObj.isRemote && source != null) {
@@ -239,6 +227,8 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         if (isIgnoringSundamage() || this.worldObj.isRemote) return false;
         if (this.isPotionActive(com.marrybye.neorism.common.core.ModPotions.sunscreen)) return false;
         if (!this.worldObj.isDaytime()) return false;
+        // Same rule as SundamageRegistry: only the overworld sun burns vampires.
+        if (this.worldObj.provider.dimensionId != 0) return false;
         if (this.worldObj.isRaining()) return false;
         if (this.isInWater()) return false;
 
@@ -276,6 +266,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     public void onLivingUpdate() {
         this.updateArmSwingProgress();
         super.onLivingUpdate();
+        VillageBoundHelper.tickStaleRaidRole(this);
 
         if (!this.worldObj.isRemote && this.isEntityAlive()) {
             if (this.ticksExisted % 200 == 0 && this.bloodLevel > 0) {
@@ -307,6 +298,14 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         return flag;
     }
 
+    /**
+     * Wild vampires despawn normally; guards bound to a village or a structure stay.
+     */
+    @Override
+    protected boolean canDespawn() {
+        return !this.hasHome();
+    }
+
     @Override
     protected String getHurtSound() {
         return "game.hostile.hurt";
@@ -320,6 +319,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
+        VillageBoundHelper.writeHome(this, tag);
         tag.setBoolean("IgnoringSundamage", this.ignoringSundamage);
         tag.setInteger("BloodLevel", this.bloodLevel);
         tag.setBoolean("NeorismCaptureAttacking", this.isAttackingVillage);
@@ -337,6 +337,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
+        VillageBoundHelper.readHome(this, tag);
         this.ignoringSundamage = tag.getBoolean("IgnoringSundamage");
         if (tag.hasKey("BloodLevel")) {
             this.bloodLevel = tag.getInteger("BloodLevel");

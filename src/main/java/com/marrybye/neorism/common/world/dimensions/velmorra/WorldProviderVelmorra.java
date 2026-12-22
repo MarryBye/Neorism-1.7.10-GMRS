@@ -22,7 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class WorldProviderVelmorra extends WorldProvider {
 
     public static void register() {
-        DimensionManager.registerProviderType(Config.dimensionVelmorraId, WorldProviderVelmorra.class, true);
+        DimensionManager.registerProviderType(Config.dimensionVelmorraId, WorldProviderVelmorra.class, false);
         DimensionManager.registerDimension(Config.dimensionVelmorraId, Config.dimensionVelmorraId);
     }
 
@@ -35,7 +35,7 @@ public class WorldProviderVelmorra extends WorldProvider {
 
     @Override
     public IChunkProvider createChunkGenerator() {
-        return new ChunkProviderVelmorra(this.worldObj, this.worldObj.getSeed());
+        return new ChunkProviderVelmorra(this.worldObj, VelmorraRealm.getTerrainSeed(this.worldObj.getSeed()));
     }
 
     @Override

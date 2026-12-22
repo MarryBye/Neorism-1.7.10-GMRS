@@ -13,6 +13,8 @@ lists what is available in game.
     crosshair replaces the crosshair over a valid bite target and drains from red to white as the target loses blood.
   - Radial ability menu with active and passive skills: bat form, dash, vampire rage, vampire vision, freezing,
     teleportation, and a swarm of bats.
+  - Neonatal weakness: a vampire of level 4 or higher respawns with Slowness I and Weakness I for 2 minutes, 1 minute
+    with the matching skill. Deviation: 1.7.10 has no "down but not out" state, so it follows a normal respawn.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.
@@ -21,20 +23,25 @@ lists what is available in game.
   login and clone, and apply duration, cooldown, blood and ability bonuses with wear.
 - **Lord minions:** `[M]` opens a server-validated minion container when looking at a minion, or the minion management
   screen otherwise. Lords can summon, recall, free slots, allocate level stats and cycle tasks (follow, stay, defend
-  area, protect, collect resources) while equipment and inventory persist across restarts.
+  area, protect, collect resources) while equipment and inventory persist across restarts. A fallen minion keeps its
+  slot, level, stats and items and can be summoned again after 220 seconds, 176 with the Minion Recovery skill.
 
 ## Velmorra pocket dimension
 
 - **Dracula's realm (dimension -25):** eternal twilight, thick crimson-violet fog, a dark sky, and ancient stone
   monoliths.
-- **Portal ruins** generate in the Vampire Forest of the Overworld inside a 3 wide by 4 high gothic frame. The portal
-  is opened at the Velmorra Altar with an Infused Ritual Knife by a Vampire Lord Rank 5. Generated portal positions
-  persist in world data so Pure Blood veil whispers keep working after a server restart. Velmorra is a Vampire Lord
+- **Portal ruins** generate in any land biome of the Overworld, on a grid of 125 chunks, with a 3 wide by 4 high gothic
+  frame. The portal is opened at the Velmorra Altar with an Infused Ritual Knife by a Vampire Lord Rank 5. Pure Blood
+  veil whispers point to known ruins or to the place where the closest ones will generate. Velmorra is a Vampire Lord
   endgame dimension, so Hunter Lords cannot ignite the altar.
-- **Return portal** opens after Dracula is defeated inside a matching 3 wide by 4 high frame. Returning from Velmorra
-  restores the entry dimension and checks that the destination has two free blocks above a solid floor; if the castle
-  is disabled it generates a return portal near the entry point. Leaving and re-entering Velmorra resets the arena,
-  extinguishes the return portal, empties the chalices and respawns the dormant Dracula on the throne.
+- **Return portal** opens after Dracula is defeated inside a matching 3 wide by 4 high frame. Players return next to the
+  portal they entered through, or to their bed or the world spawn if it is blocked. If the castle is disabled, a return
+  portal generates near the entry point.
+- **Collapse:** Dracula's death starts a 10 minute countdown with warnings, tremors and a closing red fog. At the end
+  everybody still inside is thrown out, all opened portals close and the dimension is deleted. The next visitor enters
+  a new Velmorra with different terrain, a fresh castle and a new Dracula. Players who logged out inside the old realm
+  are returned to the Overworld.
+- Velmorra has no iron, redstone or obsidian deposits.
 
 ## Lord Dracula boss
 
@@ -51,7 +58,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 
 - **Vampire Forest biome:** dense violet fog, dark spruce and cursed spruce trees with leaves,
   fruit, and saplings, cursed earth, ambient sounds, and vampire and bat spawns.
-- **Vampire crypts:** underground brick halls with coffins and Baron mini-bosses.
+- **Vampire crypts:** underground brick halls with coffins and Baron mini-bosses, entered through a ladder shaft.
 - **Altar ruins:** ancient stone shrines on the surface.
 - **Hunter camps:** tent spawners, campfires, supply chests, and Hunter Trainers.
 - **Hunter outpost towers:** three-storey fortified towers with firing slits, loot chests (crossbows, bolts, garlic,
@@ -90,14 +97,18 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   radius. NPCs scan a 32-block radius for raid targets, prefer directly reachable enemies, use their traversal
   abilities for hard-to-reach enemies and advance by stepped waypoints toward the totem or distant fights. Enemies
   that cannot be reached for about four seconds are ignored for 15 seconds and dropped; golems use a 60-tick timeout.
-- **Raid balance:** raid vampires no longer receive permanent Resistance, spawn at most one Baron and use reduced
-  raid stat scaling; hunter raid units are no longer penalised and NPC crossbowmen fire harder and more often.
+- **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Raid vampires have no
+  permanent Resistance and spawn at most one Baron. The attackers arrive as a war party that matches the garrison, so a
+  raid of equal level usually holds for the defenders and a player on either side decides it.
+- **Garrison:** 4 guards at village level 1 up to 8 at level 8. Losses are replaced one at a time, and a village upgrade
+  replaces the whole garrison with recruits of the new level. After a raid the winners stay as garrison, while beaten
+  attackers leave the village and despawn like wild mobs.
 - **Raid self-defence:** faction NPCs prioritize active raid participants, but fall back to retaliating against
   ordinary attackers when no raid target is available, even outside their home radius. Outside raids, hostile
   factions engage visible enemies or enemies within 14 blocks on the same level, without aggro through deep stone.
-- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player nearby, with a global chat
-  announcement naming the village, coordinates, and attacking faction. Players of either faction can join an
-  automatic raid and contribute kills to their side. Each village tracks its own raid cooldown, so several loaded
+- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player starting it, with a global chat
+  announcement naming the village, coordinates, and attacking faction. A player has to be within 96 blocks. Players of
+  either faction can join and contribute kills to their side. Each village tracks its own raid cooldown, so several
   villages with nearby players can run raids concurrently, while raids pause in unloaded or player-free villages.
   Minimum interval and per-second chance are configurable.
 - **Villager shelter:** during a raid villagers run into houses and cannot be targeted or harmed by the fighting

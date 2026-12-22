@@ -23,13 +23,8 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        y = world.getTopSolidOrLiquidBlock(x, z);
-        if (y < 60 || y > 130) {
-            return false;
-        }
-
-        Block ground = world.getBlock(x, y - 1, z);
-        if (ground != Blocks.grass && ground != Blocks.dirt && ground != ModBlocks.cursedGrass) {
+        y = StructureSite.findBase(world, x, z, 4, 3, 6);
+        if (y == StructureSite.NO_GROUND) {
             return false;
         }
 
@@ -39,16 +34,13 @@ public class WorldGenVampireAltarRuins extends WorldGenerator {
         for (int dx = -radius; dx <= radius; ++dx) {
             for (int dz = -radius; dz <= radius; ++dz) {
                 if (dx * dx + dz * dz <= radius * radius) {
-                    int curY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                    for (int fillY = curY - 1; fillY <= y - 1; ++fillY) {
-                        world.setBlock(
-                            x + dx,
-                            fillY,
-                            z + dz,
-                            ModBlocks.darkStone != null ? ModBlocks.darkStone : Blocks.stone,
-                            0,
-                            2);
-                    }
+                    StructureSite.prepareColumn(
+                        world,
+                        x + dx,
+                        y,
+                        z + dz,
+                        6,
+                        ModBlocks.darkStone != null ? ModBlocks.darkStone : Blocks.stone);
                     // Surface ring: cracked and chiseled dark stone bricks
                     int r = rand.nextInt(10);
                     Block stone = r < 5 ? ModBlocks.darkStoneBricks

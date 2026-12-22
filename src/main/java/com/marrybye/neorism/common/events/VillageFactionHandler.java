@@ -1,5 +1,6 @@
 package com.marrybye.neorism.common.events;
 
+import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityIronGolem;
@@ -33,6 +34,8 @@ import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
  * - Faction patrol spawning.
  */
 public class VillageFactionHandler {
+
+    private static final int MAX_VILLAGE_PATROLS = 4;
 
     public static TileEntityTotem getNearbyTotem(World world, double x, double y, double z, double radius) {
         if (world == null) return null;
@@ -297,24 +300,30 @@ public class VillageFactionHandler {
         if (totem == null) return;
 
         int controlling = totem.getControllingFactionId();
-        if (controlling == TileEntityTotem.FACTION_VAMPIRE) {
-            // 20% chance to convert vanilla zombie spawns to Vampire patrols
-            if (world.rand.nextInt(5) == 0) {
-                EntityVampire v = new EntityVampire(world);
-                v.setPosition(event.x, event.y, event.z);
-                v.onSpawnWithEgg(null);
-                world.spawnEntityInWorld(v);
-                event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
-            }
-        } else if (controlling == TileEntityTotem.FACTION_HUNTER) {
-            // 20% chance to spawn Hunter patrol
-            if (event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie && world.rand.nextInt(5) == 0) {
-                EntityHunter h = new EntityHunter(world);
-                h.setPosition(event.x, event.y, event.z);
-                h.onSpawnWithEgg(null);
-                world.spawnEntityInWorld(h);
-                event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
-            }
+        if (controlling != TileEntityTotem.FACTION_VAMPIRE && controlling != TileEntityTotem.FACTION_HUNTER) return;
+        // 20% chance to turn a zombie spawn near a faction village into a patrol of that faction
+        if (world.rand.nextInt(5) != 0) return;
+
+        EntityCreature patrol = controlling == TileEntityTotem.FACTION_VAMPIRE ? new EntityVampire(world)
+            : new EntityHunter(world);
+        patrol.setLocationAndAngles(event.x, event.y, event.z, world.rand.nextFloat() * 360.0F, 0.0F);
+        // CheckSpawn fires for every attempt, valid or not, so the patrol has to pass its own spawn rules. Hunters do
+        // not count towards the monster cap, hence the separate limit.
+        if (!patrol.getCanSpawnHere() || countPatrols(totem, patrol.getClass()) >= MAX_VILLAGE_PATROLS) return;
+        patrol.onSpawnWithEgg(null);
+        world.spawnEntityInWorld(patrol);
+        event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
+    }
+
+    private static int countPatrols(TileEntityTotem totem, Class<? extends EntityCreature> type) {
+        int count = 0;
+        for (Object obj : totem.getWorldObj()
+            .getEntitiesWithinAABB(
+                type,
+                totem.getVillageArea()
+                    .expand(48.0D, 64.0D, 48.0D))) {
+            if (!((EntityCreature) obj).hasHome()) count++;
         }
+        return count;
     }
 }

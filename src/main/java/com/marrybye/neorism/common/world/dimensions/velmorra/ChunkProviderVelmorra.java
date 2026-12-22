@@ -24,6 +24,7 @@ import com.marrybye.neorism.common.core.ModFluids;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.world.gen.ChestLoot;
+import com.marrybye.neorism.common.world.gen.StructureSite;
 import com.marrybye.neorism.common.world.gen.WorldGenDarkSpruceTree;
 import com.marrybye.neorism.common.world.gen.WorldGenDraculaCastle;
 import com.marrybye.neorism.common.world.gen.WorldGenGiantRoot;
@@ -45,8 +46,6 @@ public class ChunkProviderVelmorra implements IChunkProvider {
     private final World worldObj;
     private final Random rand;
     private final long seed;
-    private boolean castleGenerated = false;
-    private boolean returnPortalPlaced = false;
 
     public ChunkProviderVelmorra(World world, long seed) {
         this.worldObj = world;
@@ -92,13 +91,7 @@ public class ChunkProviderVelmorra implements IChunkProvider {
                         } else {
                             long h = hash2D(wx * 31L + y, wz * 31L - y);
                             int roll = (int) (h & 31L);
-                            if (y <= 14 && roll == 0) {
-                                blocks[colOffset + y] = Blocks.obsidian;
-                            } else if (roll == 1 && y < 48) {
-                                blocks[colOffset + y] = Blocks.redstone_ore;
-                            } else if (roll == 2 && y < 56) {
-                                blocks[colOffset + y] = Blocks.iron_ore;
-                            } else if (roll <= 4) {
+                            if (roll <= 1) {
                                 blocks[colOffset + y] = cobbledDark;
                             } else {
                                 blocks[colOffset + y] = darkStone;
@@ -186,21 +179,11 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         long chunkSeed = hash2D(chunkX, chunkZ);
         Random chunkRand = new Random(chunkSeed);
 
-        // Generate Grand Dracula Castle once from origin chunk
-        if (chunkX == 0 && chunkZ == 0 && !castleGenerated) {
-            castleGenerated = true;
-            if (Config.generateDraculaCastle) {
-                boolean castlePresent = worldObj.blockExists(0, CITADEL_Y + 2, 24)
-                    && worldObj.getBlock(0, CITADEL_Y + 2, 24) == ModBlocks.throne;
-                if (!castlePresent) {
-                    new WorldGenDraculaCastle().generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
-                }
-            }
-        }
-        // Without the castle there is no return portal after Dracula's death: always open one near the entry
-        // point so players can never be soft-locked inside Velmorra.
-        if (!Config.generateDraculaCastle && !returnPortalPlaced && chunkX == 0 && chunkZ == -2) {
-            returnPortalPlaced = true;
+        if (Config.generateDraculaCastle) {
+            new WorldGenDraculaCastle(chunkX, chunkZ).generate(worldObj, chunkRand, 0, CITADEL_Y, 0);
+        } else if (chunkX == -1 && chunkZ == -2) {
+            // Without the castle there is no return portal after Dracula's death: always open one near the entry
+            // point so players can never be soft-locked inside Velmorra.
             placeReturnPortal(worldObj, 0, CITADEL_Y, -31);
             ModLogger.info(
                 "Dracula Castle generation disabled: placed return portal at entry point (0, %d, -31)",
@@ -280,11 +263,10 @@ public class ChunkProviderVelmorra implements IChunkProvider {
             } else if (gx == 2 && gz == 4 && sy > BLOOD_SEA_LEVEL) {
                 generateGothicGraveyardRuins(worldObj, chunkRand, sx, sy, sz);
             } else if (Config.generateVampireCrypt && gx == 4 && gz == 0) {
-                int cryptY = 26 + chunkRand.nextInt(16);
-                new WorldGenVampireCrypt().generate(worldObj, chunkRand, sx, cryptY, sz);
+                new WorldGenVampireCrypt().generate(worldObj, chunkRand, sx, sy, sz);
             } else if (Config.generateMotherTree && sy > BLOOD_SEA_LEVEL
                 && com.marrybye.neorism.common.world.gen.ModWorldGen.isStructureChunk(
-                    worldObj.getSeed(),
+                    seed,
                     chunkX,
                     chunkZ,
                     48,
@@ -306,8 +288,12 @@ public class ChunkProviderVelmorra implements IChunkProvider {
         Block chiseled = blockOr(ModBlocks.chiseledDarkStoneBricks, cracked);
         Block wall = blockOr(ModBlocks.darkStoneBricksWall, Blocks.cobblestone_wall);
 
+        y = StructureSite.findBase(world, x, z, 3, 3, 5);
+        if (y == StructureSite.NO_GROUND) return;
+
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
+                StructureSite.prepareColumn(world, x + dx, y, z + dz, 4, cracked);
                 if ((Math.abs(dx) == 3 || Math.abs(dz) == 3) && (dx + dz) % 2 == 0) {
                     int h = 1 + rand.nextInt(3);
                     for (int py = 0; py < h; py++) {

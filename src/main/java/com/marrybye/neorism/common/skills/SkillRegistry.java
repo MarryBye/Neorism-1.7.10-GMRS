@@ -301,7 +301,7 @@ public class SkillRegistry {
                 "vampire_minion_recovery",
                 vampireFaction,
                 4,
-                1,
+                2,
                 true,
                 "factionapi:textures/skills/minion_recovery.png"));
 
@@ -471,6 +471,15 @@ public class SkillRegistry {
                 "actions/lord_attack_speed",
                 ActionRegistry.getAction("lord_attack_speed")));
 
+        Skill sHunterMinionRecovery = regSkill(
+            new Skill(
+                "hunter_minion_recovery",
+                hunterFaction,
+                4,
+                2,
+                true,
+                "factionapi:textures/skills/minion_recovery.png"));
+
         regSeg(hunterLord, new SkillSegment("hunter/lord_root", sHunterLordRoot));
         regSeg(hunterLord, new SkillSegment("hunter/better_minions", sHunterMinionStats).parents("hunter/lord_root"));
         regSeg(
@@ -488,6 +497,10 @@ public class SkillRegistry {
             hunterLord,
             new SkillSegment("hunter/lord_attack_speed", sHunterLordAtkSpeed).parents("hunter/lord_root")
                 .after("hunter/lord_speed"));
+        regSeg(
+            hunterLord,
+            new SkillSegment("hunter/minion_recovery", sHunterMinionRecovery).parents("hunter/lord_root")
+                .after("hunter/lord_attack_speed"));
 
         regTree(hunterLord);
     }

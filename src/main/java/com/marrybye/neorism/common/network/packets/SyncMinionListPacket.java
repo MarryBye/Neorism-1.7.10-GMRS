@@ -33,6 +33,8 @@ public class SyncMinionListPacket implements IMessage {
         public boolean hasData;
         public boolean active;
         public boolean locked;
+        /** Seconds until a fallen minion can be summoned again. */
+        public int recovery;
     }
 
     private int maxSlots;
@@ -65,6 +67,7 @@ public class SyncMinionListPacket implements IMessage {
             e.level = buf.readInt();
             e.health = buf.readFloat();
             e.maxHealth = buf.readFloat();
+            e.recovery = buf.readInt();
             e.hasData = buf.readBoolean();
             e.active = buf.readBoolean();
             e.locked = buf.readBoolean();
@@ -82,6 +85,7 @@ public class SyncMinionListPacket implements IMessage {
             buf.writeInt(e.level);
             buf.writeFloat(e.health);
             buf.writeFloat(e.maxHealth);
+            buf.writeInt(e.recovery);
             buf.writeBoolean(e.hasData);
             buf.writeBoolean(e.active);
             buf.writeBoolean(e.locked);
@@ -109,6 +113,7 @@ public class SyncMinionListPacket implements IMessage {
                 e.name = data.getName();
                 e.level = data.getLevel();
                 e.locked = data.isTaskLocked();
+                e.recovery = data.getDeathCooldown();
                 e.maxHealth = data.getMaxHealth();
                 e.health = active != null ? active.getHealth() : data.getHealth();
                 if (data.getCurrentTaskDesc() != null && data.getCurrentTaskDesc()

@@ -183,9 +183,7 @@ public class MinionManagementScreen extends GuiScreen {
                         + "/"
                         + MathHelper.ceiling_float_int(e.maxHealth)
                         + " "
-                        + (e.active ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW)
-                        + StatCollector
-                            .translateToLocal(e.active ? "gui.neorism.minion.active" : "gui.neorism.minion.afk");
+                        + getStateText(e);
                 } else {
                     name = EnumChatFormatting.DARK_GRAY
                         + StatCollector.translateToLocal("gui.neorism.minion.empty_slot");
@@ -199,6 +197,13 @@ public class MinionManagementScreen extends GuiScreen {
 
         for (NeorismButton b : buttons) b.render(mc, mouseX, mouseY);
         if (btnClose != null) btnClose.render(mc, mouseX, mouseY);
+    }
+
+    private static String getStateText(SyncMinionListPacket.Entry e) {
+        if (e.active) return EnumChatFormatting.GREEN + StatCollector.translateToLocal("gui.neorism.minion.active");
+        if (e.recovery > 0) return EnumChatFormatting.RED
+            + StatCollector.translateToLocalFormatted("gui.neorism.minion.recovering", e.recovery);
+        return EnumChatFormatting.YELLOW + StatCollector.translateToLocal("gui.neorism.minion.afk");
     }
 
     @Override

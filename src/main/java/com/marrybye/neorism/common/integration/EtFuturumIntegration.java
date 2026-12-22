@@ -81,7 +81,9 @@ public class EtFuturumIntegration {
         if (entity instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entity;
             if (player.isBlocking()) {
-                ItemStack item = player.getItemInUse();
+                // EntityPlayer.getItemInUse does not exist on a dedicated server
+                ItemStack item = cpw.mods.fml.relauncher.ReflectionHelper
+                    .getPrivateValue(EntityPlayer.class, player, "itemInUse", "field_71074_e");
                 return isShield(item);
             }
         }

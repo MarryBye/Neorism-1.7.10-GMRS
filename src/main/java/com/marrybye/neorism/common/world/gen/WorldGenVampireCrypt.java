@@ -22,17 +22,18 @@ public class WorldGenVampireCrypt extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        if (y < 15 || y > 50) {
-            return false;
-        }
-
         // Room dimensions: 11x6x11
         int width = 5;
         int height = 5;
         int depth = 5;
 
-        // Verify solid stone ceiling and floor
-        if (world.getBlock(x, y - 1, z) == Blocks.air || world.getBlock(x, y + height + 1, z) == Blocks.air) {
+        // Like the canonical crypt it starts at the surface: the chamber lies below solid ground and a shaft leads up.
+        int surface = StructureSite.findBase(world, x, z, 6, 4, 4);
+        if (surface == StructureSite.NO_GROUND) {
+            return false;
+        }
+        y = surface - height - 8 - rand.nextInt(8);
+        if (y < 6 || !isEnclosed(world, x, y, z, width, height, depth)) {
             return false;
         }
 
@@ -103,6 +104,8 @@ public class WorldGenVampireCrypt extends WorldGenerator {
         placeCryptChest(world, rand, x, y + 1, z - depth + 1);
         placeCryptChest(world, rand, x, y + 1, z + depth - 1);
 
+        buildEntrance(world, x + width - 1, y + 1, z - depth + 1, surface);
+
         // Spawn Vampire Baron or Baroness boss inside the chamber with canonical level
         com.marrybye.neorism.common.entity.vampire.EntityVampireBaron baron = rand.nextBoolean()
             ? new com.marrybye.neorism.common.entity.vampire.EntityVampireBaroness(world)
@@ -120,6 +123,52 @@ public class WorldGenVampireCrypt extends WorldGenerator {
         world.setBlock(x, y + 2, z - depth, Blocks.iron_bars, 0, 2);
 
         return true;
+    }
+
+    /**
+     * The chamber must sit in solid ground, not hang in a large cave.
+     */
+    private static boolean isEnclosed(World world, int x, int y, int z, int width, int height, int depth) {
+        int open = 0;
+        int total = 0;
+        for (int dx = -width; dx <= width; dx++) {
+            for (int dy = -1; dy <= height + 1; dy++) {
+                for (int dz = -depth; dz <= depth; dz++) {
+                    if (Math.abs(dx) < width && Math.abs(dz) < depth && dy >= 0 && dy <= height) continue;
+                    total++;
+                    if (!world.getBlock(x + dx, y + dy, z + dz)
+                        .getMaterial()
+                        .isSolid()) open++;
+                }
+            }
+        }
+        return open * 5 <= total;
+    }
+
+    /**
+     * Ladder shaft in a chamber corner, marked on the surface by a low dark stone rim with a gap to climb through.
+     */
+    private static void buildEntrance(World world, int x, int floorY, int z, int surface) {
+        int top = Math.max(surface, StructureSite.groundLevel(world, x, z));
+        for (int cy = floorY; cy <= top; cy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    boolean shaft = dx == 0 && dz == 0;
+                    boolean insideChamber = cy < floorY + 4 && (dx < 1 && dz > -1);
+                    boolean gap = cy == top && dx == 0 && dz == 1;
+                    if (shaft || insideChamber && dx == 0 && dz == 1) continue;
+                    if (insideChamber || gap) continue;
+                    world.setBlock(x + dx, cy, z + dz, ModBlocks.darkStoneBricks, 0, 2);
+                }
+            }
+            // The ladder hangs on the north wall of the shaft
+            world.setBlock(x, cy, z, Blocks.ladder, 3, 2);
+        }
+        for (int cy = top + 1; cy <= top + 3; cy++) {
+            if (!world.isAirBlock(x, cy, z)) world.setBlock(x, cy, z, Blocks.air, 0, 2);
+            if (!world.isAirBlock(x, cy, z + 1)) world.setBlock(x, cy, z + 1, Blocks.air, 0, 2);
+        }
+        if (!world.isAirBlock(x, top, z + 1)) world.setBlock(x, top, z + 1, Blocks.air, 0, 2);
     }
 
     /**

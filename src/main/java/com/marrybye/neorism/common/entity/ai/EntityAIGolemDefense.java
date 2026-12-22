@@ -194,6 +194,8 @@ public final class EntityAIGolemDefense {
         if (candidate instanceof EntityPlayer && ((EntityPlayer) candidate).capabilities.isCreativeMode) {
             return false;
         }
+        // Player-built golems refuse to attack players, so they must not lock onto them either.
+        if (!golem.canAttackClass(candidate.getClass())) return false;
         if (controlling == TileEntityTotem.FACTION_HUNTER
             && (Helper.isHunter(candidate) || candidate instanceof IHunterEntity)) {
             return false;

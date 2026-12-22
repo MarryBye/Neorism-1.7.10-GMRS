@@ -107,6 +107,9 @@ public class ClientProxy extends CommonProxy {
             com.marrybye.neorism.common.network.packets.HighlightRaidEntitiesPacket pkt = (com.marrybye.neorism.common.network.packets.HighlightRaidEntitiesPacket) message;
             com.marrybye.neorism.client.events.BloodVisionHandler
                 .setRaidHighlights(pkt.getEntityIds(), pkt.getDurationTicks(), pkt.getColorRgb());
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.SyncVelmorraCollapsePacket) {
+            com.marrybye.neorism.client.events.VampireAtmosphereHandler.setCollapseProgress(
+                ((com.marrybye.neorism.common.network.packets.SyncVelmorraCollapsePacket) message).getProgress());
         } else if (message instanceof com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket) {
             com.marrybye.neorism.client.gui.TotemUpgradeScreen
                 .enqueuePacket((com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket) message);

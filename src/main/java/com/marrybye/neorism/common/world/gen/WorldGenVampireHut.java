@@ -24,26 +24,10 @@ public class WorldGenVampireHut extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        int baseY = world.getTopSolidOrLiquidBlock(x, z);
-        if (baseY < 58 || baseY > 140) {
+        // The cabin stands on stilts, so it accepts a steeper slope than the other structures.
+        int baseY = StructureSite.findBase(world, x, z, 3, 4, 8);
+        if (baseY == StructureSite.NO_GROUND) {
             return false;
-        }
-
-        Block ground = world.getBlock(x, baseY - 1, z);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
-            && ground != Blocks.grass
-            && ground != Blocks.dirt) {
-            return false;
-        }
-
-        // Check slope around 5x5 hut footprint
-        for (int dx = -2; dx <= 2; dx += 2) {
-            for (int dz = -2; dz <= 2; dz += 2) {
-                int sy = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                if (Math.abs(sy - baseY) > 4) {
-                    return false;
-                }
-            }
         }
 
         Block log = ModBlocks.darkSpruceLog != null ? ModBlocks.darkSpruceLog : Blocks.log;
@@ -61,11 +45,16 @@ public class WorldGenVampireHut extends WorldGenerator {
             for (int py = floorY + 3; py >= floorY; py--) {
                 world.setBlock(px, py, pz, log, 0, 2);
             }
-            int downY = floorY - 1;
-            while (downY > 4 && world.getBlock(px, downY, pz)
-                .isReplaceable(world, px, downY, pz)) {
-                world.setBlock(px, downY, pz, log, 0, 2);
-                downY--;
+            StructureSite.fillBelow(world, px, floorY - 1, pz, log);
+        }
+
+        // Trees and higher ground must not grow into the cabin
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 3; dz++) {
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue;
+                for (int cy = floorY; cy <= floorY + 5; cy++) {
+                    if (!world.isAirBlock(x + dx, cy, z + dz)) world.setBlock(x + dx, cy, z + dz, Blocks.air, 0, 2);
+                }
             }
         }
 

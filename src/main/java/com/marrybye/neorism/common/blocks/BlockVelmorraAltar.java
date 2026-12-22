@@ -19,6 +19,7 @@ import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModCreativeTabs;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.items.ItemRitualKnife;
+import com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraRealm;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -101,6 +102,8 @@ public class BlockVelmorraAltar extends Block {
 
             // Supreme Lord activates the gateway!
             frame.activate(world);
+            VelmorraRealm.get()
+                .registerPortal(world, frame.x, frame.y, frame.z);
             world.addWeatherEffect(new EntityLightningBolt(world, x + 0.5D, y + 1.0D, z + 0.5D));
             player.addChatMessage(new ChatComponentTranslation("message.vampirism.velmorra_altar.activated"));
             return true;
@@ -228,14 +231,6 @@ public class BlockVelmorraAltar extends Block {
         return true;
     }
 
-    private void fillPortalZ(World world, int x, int y, int z) {
-        for (int ox = 0; ox < 3; ox++) {
-            for (int oy = 0; oy < 4; oy++) {
-                world.setBlock(x + ox, y + oy, z, ModBlocks.velmorraPortal, 0, 3);
-            }
-        }
-    }
-
     private boolean isPortalOpeningX(World world, int x, int y, int z) {
         // 3 wide along Z, 4 high
         for (int oz = 0; oz < 3; oz++) {
@@ -255,14 +250,6 @@ public class BlockVelmorraAltar extends Block {
             if (!isFrameBlock(world.getBlock(x, y + oy, z + 3))) return false;
         }
         return true;
-    }
-
-    private void fillPortalX(World world, int x, int y, int z) {
-        for (int oz = 0; oz < 3; oz++) {
-            for (int oy = 0; oy < 4; oy++) {
-                world.setBlock(x, y + oy, z + oz, ModBlocks.velmorraPortal, 1, 3);
-            }
-        }
     }
 
     @Override

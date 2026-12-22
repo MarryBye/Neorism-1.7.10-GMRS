@@ -26,6 +26,9 @@ import com.marrybye.neorism.common.util.ModLogger;
  */
 public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity {
 
+    private static final int NEONATAL_TICKS = 120 * 20;
+    private static final int NEONATAL_MIN_LEVEL = 4;
+
     public static final String PROPERTY_ID = "neorism:vampire_player";
     public static final int FEED_TIMER = 20;
     public static final int SAFE_SUN_TICKS = 100;
@@ -366,6 +369,19 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         }
     }
 
+    /**
+     * Neonatal weakness of a vampire who has just come back to life. 1.7.10 has no "down but not out" state, so it
+     * follows a normal respawn. Slowness I is the canonical -15% speed, Weakness stands for the lower damage.
+     */
+    public void applyNeonatalWeakness() {
+        if (com.marrybye.neorism.common.util.Helper.getLevel(player) < NEONATAL_MIN_LEVEL) return;
+        int duration = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "neonatal_decrease")
+            ? NEONATAL_TICKS / 2
+            : NEONATAL_TICKS;
+        player.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, duration, 0));
+        player.addPotionEffect(new PotionEffect(Potion.weakness.id, duration, 0));
+    }
+
     public void onSanguinareFinished() {
         if (player.worldObj.isRemote) return;
         com.marrybye.neorism.common.faction.FactionPlayerHandler fHandler = com.marrybye.neorism.common.faction.FactionPlayerHandler
@@ -373,10 +389,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (fHandler != null && fHandler.canJoin(ModFactions.VAMPIRE)) {
             fHandler.setFaction(ModFactions.VAMPIRE, 1);
             player.removePotionEffect(ModPotions.sanguinare.id);
-            int neonatalTicks = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "neonatal_decrease")
-                ? 600
-                : 1200;
-            player.addPotionEffect(new PotionEffect(Potion.weakness.id, neonatalTicks, 0));
+            player.addPotionEffect(new PotionEffect(Potion.weakness.id, NEONATAL_TICKS / 2, 0));
             ModSounds.playAtEntity(player, ModSounds.SCREECH, 1.0F, 1.0F);
             player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("chat.neorism.became_vampire"));
             player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.becomeVampire);

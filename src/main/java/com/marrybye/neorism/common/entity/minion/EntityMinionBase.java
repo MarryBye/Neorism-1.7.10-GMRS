@@ -457,29 +457,8 @@ public abstract class EntityMinionBase extends EntityCreature implements IMinion
         if (!worldObj.isRemote) {
             MinionData data = getMinionData();
             if (data != null) {
-                data.setHealth(0.0F);
-                MinionInventory inv = data.getInventory();
-                for (int i = 0; i < inv.getSizeInventory(); i++) {
-                    ItemStack stack = inv.getStackInSlot(i);
-                    if (stack != null) {
-                        this.entityDropItem(stack, 0.5F);
-                        inv.setInventorySlotContents(i, null);
-                    }
-                }
-                UUID lordId = getLordUUID();
-                if (lordId != null) {
-                    MinionWorldData wd = MinionWorldData.get(worldObj);
-                    if (wd != null) {
-                        PlayerMinionController c = wd.getController(lordId);
-                        if (c != null) {
-                            int removedSlot = getMinionId();
-                            if (c.removeMinion(removedSlot)) {
-                                // Re-index any remaining loaded minions of this lord in every dimension.
-                                reindexSlotsAfterRemoval(lordId, removedSlot);
-                            }
-                        }
-                    }
-                }
+                // The minion keeps its slot, level, stats and items and can be summoned again after a while
+                data.markDead();
             }
         }
     }

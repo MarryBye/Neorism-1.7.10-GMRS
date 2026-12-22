@@ -77,12 +77,12 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     public static final int FACTION_VAMPIRE = 1;
     public static final int FACTION_HUNTER = 2;
 
+    private static final int MAX_OPENING_SQUADS = 4;
     private static final int RAID_TICKS_PER_SECOND = 20;
     private static final double RAID_PLAYER_ACTIVITY_RADIUS = 96.0D;
     private static final double RAID_SPAWN_DIST_MIN = 20.0D;
     private static final double RAID_SPAWN_DIST_MAX = 32.0D;
     private static final double RAID_CLEANUP_MARGIN = 32.0D;
-    private static final float[] ADVANCED_CHANCE_BY_TIER = { 0.10F, 0.25F, 0.40F, 0.60F };
 
     private static final Map<net.minecraft.world.World, Set<TileEntityTotem>> ACTIVE_BY_WORLD = Collections
         .synchronizedMap(new WeakHashMap<net.minecraft.world.World, Set<TileEntityTotem>>());
@@ -369,11 +369,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 getVillageName(),
                 Integer.valueOf(this.villageLevel)),
             48.0D);
-        if (this.controllingFactionId == FACTION_NEUTRAL) {
-            spawnNeutralMercenaryGuard();
-        } else {
-            spawnVillageGuard(this.controllingFactionId);
-        }
+        rearmGarrison();
+        fillGarrison();
         sendTotemGuiPacket(player);
         return true;
     }
@@ -555,8 +552,13 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         mobilizeDefendingGarrison();
 
         clearVillagerAttackTargets();
-        // Initial waves on both sides, spawned on the surface ring around the totem.
-        spawnRaidWave(false);
+        // The attackers arrive as one war party that matches the garrison: a first squad of two would only feed the
+        // defenders one by one. The defenders answer with a regular wave.
+        int warParty = countAliveRaidSide(true);
+        int squads = 0;
+        do {
+            spawnRaidWave(false);
+        } while (++squads < MAX_OPENING_SQUADS && countAliveRaidSide(false) < warParty);
         spawnRaidWave(true);
         ensureVillagersHiding();
 
@@ -830,22 +832,12 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         AxisAlignedBB area = getVillageArea();
         List<EntityVillager> villagers = this.worldObj.getEntitiesWithinAABB(EntityVillager.class, area);
 
-        if (this.controllingFactionId == FACTION_NEUTRAL) {
-            for (int i = 0; i < 4; i++) {
-                spawnNeutralMercenaryGuard();
-            }
-            return;
-        }
-
         if (this.controllingFactionId == FACTION_VAMPIRE) {
             // Canonical Vampire village: convert existing villagers to EntityConvertedVillager
             for (EntityVillager v : new ArrayList<EntityVillager>(villagers)) {
                 if (!(v instanceof EntityConvertedVillager) && !v.isDead) {
                     replaceWithConvertedVillager(v);
                 }
-            }
-            for (int i = 0; i < 3; i++) {
-                spawnVillageGuard(FACTION_VAMPIRE);
             }
         } else if (this.controllingFactionId == FACTION_HUNTER) {
             // Canonical Hunter village: give villagers poisonous blood (garlic protection)
@@ -855,11 +847,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                     ext.setPoisonousBlood(ExtendedCreature.POISONOUS_BLOOD_DOSE_DURATION);
                 }
             }
-            for (int i = 0; i < 3; i++) {
-                spawnVillageGuard(FACTION_HUNTER);
-            }
         }
 
+        fillGarrison();
         tickNonCaptureVillageSpawns();
     }
 
@@ -867,7 +857,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Canonical port of TotemBlockEntity.serverTickSecondNonCapture:
      * Every 16 seconds, maintains village population (ConvertedVillager in Vampire villages, garlic-protected Villager
      * in Hunter villages),
-     * spawns Taskmaster, Hunter Trainer, and up to 6 faction guards, and checks for random raids.
+     * spawns Taskmaster, Hunter Trainer, and faction guards up to the garrison size of the village level, and
+     * checks for random raids.
      */
     @SuppressWarnings("unchecked")
     private void serverTickSecondNonCapture(int timeInSeconds) {
@@ -947,11 +938,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 trainer.func_110163_bv();
                 spawnEntityInVillage(trainer);
             }
-
-            List<EntityHunterBase> guards = this.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, area);
-            if (guards.size() < 6) {
-                spawnVillageGuard(FACTION_HUNTER);
-            }
         } else if (this.controllingFactionId == FACTION_VAMPIRE) {
             List<EntityVampireTaskmaster> taskmasters = this.worldObj
                 .getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
@@ -962,18 +948,113 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 tm.func_110163_bv();
                 spawnEntityInVillage(tm);
             }
+        }
 
-            List<EntityVampireBase> guards = this.worldObj.getEntitiesWithinAABB(EntityVampireBase.class, area);
-            if (guards.size() < 6) {
-                spawnVillageGuard(FACTION_VAMPIRE);
-            }
-        } else if (this.controllingFactionId == FACTION_NEUTRAL) {
-            List<EntityNeutralMercenary> mercenaries = this.worldObj
-                .getEntitiesWithinAABB(EntityNeutralMercenary.class, area);
-            for (int i = mercenaries.size(); i < 4; i++) {
-                spawnNeutralMercenaryGuard();
+        // Losses are replaced one guard at a time.
+        if (getGarrison().size() < VillageUpgradeHelper.getGarrisonSize(getVillageLevel())) {
+            spawnGarrisonGuard();
+        }
+    }
+
+    /**
+     * Living guards of the controlling faction posted at this totem. Taskmasters, trainers and wild faction mobs
+     * passing by do not count.
+     */
+    @SuppressWarnings("unchecked")
+    private List<EntityCreature> getGarrison() {
+        Class<? extends EntityCreature> type = this.controllingFactionId == FACTION_VAMPIRE ? EntityVampireBase.class
+            : (this.controllingFactionId == FACTION_HUNTER ? EntityHunterBase.class : EntityNeutralMercenary.class);
+        List<EntityCreature> garrison = new ArrayList<EntityCreature>();
+        List<EntityCreature> candidates = (List<EntityCreature>) (List<?>) this.worldObj
+            .getEntitiesWithinAABB(type, getVillageArea().expand(RAID_CLEANUP_MARGIN, 32.0D, RAID_CLEANUP_MARGIN));
+        for (EntityCreature candidate : candidates) {
+            if (!candidate.isEntityAlive() || !candidate.hasHome()) continue;
+            if (candidate instanceof EntityTaskmaster || candidate instanceof EntityHunterTrainer
+                || candidate instanceof EntityVampireTaskmaster) continue;
+            net.minecraft.util.ChunkCoordinates home = candidate.getHomePosition();
+            if (home.posX == this.xCoord && home.posY == this.yCoord && home.posZ == this.zCoord) {
+                garrison.add(candidate);
             }
         }
+        return garrison;
+    }
+
+    private void spawnGarrisonGuard() {
+        if (this.controllingFactionId == FACTION_NEUTRAL) {
+            spawnNeutralMercenaryGuard();
+        } else {
+            spawnVillageGuard(this.controllingFactionId);
+        }
+    }
+
+    private void fillGarrison() {
+        for (int i = getGarrison().size(); i < VillageUpgradeHelper.getGarrisonSize(getVillageLevel()); i++) {
+            spawnGarrisonGuard();
+        }
+    }
+
+    /**
+     * Replaces the current guards with recruits of the new village level, so an upgrade improves the whole
+     * garrison instead of only the guards recruited later.
+     */
+    private void rearmGarrison() {
+        for (EntityCreature guard : getGarrison()) {
+            EntityCreature recruit = createGuard(this.controllingFactionId);
+            if (recruit == null) continue;
+            recruit.copyLocationAndAnglesFrom(guard);
+            // A wider unit (Baron) may not fit where the old guard stood.
+            if (!this.worldObj.getCollidingBoundingBoxes(recruit, recruit.boundingBox)
+                .isEmpty()) continue;
+            recruit.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
+            if (this.worldObj.spawnEntityInWorld(recruit)) {
+                guard.setDead();
+            }
+        }
+    }
+
+    /**
+     * Ends the raid role of an NPC. Fighters of the faction that holds the village stay as garrison; the beaten side
+     * loses its post, so it roams and despawns like wild mobs instead of besieging the village forever.
+     */
+    public void releaseRaidRole(EntityCreature entity) {
+        ((IVillageCaptureEntity) entity).stopVillageAttackDefense();
+        if (getEntityFactionId(entity) == this.controllingFactionId) {
+            entity.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
+        } else {
+            entity.detachHome();
+        }
+    }
+
+    /**
+     * Dismisses the guards of the current faction right before the village changes hands.
+     */
+    private void dismissGarrison() {
+        for (EntityCreature guard : getGarrison()) {
+            guard.detachHome();
+        }
+    }
+
+    /**
+     * Releases guards above the garrison size, left over from raid waves, farthest first.
+     */
+    private void releaseExcessGarrison() {
+        List<EntityCreature> garrison = getGarrison();
+        Collections.sort(garrison, new java.util.Comparator<EntityCreature>() {
+
+            @Override
+            public int compare(EntityCreature a, EntityCreature b) {
+                return Double.compare(distanceSqTo(a), distanceSqTo(b));
+            }
+        });
+        for (int i = VillageUpgradeHelper.getGarrisonSize(getVillageLevel()); i < garrison.size(); i++) {
+            EntityCreature excess = garrison.get(i);
+            excess.detachHome();
+            if (excess instanceof EntityNeutralMercenary) excess.setDead();
+        }
+    }
+
+    private double distanceSqTo(EntityCreature entity) {
+        return entity.getDistanceSq(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D);
     }
 
     /**
@@ -1461,9 +1542,10 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         for (IVillageCaptureEntity captureEntity : captureEntities) {
             if (captureEntity.getCaptureInfo() == this) {
                 // Release raid role but keep survivors alive so players must finish them off.
-                captureEntity.stopVillageAttackDefense();
                 if (captureEntity instanceof EntityCreature) {
-                    ((EntityCreature) captureEntity).setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
+                    releaseRaidRole((EntityCreature) captureEntity);
+                } else {
+                    captureEntity.stopVillageAttackDefense();
                 }
             }
         }
@@ -1471,43 +1553,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         for (EntityIronGolem golem : golems) {
             if (golem != null && golem.isEntityAlive()) {
                 golem.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
-            }
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private void pruneNeutralMercenaries(int maxCount) {
-        if (this.worldObj == null) return;
-        List<EntityNeutralMercenary> mercenaries = new ArrayList<EntityNeutralMercenary>(
-            this.worldObj
-                .getEntitiesWithinAABB(EntityNeutralMercenary.class, getVillageArea().expand(16.0D, 32.0D, 16.0D)));
-        if (this.controllingFactionId != FACTION_NEUTRAL) {
-            for (EntityNeutralMercenary mercenary : mercenaries) {
-                mercenary.setDead();
-            }
-            return;
-        }
-        Collections.sort(mercenaries, new java.util.Comparator<EntityNeutralMercenary>() {
-
-            @Override
-            public int compare(EntityNeutralMercenary a, EntityNeutralMercenary b) {
-                double da = a.getDistanceSq(
-                    TileEntityTotem.this.xCoord + 0.5D,
-                    TileEntityTotem.this.yCoord + 0.5D,
-                    TileEntityTotem.this.zCoord + 0.5D);
-                double db = b.getDistanceSq(
-                    TileEntityTotem.this.xCoord + 0.5D,
-                    TileEntityTotem.this.yCoord + 0.5D,
-                    TileEntityTotem.this.zCoord + 0.5D);
-                return Double.compare(da, db);
-            }
-        });
-        for (int i = 0; i < mercenaries.size(); i++) {
-            EntityNeutralMercenary mercenary = mercenaries.get(i);
-            if (i >= maxCount) {
-                mercenary.setDead();
-            } else {
-                mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
             }
         }
     }
@@ -1531,25 +1576,28 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Spawns a normal peacetime village guard. Capture roles are only assigned during an active raid.
      */
     private void spawnVillageGuard(int factionId) {
-        int lv = getVillageLevel();
-        EntityCreature entity = createRaidNpc(
-            factionId,
-            VillageUpgradeHelper.getAdvancedChance(lv),
-            VillageUpgradeHelper.getChampionChance(lv),
-            lv);
-
+        EntityCreature entity = createGuard(factionId);
         if (entity != null) {
             entity.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
             spawnEntityInVillage(entity);
         }
     }
 
-    private void spawnNeutralMercenaryGuard() {
+    private EntityCreature createGuard(int factionId) {
         int lv = getVillageLevel();
+        float advancedChance = VillageUpgradeHelper.getAdvancedChance(lv);
+        if (factionId != FACTION_NEUTRAL) {
+            return createRaidNpc(factionId, advancedChance, VillageUpgradeHelper.getChampionChance(lv), lv);
+        }
         EntityNeutralMercenary mercenary = new EntityNeutralMercenary(this.worldObj);
         mercenary.onSpawnWithEgg(null);
-        mercenary.setVeteran(lv >= 7 || this.worldObj.rand.nextFloat() < VillageUpgradeHelper.getAdvancedChance(lv));
+        mercenary.setVeteran(lv >= 7 || this.worldObj.rand.nextFloat() < advancedChance);
         VillageUpgradeHelper.applyUnitScaling(mercenary, FACTION_NEUTRAL, lv);
+        return mercenary;
+    }
+
+    private void spawnNeutralMercenaryGuard() {
+        EntityCreature mercenary = createGuard(FACTION_NEUTRAL);
         mercenary.setHomeArea(this.xCoord, this.yCoord, this.zCoord, 32);
         spawnEntityInVillage(mercenary);
     }
@@ -1603,7 +1651,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             this.village.endRaid(captured);
         }
         cleanupRaidEntities();
-        pruneNeutralMercenaries(4);
+        releaseExcessGarrison();
         if (isComplete()) {
             tickNonCaptureVillageSpawns();
         }
@@ -1729,6 +1777,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 .getEntitiesWithinAABB(EntityVampireTaskmaster.class, area);
             for (EntityVampireTaskmaster vtm : vTaskmasters) vtm.setDead();
 
+            dismissGarrison();
             this.setControllingFactionId(FACTION_NEUTRAL);
             this.breakCapture();
             populateInitialFactionVillage();
@@ -1813,6 +1862,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             // Hostile capture damages village fortifications by 2 levels (min 1) so attackers cannot inherit Lv.8 free.
             this.villageLevel = VillageUpgradeHelper.clampLevel(getVillageLevel() - 2);
         }
+        if (newFactionId != this.controllingFactionId) dismissGarrison();
         this.setControllingFactionId(newFactionId);
         finishRaid(true);
 

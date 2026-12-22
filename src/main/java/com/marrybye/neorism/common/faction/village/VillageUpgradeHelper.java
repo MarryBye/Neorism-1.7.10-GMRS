@@ -32,6 +32,14 @@ public final class VillageUpgradeHelper {
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 8;
 
+    /**
+     * Health and damage multipliers per level that put both factions on par with neutral mercenaries of the same
+     * level. Weapons, armour and unit types change with the level, so one factor per faction cannot do it: the values
+     * were measured in mass 6 vs 6 fights and complete raids.
+     */
+    private static final float[] VAMPIRE_BALANCE = { 1.50F, 1.35F, 0.93F, 0.86F, 0.72F, 0.62F, 0.63F, 0.74F };
+    private static final float[] HUNTER_BALANCE = { 0.80F, 0.92F, 0.86F, 0.84F, 0.90F, 1.05F, 1.12F, 1.20F };
+
     private VillageUpgradeHelper() {}
 
     public static int clampLevel(int level) {
@@ -76,6 +84,13 @@ public final class VillageUpgradeHelper {
     public static int getSquadSize(int level) {
         int lv = clampLevel(level);
         return 2 + (lv - 1) / 2;
+    }
+
+    /**
+     * Peacetime garrison size at the given level (1..8): 4 guards at Lv.1 up to 8 at Lv.8.
+     */
+    public static int getGarrisonSize(int level) {
+        return 4 + clampLevel(level) / 2;
     }
 
     public static float getHpMultiplier(int level) {
@@ -154,14 +169,12 @@ public final class VillageUpgradeHelper {
             dmgMult = Math.min(dmgMult, 1.0F);
         }
 
-        // Raid balance: vampires were outclassing hunters with permanent Resistance, stronger stats and
-        // healing/fear utilities. Keep hunters on par and weaken raid vampires across the board.
         if (factionId == TileEntityTotem.FACTION_HUNTER) {
-            hpMult *= 1.05F;
-            dmgMult *= 1.05F;
+            hpMult *= HUNTER_BALANCE[lv - 1];
+            dmgMult *= HUNTER_BALANCE[lv - 1];
         } else if (factionId == TileEntityTotem.FACTION_VAMPIRE) {
-            hpMult *= 0.82F;
-            dmgMult *= 0.85F;
+            hpMult *= VAMPIRE_BALANCE[lv - 1];
+            dmgMult *= VAMPIRE_BALANCE[lv - 1];
         }
 
         IAttributeInstance maxHp = entity.getEntityAttribute(SharedMonsterAttributes.maxHealth);

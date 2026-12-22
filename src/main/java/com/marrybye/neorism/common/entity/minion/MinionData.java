@@ -13,6 +13,8 @@ import de.teamlapen.faction.api.world.entities.minion.IMinionTask;
  */
 public class MinionData {
 
+    private static final int DEATH_RECOVERY_SECONDS = 220;
+
     private String name = "Minion";
     private float health = 20.0F;
     private int level = 1;
@@ -32,6 +34,8 @@ public class MinionData {
     private Runnable changeCallback;
     private boolean skillStatsBonus;
     private boolean skillRecovery;
+    /** Seconds until a fallen minion can be summoned again. */
+    private int deathCooldown = 0;
 
     public MinionData() {
         this("Minion");
@@ -67,6 +71,24 @@ public class MinionData {
 
     public boolean hasSkillRecovery() {
         return skillRecovery;
+    }
+
+    public int getDeathCooldown() {
+        return deathCooldown;
+    }
+
+    public void markDead() {
+        this.health = 0.0F;
+        this.deathCooldown = this.skillRecovery ? DEATH_RECOVERY_SECONDS * 4 / 5 : DEATH_RECOVERY_SECONDS;
+        markDirty();
+    }
+
+    /** @return true when the minion has just recovered */
+    public boolean tickDeathCooldown() {
+        if (this.deathCooldown <= 0 || --this.deathCooldown > 0) return false;
+        this.health = getMaxHealth();
+        markDirty();
+        return true;
     }
 
     public MinionData(String name, int skinType) {
@@ -255,6 +277,7 @@ public class MinionData {
         tag.setInteger("StatSpeed", statSpeed);
         tag.setInteger("StatInventory", statInventory);
         tag.setInteger("Dimension", dimension);
+        tag.setInteger("DeathCooldown", deathCooldown);
         if (entityUUID != null) {
             tag.setLong("EntityUUIDMost", entityUUID.getMostSignificantBits());
             tag.setLong("EntityUUIDLeast", entityUUID.getLeastSignificantBits());
@@ -284,6 +307,7 @@ public class MinionData {
             this.statInventory = tag.getInteger("StatInventory");
             this.inventory.setAvailableSize(9 + statInventory * 3);
         }
+        this.deathCooldown = tag.getInteger("DeathCooldown");
         if (tag.hasKey("Dimension")) {
             this.dimension = tag.getInteger("Dimension");
         }

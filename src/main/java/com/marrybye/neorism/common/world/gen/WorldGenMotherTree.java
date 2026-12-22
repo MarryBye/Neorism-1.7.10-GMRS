@@ -92,15 +92,8 @@ public class WorldGenMotherTree extends WorldGenerator {
         int trunkX = baseX + 10;
         int trunkZ = baseZ + 8;
 
-        int surfaceY = world.getTopSolidOrLiquidBlock(trunkX, trunkZ);
-        if (surfaceY < 56 || surfaceY > 120) {
-            return false;
-        }
-
-        Block ground = world.getBlock(trunkX, surfaceY - 1, trunkZ);
-        if (ground != ModBlocks.cursedGrass && ground != ModBlocks.cursedEarth
-            && ground != Blocks.grass
-            && ground != Blocks.dirt) {
+        int surfaceY = StructureSite.findBase(world, trunkX, trunkZ, 6, 5, 18);
+        if (surfaceY == StructureSite.NO_GROUND) {
             return false;
         }
 
@@ -184,7 +177,8 @@ public class WorldGenMotherTree extends WorldGenerator {
         // Clear a surface shrine clearing on the south face and spawn EntityVampireMother
         int spawnX = trunkX;
         int spawnZ = trunkZ - 4;
-        int spawnY = world.getTopSolidOrLiquidBlock(spawnX, spawnZ);
+        int spawnY = StructureSite.groundLevel(world, spawnX, spawnZ);
+        if (spawnY == StructureSite.NO_GROUND) spawnY = surfaceY;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 world.setBlock(

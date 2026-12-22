@@ -33,6 +33,14 @@ public class VampireAtmosphereHandler {
     private ISound currentForestAmbient = null;
     private int forestAmbientCooldown = 200;
 
+    // Collapse of Velmorra after Dracula's death, port of TeamLapen's VelmorraCollapseHandler. Negative when stable.
+    private static volatile float collapseTarget = -1.0F;
+    private float collapseProgress = -1.0F;
+
+    public static void setCollapseProgress(float progress) {
+        collapseTarget = progress;
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -41,10 +49,13 @@ public class VampireAtmosphereHandler {
             vampireBiomeTicks = 0;
             currentForestAmbient = null;
             forestAmbientCooldown = 200;
+            collapseTarget = -1.0F;
+            collapseProgress = -1.0F;
             return;
         }
 
         EntityPlayer player = mc.thePlayer;
+        if (!mc.isGamePaused()) tickCollapse(mc, player);
         BiomeGenBase biome = mc.theWorld.getBiomeGenForCoords(
             net.minecraft.util.MathHelper.floor_double(player.posX),
             net.minecraft.util.MathHelper.floor_double(player.posZ));
@@ -101,6 +112,31 @@ public class VampireAtmosphereHandler {
         }
     }
 
+    private void tickCollapse(Minecraft mc, EntityPlayer player) {
+        if (player.dimension != com.marrybye.neorism.Config.dimensionVelmorraId) collapseTarget = -1.0F;
+        float target = collapseTarget;
+        if (target < 0.0F || collapseProgress < 0.0F) {
+            collapseProgress = target;
+        } else {
+            collapseProgress += (target - collapseProgress) * 0.05F;
+        }
+        int particles = (int) (getEasedCollapse() * 5.0F);
+        for (int i = 0; i < particles; i++) {
+            double x = player.posX + (mc.theWorld.rand.nextDouble() - 0.5D) * 32.0D;
+            double y = player.posY + (mc.theWorld.rand.nextDouble() - 0.3D) * 16.0D;
+            double z = player.posZ + (mc.theWorld.rand.nextDouble() - 0.5D) * 32.0D;
+            // 1.7.10 has no ash particle, townaura is the closest falling grey speck
+            String particle = mc.theWorld.rand.nextInt(4) == 0 ? "largesmoke" : "townaura";
+            mc.theWorld.spawnParticle(particle, x, y, z, 0.0D, -0.05D, 0.0D);
+        }
+    }
+
+    /** Ease-in so the last two minutes get dramatic. */
+    private float getEasedCollapse() {
+        float p = Math.max(0.0F, Math.min(1.0F, collapseProgress));
+        return p * p;
+    }
+
     @SubscribeEvent
     public void onFogColors(EntityViewRenderEvent.FogColors event) {
         if (vampireBiomeTicks <= 0) return;
@@ -115,6 +151,13 @@ public class VampireAtmosphereHandler {
         event.red = event.red * (1.0F - fade) + targetR * fade;
         event.green = event.green * (1.0F - fade) + targetG * fade;
         event.blue = event.blue * (1.0F - fade) + targetB * fade;
+
+        if (collapseProgress >= 0.0F) {
+            float p = getEasedCollapse();
+            event.red += (0.16F - event.red) * p;
+            event.green += (0.01F - event.green) * p;
+            event.blue += (0.03F - event.blue) * p;
+        }
     }
 
     @SubscribeEvent
@@ -132,6 +175,12 @@ public class VampireAtmosphereHandler {
 
         float currentNear = event.farPlaneDistance * 0.75F * (1.0F - fade) + targetNear * fade;
         float currentFar = event.farPlaneDistance * (1.0F - fade) + targetFar * fade;
+
+        if (collapseProgress >= 0.0F) {
+            float p = getEasedCollapse();
+            currentNear = Math.min(currentNear, 10.0F - 8.0F * p);
+            currentFar = Math.min(currentFar, 96.0F - 84.0F * p);
+        }
 
         currentNear = Math.max(0.0F, currentNear);
         currentFar = Math.max(currentNear + 1.0F, currentFar);

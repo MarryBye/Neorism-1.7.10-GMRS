@@ -9,10 +9,8 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.api.faction.IPlayableFaction;
@@ -24,7 +22,7 @@ import com.marrybye.neorism.common.util.ModLogger;
 import com.marrybye.neorism.common.vampire.BloodStats;
 import com.marrybye.neorism.common.vampire.VampirePlayer;
 import com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager;
-import com.marrybye.neorism.common.world.dimensions.velmorra.TeleporterVelmorra;
+import com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraTravel;
 
 /**
  * Canonical /vampirism (aliases /v, /neorism) command.
@@ -454,34 +452,10 @@ public class CommandVampirism extends CommandBase {
         String sub = args[1].toLowerCase();
         if ("tp".equals(sub)) {
             EntityPlayerMP target = CommandFactions.resolveTargetPlayer(sender, args, 2);
-            MinecraftServer server = MinecraftServer.getServer();
-            WorldServer velmorra = server != null ? server.worldServerForDimension(Config.dimensionVelmorraId) : null;
-            if (velmorra == null) {
-                throw new CommandException("command.vampirism.failed_to_execute");
-            }
-
             if (target.dimension != Config.dimensionVelmorraId) {
-                int rx = (int) Math.floor(target.posX);
-                int ry = (int) Math.floor(target.posY);
-                int rz = (int) Math.floor(target.posZ);
-                int[] safe = com.marrybye.neorism.common.util.Helper
-                    .findSafeSpotNear(target.worldObj, rx, ry, rz, 3, 3);
-                if (safe == null) {
-                    safe = new int[] { rx, ry, rz };
+                if (!VelmorraTravel.enter(target)) {
+                    throw new CommandException("command.vampirism.failed_to_execute");
                 }
-                target.getEntityData()
-                    .setInteger("VelmorraReturnDim", target.dimension);
-                target.getEntityData()
-                    .setInteger("VelmorraReturnX", safe[0]);
-                target.getEntityData()
-                    .setInteger("VelmorraReturnY", safe[1]);
-                target.getEntityData()
-                    .setInteger("VelmorraReturnZ", safe[2]);
-                server.getConfigurationManager()
-                    .transferPlayerToDimension(
-                        target,
-                        Config.dimensionVelmorraId,
-                        new TeleporterVelmorra(velmorra, 0.5D, 65.0D, -34.0D));
             } else {
                 target.playerNetServerHandler.setPlayerLocation(0.5D, 65.0D, -34.0D, target.rotationYaw, 0.0F);
             }

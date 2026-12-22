@@ -22,6 +22,7 @@ import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
@@ -113,6 +114,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
     public void onLivingUpdate() {
         this.updateArmSwingProgress();
         super.onLivingUpdate();
+        VillageBoundHelper.tickStaleRaidRole(this);
     }
 
     @Override
@@ -271,6 +273,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
+        VillageBoundHelper.writeHome(this, tag);
         tag.setByte("MercenarySkin", (byte) this.getSkinType());
         tag.setBoolean("MercenaryVeteran", this.isVeteran());
         tag.setBoolean("NeorismCaptureAttacking", this.isAttackingVillage);
@@ -288,6 +291,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
+        VillageBoundHelper.readHome(this, tag);
         if (tag.hasKey("MercenarySkin")) {
             this.setSkinType(tag.getByte("MercenarySkin") & 0xFF);
         }

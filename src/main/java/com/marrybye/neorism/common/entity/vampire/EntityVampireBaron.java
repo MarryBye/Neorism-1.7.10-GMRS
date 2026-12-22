@@ -600,9 +600,4 @@ public class EntityVampireBaron extends EntityVampireBase {
         this.initSpecialAbility();
         return data;
     }
-
-    @Override
-    protected boolean canDespawn() {
-        return !this.hasHome();
-    }
 }

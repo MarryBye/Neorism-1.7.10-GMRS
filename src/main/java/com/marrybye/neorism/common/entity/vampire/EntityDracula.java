@@ -23,6 +23,7 @@ import net.minecraft.world.World;
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.minion.EntityMinionBase;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -43,6 +44,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     private static final int DATA_DORMANT = 22;
     private static final int DATA_TRANSFORMING = 23;
     private static final int DATA_MIST = 24;
+    private static final int MAX_SUMMONS = 10;
 
     private int phase = 1;
     private boolean dormant = false;
@@ -72,6 +74,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     private final List<DamageRecord> recentDamage = new ArrayList<DamageRecord>();
+    private DamageSource currentDamage;
 
     public EntityDracula(World world) {
         super(world);
@@ -204,12 +207,13 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
                 return;
             }
 
-            if (mistForm) {
-                tickMistForm();
-            }
-
             if (mistCooldown > 0) {
                 mistCooldown--;
+            }
+
+            if (mistForm) {
+                tickMistForm();
+                return;
             }
 
             if (phaseCooldown > 0) {
@@ -398,6 +402,9 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     private void enterMistForm() {
         setMistState(true);
+        this.setAttackTarget(null);
+        this.getNavigator()
+            .clearPathEntity();
         this.mistTicks = 100; // 5 seconds
         this.mistCooldown = 600; // 30 seconds cooldown
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.bat.takeoff", 2.0F, 0.5F);
@@ -405,13 +412,24 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     private void summonVampireMinion() {
-        EntityVampire minion = new EntityVampire(this.worldObj);
-        minion.setPosition(
-            this.posX + (this.rand.nextDouble() - 0.5D) * 4.0D,
-            this.posY + 0.5D,
-            this.posZ + (this.rand.nextDouble() - 0.5D) * 4.0D);
-        minion.onSpawnWithEgg(null);
-        this.worldObj.spawnEntityInWorld(minion);
+        int present = this.worldObj
+            .getEntitiesWithinAABB(EntityVampire.class, this.boundingBox.expand(32.0D, 16.0D, 32.0D))
+            .size();
+        for (int i = 0; i < 2 && present + i < MAX_SUMMONS; i++) {
+            double x = this.posX + (this.rand.nextDouble() - 0.5D) * 4.0D;
+            double z = this.posZ + (this.rand.nextDouble() - 0.5D) * 4.0D;
+            if (!isTeleportDestinationSafe(x, this.posY, z)) {
+                x = this.posX;
+                z = this.posZ;
+            }
+            EntityVampire minion = new EntityVampire(this.worldObj);
+            minion.setPosition(x, this.posY + 0.5D, z);
+            minion.onSpawnWithEgg(null);
+            minion.addPotionEffect(new PotionEffect(Potion.damageBoost.id, Integer.MAX_VALUE, 1));
+            this.worldObj.spawnEntityInWorld(minion);
+            // Vampires do not attack a vampire lord on their own
+            minion.setAttackTarget(this.getAttackTarget());
+        }
         this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.zombie.infect", 1.5F, 0.8F);
     }
 
@@ -501,10 +519,9 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         for (Object obj : victims) {
             if (obj != this && obj instanceof EntityLivingBase) {
                 EntityLivingBase victim = (EntityLivingBase) obj;
-                if (!Helper.isVampire(victim)) {
-                    victim.attackEntityFrom(DamageSource.causeMobDamage(this), 8.0F);
-                    victim.addPotionEffect(new PotionEffect(Potion.blindness.id, 60, 0));
-                }
+                if (isAlly(victim)) continue;
+                victim.attackEntityFrom(DamageSource.causeMobDamage(this), 8.0F);
+                victim.addPotionEffect(new PotionEffect(Potion.blindness.id, 60, 0));
             }
         }
 
@@ -554,7 +571,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     private void channelBloodSiphon(EntityLivingBase target) {
-        // Drains blood from living non-vampires within 12 blocks, heals Dracula
+        // Drains everybody but his own vampires within 12 blocks, heals Dracula
         List<?> victims = this.worldObj
             .getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(12.0D, 4.0D, 12.0D));
         float totalDrained = 0.0F;
@@ -562,7 +579,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         for (Object obj : victims) {
             if (obj != this && obj instanceof EntityLivingBase) {
                 EntityLivingBase victim = (EntityLivingBase) obj;
-                if (Helper.isVampire(victim)) continue;
+                if (isAlly(victim)) continue;
                 if (victim instanceof EntityPlayer) {
                     EntityPlayer p = (EntityPlayer) victim;
                     if (p.capabilities.isCreativeMode) continue;
@@ -592,7 +609,7 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        if (this.dormant) return false;
+        if (this.dormant || isTransforming() || isMistForm()) return false;
         return super.attackEntityAsMob(target);
     }
 
@@ -649,33 +666,56 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
             this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "random.break", 0.8F, 1.5F);
         }
 
-        // Phase 3 Mist Form trigger on heavy burst damage
-        if (getPhase() == 3 && mistCooldown <= 0) {
-            recentDamage.add(new DamageRecord(this.worldObj.getTotalWorldTime(), amount));
-            float sumDamage = 0;
-            for (DamageRecord r : recentDamage) {
-                sumDamage += r.amount;
-            }
-            if (sumDamage >= this.getMaxHealth() * 0.20F) {
-                enterMistForm();
-                return false;
-            }
-        }
-
-        // Intercept lethal blow for Phase 1 & 2 transitions
-        if (this.getHealth() - amount <= 0.0F) {
-            if (getPhase() == 1) {
-                startTransformation(2);
-                this.setHealth(1.0F);
-                return true;
-            } else if (getPhase() == 2) {
-                startTransformation(3);
-                this.setHealth(1.0F);
-                return true;
-            }
-        }
-
         return super.attackEntityFrom(source, amount);
+    }
+
+    /** The minions of a vampire lord fight on their master's side. */
+    @Override
+    protected boolean isAlly(EntityLivingBase other) {
+        return !(other instanceof EntityMinionBase) && super.isAlly(other);
+    }
+
+    @Override
+    protected boolean isMovementBlocked() {
+        return super.isMovementBlocked() || isTransforming();
+    }
+
+    @Override
+    protected void damageEntity(DamageSource source, float amount) {
+        float before = this.getHealth();
+        this.currentDamage = source;
+        try {
+            super.damageEntity(source, amount);
+        } finally {
+            this.currentDamage = null;
+        }
+
+        // Phase 3 Mist Form trigger on heavy burst damage
+        float lost = before - this.getHealth();
+        if (this.phase == 3 && !this.mistForm && this.mistCooldown <= 0 && lost > 0.0F && this.getHealth() > 0.0F) {
+            recentDamage.add(new DamageRecord(this.worldObj.getTotalWorldTime(), lost));
+            float sumDamage = 0.0F;
+            for (DamageRecord record : recentDamage) {
+                sumDamage += record.amount;
+            }
+            if (sumDamage > this.getMaxHealth() * 0.20F) {
+                recentDamage.clear();
+                enterMistForm();
+            }
+        }
+    }
+
+    /** Canonical: a lethal blow starts the next phase, whatever armour or resistance left of the damage. */
+    @Override
+    public void setHealth(float health) {
+        if (health <= 0.0F && this.currentDamage != null
+            && this.currentDamage != DamageSource.outOfWorld
+            && this.phase < 3) {
+            this.currentDamage = null;
+            startTransformation(this.phase + 1);
+            health = 1.0F;
+        }
+        super.setHealth(health);
     }
 
     private void cleanRecentDamage() {
@@ -735,17 +775,17 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
         double dmg;
         double speed;
         if (clamped == 1) {
-            hp = 50.0D * this.fightScale;
+            hp = 120.0D * this.fightScale;
             dmg = 10.0D;
             speed = 0.35D;
         } else if (clamped == 2) {
-            hp = 100.0D * this.fightScale;
+            hp = 200.0D * this.fightScale;
             dmg = 15.0D;
             speed = 0.35D;
         } else {
-            hp = 200.0D * this.fightScale;
-            dmg = 22.0D;
-            speed = 0.42D;
+            hp = 300.0D * this.fightScale;
+            dmg = 16.0D;
+            speed = 0.36D;
         }
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(hp);

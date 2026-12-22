@@ -156,8 +156,10 @@ public class BloodStats implements IBloodStats {
 
         FoodStats foodStats = player.getFoodStats();
         if (foodStats != null) {
-            // Lock food level to 10 (half bar)
-            foodStats.setFoodLevel(10);
+            // Lock food level to 10 (half bar). FoodStats.setFoodLevel does not exist on a dedicated server.
+            if (foodStats.getFoodLevel() != 10) {
+                foodStats.addStats(10 - foodStats.getFoodLevel(), 0.0F);
+            }
             if (foodExhaustionField != null) {
                 try {
                     float exhaustion = foodExhaustionField.getFloat(foodStats);

@@ -176,7 +176,6 @@ public class PlayerCapabilityEventHandler {
         if (sh != null) {
             sh.sync();
         }
-        notifyVelmorraEntry(event.player);
     }
 
     private static void removeAltarInfusionSlowdown(EntityPlayer player) {
@@ -211,18 +210,8 @@ public class PlayerCapabilityEventHandler {
         }
         removeAltarInfusionSlowdown(event.player);
         syncPlayerState(event.player);
-        notifyVelmorraEntry(event.player);
-    }
-
-    private static void notifyVelmorraEntry(EntityPlayer player) {
-        if (player == null || player.worldObj == null || player.worldObj.isRemote) return;
-        if (player.worldObj.provider != null
-            && player.worldObj.provider.dimensionId == com.marrybye.neorism.Config.dimensionVelmorraId) {
-            com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager mgr = com.marrybye.neorism.common.world.dimensions.velmorra.DraculaFightManager
-                .get(player.worldObj);
-            if (mgr != null) {
-                mgr.onPlayerEnter(player);
-            }
+        if (!event.player.worldObj.isRemote) {
+            com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraTravel.markRealm(event.player);
         }
     }
 
@@ -329,6 +318,9 @@ public class PlayerCapabilityEventHandler {
         VampirePlayer vp = VampirePlayer.get(event.player);
         if (vp != null) {
             vp.syncBlood();
+            if (Helper.isVampire(event.player)) {
+                vp.applyNeonatalWeakness();
+            }
         }
         com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
             .get(event.player);
@@ -340,7 +332,6 @@ public class PlayerCapabilityEventHandler {
         if (sh != null) {
             sh.sync();
         }
-        notifyVelmorraEntry(event.player);
     }
 
     @SubscribeEvent
@@ -350,7 +341,7 @@ public class PlayerCapabilityEventHandler {
             if (handler != null && handler.getLordLevel() > 0 && !handler.isDisguised()) {
                 net.minecraft.util.IChatComponent title = handler.getLordTitle();
                 if (title != null) {
-                    event.displayname = title.getFormattedText() + " " + event.username;
+                    event.displayname = title.getUnformattedText() + " " + event.username;
                 }
             }
         }
@@ -448,10 +439,6 @@ public class PlayerCapabilityEventHandler {
             int dimId = event.world.provider != null ? event.world.provider.dimensionId : 0;
             com.marrybye.neorism.common.world.garlic.GarlicHandler.instance()
                 .clearDimension(dimId);
-            if (dimId == 0) {
-                com.marrybye.neorism.common.world.gen.WorldGenVelmorraPortal.clearCache();
-                com.marrybye.neorism.common.world.gen.ModWorldGen.clearCache();
-            }
         }
     }
 
@@ -570,6 +557,16 @@ public class PlayerCapabilityEventHandler {
                         .addChatMessage(new ChatComponentTranslation("chat.neorism.vampire_needs_coffin"));
                 }
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraRealm realm = com.marrybye.neorism.common.world.dimensions.velmorra.VelmorraRealm
+            .get();
+        if (realm != null) {
+            realm.tick();
         }
     }
 

@@ -71,6 +71,11 @@ public class ManageMinionPacket implements IMessage {
 
             if (message.action == ACTION_SUMMON) {
                 if (active != null || data == null) return null;
+                if (data.getDeathCooldown() > 0) {
+                    player.addChatMessage(
+                        new ChatComponentTranslation("chat.neorism.minion_recovering", data.getDeathCooldown()));
+                    return null;
+                }
                 if (data.getHealth() <= 0.0F) data.setHealth(data.getMaxHealth());
                 EntityMinionBase minion;
                 if (Helper.isVampire(player)) {

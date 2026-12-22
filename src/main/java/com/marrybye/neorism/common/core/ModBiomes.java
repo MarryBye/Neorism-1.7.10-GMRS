@@ -59,6 +59,7 @@ public class ModBiomes {
             BiomeManager.addBiome(BiomeType.COOL, new BiomeEntry(vampireForest, 4));
             ModLogger.info("Initialized Vampire Forest biome with ID %d and Overworld weight 4", biomeId);
         } else {
+            BiomeManager.removeStrongholdBiome(vampireForest);
             ModLogger.info("Initialized Vampire Forest biome with ID %d (Overworld generation disabled)", biomeId);
         }
 
@@ -69,6 +70,8 @@ public class ModBiomes {
         }
         velmorra = new com.marrybye.neorism.common.world.biomes.BiomeGenVelmorra(velmorraBiomeId);
         BiomeDictionary.registerBiomeType(velmorra, Type.SPOOKY, Type.MAGICAL, Type.WASTELAND, Type.END);
+        // Vanilla strongholds accept every biome with a positive height; Velmorra never exists in the overworld.
+        BiomeManager.removeStrongholdBiome(velmorra);
         ModLogger.info("Initialized Velmorra biome with ID %d", velmorraBiomeId);
     }
 }

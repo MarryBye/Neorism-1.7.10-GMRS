@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
 import com.marrybye.neorism.common.entity.ai.EntityAINpcMeleeAttack;
@@ -146,6 +147,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     public void onLivingUpdate() {
         this.updateArmSwingProgress();
         super.onLivingUpdate();
+        VillageBoundHelper.tickStaleRaidRole(this);
     }
 
     @Override
@@ -225,7 +227,8 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
             return false;
         }
         net.minecraft.block.Block below = this.worldObj.getBlock(x, y - 1, z);
-        return y >= 60
+        // Surface only: compare with the real terrain height, not a fixed level, so tall worlds work as well.
+        return y >= this.worldObj.getTopSolidOrLiquidBlock(x, z)
             && (below == net.minecraft.init.Blocks.grass || below == net.minecraft.init.Blocks.dirt
                 || below == net.minecraft.init.Blocks.sand)
             && super.getCanSpawnHere();
@@ -245,6 +248,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
+        VillageBoundHelper.writeHome(this, tag);
         tag.setBoolean("NeorismCaptureAttacking", this.isAttackingVillage);
         tag.setBoolean("NeorismCaptureDefending", this.isDefendingVillage);
         ICaptureAttributes info = this.getCaptureInfo();
@@ -260,6 +264,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
+        VillageBoundHelper.readHome(this, tag);
         this.isAttackingVillage = tag.getBoolean("NeorismCaptureAttacking");
         this.isDefendingVillage = tag.getBoolean("NeorismCaptureDefending");
         if (tag.getBoolean("NeorismCaptureHasTotem")) {

@@ -430,7 +430,8 @@ public class FactionPlayerHandler
                 && com.marrybye.neorism.common.achievement.ModAchievements.vampireBecomeLord != null) {
                 player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.vampireBecomeLord);
             }
-            if (this.lordLevel >= 3 && com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLord != null) {
+            if (this.lordLevel >= getMaxLordLevel()
+                && com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLord != null) {
                 player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.vampireMaxLord);
             }
         } else if (isHunter()) {
@@ -442,7 +443,7 @@ public class FactionPlayerHandler
                 if (com.marrybye.neorism.common.achievement.ModAchievements.worthIt != null) {
                     player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.worthIt);
                 }
-                if (this.lordLevel >= 3
+                if (this.lordLevel >= getMaxLordLevel()
                     && com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLord != null) {
                     player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.hunterMaxLord);
                 }

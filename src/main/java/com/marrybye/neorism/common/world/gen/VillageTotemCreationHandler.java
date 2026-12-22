@@ -56,7 +56,7 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
 
     /**
      * Deterministically selects the initial controlling faction for a village at (wx, wz).
-     * 100% Vampire in Vampire Forest; otherwise 35% Vampire, 35% Hunter, 30% Neutral.
+     * 100% Vampire in Vampire Forest; otherwise 30% Vampire, 30% Hunter, 40% Neutral.
      */
     public static int chooseVillageFaction(World world, int wx, int wz) {
         BiomeGenBase biome = world.getBiomeGenForCoords(wx, wz);
@@ -66,9 +66,9 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
         long seed = world.getSeed() ^ ((long) (wx >> 5) * 341873128712L + (long) (wz >> 5) * 132897987541L);
         Random seededRand = new Random(seed);
         int roll = seededRand.nextInt(100);
-        if (roll < 35) {
+        if (roll < 30) {
             return TileEntityTotem.FACTION_VAMPIRE;
-        } else if (roll < 70) {
+        } else if (roll < 60) {
             return TileEntityTotem.FACTION_HUNTER;
         }
         return TileEntityTotem.FACTION_NEUTRAL;

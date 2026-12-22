@@ -24,41 +24,15 @@ public class WorldGenHunterCamp extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        // Find surface Y
-        y = world.getTopSolidOrLiquidBlock(x, z);
-        if (y < 60 || y > 140) {
+        y = StructureSite.findBase(world, x, z, 6, 3, 6);
+        if (y == StructureSite.NO_GROUND) {
             return false;
-        }
-
-        Block ground = world.getBlock(x, y - 1, z);
-        if (ground != Blocks.grass && ground != Blocks.dirt
-            && ground != ModBlocks.cursedGrass
-            && ground != Blocks.sand) {
-            return false;
-        }
-
-        // Verify relatively flat area (variance <= 3)
-        for (int dx = -5; dx <= 5; dx += 5) {
-            for (int dz = -5; dz <= 5; dz += 5) {
-                int checkY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                if (Math.abs(checkY - y) > 3) {
-                    return false;
-                }
-            }
         }
 
         // Level foundation
         for (int dx = -6; dx <= 6; ++dx) {
             for (int dz = -6; dz <= 6; ++dz) {
-                int curY = world.getTopSolidOrLiquidBlock(x + dx, z + dz);
-                // Fill ground below
-                for (int fillY = curY - 1; fillY <= y - 1; ++fillY) {
-                    world.setBlock(x + dx, fillY, z + dz, Blocks.dirt, 0, 2);
-                }
-                // Clear air above
-                for (int clearY = y; clearY <= y + 4; ++clearY) {
-                    world.setBlock(x + dx, clearY, z + dz, Blocks.air, 0, 2);
-                }
+                StructureSite.prepareColumn(world, x + dx, y, z + dz, 5, Blocks.dirt);
                 // Camp floor: coarse gravel/dirt path mix
                 if (rand.nextInt(3) == 0) {
                     world.setBlock(x + dx, y - 1, z + dz, Blocks.gravel, 0, 2);
