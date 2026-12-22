@@ -5,20 +5,27 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.biome.BiomeGenDesert;
 import net.minecraft.world.gen.structure.MapGenStructureIO;
+import net.minecraft.world.gen.structure.MapGenVillage;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.StructureComponent;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
 import net.minecraft.world.gen.structure.StructureVillagePieces.PieceWeight;
 import net.minecraft.world.gen.structure.StructureVillagePieces.Start;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.BiomeEvent;
 
 import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.tileentity.TileEntityTotem;
 import com.marrybye.neorism.common.util.ModLogger;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.common.registry.VillagerRegistry;
 import cpw.mods.fml.common.registry.VillagerRegistry.IVillageCreationHandler;
 
@@ -31,16 +38,22 @@ import cpw.mods.fml.common.registry.VillagerRegistry.IVillageCreationHandler;
  */
 public class VillageTotemCreationHandler implements IVillageCreationHandler {
 
+    static final String COMPONENT_ID = "Neorism:VillageTotem";
+
     public static void init() {
-        MapGenStructureIO.func_143031_a(ComponentVillageTotem.class, "Neorism:VillageTotem");
+        MapGenStructureIO.func_143031_a(ComponentVillageTotem.class, COMPONENT_ID);
         VillagerRegistry.instance()
             .registerVillageCreationHandler(new VillageTotemCreationHandler());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(new VillageTotemPlacer());
     }
 
     @Override
     public PieceWeight getVillagePieceWeight(Random random, int size) {
-        // High weight with limit 1 guarantees villages prioritize placing the Faction Totem plaza
-        return new PieceWeight(ComponentVillageTotem.class, 50, 1);
+        // The high weight puts the plaza on one of the first road slots. VillageTotemPlacer covers the villages where
+        // no slot fits.
+        return new PieceWeight(ComponentVillageTotem.class, 200, 1);
     }
 
     @Override
@@ -96,90 +109,11 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
         return null;
     }
 
-    /**
-     * Fallback for mini-villages and custom village structures where ComponentVillageTotem had no road slot.
-     * Finds a clear outdoor surface spot near (centerX, centerZ) and places a Faction Totem pedestal.
-     */
-    public static TileEntityTotem ensureVillageTotemNear(World world, int centerX, int centerY, int centerZ) {
-        if (world == null || world.isRemote) return null;
-        TileEntityTotem existing = com.marrybye.neorism.common.events.VillageFactionHandler
-            .getNearbyTotem(world, centerX, centerY, centerZ, 64.0D);
-        if (existing != null) {
-            return existing;
-        }
-
-        int bestX = centerX;
-        int bestZ = centerZ;
-        int bestY = -1;
-
-        int[][] offsets = { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 }, { 4, 4 }, { -4, 4 }, { 4, -4 },
-            { -4, -4 }, { 6, 0 }, { -6, 0 }, { 0, 6 }, { 0, -6 } };
-
-        for (int[] off : offsets) {
-            int tx = centerX + off[0];
-            int tz = centerZ + off[1];
-            if (!world.getChunkProvider()
-                .chunkExists(tx >> 4, tz >> 4)) continue;
-
-            int ty = world.getTopSolidOrLiquidBlock(tx, tz);
-            if (ty < 50 || ty > 240) continue;
-
-            Block ground = world.getBlock(tx, ty - 1, tz);
-            Block at = world.getBlock(tx, ty, tz);
-            Block above = world.getBlock(tx, ty + 1, tz);
-
-            boolean isNaturalGround = (ground == Blocks.grass || ground == Blocks.dirt
-                || ground == Blocks.sand
-                || ground == Blocks.gravel
-                || ground == ModBlocks.cursedGrass
-                || ground == ModBlocks.cursedEarth);
-
-            if (isNaturalGround && (at.isAir(world, tx, ty, tz) || at.isReplaceable(world, tx, ty, tz))
-                && (above.isAir(world, tx, ty + 1, tz) || above.isReplaceable(world, tx, ty + 1, tz))
-                && world.canBlockSeeTheSky(tx, ty + 1, tz)) {
-                bestX = tx;
-                bestY = ty;
-                bestZ = tz;
-                break;
-            }
-        }
-
-        if (bestY < 0) {
-            // No suitable natural outdoor ground spot found; do not place on house roofs!
-            return null;
-        }
-
-        // Build a small 3x3 cobblestone/planks base under the fallback totem so it looks natural
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                int px = bestX + dx;
-                int pz = bestZ + dz;
-                if (world.getChunkProvider()
-                    .chunkExists(px >> 4, pz >> 4)) {
-                    Block g = world.getBlock(px, bestY - 1, pz);
-                    if (g.isAir(world, px, bestY - 1, pz) || g.isReplaceable(world, px, bestY - 1, pz)
-                        || g == Blocks.grass
-                        || g == Blocks.dirt
-                        || g == Blocks.sand
-                        || g == Blocks.gravel) {
-                        world.setBlock(
-                            px,
-                            bestY - 1,
-                            pz,
-                            (dx == 0 && dz == 0) ? Blocks.planks : Blocks.cobblestone,
-                            0,
-                            2);
-                    }
-                }
-            }
-        }
-
-        return placeTotemAt(world, bestX, bestY, bestZ, world.rand);
-    }
-
     public static class ComponentVillageTotem extends StructureVillagePieces.Village {
 
         private boolean hasPlacedTotem = false;
+        /** Biome used for the building materials when there is no village start piece to ask. */
+        private BiomeGenBase detachedBiome;
 
         public ComponentVillageTotem() {}
 
@@ -197,18 +131,45 @@ public class VillageTotemCreationHandler implements IVillageCreationHandler {
             if (!canVillageGoDeeper(box) || StructureComponent.findIntersecting(pieces, box) != null) {
                 return null;
             }
+            // The generator drops pieces in a foreign biome but still counts them as built, which would use up the
+            // only plaza of the village.
+            if (!startPiece.getWorldChunkManager()
+                .areBiomesViable(box.getCenterX(), box.getCenterZ(), 6, MapGenVillage.villageSpawnBiomes)) {
+                return null;
+            }
             return new ComponentVillageTotem(startPiece, type, rand, box, coordBaseMode);
         }
 
+        /** Creates a plaza that is not part of a village layout; its height is taken from the terrain. */
+        static ComponentVillageTotem createDetached(StructureBoundingBox box, BiomeGenBase biome) {
+            ComponentVillageTotem totem = new ComponentVillageTotem(null, 0, null, box, 0);
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setInteger("HPos", -1);
+            tag.setBoolean("Desert", biome instanceof BiomeGenDesert);
+            totem.func_143011_b(tag);
+            totem.detachedBiome = biome;
+            return totem;
+        }
+
         @Override
-        protected void func_143012_a(net.minecraft.nbt.NBTTagCompound tag) {
+        protected Block func_151558_b(Block block, int meta) {
+            if (this.detachedBiome != null) {
+                BiomeEvent.GetVillageBlockID event = new BiomeEvent.GetVillageBlockID(this.detachedBiome, block, meta);
+                MinecraftForge.TERRAIN_GEN_BUS.post(event);
+                if (event.getResult() == Result.DENY) return event.replacement;
+            }
+            return super.func_151558_b(block, meta);
+        }
+
+        @Override
+        protected void func_143012_a(NBTTagCompound tag) {
             super.func_143012_a(tag);
             tag.setBoolean("HasPlacedTotem", this.hasPlacedTotem);
             tag.setInteger("AverageGroundLevel", this.field_143015_k);
         }
 
         @Override
-        protected void func_143011_b(net.minecraft.nbt.NBTTagCompound tag) {
+        protected void func_143011_b(NBTTagCompound tag) {
             super.func_143011_b(tag);
             this.hasPlacedTotem = tag.getBoolean("HasPlacedTotem");
             if (tag.hasKey("AverageGroundLevel")) {

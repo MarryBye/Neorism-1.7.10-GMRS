@@ -100,6 +100,8 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 - **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Raid vampires have no
   permanent Resistance and spawn at most one Baron. The attackers arrive as a war party that matches the garrison, so a
   raid of equal level usually holds for the defenders and a player on either side decides it.
+- **Totem in every village:** the plaza is part of the village layout. A village whose layout has no room for it, however
+  small, gets one on free ground next to its centre once a player comes near. This also covers existing worlds.
 - **Garrison:** 4 guards at village level 1 up to 8 at level 8. Losses are replaced one at a time, and a village upgrade
   replaces the whole garrison with recruits of the new level. After a raid the winners stay as garrison, while beaten
   attackers leave the village and despawn like wild mobs.
