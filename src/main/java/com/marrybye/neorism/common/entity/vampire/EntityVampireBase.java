@@ -21,6 +21,7 @@ import com.marrybye.neorism.api.entity.IVampireEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIBiteLiving;
@@ -209,7 +210,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(4.0D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(24.0D);
+            .setBaseValue(24.0D * NpcBalance.HEALTH);
     }
 
     @Override
@@ -287,10 +288,15 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         }
     }
 
+    /** Bosses hit with their full strength. */
+    protected float getDamageScale() {
+        return NpcBalance.DAMAGE;
+    }
+
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue();
+            .getAttributeValue() * this.getDamageScale();
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

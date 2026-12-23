@@ -3,6 +3,7 @@ package com.marrybye.neorism.common.entity.hunter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
@@ -18,6 +19,7 @@ import net.minecraft.world.World;
 import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIMoveToTotem;
@@ -162,7 +164,13 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(4.5D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(26.0D);
+            .setBaseValue(26.0D * NpcBalance.HEALTH);
+    }
+
+    /** Hunters belong to no vanilla category, so without this no mob cap ever limits them. */
+    @Override
+    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
+        return forSpawnCount && type == EnumCreatureType.creature || super.isCreatureType(type, forSpawnCount);
     }
 
     @Override
@@ -178,7 +186,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue();
+            .getAttributeValue() * NpcBalance.DAMAGE;
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

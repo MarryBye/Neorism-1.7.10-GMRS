@@ -30,6 +30,11 @@ public class EntityVampireMother extends EntityVampireBase implements IBossDispl
     }
 
     @Override
+    protected float getDamageScale() {
+        return 1.0F;
+    }
+
+    @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)

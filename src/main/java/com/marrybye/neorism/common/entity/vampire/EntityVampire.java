@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -63,10 +64,7 @@ public class EntityVampire extends EntityVampireBase {
         int clamped = Math.max(0, Math.min(2, level));
         this.dataWatcher.updateObject(DATA_LEVEL, (byte) clamped);
         if (!this.worldObj.isRemote) {
-            this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-                .setBaseValue(24.0D + 6.0D * clamped);
-            this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-                .setBaseValue(4.0D + 1.0D * clamped);
+            applyLevelAttributes(clamped);
             if (heal) {
                 this.setHealth(this.getMaxHealth());
             } else if (this.getHealth() > this.getMaxHealth()) {
@@ -78,10 +76,14 @@ public class EntityVampire extends EntityVampireBase {
             } else {
                 this.setCurrentItemOrArmor(0, null);
             }
-            if (clamped == 2) {
-                this.addPotionEffect(new PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
-            }
         }
+    }
+
+    private void applyLevelAttributes(int level) {
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
+            .setBaseValue((24.0D + 6.0D * level) * NpcBalance.HEALTH);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(4.0D + 1.0D * level);
     }
 
     @Override
@@ -271,10 +273,7 @@ public class EntityVampire extends EntityVampireBase {
             this.dataWatcher.updateObject(DATA_LEVEL, (byte) clamped);
             if (!this.worldObj.isRemote) {
                 // Apply level attributes before the health value is read by super.
-                this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-                    .setBaseValue(24.0D + 6.0D * clamped);
-                this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-                    .setBaseValue(4.0D + 1.0D * clamped);
+                applyLevelAttributes(clamped);
             }
         }
         super.readEntityFromNBT(tag);

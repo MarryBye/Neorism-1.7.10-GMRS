@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.ai.EntityAICrossbowAttack;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -51,7 +52,7 @@ public class EntityAdvancedHunter extends EntityHunterBase {
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(40.0D);
+            .setBaseValue(40.0D * NpcBalance.HEALTH);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0.30D);
     }
@@ -65,7 +66,6 @@ public class EntityAdvancedHunter extends EntityHunterBase {
         this.setCurrentItemOrArmor(4, new ItemStack(ModItems.hunterHat));
         this.setCurrentItemOrArmor(3, new ItemStack(ModItems.hunterCoatChest));
         this.setCurrentItemOrArmor(2, new ItemStack(ModItems.hunterCoatLegs));
-        this.setCurrentItemOrArmor(1, new ItemStack(ModItems.hunterCoatFeet));
         for (int slot = 0; slot < 5; slot++) {
             this.equipmentDropChances[slot] = 0.0F;
         }

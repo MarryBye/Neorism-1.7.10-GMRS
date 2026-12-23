@@ -16,6 +16,7 @@ import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.EntityInteractEvent;
 
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 import com.marrybye.neorism.common.entity.vampire.EntityVampire;
 import com.marrybye.neorism.common.tileentity.TileEntityTotem;
@@ -210,7 +211,13 @@ public class VillageFactionHandler {
 
     @SubscribeEvent
     public void onGolemHurt(LivingHurtEvent event) {
-        if (event.source == null || !(event.source.getEntity() instanceof EntityIronGolem)) return;
+        if (event.source == null) return;
+        // Golems keep their vanilla strength, so their fights against the weakened NPCs are scaled instead.
+        if (event.entityLiving instanceof EntityIronGolem && NpcBalance.isFactionNpc(event.source.getEntity())) {
+            event.ammount /= NpcBalance.DAMAGE;
+        }
+        if (!(event.source.getEntity() instanceof EntityIronGolem)) return;
+        if (NpcBalance.isFactionNpc(event.entityLiving)) event.ammount *= (float) NpcBalance.HEALTH;
         EntityIronGolem golem = (EntityIronGolem) event.source.getEntity();
         if (golem.worldObj == null || golem.worldObj.isRemote) return;
         int faction = com.marrybye.neorism.common.entity.ai.EntityAIGolemDefense.getGolemFaction(golem);

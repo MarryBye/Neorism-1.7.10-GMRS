@@ -22,6 +22,7 @@ import com.marrybye.neorism.api.entity.IHunterEntity;
 import com.marrybye.neorism.api.faction.IFaction;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.VillageBoundHelper;
 import com.marrybye.neorism.common.entity.ai.EntityAIAttackFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction;
@@ -129,7 +130,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(3.5D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(22.0D);
+            .setBaseValue(22.0D * NpcBalance.HEALTH);
     }
 
     public int getSkinType() {
@@ -148,7 +149,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
         this.dataWatcher.updateObject(DATA_VETERAN, (byte) (veteran ? 1 : 0));
         if (!this.worldObj.isRemote) {
             this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-                .setBaseValue(veteran ? 34.0D : 22.0D);
+                .setBaseValue((veteran ? 34.0D : 22.0D) * NpcBalance.HEALTH);
             this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
                 .setBaseValue(veteran ? 5.0D : 3.5D);
             this.setHealth(this.getMaxHealth());
@@ -207,7 +208,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue();
+            .getAttributeValue() * NpcBalance.DAMAGE;
         boolean flag = target.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

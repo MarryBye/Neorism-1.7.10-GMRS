@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
 import com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary;
@@ -153,10 +154,6 @@ public final class VillageUpgradeHelper {
             if (entity instanceof EntityVampire) {
                 int vLevel = MathHelper.clamp_int((lv - 1) / 2, 0, 2);
                 ((EntityVampire) entity).setEntityLevel(vLevel);
-                // Raid vampires do not keep the permanent Resistance buff from their level roll.
-                entity.removePotionEffect(net.minecraft.potion.Potion.resistance.id);
-            } else if (entity instanceof EntityAdvancedVampire) {
-                entity.removePotionEffect(net.minecraft.potion.Potion.resistance.id);
             } else if (entity instanceof EntityVampireBaron) {
                 int baronLevel = lv >= 8 ? 2 : (lv == 7 ? 2 : 1);
                 ((EntityVampireBaron) entity).setEntityLevel(baronLevel);
@@ -165,8 +162,9 @@ public final class VillageUpgradeHelper {
 
         // Cap Baron level multipliers before applying faction balance so champions also feel the nerf.
         if (entity instanceof EntityVampireBaron) {
-            hpMult = Math.min(hpMult, 1.0F);
-            dmgMult = Math.min(dmgMult, 1.0F);
+            // Barons keep their full strength in the wild, but a raid champion is weakened like the troops around it.
+            hpMult = Math.min(hpMult, 1.0F) * (float) NpcBalance.HEALTH;
+            dmgMult = Math.min(dmgMult, 1.0F) * NpcBalance.DAMAGE;
         }
 
         if (factionId == TileEntityTotem.FACTION_HUNTER) {

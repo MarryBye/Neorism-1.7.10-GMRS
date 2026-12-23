@@ -23,6 +23,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.ai.EntityAIHurtByTargetFaction;
 import com.marrybye.neorism.common.entity.ai.EntityAINpcMeleeAttack;
 import com.marrybye.neorism.common.entity.projectile.EntityDarkBloodProjectile;
@@ -222,6 +223,11 @@ public class EntityVampireBaron extends EntityVampireBase {
     public void setAttackTarget(EntityLivingBase target) {
         super.setAttackTarget(target);
         this.setEnraged(target != null);
+    }
+
+    @Override
+    protected float getDamageScale() {
+        return 1.0F;
     }
 
     @Override
@@ -466,6 +472,8 @@ public class EntityVampireBaron extends EntityVampireBase {
 
     private void castDarkBlood(EntityLivingBase target) {
         float damage = 6.0F + getEntityLevel() * 1.5F;
+        // A raid champion fights weakened troops, see VillageUpgradeHelper.applyUnitScaling.
+        if (this.isAttackingVillage() || this.isDefendingVillage()) damage *= NpcBalance.DAMAGE;
         EntityDarkBloodProjectile projectile = new EntityDarkBloodProjectile(this.worldObj, this, damage);
         double dx = target.posX - this.posX;
         double dy = target.posY + (double) target.getEyeHeight() - 1.1D - projectile.posY;

@@ -17,6 +17,7 @@ import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModItems;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.entity.ExtendedCreature;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.tileentity.TileEntityFogDiffuser;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -58,7 +59,7 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(12.0D);
+            .setBaseValue(12.0D * NpcBalance.HEALTH);
     }
 
     @Override
@@ -220,7 +221,8 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
             if ((dist < 2.0D || this.boundingBox.expand(0.6D, 0.6D, 0.6D)
                 .intersectsWith(attackTarget.boundingBox)) && biteCooldown <= 0) {
                 biteCooldown = 36;
-                boolean hit = attackTarget.attackEntityFrom(DamageSource.causeMobDamage(this), 3.5F);
+                boolean hit = attackTarget
+                    .attackEntityFrom(DamageSource.causeMobDamage(this), 3.5F * NpcBalance.DAMAGE);
                 if (hit) {
                     this.heal(2.0F);
                     ModSounds.playAtEntity(this, ModSounds.BITE, 0.8F, 1.2F);

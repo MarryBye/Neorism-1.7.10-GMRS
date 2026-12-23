@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.item.ItemStack;
 
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.entity.projectile.EntityQuarrel;
 import com.marrybye.neorism.common.util.ModLogger;
 
@@ -115,7 +116,7 @@ public class EntityAICrossbowAttack extends EntityAIBase {
         net.minecraft.entity.ai.attributes.IAttributeInstance atk = hunter
             .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage);
         if (atk != null) {
-            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.72D));
+            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.72D) * NpcBalance.DAMAGE);
         }
         hunter.worldObj.playSoundAtEntity(
             hunter,

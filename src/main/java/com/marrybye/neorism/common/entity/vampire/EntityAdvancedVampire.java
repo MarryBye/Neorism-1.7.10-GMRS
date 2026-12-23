@@ -8,6 +8,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
+import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.util.ModLogger;
 
 /**
@@ -44,7 +45,7 @@ public class EntityAdvancedVampire extends EntityVampireBase {
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(45.0D);
+            .setBaseValue(45.0D * NpcBalance.HEALTH);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0.32D);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
@@ -56,10 +57,6 @@ public class EntityAdvancedVampire extends EntityVampireBase {
         data = super.onSpawnWithEgg(data);
         int skin = this.rand.nextInt(SKIN_TYPES);
         this.setSkinType(skin);
-        if (this.rand.nextBoolean()) {
-            this.addPotionEffect(
-                new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.resistance.id, 1000000, 0));
-        }
         ModLogger.spawn(
             "Spawned Advanced Vampire %s (skin=%d) at (%.1f, %.1f, %.1f)",
             this.getCommandSenderName(),

@@ -97,8 +97,12 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   radius. NPCs scan a 32-block radius for raid targets, prefer directly reachable enemies, use their traversal
   abilities for hard-to-reach enemies and advance by stepped waypoints toward the totem or distant fights. Enemies
   that cannot be reached for about four seconds are ignored for 15 seconds and dropped; golems use a 60-tick timeout.
-- **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Raid vampires have no
-  permanent Resistance and spawn at most one Baron. The attackers arrive as a war party that matches the garrison, so a
+- **NPC strength:** vampires, hunters and neutral mercenaries share one health and one damage factor (`NpcBalance`), so
+  early equipment is enough against them and neither side gains from it. Vampires have no permanent Resistance. Barons in
+  the wild, Dracula and the Vampire Mother keep their full strength; a Baron that fights in a raid does not. Hunters count
+  towards the vanilla creature cap.
+- **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Vampires spawn at most
+  one Baron. The attackers arrive as a war party that matches the garrison, so a
   raid of equal level usually holds for the defenders and a player on either side decides it.
 - **Totem in every village:** the plaza is part of the village layout. A village whose layout has no room for it, however
   small, gets one on free ground next to its centre once a player comes near. This also covers existing worlds.
