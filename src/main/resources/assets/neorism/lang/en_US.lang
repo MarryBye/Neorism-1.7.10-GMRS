@@ -712,6 +712,7 @@ tile.vampirism.blood_infused_refined_iron_block.name=Refined Blood-Infused Iron 
 block.vampirism.alchemical_fire=Alchemical Fire
 block.neorism.alchemical_fire=Alchemical Fire
 tile.neorism.alchemical_fire.name=Alchemical Fire
+item.neorism.alchemical_fire.name=Alchemical Fire
 tile.neorism:alchemical_fire.name=Alchemical Fire
 tile.alchemical_fire.name=Alchemical Fire
 tile.vampirism.alchemical_fire.name=Alchemical Fire

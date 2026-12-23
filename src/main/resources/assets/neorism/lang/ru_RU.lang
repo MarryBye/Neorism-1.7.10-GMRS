@@ -712,6 +712,7 @@ tile.vampirism.blood_infused_refined_iron_block.name=Совершенный ок
 block.vampirism.alchemical_fire=Алхимический огонь
 block.neorism.alchemical_fire=Алхимический огонь
 tile.neorism.alchemical_fire.name=Алхимический огонь
+item.neorism.alchemical_fire.name=Алхимический огонь
 tile.neorism:alchemical_fire.name=Алхимический огонь
 tile.alchemical_fire.name=Алхимический огонь
 tile.vampirism.alchemical_fire.name=Алхимический огонь

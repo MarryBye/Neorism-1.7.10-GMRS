@@ -93,6 +93,10 @@ public class WorldGenMotherTree extends WorldGenerator {
         int trunkZ = baseZ + 8;
 
         int surfaceY = StructureSite.findBase(world, trunkX, trunkZ, 6, 5, 18);
+        // The site is fixed, and the roots reach twelve blocks down: rather a tree on a slope than none in the region.
+        if (surfaceY == StructureSite.NO_GROUND) {
+            surfaceY = StructureSite.findBase(world, trunkX, trunkZ, 2, 5, 18);
+        }
         if (surfaceY == StructureSite.NO_GROUND) {
             return false;
         }

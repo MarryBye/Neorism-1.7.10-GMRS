@@ -586,6 +586,10 @@ public class PlayerCapabilityEventHandler {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.player == null || event.phase != TickEvent.Phase.END) return;
+        // Skills and the bat form change the maximum; the game does not lower the current health with it.
+        if (event.player.getHealth() > event.player.getMaxHealth()) {
+            event.player.setHealth(event.player.getMaxHealth());
+        }
         com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
             .get(event.player);
         boolean active = ah != null && ah.isBatFormActive();

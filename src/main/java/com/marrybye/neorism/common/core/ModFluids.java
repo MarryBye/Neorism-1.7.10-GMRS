@@ -36,7 +36,14 @@ public class ModFluids {
         GameRegistry.registerBlock(blockBlood, "blood_fluid");
         fluidBlood.setBlock(blockBlood);
 
-        bloodBucket = new ItemBucket(blockBlood).setUnlocalizedName("neorism.blood_bucket")
+        bloodBucket = new ItemBucket(blockBlood) {
+
+            // The base method translates the bare key, which the language files contain as well.
+            @Override
+            public String getUnlocalizedNameInefficiently(ItemStack stack) {
+                return this.getUnlocalizedName(stack);
+            }
+        }.setUnlocalizedName("neorism.blood_bucket")
             .setTextureName(com.marrybye.neorism.Neorism.MODID + ":blood_bucket")
             .setContainerItem(Items.bucket)
             .setMaxStackSize(1);

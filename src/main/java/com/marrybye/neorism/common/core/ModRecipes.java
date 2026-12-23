@@ -408,12 +408,13 @@ public class ModRecipes {
                 'P',
                 "plankWood"));
 
-        // Ritual Knife (0=uncharged, 1=charged with Mother Core)
+        // Ritual Knife (0=uncharged, 1=charged with Mother Core). Upstream uses the pattern of the normal quarrel, so
+        // only one of the two can be made there. Here the knife points down.
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 new ItemStack(ModItems.ritualKnife, 1, 0),
-                "I",
                 "S",
+                "I",
                 'I',
                 Items.iron_ingot,
                 'S',
@@ -991,12 +992,11 @@ public class ModRecipes {
         GameRegistry.addRecipe(new ItemStack(slab, 6), "###", '#', planks);
         GameRegistry
             .addRecipe(new ShapedOreRecipe(new ItemStack(fence, 3), "PSP", "PSP", 'P', planks, 'S', "stickWood"));
-        GameRegistry
-            .addRecipe(new ShapedOreRecipe(new ItemStack(fenceGate, 1), "SPS", "SPS", 'P', planks, 'S', "stickWood"));
+        GameRegistry.addRecipe(new RecipeOwnWood(fenceGate, "SPS", "SPS", 'P', planks, 'S', "stickWood"));
         GameRegistry.addRecipe(new ItemStack(doorItem, 3), "##", "##", "##", '#', planks);
         GameRegistry.addRecipe(new ItemStack(trapdoor, 2), "###", "###", '#', planks);
         GameRegistry.addRecipe(new ItemStack(pressurePlate, 1), "##", '#', planks);
-        GameRegistry.addShapelessRecipe(new ItemStack(button, 1), planks);
+        GameRegistry.addRecipe(new RecipeOwnWood(button, "P", 'P', planks));
 
         // Boats (sign items remain creative-only placeholders until a usable sign block exists)
         GameRegistry.addRecipe(new ItemStack(boat, 1), "# #", "###", '#', planks);
@@ -1422,6 +1422,8 @@ public class ModRecipes {
     }
 
     private static void registerCustomRecipes() {
+        RecipeSorter
+            .register("neorism:own_wood", RecipeOwnWood.class, RecipeSorter.Category.SHAPED, "before:minecraft:shaped");
         RecipeSorter.register(
             "neorism:applicable_oil",
             RecipeApplicableOil.class,
@@ -1452,6 +1454,14 @@ public class ModRecipes {
     /**
      * Canonical ApplicableOil recipe: valid hunter tool/weapon/armor + Oil Bottle -> oiled gear.
      */
+    /** Gates and buttons of the own woods: the vanilla ones accept any planks and would win otherwise. */
+    public static class RecipeOwnWood extends ShapedOreRecipe {
+
+        public RecipeOwnWood(Block result, Object... recipe) {
+            super(result, recipe);
+        }
+    }
+
     public static class RecipeApplicableOil implements IRecipe {
 
         @Override
