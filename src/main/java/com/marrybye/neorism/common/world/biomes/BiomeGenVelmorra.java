@@ -45,7 +45,7 @@ public class BiomeGenVelmorra extends BiomeGenBase {
 
         this.spawnableMonsterList.add(new SpawnListEntry(EntityVampire.class, 60, 1, 2));
         this.spawnableMonsterList.add(new SpawnListEntry(EntityAdvancedVampire.class, 27, 1, 2));
-        this.spawnableCaveCreatureList.add(new SpawnListEntry(EntityBloodBat.class, 60, 2, 4));
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityBloodBat.class, 20, 2, 4));
     }
 
     @Override

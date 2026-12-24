@@ -47,7 +47,7 @@ public class EntityAdvancedVampire extends EntityVampireBase {
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(45.0D * NpcBalance.HEALTH);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-            .setBaseValue(0.32D);
+            .setBaseValue(0.32D * NpcBalance.SPEED);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(6.5D);
     }

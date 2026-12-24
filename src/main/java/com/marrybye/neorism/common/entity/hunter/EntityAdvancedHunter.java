@@ -54,7 +54,7 @@ public class EntityAdvancedHunter extends EntityHunterBase {
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(40.0D * NpcBalance.HEALTH);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-            .setBaseValue(0.30D);
+            .setBaseValue(0.30D * NpcBalance.SPEED);
     }
 
     @Override

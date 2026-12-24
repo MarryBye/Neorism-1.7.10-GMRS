@@ -185,6 +185,8 @@ public final class VillageUpgradeHelper {
             dmg.setBaseValue(dmg.getBaseValue() * dmgMult);
         }
 
+        NpcBalance.markVillageTroop(entity);
+
         if (factionId == TileEntityTotem.FACTION_VAMPIRE) {
             if (entity instanceof EntityAdvancedVampire) {
                 if (lv >= 2) entity.setCurrentItemOrArmor(1, new ItemStack(ModItems.vampireBoots));

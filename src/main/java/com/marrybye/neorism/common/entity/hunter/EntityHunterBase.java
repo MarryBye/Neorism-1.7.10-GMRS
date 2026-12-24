@@ -38,6 +38,9 @@ import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
  */
 public abstract class EntityHunterBase extends EntityCreature implements IHunterEntity, IVillageCaptureEntity {
 
+    /** Hunters around a place that keep more from spawning there. */
+    private static final int MAX_NEARBY = 3;
+
     private ICaptureAttributes captureInfo;
     private boolean isAttackingVillage;
     private boolean isDefendingVillage;
@@ -160,17 +163,17 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         this.getEntityAttribute(SharedMonsterAttributes.followRange)
             .setBaseValue(30.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-            .setBaseValue(0.28D);
+            .setBaseValue(0.28D * NpcBalance.SPEED);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(4.5D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(26.0D * NpcBalance.HEALTH);
     }
 
-    /** Hunters belong to no vanilla category, so without this no mob cap ever limits them. */
+    /** Hunters are no {@code IMob}, so without this no mob cap ever limits them. They share the one of monsters. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
-        return forSpawnCount && type == EnumCreatureType.creature || super.isCreatureType(type, forSpawnCount);
+        return forSpawnCount && type == EnumCreatureType.monster || super.isCreatureType(type, forSpawnCount);
     }
 
     @Override
@@ -185,8 +188,7 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue() * NpcBalance.DAMAGE;
+        float damage = NpcBalance.getHitDamage(this);
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();
@@ -232,6 +234,11 @@ public abstract class EntityHunterBase extends EntityCreature implements IHunter
         int z = net.minecraft.util.MathHelper.floor_double(this.posZ);
         if (com.marrybye.neorism.common.world.gen.ModWorldGen
             .isVampireBiome(this.worldObj.getBiomeGenForCoords(x, z))) {
+            return false;
+        }
+        // Daylight does not stop or burn hunters, so without a limit they would take every free place of the day.
+        if (this.worldObj.getEntitiesWithinAABB(EntityHunterBase.class, this.boundingBox.expand(64.0D, 32.0D, 64.0D))
+            .size() >= MAX_NEARBY) {
             return false;
         }
         net.minecraft.block.Block below = this.worldObj.getBlock(x, y - 1, z);

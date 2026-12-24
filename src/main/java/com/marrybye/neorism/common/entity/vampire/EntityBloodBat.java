@@ -27,6 +27,9 @@ import com.marrybye.neorism.common.util.ModLogger;
  */
 public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
 
+    /** Any weapon kills the bat with one good hit: it is hard enough to hit, and it comes in groups. */
+    private static final double MAX_HEALTH = 3.0D;
+
     private ChunkCoordinates spawnPosition;
     private EntityLivingBase attackTarget;
     private int biteCooldown = 0;
@@ -59,7 +62,7 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
-            .setBaseValue(12.0D * NpcBalance.HEALTH);
+            .setBaseValue(MAX_HEALTH);
     }
 
     @Override
@@ -155,6 +158,10 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
         // Override vanilla EntityBat.updateAITasks() completely so random bat wandering/hanging
         // never overwrites our combat swooping motion.
         if (this.worldObj.isRemote) return;
+        // The replaced method also despawns the mob. Without this the bats stay forever and fill the monster cap.
+        ++this.entityAge;
+        this.despawnEntity();
+        if (this.isDead) return;
         this.setIsBatHanging(false);
 
         // Initial radial swarm scatter when summoned by a Baron so bats spread out before picking individual targets.

@@ -206,7 +206,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.getEntityAttribute(SharedMonsterAttributes.followRange)
             .setBaseValue(35.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-            .setBaseValue(0.28D);
+            .setBaseValue(0.28D * NpcBalance.SPEED);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(4.0D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
@@ -288,15 +288,14 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         }
     }
 
-    /** Bosses hit with their full strength. */
-    protected float getDamageScale() {
-        return NpcBalance.DAMAGE;
+    /** Bosses override this and hit with their full strength. */
+    protected float getHitDamage() {
+        return NpcBalance.getHitDamage(this);
     }
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue() * this.getDamageScale();
+        float damage = this.getHitDamage();
         boolean flag = target.attackEntityFrom(net.minecraft.util.DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

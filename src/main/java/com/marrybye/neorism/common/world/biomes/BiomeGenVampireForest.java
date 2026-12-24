@@ -64,7 +64,8 @@ public class BiomeGenVampireForest extends BiomeGenBase {
             .add(new SpawnListEntry(com.marrybye.neorism.common.entity.vampire.EntityAdvancedVampire.class, 15, 1, 2));
         this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaron.class, 5, 1, 1));
         this.spawnableMonsterList.add(new SpawnListEntry(EntityVampireBaroness.class, 4, 1, 1));
-        this.spawnableCaveCreatureList.add(new SpawnListEntry(EntityBloodBat.class, 60, 2, 4));
+        // Half as many as vampires, like the 15 ambient mobs against 30 vampires of the original mod.
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityBloodBat.class, 20, 2, 4));
 
         // Canonical converted fauna spawns (total creature weight 80 matching dummy_creature)
         this.spawnableCreatureList.add(new SpawnListEntry(EntityConvertedCow.class, 35, 3, 6));

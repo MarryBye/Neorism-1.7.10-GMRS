@@ -195,10 +195,11 @@ public class VampireCombatEventHandler {
                 FactionPlayerHandler targetFaction = FactionPlayerHandler.get(targetPlayer);
                 if (targetFaction != null && targetFaction.canJoin(ModFactions.VAMPIRE)) {
                     if (!targetPlayer.isPotionActive(ModPotions.sanguinare)) {
-                        // 15% chance per vampire strike to contract Sanguinare Vampiris
+                        // 14% chance per vampire strike to contract Sanguinare Vampiris
                         if (target.worldObj.rand.nextInt(7) == 0) {
                             // 24000 ticks = 20 minutes (1 in-game Minecraft day)
                             targetPlayer.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
+                            ModSounds.playAtEntity(targetPlayer, ModSounds.HEARTBEAT, 1.0F, 1.0F);
                             targetPlayer
                                 .addChatMessage(new ChatComponentTranslation("chat.neorism.contracted_sanguinare"));
                             ModLogger.combat(

@@ -135,8 +135,9 @@ public class EntityDracula extends EntityVampireBase implements IBossDisplayData
     }
 
     @Override
-    protected float getDamageScale() {
-        return 1.0F;
+    protected float getHitDamage() {
+        return (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .getAttributeValue();
     }
 
     @Override

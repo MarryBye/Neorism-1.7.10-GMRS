@@ -98,9 +98,17 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   abilities for hard-to-reach enemies and advance by stepped waypoints toward the totem or distant fights. Enemies
   that cannot be reached for about four seconds are ignored for 15 seconds and dropped; golems use a 60-tick timeout.
 - **NPC strength:** vampires, hunters and neutral mercenaries share one health and one damage factor (`NpcBalance`), so
-  early equipment is enough against them and neither side gains from it. Vampires have no permanent Resistance. Barons in
-  the wild, Dracula and the Vampire Mother keep their full strength; a Baron that fights in a raid does not. Hunters count
-  towards the vanilla creature cap.
+  early equipment is enough against them and neither side gains from it. In the wild they are also slower, so a vampire
+  is a bit faster than a zombie but a walking player gets away from it, and only a quarter of the weapon bonus counts.
+  Village troops keep full speed and weapons. Vampires have no permanent Resistance. Barons in the wild, Dracula and the Vampire Mother keep their full strength; a Baron that fights in a raid does not. Blood
+  bats have 3 health, so one good hit with any weapon kills them.
+- **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. As in
+  the original, the victim is 15% slower and deals 4 less damage until cured. Deviation: the original infects only by a
+  bite of a thirsty vampire that the player does not see.
+- **Natural spawning:** vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
+  so animals and ordinary bats keep their own. Blood bats are rare in the overworld (weight 10 of about 570) and more
+  common in the Vampire Forest and Velmorra. They despawn like every other monster. Hunters spawn on the surface at any
+  time, three at most in one area.
 - **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Vampires spawn at most
   one Baron. The attackers arrive as a war party that matches the garrison, so a
   raid of equal level usually holds for the defenders and a player on either side decides it.

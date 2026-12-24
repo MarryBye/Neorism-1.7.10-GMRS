@@ -124,9 +124,12 @@ public class ModEntities {
 
         EntityRegistry.addSpawn(EntityVampire.class, 25, 1, 3, EnumCreatureType.monster, biomes);
         EntityRegistry.addSpawn(EntityAdvancedVampire.class, 3, 1, 1, EnumCreatureType.monster, biomes);
-        EntityRegistry.addSpawn(EntityBloodBat.class, 15, 1, 3, EnumCreatureType.ambient, biomes);
-        EntityRegistry.addSpawn(EntityHunter.class, 5, 1, 2, EnumCreatureType.creature, biomes);
-        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 1, 1, 1, EnumCreatureType.creature, biomes);
+        // Blood bats and hunters are neither ambient bats nor animals. In those lists the bats never filled the cap
+        // they were drawn from, so they kept spawning until they held the cap of all monsters, while hunters waited
+        // for a place among animals, which do not despawn.
+        EntityRegistry.addSpawn(EntityBloodBat.class, 10, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityHunter.class, 10, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 2, 1, 1, EnumCreatureType.monster, biomes);
 
         ModLogger.debug(
             "Successfully registered all Neorism entities, spawn eggs, and natural world spawns (total: %d entities)",

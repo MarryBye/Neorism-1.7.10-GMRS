@@ -126,7 +126,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
         this.getEntityAttribute(SharedMonsterAttributes.followRange)
             .setBaseValue(32.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
-            .setBaseValue(0.29D);
+            .setBaseValue(0.29D * NpcBalance.SPEED);
         this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
             .setBaseValue(3.5D);
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth)
@@ -207,8 +207,7 @@ public class EntityNeutralMercenary extends EntityCreature implements IVillageCa
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage)
-            .getAttributeValue() * NpcBalance.DAMAGE;
+        float damage = NpcBalance.getHitDamage(this);
         boolean flag = target.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
         if (flag) {
             this.swingItem();

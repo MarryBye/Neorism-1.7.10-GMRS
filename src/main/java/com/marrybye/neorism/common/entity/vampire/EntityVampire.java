@@ -9,11 +9,9 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModItems;
-import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
 import com.marrybye.neorism.common.entity.NpcBalance;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
@@ -205,20 +203,8 @@ public class EntityVampire extends EntityVampireBase {
         }
         boolean flag = super.attackEntityAsMob(target);
         if (flag) {
-            // Chance to infect victim with Sanguinare Vampiris
-            if (target instanceof EntityPlayer) {
-                EntityPlayer player = (EntityPlayer) target;
-                FactionPlayerHandler fph = FactionPlayerHandler.get(player);
-                if (fph != null && fph.isNeutral() && !player.isPotionActive(ModPotions.sanguinare)) {
-                    if (this.rand.nextInt(5) == 0) {
-                        player.addPotionEffect(new PotionEffect(ModPotions.sanguinare.id, 24000, 0));
-                        ModSounds.playAtEntity(player, ModSounds.HEARTBEAT, 1.0F, 1.0F);
-                        ModLogger.combat(
-                            "Vampire infected player %s with Sanguinare Vampiris",
-                            player.getCommandSenderName());
-                    }
-                }
-            } else if (target instanceof EntityVillager) {
+            // Players are infected in VampireCombatEventHandler. A second roll here made every third hit infectious.
+            if (target instanceof EntityVillager) {
                 com.marrybye.neorism.common.entity.ExtendedCreature ext = com.marrybye.neorism.common.entity.ExtendedCreature
                     .get(target);
                 if (ext != null && ext.canBeInfected(this)) {
