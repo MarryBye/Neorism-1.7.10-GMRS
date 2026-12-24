@@ -187,7 +187,9 @@ public class CommandVampirism extends CommandBase {
                 com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MIN_LEVEL,
                 com.marrybye.neorism.common.faction.village.VillageUpgradeHelper.MAX_LEVEL);
         }
-        totem.startRaid(attackingId, player, explicitLevel);
+        if (!totem.startRaid(attackingId, player, explicitLevel)) {
+            throw new CommandException("chat.neorism.other_raid_active");
+        }
         func_152373_a(
             sender,
             this,

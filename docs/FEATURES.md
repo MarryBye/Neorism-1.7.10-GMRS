@@ -122,19 +122,21 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 - **Raid self-defence:** faction NPCs prioritize active raid participants, but fall back to retaliating against
   ordinary attackers when no raid target is available, even outside their home radius. Outside raids, hostile
   factions engage visible enemies or enemies within 14 blocks on the same level, without aggro through deep stone.
-- **Automatic raids:** neutral, vampire, and hunter villages can be raided without a player starting it, with a global chat
-  announcement naming the village, coordinates, and attacking faction. A player has to be within 96 blocks. Players of
-  either faction can join and contribute kills to their side. Each village tracks its own raid cooldown, so several
-  villages with nearby players can run raids concurrently, while raids pause in unloaded or player-free villages.
-  Minimum interval and per-second chance are configurable.
-- **Villager shelter:** during a raid villagers run into houses and cannot be targeted or harmed by the fighting
-  factions. When defenders win the villagers remain unchanged; a vampire victory converts the villagers into
+- **Starting raids:** only players start faction raids, with their totem click or the command; villages are never raided
+  on their own. A global chat message names the village, coordinates, and attacking faction. Players of either faction can
+  join and contribute kills to their side. Several villages can be under raid at the same time, and a raid pauses while no
+  player is within 96 blocks.
+- **Level of generated villages:** a new village gets a random defense level from 1 to 8. Levels 3 and 4 make up half of
+  the villages, levels 7 and 8 together 8%.
+- **Villagers in raids:** villagers can be hurt in a raid like at any other time. With Villager Trades Backport a raid
+  puts the village under raid: villagers hide in their houses until it is over and celebrate when the defenders win. No
+  faction raid can start while another raid, for example one of illagers, is running in the village. When defenders win the villagers remain unchanged; a vampire victory converts the villagers into
   vampire-controlled villagers with vampire trades; a hunter victory cures them and applies hunter protection with a
   hunter trainer.
 - **Trading rules:**
-  - neutral villages trade with humans and hunters; vampires are refused, except vampire trade with converted
-    villagers outside a totem radius;
-  - vampire villages trade only with vampires (converted villagers);
+  - neutral villages trade with humans and hunters; vampires are refused, except by
+    converted villagers;
+  - vampire villages trade only with vampires, disguised ones included;
   - hunter villages trade only with vampire hunters.
 - **Village names:** the VillageNames integration loads with the correct mod id, generates settlement names, and stores
   the chosen name on the totem so it survives restarts.
@@ -150,7 +152,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 | VillageNames | village structure, vampire and hunter settlement names, NPC names |
 | Not Enough Items | recipe and information handlers for cauldron, altars, tables, and structures |
 | Combat Backport | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
-| Villager Trades Backport | 1.14+ trading: villager levels, workstations, trade rebalance; vampire villages and hunter trades |
+| Villager Trades Backport | 1.14+ trading: villager levels, workstations, trade rebalance; villagers hide during raids, one raid at a time, 15% off emerald prices for hunters in hunter villages, converted villagers keep their own trades; the village totem and the hunter trainer house appear in its modern villages |
 
 ## Interface and configuration
 

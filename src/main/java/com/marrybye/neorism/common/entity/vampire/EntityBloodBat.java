@@ -301,11 +301,6 @@ public class EntityBloodBat extends EntityBat implements IVampireEntity, IMob {
             if (living == this || !living.isEntityAlive() || Helper.isVampire(living)) continue;
             // Always ignore Creative-mode players BEFORE checking Helper.isHunter (which matches Hunter players too!)
             if (living instanceof EntityPlayer && ((EntityPlayer) living).capabilities.isCreativeMode) continue;
-            if (living instanceof net.minecraft.entity.passive.EntityVillager
-                && com.marrybye.neorism.common.tileentity.TileEntityTotem
-                    .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) living)) {
-                continue;
-            }
 
             double distSq = this.getDistanceSqToEntity(living);
             double priorityWeight = -1.0D;

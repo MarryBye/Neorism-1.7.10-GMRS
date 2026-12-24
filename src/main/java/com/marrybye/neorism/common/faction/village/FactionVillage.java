@@ -26,7 +26,6 @@ public class FactionVillage implements IVillageFaction {
     private IPlayableFaction attackingFaction = null;
     private int captureProgress = 0;
     private boolean isUnderAttack = false;
-    private long timeSinceLastRaid = 0;
     private String villageName = null;
 
     public FactionVillage(World world, int x, int y, int z) {
@@ -82,7 +81,6 @@ public class FactionVillage implements IVillageFaction {
         this.attackingFaction = attackingFaction;
         this.isUnderAttack = true;
         this.captureProgress = 0;
-        this.timeSinceLastRaid = 0;
         ModLogger.debug(
             "Triggered raid on village [%d, %d, %d] by %s",
             this.centerX,
@@ -136,14 +134,6 @@ public class FactionVillage implements IVillageFaction {
         this.radius = radius;
     }
 
-    public long getTimeSinceLastRaid() {
-        return timeSinceLastRaid;
-    }
-
-    public void incrementRaidTimer() {
-        this.timeSinceLastRaid++;
-    }
-
     public String getVillageName() {
         if (this.villageName == null) {
             if (com.marrybye.neorism.common.integration.IntegrationManager.isVillageNamesLoaded()) {
@@ -171,7 +161,6 @@ public class FactionVillage implements IVillageFaction {
         tag.setString("AttackingFaction", this.attackingFaction != null ? this.attackingFaction.getName() : "none");
         tag.setInteger("CaptureProgress", this.captureProgress);
         tag.setBoolean("IsUnderAttack", this.isUnderAttack);
-        tag.setLong("TimeSinceLastRaid", this.timeSinceLastRaid);
         if (this.villageName != null) {
             tag.setString("VillageName", this.villageName);
         }
@@ -200,7 +189,6 @@ public class FactionVillage implements IVillageFaction {
         }
         this.captureProgress = tag.getInteger("CaptureProgress");
         this.isUnderAttack = tag.getBoolean("IsUnderAttack");
-        this.timeSinceLastRaid = tag.getLong("TimeSinceLastRaid");
         if (tag.hasKey("VillageName")) {
             this.villageName = tag.getString("VillageName");
         }

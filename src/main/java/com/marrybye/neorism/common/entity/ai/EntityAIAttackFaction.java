@@ -85,19 +85,13 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
                         return EntityAIGolemDefense.getGolemFaction((EntityIronGolem) living)
                             != TileEntityTotem.FACTION_VAMPIRE;
                     }
-                    // Villagers hide in houses during an active raid and are ignored by faction NPCs.
                     if (living instanceof net.minecraft.entity.passive.EntityVillager) {
-                        if (TileEntityTotem
-                            .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) living)) {
-                            return false;
-                        }
                         TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
                             .getNearbyTotem(living.worldObj, living.posX, living.posY, living.posZ, 96.0D);
                         if (totem != null && totem.getControllingFactionId() == TileEntityTotem.FACTION_VAMPIRE) {
                             return false;
                         }
-                        // Vampires are hostile to all non-vampires; protected and vampire-village
-                        // villagers were excluded above.
+                        // Vampires are hostile to all non-vampires; villagers of vampire villages were excluded above.
                         return true;
                     }
                     // Canonical BasicVampireEntity: biteable non-vampire creatures when hungry for blood.

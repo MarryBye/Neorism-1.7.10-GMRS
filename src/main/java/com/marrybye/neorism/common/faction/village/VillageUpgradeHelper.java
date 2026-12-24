@@ -2,6 +2,7 @@ package com.marrybye.neorism.common.faction.village;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -34,6 +35,12 @@ public final class VillageUpgradeHelper {
     public static final int MAX_LEVEL = 8;
 
     /**
+     * Shares in percent of the levels among generated villages. Most of them are guarded well enough that a player
+     * cannot take them in passing, and the strongest ones are rare.
+     */
+    private static final int[] GENERATED_LEVELS = { 5, 13, 26, 24, 15, 9, 5, 3 };
+
+    /**
      * Health and damage multipliers per level that put both factions on par with neutral mercenaries of the same
      * level. Weapons, armour and unit types change with the level, so one factor per faction cannot do it: the values
      * were measured in mass 6 vs 6 fights and complete raids.
@@ -45,6 +52,20 @@ public final class VillageUpgradeHelper {
 
     public static int clampLevel(int level) {
         return MathHelper.clamp_int(level, MIN_LEVEL, MAX_LEVEL);
+    }
+
+    /** Level of the defenders of a newly generated village. */
+    public static int getRandomVillageLevel(Random random) {
+        int roll = random.nextInt(100);
+        int level = MIN_LEVEL;
+        for (int share : GENERATED_LEVELS) {
+            roll -= share;
+            if (roll < 0) {
+                break;
+            }
+            level++;
+        }
+        return clampLevel(level);
     }
 
     /**

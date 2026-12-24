@@ -117,10 +117,7 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             return;
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
-            if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
-                return;
-            }
-            // Only thralls of an established vampire village are off-limits outside active raids.
+            // Only thralls of an established vampire village are off-limits.
             com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
                 .getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
             if (totem != null && totem.getControllingFactionId()
@@ -140,9 +137,6 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
             return;
         }
         if (target instanceof net.minecraft.entity.passive.EntityVillager) {
-            if (TileEntityTotem.isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
-                return;
-            }
             com.marrybye.neorism.common.tileentity.TileEntityTotem totem = com.marrybye.neorism.common.events.VillageFactionHandler
                 .getNearbyTotem(target.worldObj, target.posX, target.posY, target.posZ, 96.0D);
             if (totem != null && totem.getControllingFactionId()

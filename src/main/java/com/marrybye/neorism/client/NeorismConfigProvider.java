@@ -190,24 +190,6 @@ public class NeorismConfigProvider implements MbConfigScreenProvider {
             12,
             4,
             32);
-        builder.integer(
-            village,
-            "config.neorism.villageRandomRaidMinIntervalSeconds",
-            "config.neorism.villageRandomRaidMinIntervalSeconds.tooltip",
-            () -> Config.villageRandomRaidMinIntervalSeconds,
-            value -> Config.villageRandomRaidMinIntervalSeconds = value,
-            180,
-            30,
-            7200);
-        builder.integer(
-            village,
-            "config.neorism.villageRandomRaidChancePerThousand",
-            "config.neorism.villageRandomRaidChancePerThousand.tooltip",
-            () -> Config.villageRandomRaidChancePerThousand,
-            value -> Config.villageRandomRaidChancePerThousand = value,
-            5,
-            1,
-            1000);
 
         MbConfigCategory advanced = builder
             .category("advanced", "config.neorism.category.advanced", UiIcons.REDSTONE_TORCH);

@@ -1,7 +1,6 @@
 package com.marrybye.neorism.common.events;
 
 import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityIronGolem;
 import net.minecraft.entity.passive.EntityVillager;
@@ -9,7 +8,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
@@ -37,6 +35,7 @@ import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
 public class VillageFactionHandler {
 
     private static final int MAX_VILLAGE_PATROLS = 4;
+    private static final double TRADE_RADIUS = 64.0D;
 
     public static TileEntityTotem getNearbyTotem(World world, double x, double y, double z, double radius) {
         if (world == null) return null;
@@ -53,6 +52,22 @@ public class VillageFactionHandler {
         return best;
     }
 
+    /** The nearest totem whose village the villager belongs to, or null. */
+    public static TileEntityTotem getVillageTotem(EntityVillager villager) {
+        double bestDistance = Double.MAX_VALUE;
+        TileEntityTotem best = null;
+        for (TileEntityTotem totem : TileEntityTotem.getActiveTotems(villager.worldObj)) {
+            if (totem == null || totem.getWorldObj() != villager.worldObj || totem.isInvalid()) continue;
+            double distance = totem.getDistanceFrom(villager.posX, villager.posY, villager.posZ);
+            if (distance < bestDistance && (distance <= TRADE_RADIUS * TRADE_RADIUS || totem.getVillageArea()
+                .intersectsWith(villager.boundingBox))) {
+                bestDistance = distance;
+                best = totem;
+            }
+        }
+        return best;
+    }
+
     @SubscribeEvent
     public void onEntityInteract(EntityInteractEvent event) {
         if (event.entityPlayer.worldObj.isRemote) return;
@@ -62,7 +77,7 @@ public class VillageFactionHandler {
         EntityVillager villager = (EntityVillager) event.target;
         World world = player.worldObj;
 
-        TileEntityTotem totem = getNearbyTotem(world, villager.posX, villager.posY, villager.posZ, 64.0D);
+        TileEntityTotem totem = getVillageTotem(villager);
         int controllingFaction = totem != null ? totem.getControllingFactionId() : TileEntityTotem.FACTION_NEUTRAL;
 
         boolean isVampire = Helper.isVampire(player);
@@ -82,7 +97,8 @@ public class VillageFactionHandler {
         }
         // Rule 2: In Vampire territory, only Vampires can trade. Humans and Hunters CANNOT.
         else if (controllingFaction == TileEntityTotem.FACTION_VAMPIRE) {
-            if (!isVampire) {
+            // Their own kind sees through a disguise.
+            if (!Helper.isVampire(player)) {
                 event.setCanceled(true);
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.converted_villager_refuse_human"));
                 return;
@@ -140,11 +156,7 @@ public class VillageFactionHandler {
                 return;
             }
 
-            // Hunter territory: friendly greeting and trade discount
-            if (com.marrybye.neorism.common.integration.IntegrationManager.isVillagerTradesLoaded()) {
-                com.marrybye.neorism.common.integration.VillagerTradesBackportIntegration
-                    .applyHunterDiscounts(villager, player);
-            }
+            // Hunter territory: friendly greeting. The discount is part of the Villager Trades Backport integration.
             if (world.rand.nextInt(10) == 0) {
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.villager_hunter_greeting"));
             }
@@ -168,36 +180,6 @@ public class VillageFactionHandler {
         }
         if (totem != null) {
             totem.onEntityDeath(victim, event.source);
-        }
-    }
-
-    @SubscribeEvent
-    public void onVillagerAttack(LivingAttackEvent event) {
-        if (!(event.entityLiving instanceof EntityVillager)) return;
-        EntityVillager villager = (EntityVillager) event.entityLiving;
-        if (villager.worldObj == null || villager.worldObj.isRemote) return;
-        if (!TileEntityTotem.isVillagerProtectedInActiveRaid(villager)) return;
-        if (event.source == null) return;
-        if (!(event.source.getEntity() instanceof EntityLivingBase)
-            && !(event.source.getSourceOfDamage() instanceof EntityLivingBase)) {
-            return;
-        }
-        event.setCanceled(true);
-    }
-
-    @SubscribeEvent
-    public void onVillagerTarget(LivingSetAttackTargetEvent event) {
-        if (!(event.entityLiving instanceof EntityLiving) || !(event.target instanceof EntityVillager)) return;
-        EntityVillager villager = (EntityVillager) event.target;
-        if (villager.worldObj == null || villager.worldObj.isRemote) return;
-        if (!TileEntityTotem.isVillagerProtectedInActiveRaid(villager)) return;
-        EntityLivingBase attacker = event.entityLiving;
-        if (attacker instanceof com.marrybye.neorism.api.entity.IVampireEntity
-            || attacker instanceof com.marrybye.neorism.api.entity.IHunterEntity
-            || attacker instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary) {
-            EntityLiving living = (EntityLiving) attacker;
-            living.setAttackTarget(null);
-            living.setRevengeTarget(null);
         }
     }
 

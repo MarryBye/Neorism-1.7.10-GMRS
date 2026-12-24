@@ -1,53 +1,60 @@
 package com.marrybye.neorism.common.integration;
 
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.village.MerchantRecipe;
-import net.minecraft.village.MerchantRecipeList;
+import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 
+import com.marrybye.neorism.Neorism;
+import com.marrybye.neorism.common.entity.converted.EntityConvertedVillager;
+import com.marrybye.neorism.common.events.VillageFactionHandler;
+import com.marrybye.neorism.common.tileentity.TileEntityTotem;
+import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
+import com.marrybye.villagertradesbackport.api.VillageApi;
+import com.marrybye.villagertradesbackport.api.VillagerPriceEvent;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Integration with Villager Trades Backport mod.
- * Supports:
- * - 1.14+ trading GUI & profession workstations.
- * - Dynamic Hunter faction discounts in hunter territory.
+ * Uses the API of Villager Trades Backport: raids of the totem put the village under raid, hunters get a discount in
+ * hunter villages, and converted villagers keep the trades of this mod. Only touch this class while
+ * {@link IntegrationManager#isVillagerTradesLoaded()}.
  */
-public class VillagerTradesBackportIntegration {
+public final class VillagerTradesBackportIntegration {
 
-    public static void init() {
-        ModLogger.debug("Villager Trades Backport integration initialized: 1.14+ trade mechanics active");
+    private static final double HUNTER_PRICE = 0.85D;
+
+    private VillagerTradesBackportIntegration() {}
+
+    static void init() {
+        VillageApi.excludeVillagers(EntityConvertedVillager.class);
+        MinecraftForge.EVENT_BUS.register(new VillagerTradesBackportIntegration());
+        ModLogger.debug("Villager Trades Backport integration initialized");
     }
 
-    /**
-     * Applies Hunter faction discounts to merchant recipes when trading in hunter territory.
-     */
-    public static void applyHunterDiscounts(EntityVillager villager, EntityPlayer player) {
-        if (villager == null || player == null) return;
-        try {
-            if (villager.getEntityData()
-                .getBoolean("NeorismHunterDiscountApplied")) {
-                return;
-            }
-            villager.getEntityData()
-                .setBoolean("NeorismHunterDiscountApplied", true);
-            MerchantRecipeList recipes = villager.getRecipes(player);
-            if (recipes == null) return;
+    /** @return false when another raid is running in the village */
+    public static boolean declareRaid(World world, int x, int y, int z, int radius) {
+        return VillageApi.raid(world, Neorism.MODID, x, y, z, radius, true);
+    }
 
-            for (Object obj : recipes) {
-                if (obj instanceof MerchantRecipe) {
-                    MerchantRecipe recipe = (MerchantRecipe) obj;
-                    ItemStack cost1 = recipe.getItemToBuy();
-                    if (cost1 != null && cost1.getItem() == Items.emerald && cost1.stackSize > 1) {
-                        int discounted = Math.max(1, (int) Math.round(cost1.stackSize * 0.85D));
-                        cost1.stackSize = discounted;
-                    }
-                }
+    /** @param won whether the defenders held the village */
+    public static void endRaid(World world, int x, int y, int z, boolean won) {
+        VillageApi.endRaid(world, Neorism.MODID, x, y, z, won);
+    }
+
+    @SubscribeEvent
+    public void onVillagerPrices(VillagerPriceEvent event) {
+        if (!Helper.isHunter(event.customer)) return;
+        TileEntityTotem totem = VillageFactionHandler.getVillageTotem(event.villager);
+        if (totem == null || totem.getControllingFactionId() != TileEntityTotem.FACTION_HUNTER) return;
+        for (MerchantRecipe offer : event.offers) {
+            ItemStack price = offer.getItemToBuy();
+            if (price != null && price.getItem() == Items.emerald) {
+                int base = event.getBasePrice(offer);
+                event.addToPrice(offer, Math.max(1, (int) Math.round(base * HUNTER_PRICE)) - base);
             }
-        } catch (Throwable t) {
-            ModLogger.error("Failed to apply hunter discounts: %s", t.getMessage());
         }
     }
 }

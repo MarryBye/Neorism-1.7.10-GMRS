@@ -44,8 +44,6 @@ public class Config {
     public static int villageCaptureDurationSeconds = 300;
     public static int villageCaptureKillsToFill = 30;
     public static int villageCaptureMaxAlivePerSide = 12;
-    public static int villageRandomRaidMinIntervalSeconds = 600;
-    public static int villageRandomRaidChancePerThousand = 5;
 
     public static void synchronizeConfiguration(File configFile) {
         configuration = new Configuration(configFile);
@@ -161,20 +159,6 @@ public class Config {
             4,
             32,
             "Maximum number of live NPC combatants per side during a village capture battle");
-        villageRandomRaidMinIntervalSeconds = configuration.getInt(
-            "villageRandomRaidMinIntervalSeconds",
-            CATEGORY_WORLD,
-            600,
-            30,
-            7200,
-            "Minimum seconds between automatic raids for each village");
-        villageRandomRaidChancePerThousand = configuration.getInt(
-            "villageRandomRaidChancePerThousand",
-            CATEGORY_WORLD,
-            5,
-            1,
-            1000,
-            "Per-second chance in permille to start an automatic raid once the minimum interval has elapsed");
 
         // Debug settings
         enableDebugLogging = configuration.getBoolean(
@@ -278,16 +262,6 @@ public class Config {
             .set(villageCaptureKillsToFill);
         configuration.get(CATEGORY_WORLD, "villageCaptureMaxAlivePerSide", 12, "Live NPC cap per side.")
             .set(villageCaptureMaxAlivePerSide);
-        configuration
-            .get(CATEGORY_WORLD, "villageRandomRaidMinIntervalSeconds", 600, "Minimum seconds between automatic raids.")
-            .set(villageRandomRaidMinIntervalSeconds);
-        configuration
-            .get(
-                CATEGORY_WORLD,
-                "villageRandomRaidChancePerThousand",
-                5,
-                "Automatic raid chance per second in permille.")
-            .set(villageRandomRaidChancePerThousand);
 
         configuration.save();
     }

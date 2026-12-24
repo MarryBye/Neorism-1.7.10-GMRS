@@ -3,6 +3,7 @@ package com.marrybye.neorism.common.integration;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.ModAPIManager;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 
 /**
@@ -21,7 +22,8 @@ public class IntegrationManager {
 
         etFuturumLoaded = Loader.isModLoaded("etfuturum");
         combatBackportLoaded = Loader.isModLoaded("combatbackport");
-        villagerTradesLoaded = Loader.isModLoaded("villagertradesbackport");
+        villagerTradesLoaded = Loader.isModLoaded("villagertradesbackport")
+            && ModAPIManager.INSTANCE.hasAPI("VillagerTradesBackport|API");
         villageNamesLoaded = Loader.isModLoaded("VillageNames");
         neiLoaded = Loader.isModLoaded("NotEnoughItems");
 

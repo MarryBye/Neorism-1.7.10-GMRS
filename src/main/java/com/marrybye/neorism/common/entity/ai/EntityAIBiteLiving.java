@@ -58,11 +58,6 @@ public class EntityAIBiteLiving extends EntityAIBase {
             || target instanceof IVampireEntity) {
             return false;
         }
-        if (target instanceof net.minecraft.entity.passive.EntityVillager
-            && com.marrybye.neorism.common.tileentity.TileEntityTotem
-                .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
-            return false;
-        }
 
         // Check if target has blood to drink
         if (target instanceof IBiteableEntity) {
@@ -84,11 +79,6 @@ public class EntityAIBiteLiving extends EntityAIBase {
             || target instanceof com.marrybye.neorism.api.entity.IHunterEntity
             || target instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary
             || UnreachableTargetTracker.isIgnored(attacker, target)) {
-            return false;
-        }
-        if (target instanceof net.minecraft.entity.passive.EntityVillager
-            && com.marrybye.neorism.common.tileentity.TileEntityTotem
-                .isVillagerProtectedInActiveRaid((net.minecraft.entity.passive.EntityVillager) target)) {
             return false;
         }
 

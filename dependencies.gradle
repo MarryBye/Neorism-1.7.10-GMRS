@@ -33,6 +33,28 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
+// Own mod: newest local sibling build first, GitHub release on JitPack second.
+def ownMod = { String repoName, String githubRelease ->
+    def baseName = repoName.replace("-1.7.10-GMRS", "").toLowerCase()
+    def dir = file("../${repoName}/build/libs")
+    def jars = dir.isDirectory()
+        ? (dir.listFiles() ?: []).findAll {
+            it.isFile() &&
+            it.name.toLowerCase().endsWith("-dev.jar") &&
+            it.name.toLowerCase().startsWith(baseName)
+        }
+        : []
+    if (!jars.isEmpty()) {
+        def jar = jars.max { it.lastModified() }
+        logger.lifecycle("[own-mod] ${repoName}: local build ${jar.name}")
+        return files(jar)
+    }
+    logger.lifecycle("[own-mod] ${repoName}: GitHub release ${githubRelease} via JitPack")
+    def dependency = dependencies.create("com.github.MarryBye:${repoName}:${githubRelease}:dev")
+    dependency.transitive = false
+    return dependency
+}
+
 configurations.configureEach {
     // Keep a single UniMixins artifact in the development runtime when optional GTNH mods pull the older coordinate.
     exclude group: "io.github.legacymoddingmc", module: "unimixins"
@@ -44,6 +66,7 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.3.2:dev")
 
     // Optional integrations, guarded at runtime.
+    compileOnly(ownMod("VillagerTradesBackport-1.7.10-GMRS", "0.13.0"))
     devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.64-GTNH:dev") {
         transitive = false
     }

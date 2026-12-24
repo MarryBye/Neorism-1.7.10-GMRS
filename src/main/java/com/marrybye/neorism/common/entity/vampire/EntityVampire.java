@@ -197,10 +197,6 @@ public class EntityVampire extends EntityVampireBase {
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        if (target instanceof EntityVillager && com.marrybye.neorism.common.tileentity.TileEntityTotem
-            .isVillagerProtectedInActiveRaid((EntityVillager) target)) {
-            return false;
-        }
         boolean flag = super.attackEntityAsMob(target);
         if (flag) {
             // Players are infected in VampireCombatEventHandler. A second roll here made every third hit infectious.

@@ -29,7 +29,6 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
-import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldServer;
 
 import com.marrybye.neorism.Config;
@@ -39,7 +38,6 @@ import com.marrybye.neorism.common.core.ModBlocks;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.entity.ExtendedCreature;
-import com.marrybye.neorism.common.entity.ai.EntityAIHideDuringRaid;
 import com.marrybye.neorism.common.entity.converted.EntityConvertedVillager;
 import com.marrybye.neorism.common.entity.hunter.EntityAdvancedHunter;
 import com.marrybye.neorism.common.entity.hunter.EntityHunter;
@@ -54,6 +52,8 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampireBase;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster;
 import com.marrybye.neorism.common.faction.village.FactionVillage;
 import com.marrybye.neorism.common.faction.village.VillageUpgradeHelper;
+import com.marrybye.neorism.common.integration.IntegrationManager;
+import com.marrybye.neorism.common.integration.VillagerTradesBackportIntegration;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket;
 import com.marrybye.neorism.common.network.packets.SyncVillageRaidPacket;
@@ -159,7 +159,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     private int raidTicksRemaining = 0;
     private int defenderWaveTimer = 0;
     private int attackerWaveTimer = 0;
-    private long timeSinceLastRaid = 0;
     private boolean pendingInitialPopulate = false;
 
     // Last beam colors (kept for the final fade after the battle ends)
@@ -172,6 +171,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     private float beamRenderScale = 0.0F;
 
     private FactionVillage village;
+    /** Whether the running raid was declared since the totem was loaded. */
+    private boolean raidDeclared;
     private NBTTagCompound pendingVillageTag;
 
     public TileEntityTotem() {}
@@ -456,6 +457,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      */
     public void initializeGeneratedVillage(Random rand) {
         this.pendingInitialPopulate = true;
+        this.villageLevel = VillageUpgradeHelper.getRandomVillageLevel(rand);
     }
 
     public boolean onRightClick(EntityPlayer player) {
@@ -488,7 +490,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         if (playerFactionId != FACTION_NEUTRAL && playerFactionId != this.controllingFactionId) {
-            this.startRaid(playerFactionId, player);
+            if (!this.startRaid(playerFactionId, player)) {
+                player.addChatMessage(new ChatComponentTranslation("chat.neorism.other_raid_active"));
+            }
             return true;
         }
 
@@ -505,30 +509,22 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Starts a points-based Tug-of-War capture battle: fixed countdown, captureProgress starting at 0.0,
      * escalating waves from both sides, and militia mobilization for Vampire raids on non-Vampire villages.
      */
-    public void startRaid(int attackingFaction, EntityPlayer initiator) {
-        startRaid(attackingFaction, initiator, 0);
+    public boolean startRaid(int attackingFaction, EntityPlayer initiator) {
+        return startRaid(attackingFaction, initiator, 0);
     }
 
-    public void startRaid(int attackingFaction, EntityPlayer initiator, int explicitAttackLevel) {
-        if (attackingFaction == FACTION_NEUTRAL || this.isRaidActive) return;
+    /** @return false when a raid is already running here, also one of another mod */
+    public boolean startRaid(int attackingFaction, EntityPlayer initiator, int explicitAttackLevel) {
+        if (attackingFaction == FACTION_NEUTRAL || this.isRaidActive || !declareRaid()) return false;
         // Each village has its own raid state: multiple loaded villages with nearby players can raid concurrently.
         this.isRaidActive = true;
         this.attackingFactionId = attackingFaction;
-        if (explicitAttackLevel > 0) {
-            this.attackingLevel = VillageUpgradeHelper.clampLevel(explicitAttackLevel);
-        } else if (initiator != null) {
-            this.attackingLevel = VillageUpgradeHelper.getRaidLevelForPlayer(initiator);
-        } else {
-            // Anchor automatic random raids near the village's defense level (villageLevel +/- 1) so Lv.1 villages
-            // are not wiped out by Lv.8 raids.
-            this.attackingLevel = VillageUpgradeHelper
-                .clampLevel(getVillageLevel() + this.worldObj.rand.nextInt(3) - 1);
-        }
+        this.attackingLevel = explicitAttackLevel > 0 ? VillageUpgradeHelper.clampLevel(explicitAttackLevel)
+            : VillageUpgradeHelper.getRaidLevelForPlayer(initiator);
         this.captureProgress = 0.0F;
         this.raidTicksRemaining = getConfiguredRaidDurationTicks();
         this.defenderWaveTimer = 0;
         this.attackerWaveTimer = 0;
-        this.timeSinceLastRaid = 0;
         this.beamDefenderFactionId = this.controllingFactionId;
         this.beamAttackerFactionId = attackingFaction;
 
@@ -551,7 +547,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         // Mobilize every standing garrison fighter of the defending faction (and village golems).
         mobilizeDefendingGarrison();
 
-        clearVillagerAttackTargets();
         // The attackers arrive as one war party that matches the garrison: a first squad of two would only feed the
         // defenders one by one. The defenders answer with a regular wave.
         int warParty = countAliveRaidSide(true);
@@ -560,7 +555,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             spawnRaidWave(false);
         } while (++squads < MAX_OPENING_SQUADS && countAliveRaidSide(false) < warParty);
         spawnRaidWave(true);
-        ensureVillagersHiding();
 
         syncRaidState();
         broadcastRaidAnnouncement(attacking, defending);
@@ -571,12 +565,29 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             this.yCoord,
             this.zCoord,
             getVillageName(),
-            initiator != null ? initiator.getCommandSenderName() : "RandomEvent",
+            initiator.getCommandSenderName(),
             attacking.getName(),
             this.attackingLevel,
             defending.getName(),
             getVillageLevel(),
             getConfiguredRaidDurationTicks() / RAID_TICKS_PER_SECOND);
+        return true;
+    }
+
+    /**
+     * Tells Villager Trades Backport that the village is under raid, so that the villagers hide. Has to be repeated
+     * while the raid runs.
+     *
+     * @return false when the village cannot be raided now, because another raid is running
+     */
+    private boolean declareRaid() {
+        if (!IntegrationManager.isVillagerTradesLoaded()) return true;
+        AxisAlignedBB area = getVillageArea();
+        double radius = Math.max(
+            Math.max(area.maxX - this.xCoord, this.xCoord - area.minX),
+            Math.max(area.maxZ - this.zCoord, this.zCoord - area.minZ));
+        return VillagerTradesBackportIntegration
+            .declareRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, MathHelper.ceiling_double_int(radius));
     }
 
     private void broadcastRaidAnnouncement(IPlayableFaction attacking, IPlayableFaction defending) {
@@ -752,7 +763,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         long time = this.worldObj.getTotalWorldTime();
 
         if (!this.isRaidActive) {
-            this.timeSinceLastRaid++;
             if (time % 20 == 7) {
                 serverTickSecondNonCapture((int) (time / 20));
             }
@@ -770,6 +780,12 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         if (!this.isComplete()) {
             breakCapture();
             return;
+        }
+
+        // The declaration is not saved, so a loaded raid repeats it before another raid can start.
+        if (!this.raidDeclared || this.worldObj.getTotalWorldTime() % RAID_TICKS_PER_SECOND == 0) {
+            this.raidDeclared = true;
+            declareRaid();
         }
 
         // Raids only progress while a player is nearby. Unloaded chunks pause naturally because the
@@ -809,18 +825,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         }
 
         if (this.raidTicksRemaining % RAID_TICKS_PER_SECOND == 0) {
-            ensureVillagersHiding();
             syncRaidState();
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private void ensureVillagersHiding() {
-        if (this.worldObj == null || this.worldObj.isRemote) return;
-        List<EntityVillager> villagers = this.worldObj
-            .getEntitiesWithinAABB(EntityVillager.class, getVillageArea().expand(16.0D, 32.0D, 16.0D));
-        for (EntityVillager villager : villagers) {
-            EntityAIHideDuringRaid.ensureGoal(villager);
         }
     }
 
@@ -857,26 +862,12 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Canonical port of TotemBlockEntity.serverTickSecondNonCapture:
      * Every 16 seconds, maintains village population (ConvertedVillager in Vampire villages, garlic-protected Villager
      * in Hunter villages),
-     * spawns Taskmaster, Hunter Trainer, and faction guards up to the garrison size of the village level, and
-     * checks for random raids.
+     * spawns Taskmaster, Hunter Trainer, and faction guards up to the garrison size of the village level.
      */
     @SuppressWarnings("unchecked")
     private void serverTickSecondNonCapture(int timeInSeconds) {
         if (timeInSeconds % 16 == 0) {
             tickNonCaptureVillageSpawns();
-        }
-
-        // Automatic raids are evaluated per village and require a player nearby, so several loaded
-        // villages can run raids concurrently while unloaded or empty villages cannot start one.
-        long minIntervalTicks = Math.max(1L, Config.villageRandomRaidMinIntervalSeconds) * RAID_TICKS_PER_SECOND;
-        int chancePerThousand = Math.max(1, Config.villageRandomRaidChancePerThousand);
-        if (this.timeSinceLastRaid >= minIntervalTicks && this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL
-            && hasNearbyPlayer(RAID_PLAYER_ACTIVITY_RADIUS)
-            && this.worldObj.rand.nextInt(1000) < chancePerThousand) {
-            int raiderFaction = (this.controllingFactionId == FACTION_VAMPIRE) ? FACTION_HUNTER
-                : (this.controllingFactionId == FACTION_HUNTER ? FACTION_VAMPIRE
-                    : (this.worldObj.rand.nextBoolean() ? FACTION_VAMPIRE : FACTION_HUNTER));
-            startRaid(raiderFaction, null);
         }
     }
 
@@ -1636,6 +1627,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_defended"), 64.0D);
         ModLogger
             .combat("Totem [%d, %d, %d] (%s) raid repelled", this.xCoord, this.yCoord, this.zCoord, getVillageName());
+        if (IntegrationManager.isVillagerTradesLoaded()) {
+            VillagerTradesBackportIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, true);
+        }
         finishRaid(false);
     }
 
@@ -1646,9 +1640,11 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         this.raidTicksRemaining = 0;
         this.defenderWaveTimer = 0;
         this.attackerWaveTimer = 0;
-        this.timeSinceLastRaid = 0;
         if (this.village != null) {
             this.village.endRaid(captured);
+        }
+        if (IntegrationManager.isVillagerTradesLoaded()) {
+            VillagerTradesBackportIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, false);
         }
         cleanupRaidEntities();
         releaseExcessGarrison();
@@ -1715,31 +1711,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             }
         }
         return best;
-    }
-
-    /**
-     * Villagers inside a village with an active raid are protected and ignored by all faction forces.
-     */
-    public static boolean isVillagerProtectedInActiveRaid(EntityVillager villager) {
-        if (villager == null || villager.worldObj == null || villager.worldObj.isRemote) return false;
-        return getRaidTotemNear(villager.worldObj, villager.posX, villager.posY, villager.posZ, 32.0D) != null;
-    }
-
-    @SuppressWarnings("unchecked")
-    private void clearVillagerAttackTargets() {
-        if (this.worldObj == null || this.worldObj.isRemote) return;
-        List<EntityLivingBase> entities = this.worldObj
-            .getEntitiesWithinAABB(EntityLivingBase.class, getVillageArea().expand(32.0D, 32.0D, 32.0D));
-        for (EntityLivingBase entity : entities) {
-            if (!(entity instanceof net.minecraft.entity.EntityLiving)) continue;
-            if (!(entity instanceof IVampireEntity || entity instanceof IHunterEntity
-                || entity instanceof EntityNeutralMercenary)) continue;
-            net.minecraft.entity.EntityLiving living = (net.minecraft.entity.EntityLiving) entity;
-            if (living.getAttackTarget() instanceof EntityVillager) {
-                living.setAttackTarget(null);
-                living.setRevengeTarget(null);
-            }
-        }
     }
 
     /**
@@ -1989,7 +1960,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             : this.controllingFactionId;
         this.beamAttackerFactionId = tag.hasKey("BeamAttackerFaction") ? tag.getInteger("BeamAttackerFaction")
             : this.attackingFactionId;
-        this.timeSinceLastRaid = tag.getLong("TimeSinceLastRaid");
         this.pendingInitialPopulate = tag.getBoolean("PendingInitialPopulate");
         if (this.isRaidActive && (this.attackingFactionId == FACTION_NEUTRAL || this.raidTicksRemaining <= 0)) {
             this.isRaidActive = false;
@@ -2025,7 +1995,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         tag.setInteger("AttackerWaveTimer", this.attackerWaveTimer);
         tag.setInteger("BeamDefenderFaction", this.beamDefenderFactionId);
         tag.setInteger("BeamAttackerFaction", this.beamAttackerFactionId);
-        tag.setLong("TimeSinceLastRaid", this.timeSinceLastRaid);
         tag.setBoolean("PendingInitialPopulate", this.pendingInitialPopulate);
         if (this.village != null) {
             NBTTagCompound villageTag = new NBTTagCompound();
