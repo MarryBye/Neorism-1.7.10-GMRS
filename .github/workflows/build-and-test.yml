@@ -7,11 +7,14 @@ on:
   push:
     branches: [ main ]
 
-# The shared workflow asks for actions: read. Naming one permission turns off the rest, so the defaults are listed too.
+# The shared workflow asks for all of these, and it does not start when one is missing. Naming one permission turns
+# off the rest, so the defaults are listed too.
 permissions:
   actions: read
   contents: read
   packages: read
+  pull-requests: write
+  statuses: write
 
 jobs:
   build-and-test:
