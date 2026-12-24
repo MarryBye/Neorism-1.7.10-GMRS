@@ -108,7 +108,9 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 - **Natural spawning:** vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
   so animals and ordinary bats keep their own. Blood bats are rare in the overworld (weight 10 of about 570) and more
   common in the Vampire Forest and Velmorra. They despawn like every other monster. Hunters spawn on the surface at any
-  time, three at most in one area.
+  time, three at most in one area. In the Mystic Grove, Ominous Woods and Tainted Land, where other monsters are few,
+  vampires (weight 2 instead of 25), blood bats (1 instead of 10) and hunters (2 instead of 10) are
+  rarer, and the advanced ones do not spawn.
 - **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Vampires spawn at most
   one Baron. The attackers arrive as a war party that matches the garrison, so a
   raid of equal level usually holds for the defenders and a player on either side decides it.

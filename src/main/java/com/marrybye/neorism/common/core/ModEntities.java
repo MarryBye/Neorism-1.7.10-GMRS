@@ -1,6 +1,7 @@
 package com.marrybye.neorism.common.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.entity.Entity;
@@ -36,6 +37,13 @@ import cpw.mods.fml.common.registry.EntityRegistry;
  * Registers both Forge mod entities and global vanilla mappings for spawn eggs, /summon, and world generation.
  */
 public class ModEntities {
+
+    /**
+     * Biomes of other mods whose own monsters weigh 12 to 27 in total instead of about 500. With the usual weights
+     * vampires were most of the monsters there. Advanced vampires and hunters stay away: even the lowest weight would
+     * give them more places than elsewhere.
+     */
+    private static final List<String> SPARSE_BIOMES = Arrays.asList("Mystic Grove", "Ominous Woods", "Tainted Land");
 
     private static int nextEntityId = 0;
 
@@ -110,6 +118,7 @@ public class ModEntities {
         // Natural Spawns in Overworld (Canonical ModBiomeTags.NoSpawn: exclude Vampire Forest, Mushroom Island, Nether,
         // End)
         List<BiomeGenBase> overworldBiomes = new ArrayList<BiomeGenBase>();
+        List<BiomeGenBase> sparseBiomes = new ArrayList<BiomeGenBase>();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (biome != null && biome != ModBiomes.vampireForest
                 && biome != ModBiomes.velmorra
@@ -117,18 +126,22 @@ public class ModEntities {
                 && biome.biomeID != BiomeGenBase.sky.biomeID
                 && biome.biomeID != BiomeGenBase.mushroomIsland.biomeID
                 && biome.biomeID != BiomeGenBase.mushroomIslandShore.biomeID) {
-                overworldBiomes.add(biome);
+                (SPARSE_BIOMES.contains(biome.biomeName) ? sparseBiomes : overworldBiomes).add(biome);
             }
         }
         BiomeGenBase[] biomes = overworldBiomes.toArray(new BiomeGenBase[0]);
+        BiomeGenBase[] sparse = sparseBiomes.toArray(new BiomeGenBase[0]);
 
         EntityRegistry.addSpawn(EntityVampire.class, 25, 1, 3, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityVampire.class, 2, 1, 3, EnumCreatureType.monster, sparse);
         EntityRegistry.addSpawn(EntityAdvancedVampire.class, 3, 1, 1, EnumCreatureType.monster, biomes);
         // Blood bats and hunters are neither ambient bats nor animals. In those lists the bats never filled the cap
         // they were drawn from, so they kept spawning until they held the cap of all monsters, while hunters waited
         // for a place among animals, which do not despawn.
         EntityRegistry.addSpawn(EntityBloodBat.class, 10, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityBloodBat.class, 1, 1, 2, EnumCreatureType.monster, sparse);
         EntityRegistry.addSpawn(EntityHunter.class, 10, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityHunter.class, 2, 1, 2, EnumCreatureType.monster, sparse);
         EntityRegistry.addSpawn(EntityAdvancedHunter.class, 2, 1, 1, EnumCreatureType.monster, biomes);
 
         ModLogger.debug(
