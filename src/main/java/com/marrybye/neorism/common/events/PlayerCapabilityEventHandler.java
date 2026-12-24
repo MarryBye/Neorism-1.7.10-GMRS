@@ -1,5 +1,7 @@
 package com.marrybye.neorism.common.events;
 
+import java.util.UUID;
+
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -35,6 +37,8 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * Event handler managing IExtendedEntityProperties lifecycle, cloning across deaths, updates, and syncing.
  */
 public class PlayerCapabilityEventHandler {
+
+    private static final UUID INFECTION_WEAKNESS = UUID.fromString("f057c3e8-f7aa-42b7-a3e9-74d75f284e36");
 
     @SubscribeEvent
     public void onEntityConstructing(EntityEvent.EntityConstructing event) {
@@ -151,6 +155,7 @@ public class PlayerCapabilityEventHandler {
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.player == null) return;
         removeAltarInfusionSlowdown(event.player);
+        removeInfectionWeakness(event.player);
 
         FactionPlayerHandler handler = FactionPlayerHandler.get(event.player);
         if (handler != null) {
@@ -176,6 +181,13 @@ public class PlayerCapabilityEventHandler {
         if (sh != null) {
             sh.sync();
         }
+    }
+
+    /** The infection no longer lowers damage, but players infected before have the modifier in their save. */
+    private static void removeInfectionWeakness(EntityPlayer player) {
+        IAttributeInstance damage = player.getEntityAttribute(SharedMonsterAttributes.attackDamage);
+        AttributeModifier weakness = damage == null ? null : damage.getModifier(INFECTION_WEAKNESS);
+        if (weakness != null) damage.removeModifier(weakness);
     }
 
     private static void removeAltarInfusionSlowdown(EntityPlayer player) {

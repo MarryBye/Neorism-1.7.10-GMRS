@@ -102,9 +102,9 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   is a bit faster than a zombie but a walking player gets away from it, and only a quarter of the weapon bonus counts.
   Village troops keep full speed and weapons. Vampires have no permanent Resistance. Barons in the wild, Dracula and the Vampire Mother keep their full strength; a Baron that fights in a raid does not. Blood
   bats have 3 health, so one good hit with any weapon kills them.
-- **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. As in
-  the original, the victim is 15% slower and deals 4 less damage until cured. Deviation: the original infects only by a
-  bite of a thirsty vampire that the player does not see.
+- **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. The
+  victim is 15% slower until cured. Deviations: the original also takes 4 attack damage, and it infects only by a bite of
+  a thirsty vampire that the player does not see.
 - **Natural spawning:** vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
   so animals and ordinary bats keep their own. Blood bats are rare in the overworld (weight 10 of about 570) and more
   common in the Vampire Forest and Velmorra. They despawn like every other monster. Hunters spawn on the surface at any
