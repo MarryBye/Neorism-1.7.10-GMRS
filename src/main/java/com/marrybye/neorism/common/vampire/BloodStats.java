@@ -36,11 +36,16 @@ public class BloodStats implements IBloodStats {
         }
     }
 
+    /** BalanceConfig.vpBloodExhaustionFactor of the original. */
+    private static final float EXHAUSTION_FACTOR = 0.7F;
+
     private final EntityPlayer player;
     private int maxBlood = 20;
     private int bloodLevel = 20;
     private float bloodSaturationLevel = 5.0F;
     private float bloodExhaustionLevel = 0.0F;
+    /** What 1.7.10 has added to the exhaustion since the last tick beyond that of modern versions. */
+    private float refund = 0.0F;
     private int bloodTimer = 0;
     private int prevBloodLevel = 20;
     private boolean changed = false;
@@ -134,9 +139,14 @@ public class BloodStats implements IBloodStats {
         return removeBlood(amount, false);
     }
 
+    public void refundExhaustion(float amount) {
+        refund += amount;
+    }
+
     @Override
     public void addExhaustion(float amount) {
         double mod = 1.0D;
+        amount *= EXHAUSTION_FACTOR;
         if (player.getAttributeMap()
             .getAttributeInstance(ModAttributes.BLOOD_EXHAUSTION) != null) {
             mod = player.getAttributeMap()
@@ -165,7 +175,8 @@ public class BloodStats implements IBloodStats {
                     float exhaustion = foodExhaustionField.getFloat(foodStats);
                     if (exhaustion > 0.0F) {
                         foodExhaustionField.setFloat(foodStats, 0.0F);
-                        addExhaustion(exhaustion);
+                        addExhaustion(Math.max(0.0F, exhaustion - refund));
+                        refund = 0.0F;
                     }
                 } catch (Exception ignored) {}
             }
