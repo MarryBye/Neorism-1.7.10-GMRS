@@ -142,6 +142,10 @@ public class PacketHandler {
             com.marrybye.neorism.common.network.packets.SyncVelmorraCollapsePacket.Handler.class,
             com.marrybye.neorism.common.network.packets.SyncVelmorraCollapsePacket.class,
             Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.FeedingPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.FeedingPacket.class,
+            Side.CLIENT);
     }
 
     public static <REQ extends IMessage, REPLY extends IMessage> void registerMessage(

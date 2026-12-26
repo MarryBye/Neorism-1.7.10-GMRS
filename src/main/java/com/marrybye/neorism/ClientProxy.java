@@ -75,6 +75,11 @@ public class ClientProxy extends CommonProxy {
     public void handleClientPacket(IMessage message, MessageContext ctx) {
         if (message instanceof SyncFactionPacket) {
             handleSyncFaction((SyncFactionPacket) message);
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.FeedingPacket) {
+            com.marrybye.neorism.common.network.packets.FeedingPacket feeding = (com.marrybye.neorism.common.network.packets.FeedingPacket) message;
+            net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().theWorld;
+            com.marrybye.neorism.client.audio.FeedingSound
+                .set(world == null ? null : world.getEntityByID(feeding.entityId), feeding.entityId, feeding.feeding);
         } else if (message instanceof SyncBloodPacket) {
             handleSyncBlood((SyncBloodPacket) message);
         } else if (message instanceof SyncCreatureBloodPacket) {

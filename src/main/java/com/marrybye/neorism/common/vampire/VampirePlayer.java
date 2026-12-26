@@ -187,6 +187,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         player.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 25, 3, false));
 
         ModSounds.playAtEntity(player, ModSounds.VAMPIRE_BITE, 0.8F, 1.0F);
+        sendFeeding(true);
         ModLogger.combat(
             "Player %s started continuous feeding on entity %s (id: %d)",
             player.getCommandSenderName(),
@@ -228,7 +229,6 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
                 if (com.marrybye.neorism.common.achievement.ModAchievements.firstBlood != null) {
                     player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.firstBlood);
                 }
-                ModSounds.playAtEntity(player, ModSounds.VAMPIRE_FEEDING, 0.8F, 1.0F);
             } else {
                 endFeeding();
             }
@@ -242,7 +242,14 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
             ModLogger.combat("Player %s ended feeding", player.getCommandSenderName());
             feed_victim = -1;
             feedBiteTickCounter = 0;
+            sendFeeding(false);
         }
+    }
+
+    private void sendFeeding(boolean feeding) {
+        if (!player.worldObj.isRemote) PacketHandler.sendToAllTrackingAndSelf(
+            new com.marrybye.neorism.common.network.packets.FeedingPacket(player.getEntityId(), feeding),
+            player);
     }
 
     public void onUpdate() {
