@@ -60,7 +60,8 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   fruit, and saplings, cursed earth, ambient sounds, and vampire and bat spawns.
 - **Vampire crypts:** underground brick halls with coffins and Baron mini-bosses, entered through a ladder shaft.
 - **Altar ruins:** ancient stone shrines on the surface.
-- **Hunter camps:** tent spawners, campfires, supply chests, and Hunter Trainers.
+- **Hunter camps:** tent spawners, campfires, supply chests, and Hunter Trainers. A tent sends at most 4 hunters and 1 advanced hunter
+  before a day passes without a new one. Tents inside of villages send none.
 - **Hunter outpost towers:** three-storey fortified towers with firing slits, loot chests (crossbows, bolts, garlic,
   holy water, hunter axes), and guard patrols.
 
