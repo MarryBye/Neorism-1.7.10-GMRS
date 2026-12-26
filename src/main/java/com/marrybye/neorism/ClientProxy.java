@@ -80,6 +80,8 @@ public class ClientProxy extends CommonProxy {
             net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().theWorld;
             com.marrybye.neorism.client.audio.FeedingSound
                 .set(world == null ? null : world.getEntityByID(feeding.entityId), feeding.entityId, feeding.feeding);
+        } else if (message instanceof com.marrybye.neorism.common.network.packets.SyncDownedPacket) {
+            handleSyncDowned((com.marrybye.neorism.common.network.packets.SyncDownedPacket) message);
         } else if (message instanceof SyncBloodPacket) {
             handleSyncBlood((SyncBloodPacket) message);
         } else if (message instanceof SyncCreatureBloodPacket) {
@@ -147,6 +149,20 @@ public class ClientProxy extends CommonProxy {
                 }
             }
         }
+    }
+
+    private void handleSyncDowned(com.marrybye.neorism.common.network.packets.SyncDownedPacket message) {
+        Minecraft mc = Minecraft.getMinecraft();
+        Entity entity = mc.theWorld == null ? null : mc.theWorld.getEntityByID(message.entityId);
+        if (!(entity instanceof EntityPlayer)) return;
+        VampirePlayer vampire = VampirePlayer.get((EntityPlayer) entity);
+        if (vampire == null) return;
+        vampire.setDownedTimer(message.timer);
+        if (entity != mc.thePlayer) return;
+        boolean isShown = mc.currentScreen instanceof com.marrybye.neorism.client.gui.GuiDowned;
+        if (message.timer >= 0 && !isShown)
+            mc.displayGuiScreen(new com.marrybye.neorism.client.gui.GuiDowned(message.cause));
+        else if (message.timer < 0 && isShown) mc.displayGuiScreen(null);
     }
 
     private void handleSyncBlood(SyncBloodPacket message) {

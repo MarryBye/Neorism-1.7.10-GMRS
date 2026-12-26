@@ -249,6 +249,40 @@ public class PlayerCapabilityEventHandler {
         }
     }
 
+    /** Before the handlers that react to a death, which does not happen. */
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.HIGH)
+    public void onDeadlyHit(LivingDeathEvent event) {
+        if (!(event.entityLiving instanceof EntityPlayer) || event.entityLiving.worldObj.isRemote) return;
+        VampirePlayer vp = VampirePlayer.get((EntityPlayer) event.entityLiving);
+        if (vp == null) return;
+        if (vp.onDeadlyHit(event.source)) event.setCanceled(true);
+        else vp.onDeath();
+    }
+
+    private static boolean isDowned(net.minecraft.entity.Entity entity) {
+        VampirePlayer vp = entity instanceof EntityPlayer ? VampirePlayer.get((EntityPlayer) entity) : null;
+        return vp != null && vp.isDowned();
+    }
+
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.HIGHEST)
+    public void onDownedAttacked(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.entityLiving.worldObj.isRemote) return;
+        if (isDowned(event.source.getEntity())) event.setCanceled(true);
+        else if (isDowned(event.entityLiving) && VampirePlayer.get((EntityPlayer) event.entityLiving)
+            .ignoresDamage(event.source)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.HIGHEST)
+    public void onDownedInteract(PlayerInteractEvent event) {
+        if (isDowned(event.entityPlayer)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onDownedPickup(net.minecraftforge.event.entity.player.EntityItemPickupEvent event) {
+        if (isDowned(event.entityPlayer)) event.setCanceled(true);
+    }
+
+    /**
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         if (event.entityLiving instanceof EntityPlayer && !event.entityLiving.worldObj.isRemote) {
@@ -330,9 +364,6 @@ public class PlayerCapabilityEventHandler {
         VampirePlayer vp = VampirePlayer.get(event.player);
         if (vp != null) {
             vp.syncBlood();
-            if (Helper.isVampire(event.player)) {
-                vp.applyNeonatalWeakness();
-            }
         }
         com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
             .get(event.player);

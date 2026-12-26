@@ -146,6 +146,14 @@ public class PacketHandler {
             com.marrybye.neorism.common.network.packets.FeedingPacket.Handler.class,
             com.marrybye.neorism.common.network.packets.FeedingPacket.class,
             Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.SyncDownedPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.SyncDownedPacket.class,
+            Side.CLIENT);
+        registerMessage(
+            com.marrybye.neorism.common.network.packets.DownedChoicePacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.DownedChoicePacket.class,
+            Side.SERVER);
     }
 
     public static <REQ extends IMessage, REPLY extends IMessage> void registerMessage(

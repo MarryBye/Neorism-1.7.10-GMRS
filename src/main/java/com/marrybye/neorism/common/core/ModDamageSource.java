@@ -41,6 +41,20 @@ public class ModDamageSource extends DamageSource {
         super(damageType);
     }
 
+    /** A downed vampire gave up. The message names what had struck them down. */
+    public static DamageSource causeGivingUp(final net.minecraft.util.IChatComponent cause) {
+        return new ModDamageSource("neorism.dbno") {
+
+            @Override
+            public net.minecraft.util.IChatComponent func_151519_b(EntityLivingBase victim) {
+                return cause == null
+                    ? new net.minecraft.util.ChatComponentTranslation("death.attack.neorism.dbno.missing")
+                    : new net.minecraft.util.ChatComponentTranslation("death.attack.neorism.dbno", cause);
+            }
+        }.setDamageBypassesArmor()
+            .setDamageAllowedInCreativeMode();
+    }
+
     public static DamageSource causeBiteDamage(EntityLivingBase attacker) {
         return new EntityDamageSource("neorism.bite", attacker);
     }

@@ -13,8 +13,11 @@ lists what is available in game.
     crosshair replaces the crosshair over a valid bite target and drains from red to white as the target loses blood.
   - Radial ability menu with active and passive skills: bat form, dash, vampire rage, vampire vision, freezing,
     teleportation, and a swarm of bats.
-  - Neonatal weakness: a vampire of level 4 or higher respawns with Slowness I and Weakness I for 2 minutes, 1 minute
-    with the matching skill. Deviation: 1.7.10 has no "down but not out" state, so it follows a normal respawn.
+  - Down but not out: a vampire of level 4 or higher goes down instead of dying, unless a hunter, a stake or a damage
+    that is not on the list of the original kills them. After 60 seconds (30 with Swift Resurrection) they can resurrect
+    for all but one of their blood points. Leaving the game while down is death.
+  - Neonatal weakness: a resurrected vampire has Slowness I and Weakness I for 2 minutes, 1 minute with the matching
+    skill, and dies normally meanwhile.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.

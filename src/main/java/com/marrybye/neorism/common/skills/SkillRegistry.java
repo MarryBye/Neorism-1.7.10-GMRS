@@ -211,6 +211,7 @@ public class SkillRegistry {
                 "actions/teleport",
                 ActionRegistry.getAction("teleport")));
         Skill sNeonatal = regSkill(new Skill("neonatal_decrease", vampireFaction, 4, 1, true, "neonatal_decrease"));
+        Skill sDowned = regSkill(new Skill("dbno_duration", vampireFaction, 4, 1, true, "dbno_duration"));
 
         // Register Segments in Graph
         regSeg(vampireLevel, new SkillSegment("vampire/level_root", sLevelRoot));
@@ -263,7 +264,8 @@ public class SkillRegistry {
         regSeg(vampireLevel, new SkillSegment("vampire/teleport", sTeleport).parents("vampire/freeze"));
         regSeg(
             vampireLevel,
-            new SkillSegment("vampire/fast_recovery_or_resurrection", sNeonatal).parents("vampire/human_disguise"));
+            new SkillSegment("vampire/fast_recovery_or_resurrection", sNeonatal, sDowned)
+                .parents("vampire/human_disguise"));
 
         regTree(vampireLevel);
 

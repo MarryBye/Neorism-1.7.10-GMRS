@@ -33,7 +33,36 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     public static final int FEED_TIMER = 20;
     public static final int SAFE_SUN_TICKS = 100;
 
+    /** BalanceConfig.vpDbnoDuration of the original, and what the skill "Swift Resurrection" leaves of it. */
+    private static final int DOWNED_TICKS = 60 * 20;
+    private static final float DOWNED_REDUCTION = 0.5F;
+    /** ModDamageTypeTags.VAMPIRE_IMMORTAL: from these a vampire only goes down. */
+    private static final java.util.Set<String> IMMORTAL_FROM = new java.util.HashSet<String>(
+        java.util.Arrays.asList(
+            "player",
+            "mob",
+            "drown",
+            "onFire",
+            "fall",
+            "magic",
+            "indirectMagic",
+            "wither",
+            "anvil",
+            "fallingBlock",
+            "arrow",
+            "fireball",
+            "thrown",
+            "explosion",
+            "explosion.player",
+            "neorism.vampire_on_fire"));
+
     private final EntityPlayer player;
+    /** Counts down while the vampire is down. At 0 they can resurrect, below they are up. */
+    private int downedTimer = -1;
+    private net.minecraft.util.IChatComponent downedBy;
+    /** Whoever leaves while they are down dies when they come back. */
+    private boolean wasDowned = false;
+    private int neonatalTicks = 0;
     private final BloodStats bloodStats;
     private int feed_victim = -1;
     private int feedBiteTickCounter = 0;
@@ -68,6 +97,8 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         bloodStats.writeToNBT(tag);
         tag.setInteger("feedVictim", feed_victim);
         tag.setInteger("ticksInSun", ticksInSun);
+        tag.setInteger("neonatalTicks", neonatalTicks);
+        tag.setBoolean("downed", isDowned());
         compound.setTag("NeorismVampirePlayer", tag);
     }
 
@@ -77,6 +108,8 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
             NBTTagCompound tag = compound.getCompoundTag("NeorismVampirePlayer");
             bloodStats.readFromNBT(tag);
             this.ticksInSun = tag.getInteger("ticksInSun");
+            this.neonatalTicks = tag.getInteger("neonatalTicks");
+            this.wasDowned = tag.getBoolean("downed");
             this.feed_victim = -1;
         }
     }
@@ -252,8 +285,125 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
             player);
     }
 
+    public boolean isDowned() {
+        return downedTimer >= 0;
+    }
+
+    public int getDownedTimer() {
+        return downedTimer;
+    }
+
+    /** From the server. */
+    public void setDownedTimer(int timer) {
+        downedTimer = timer;
+    }
+
+    /** Helper.canKillVampires of the original: hunters and stakes always do, and so does whatever is not listed. */
+    private static boolean canKillVampires(net.minecraft.util.DamageSource source) {
+        if (!IMMORTAL_FROM.contains(source.getDamageType())) return true;
+        Entity direct = source.getSourceOfDamage();
+        return direct instanceof com.marrybye.neorism.common.entity.hunter.EntityHunterBase
+            || direct instanceof EntityLivingBase && ((EntityLivingBase) direct).getHeldItem() != null
+                && ((EntityLivingBase) direct).getHeldItem()
+                    .getItem() instanceof com.marrybye.neorism.common.items.ItemStake;
+    }
+
+    /** @return whether the vampire goes down instead of dying */
+    public boolean onDeadlyHit(net.minecraft.util.DamageSource source) {
+        if (Helper.getLevel(player) < NEONATAL_MIN_LEVEL || !Helper.isVampire(player)
+            || neonatalTicks > 0
+            || isDowned()
+            || canKillVampires(source)) return false;
+        endFeeding();
+        downedTimer = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "dbno_duration")
+            ? (int) (DOWNED_TICKS * DOWNED_REDUCTION)
+            : DOWNED_TICKS;
+        downedBy = source.func_151519_b(player);
+        player.setHealth(0.5F);
+        player.mountEntity(null);
+        java.util.List<?> mobs = player.worldObj.getEntitiesWithinAABB(
+            net.minecraft.entity.EntityLiving.class,
+            player.boundingBox.expand(32.0D, 32.0D, 32.0D));
+        for (Object entry : mobs) forgetPlayer((net.minecraft.entity.EntityLiving) entry);
+        syncDowned();
+        return true;
+    }
+
+    private void forgetPlayer(net.minecraft.entity.EntityLiving mob) {
+        if (mob.getAttackTarget() == player) mob.setAttackTarget(null);
+        if (mob instanceof net.minecraft.entity.EntityCreature
+            && ((net.minecraft.entity.EntityCreature) mob).getEntityToAttack() == player)
+            ((net.minecraft.entity.EntityCreature) mob).setTarget(null);
+    }
+
+    /** @return whether the damage does nothing because the vampire is down already */
+    public boolean ignoresDamage(net.minecraft.util.DamageSource source) {
+        if (!isDowned() || canKillVampires(source)) return false;
+        if (source.getEntity() instanceof net.minecraft.entity.EntityLiving)
+            forgetPlayer((net.minecraft.entity.EntityLiving) source.getEntity());
+        return true;
+    }
+
+    public void tryResurrect() {
+        if (downedTimer != 0) {
+            syncDowned();
+            return;
+        }
+        downedTimer = -1;
+        downedBy = null;
+        int blood = bloodStats.getBloodLevel();
+        player.setHealth(Math.max(0.5F, blood - 1));
+        bloodStats.removeBlood(blood - 1, true);
+        applyNeonatalWeakness();
+        syncDowned();
+        syncBlood();
+    }
+
+    public void giveUp() {
+        if (!isDowned()) return;
+        // Before the damage, in case something cancels the death.
+        net.minecraft.util.IChatComponent cause = downedBy;
+        onDeath();
+        player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.causeGivingUp(cause), 10000.0F);
+    }
+
+    public void onDeath() {
+        downedBy = null;
+        if (!isDowned()) return;
+        downedTimer = -1;
+        syncDowned();
+    }
+
+    private void syncDowned() {
+        if (!player.worldObj.isRemote) PacketHandler.sendToAllTrackingAndSelf(
+            new com.marrybye.neorism.common.network.packets.SyncDownedPacket(
+                player.getEntityId(),
+                downedTimer,
+                downedBy),
+            player);
+    }
+
+    /** @return whether nothing else of the vampire is updated */
+    private boolean updateDowned() {
+        if (wasDowned) {
+            wasDowned = false;
+            if (!player.worldObj.isRemote)
+                player.attackEntityFrom(com.marrybye.neorism.common.core.ModDamageSource.causeGivingUp(null), 10000.0F);
+            return true;
+        }
+        if (neonatalTicks > 0) neonatalTicks--;
+        if (!isDowned()) return false;
+        if (downedTimer > 0 && --downedTimer == 0) syncDowned();
+        player.setAir(300);
+        player.motionX = 0.0D;
+        player.motionY = Math.min(0.0D, player.motionY);
+        player.motionZ = 0.0D;
+        if (!player.worldObj.isRemote) player.clearActivePotions();
+        return true;
+    }
+
     public void onUpdate() {
-        if (!Helper.isVampire(player)) return;
+        if (!Helper.isVampire(player) || updateDowned()) return;
 
         bloodStats.onUpdate();
         if (!player.worldObj.isRemote && player.isInWater()
@@ -377,14 +527,15 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     /**
-     * Neonatal weakness of a vampire who has just come back to life. 1.7.10 has no "down but not out" state, so it
-     * follows a normal respawn. Slowness I is the canonical -15% speed, Weakness stands for the lower damage.
+     * Neonatal weakness of a vampire who has just resurrected. Slowness I is the canonical -15% speed, Weakness stands
+     * for the lower damage.
      */
     public void applyNeonatalWeakness() {
         if (com.marrybye.neorism.common.util.Helper.getLevel(player) < NEONATAL_MIN_LEVEL) return;
         int duration = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "neonatal_decrease")
             ? NEONATAL_TICKS / 2
             : NEONATAL_TICKS;
+        neonatalTicks = duration;
         player.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, duration, 0));
         player.addPotionEffect(new PotionEffect(Potion.weakness.id, duration, 0));
     }
