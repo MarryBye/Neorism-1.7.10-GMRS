@@ -14,7 +14,7 @@ upstream mod. See `docs/FEATURES.md` for the full feature list.
 | --- | --- | --- |
 | Minecraft | 1.7.10 | [Minecraft download](https://www.minecraft.net/en-us/download) |
 | Minecraft Forge | 10.13.4.1614 | [Forge downloads](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html) |
-| RetroMC Renewed | 1.2.0 | [GitHub releases](https://github.com/MarryBye/RetroMCRenewed-1.7.10-GMRS/releases) |
+| RetroMC Renewed | 1.3.2 | [GitHub releases](https://github.com/MarryBye/RetroMCRenewed-1.7.10-GMRS/releases) |
 | UniMixins | 0.3.2 | [GitHub releases](https://github.com/LegacyModdingMC/UniMixins/releases) |
 
 RetroMC Renewed provides the configuration screen, the combat of 1.9 and the villages that Neorism works with. UniMixins provides the Mixin loader.
@@ -23,7 +23,7 @@ Optional integrations are detected at runtime: [VillageNames](https://github.com
 
 ## Compatible mods
 
-Tested with VillageNames and Not Enough Items. RetroMC Renewed 1.2.0 does not start together with Et Futurum Requiem, and needs Baubles next to Not Enough Items. The mod
+Tested with VillageNames and Not Enough Items. RetroMC Renewed 1.3.2 does not start together with Et Futurum Requiem. The mod
 also loads and runs without any optional integration installed.
 
 ## Installation
