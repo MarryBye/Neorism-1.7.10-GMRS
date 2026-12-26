@@ -3,7 +3,6 @@ package com.marrybye.neorism.common.integration;
 import com.marrybye.neorism.common.util.ModLogger;
 
 import cpw.mods.fml.common.Loader;
-import cpw.mods.fml.common.ModAPIManager;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 
 /**
@@ -12,8 +11,6 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 public class IntegrationManager {
 
     private static boolean etFuturumLoaded = false;
-    private static boolean combatBackportLoaded = false;
-    private static boolean villagerTradesLoaded = false;
     private static boolean villageNamesLoaded = false;
     private static boolean neiLoaded = false;
 
@@ -21,9 +18,6 @@ public class IntegrationManager {
         ModLogger.debug("Initializing Neorism cross-mod integrations...");
 
         etFuturumLoaded = Loader.isModLoaded("etfuturum");
-        combatBackportLoaded = Loader.isModLoaded("combatbackport");
-        villagerTradesLoaded = Loader.isModLoaded("villagertradesbackport")
-            && ModAPIManager.INSTANCE.hasAPI("VillagerTradesBackport|API");
         villageNamesLoaded = Loader.isModLoaded("VillageNames");
         neiLoaded = Loader.isModLoaded("NotEnoughItems");
 
@@ -31,13 +25,7 @@ public class IntegrationManager {
             EtFuturumIntegration.init();
         }
 
-        if (combatBackportLoaded) {
-            CombatBackportIntegration.init();
-        }
-
-        if (villagerTradesLoaded) {
-            VillagerTradesBackportIntegration.init();
-        }
+        RetroMCIntegration.init();
 
         if (villageNamesLoaded) {
             VillageNamesIntegration.init();
@@ -48,24 +36,14 @@ public class IntegrationManager {
         // never invoke NEIConfig from common postInit (prevents dedicated-server crashes and duplicate registration).
 
         ModLogger.debug(
-            "Cross-mod integrations complete: [EtFuturum: %b, CombatBackport: %b, VillagerTrades: %b, VillageNames: %b, NEI: %b]",
+            "Cross-mod integrations complete: [EtFuturum: %b, VillageNames: %b, NEI: %b]",
             etFuturumLoaded,
-            combatBackportLoaded,
-            villagerTradesLoaded,
             villageNamesLoaded,
             neiLoaded);
     }
 
     public static boolean isEtFuturumLoaded() {
         return etFuturumLoaded;
-    }
-
-    public static boolean isCombatBackportLoaded() {
-        return combatBackportLoaded;
-    }
-
-    public static boolean isVillagerTradesLoaded() {
-        return villagerTradesLoaded;
     }
 
     public static boolean isVillageNamesLoaded() {

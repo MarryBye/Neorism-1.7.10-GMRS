@@ -33,24 +33,17 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
-// Own mod: newest local sibling build first, GitHub release on JitPack second.
-def ownMod = { String repoName, String githubRelease ->
-    def baseName = repoName.replace("-1.7.10-GMRS", "").toLowerCase()
-    def dir = file("../${repoName}/build/libs")
-    def jars = dir.isDirectory()
-        ? (dir.listFiles() ?: []).findAll {
-            it.isFile() &&
-            it.name.toLowerCase().endsWith("-dev.jar") &&
-            it.name.toLowerCase().startsWith(baseName)
-        }
-        : []
+// The newest local build of RetroMC Renewed next to the workspace, else the release on GitHub.
+def retroMC = { ->
+    def dir = file("../../../RetroMCRenewed/build/libs")
+    def jars = (dir.listFiles() ?: []).findAll { it.name.startsWith("RetroMCRenewed-") && it.name.endsWith("-dev.jar") }
     if (!jars.isEmpty()) {
         def jar = jars.max { it.lastModified() }
-        logger.lifecycle("[own-mod] ${repoName}: local build ${jar.name}")
+        logger.lifecycle("[own-mod] RetroMCRenewed: local build ${jar.name}")
         return files(jar)
     }
-    logger.lifecycle("[own-mod] ${repoName}: GitHub release ${githubRelease} via JitPack")
-    def dependency = dependencies.create("com.github.MarryBye:${repoName}:${githubRelease}:dev")
+    logger.lifecycle("[own-mod] RetroMCRenewed: release 1.2.0 from GitHub")
+    def dependency = dependencies.create("com.github.MarryBye:RetroMCRenewed:1.2.0:dev@jar")
     dependency.transitive = false
     return dependency
 }
@@ -62,12 +55,12 @@ configurations.configureEach {
 
 dependencies {
     // Required dependencies.
-    implementation("com.github.MarryBye:MBUI-1.7.10-GMRS:2.1.0:dev")
+    implementation(retroMC())
     runtimeOnlyNonPublishable("com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.3.2:dev")
 
     // Optional integrations, guarded at runtime.
-    compileOnly(ownMod("VillagerTradesBackport-1.7.10-GMRS", "0.13.0"))
-    devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.64-GTNH:dev") {
+    // Only compiled against: the game does not start with Et Futurum Requiem and RetroMC Renewed together.
+    compileOnly("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.64-GTNH:dev") {
         transitive = false
     }
     devOnlyNonPublishable("com.github.GTNewHorizons:VillageNames:4.6.2-GTNH:dev") {

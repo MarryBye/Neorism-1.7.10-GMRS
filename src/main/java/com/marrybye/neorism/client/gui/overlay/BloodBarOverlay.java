@@ -53,7 +53,7 @@ public class BloodBarOverlay {
     public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
         if (event.type == RenderGameOverlayEvent.ElementType.BOSSHEALTH) {
             // Ensure Gui.icons is bound before GuiIngame.renderBossHealth() runs,
-            // since mods hooking CROSSHAIRS (e.g. Combat Backport's AttackIndicatorRenderer)
+            // since mods hooking CROSSHAIRS (e.g. RetroMC Renewed's AttackIndicatorRenderer)
             // bind custom textures when aiming at an entity and do not rebind Gui.icons.
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             mc.getTextureManager()

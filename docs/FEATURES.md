@@ -128,7 +128,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   player is within 96 blocks.
 - **Level of generated villages:** a new village gets a random defense level from 1 to 8. Levels 3 and 4 make up half of
   the villages, levels 7 and 8 together 8%.
-- **Villagers in raids:** villagers can be hurt in a raid like at any other time. With Villager Trades Backport a raid
+- **Villagers in raids:** villagers can be hurt in a raid like at any other time. A raid
   puts the village under raid: villagers hide in their houses until it is over and celebrate when the defenders win. No
   faction raid can start while another raid, for example one of illagers, is running in the village. When defenders win the villagers remain unchanged; a vampire victory converts the villagers into
   vampire-controlled villagers with vampire trades; a hunter victory cures them and applies hunter protection with a
@@ -140,26 +140,26 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   - hunter villages trade only with vampire hunters.
 - **Village names:** the VillageNames integration loads with the correct mod id, generates settlement names, and stores
   the chosen name on the totem so it survives restarts.
-- **Villager Trades Backport:** custom trades and workstations keep the faction ownership of the settlement.
+- **Trading:** custom trades and workstations keep the faction ownership of the settlement.
 
 ## Integration
 
 | Mod | Integration |
 | --- | --- |
-| MBUI | required configuration screen only |
+| RetroMC Renewed | required, configuration screen |
 | UniMixins | required Mixin loader |
-| Et Futurum Requiem | modern items, blocks, crossbows, and entities; ranged weapons and effects |
+| Et Futurum Requiem | not possible at the moment: RetroMC Renewed 1.2.0 does not start with it |
 | VillageNames | village structure, vampire and hunter settlement names, NPC names |
 | Not Enough Items | recipe and information handlers for cauldron, altars, tables, and structures |
-| Combat Backport | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
-| Villager Trades Backport | 1.14+ trading: villager levels, workstations, trade rebalance; villagers hide during raids, one raid at a time, 15% off emerald prices for hunters in hunter villages, converted villagers keep their own trades; the village totem and the hunter trainer house appear in its modern villages |
+| RetroMC Renewed, combat | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
+| RetroMC Renewed, villages | 1.14+ trading: villager levels, workstations, trade rebalance; villagers hide during raids, one raid at a time, 15% off emerald prices for hunters in hunter villages, converted villagers keep their own trades; the village totem and the hunter trainer house appear in its modern villages |
 
 ## Interface and configuration
 
-- Every option in `Config` is available from the MBUI configuration screen, including `enableDebugLogging`, which is off
+- Every option in `Config` is available from the RetroMC Renewed configuration screen, including `enableDebugLogging`, which is off
   by default, and both biome IDs. Diagnostic log categories write only when the master switch and their category are
   enabled.
-- Gameplay screens and container controls use the base Minecraft widget style and the ported Vampirism textures; MBUI
+- Gameplay screens and container controls use the base Minecraft widget style and the ported Vampirism textures; RetroMC Renewed
   is used only for the configuration screen. The action radial supports binding the primary and secondary action
   slots; rebindable shortcuts cover the radial menu, faction menu, minion menu, skills, ammo selection, biting, vision
   and wings.

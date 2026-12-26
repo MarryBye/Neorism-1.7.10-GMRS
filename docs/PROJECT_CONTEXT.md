@@ -3,10 +3,9 @@
 ## 1. Platform and dependencies
 
 - **Platform:** Minecraft 1.7.10 with Forge `10.13.4.1614`, Gradle 9 with `gtnhgradle`, Java 25 with `jabel`.
-- **Required mod dependencies:** MBUI `2.1.0` for the configuration screen, UniMixins `0.3.2`
-  for the Mixin loader. Both are resolved from JitPack through `dependencies.gradle`.
-- **Optional integrations:** Et Futurum Requiem, VillageNames, Not Enough Items, Combat Backport, and Villager Trades
-  Backport. They are guarded at runtime and are never required to load the mod.
+- **Required mod dependencies:** RetroMC Renewed for the configuration screen, combat and villages, UniMixins `0.3.2`
+  for the Mixin loader. They are resolved through `dependencies.gradle`.
+- **Optional integrations:** VillageNames and Not Enough Items. They are guarded at runtime and are never required to load the mod.
 - **Removed dependencies:** GTNHLib, Hodgepodge, Angelica, lwjgl3ify, and WorldClimateController are not required by
   Neorism. Block JSON models use the built-in `JsonBlockModelRenderer`.
 
@@ -18,7 +17,7 @@
 - **Blocks and models:** `ISimpleBlockRenderingHandler` and `IItemRenderer` in `JsonBlockModelRenderer` for JSON
   blockstates and models; `TileEntitySpecialRenderer` for tile entity effects; `IItemRenderer` for 3D item models.
 - **AI:** modern `Brain` and `Goal` concepts map to `EntityAIBase` and `EntityAITasks`.
-- **UI:** MBUI configuration provider and screen only. Gameplay screens and containers use vanilla-style Minecraft
+- **UI:** RetroMC Renewed configuration provider and screen only. Gameplay screens and containers use vanilla-style Minecraft
   controls (`NeorismButton`) and the ported Vampirism textures.
 - **Config:** every field in `Config` is exposed in `NeorismConfigProvider`, including `biomeVelmorraId`. Debug logging
   is gated by `Config.enableDebugLogging` and is off by default.

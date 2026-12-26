@@ -52,8 +52,7 @@ import com.marrybye.neorism.common.entity.vampire.EntityVampireBase;
 import com.marrybye.neorism.common.entity.vampire.EntityVampireTaskmaster;
 import com.marrybye.neorism.common.faction.village.FactionVillage;
 import com.marrybye.neorism.common.faction.village.VillageUpgradeHelper;
-import com.marrybye.neorism.common.integration.IntegrationManager;
-import com.marrybye.neorism.common.integration.VillagerTradesBackportIntegration;
+import com.marrybye.neorism.common.integration.RetroMCIntegration;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket;
 import com.marrybye.neorism.common.network.packets.SyncVillageRaidPacket;
@@ -575,18 +574,17 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     }
 
     /**
-     * Tells Villager Trades Backport that the village is under raid, so that the villagers hide. Has to be repeated
+     * Tells RetroMC Renewed that the village is under raid, so that the villagers hide. Has to be repeated
      * while the raid runs.
      *
      * @return false when the village cannot be raided now, because another raid is running
      */
     private boolean declareRaid() {
-        if (!IntegrationManager.isVillagerTradesLoaded()) return true;
         AxisAlignedBB area = getVillageArea();
         double radius = Math.max(
             Math.max(area.maxX - this.xCoord, this.xCoord - area.minX),
             Math.max(area.maxZ - this.zCoord, this.zCoord - area.minZ));
-        return VillagerTradesBackportIntegration
+        return RetroMCIntegration
             .declareRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, MathHelper.ceiling_double_int(radius));
     }
 
@@ -1627,9 +1625,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         notifyNearby(new ChatComponentTranslation("chat.neorism.totem_raid_defended"), 64.0D);
         ModLogger
             .combat("Totem [%d, %d, %d] (%s) raid repelled", this.xCoord, this.yCoord, this.zCoord, getVillageName());
-        if (IntegrationManager.isVillagerTradesLoaded()) {
-            VillagerTradesBackportIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, true);
-        }
+        RetroMCIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, true);
         finishRaid(false);
     }
 
@@ -1643,9 +1639,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         if (this.village != null) {
             this.village.endRaid(captured);
         }
-        if (IntegrationManager.isVillagerTradesLoaded()) {
-            VillagerTradesBackportIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, false);
-        }
+        RetroMCIntegration.endRaid(this.worldObj, this.xCoord, this.yCoord, this.zCoord, false);
         cleanupRaidEntities();
         releaseExcessGarrison();
         if (isComplete()) {

@@ -17,4 +17,22 @@ repositories {
             artifact()
         }
     }
+    // JitPack cannot build RetroMC Renewed, so the jar comes from its release.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "RetroMC Renewed releases"
+                url = uri("https://github.com/MarryBye/RetroMCRenewed-1.7.10-GMRS/releases/download")
+                patternLayout {
+                    artifact("[revision]/[module]-[revision]-1.7.10-GMRS-[classifier].[ext]")
+                }
+                metadataSources {
+                    artifact()
+                }
+            }
+        }
+        filter {
+            includeModule("com.github.MarryBye", "RetroMCRenewed")
+        }
+    }
 }

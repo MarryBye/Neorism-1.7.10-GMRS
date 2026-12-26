@@ -1,22 +1,28 @@
 package com.marrybye.neorism.client;
 
-import com.marrybye.mbui.api.MbConfigCategory;
-import com.marrybye.mbui.api.MbConfigScreenBuilder;
-import com.marrybye.mbui.api.MbConfigScreenProvider;
-import com.marrybye.mbui.ui.UiIcons;
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.Neorism;
+import com.marrybye.retromcrenewed.common.ui.config.MbConfigCategory;
+import com.marrybye.retromcrenewed.common.ui.config.MbConfigScreenBuilder;
+import com.marrybye.retromcrenewed.common.ui.config.MbConfigScreenProvider;
+import com.marrybye.retromcrenewed.common.ui.widget.UiIcon;
+import com.marrybye.retromcrenewed.common.ui.widget.UiIcons;
 
 public class NeorismConfigProvider implements MbConfigScreenProvider {
 
     @Override
-    public String getModId() {
+    public String getModule() {
         return Neorism.MODID;
     }
 
     @Override
     public String getTitleKey() {
         return "config.neorism.title";
+    }
+
+    @Override
+    public UiIcon getIcon() {
+        return UiIcons.BOOK;
     }
 
     @Override

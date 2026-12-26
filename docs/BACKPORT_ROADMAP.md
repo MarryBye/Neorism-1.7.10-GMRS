@@ -24,7 +24,7 @@ Backport of Vampirism: Become a Vampire and FactionAPI from the workspace `refer
 - [x] **Phase 10: Lordship and minions** - lord ranks, minion tasks, and the minion management screen.
 - [x] **Phase 11: Worldgen, biome and structures** - Vampire Forest biome, crypts, altars, camps, towers, huts,
   dungeons, Mother Trees, and Velmorra.
-- [x] **Phase 12: Client HUD, GUI and overlays** - HUD overlays, MBUI configuration, vanilla-styled gameplay controls, appearance screen,
+- [x] **Phase 12: Client HUD, GUI and overlays** - HUD overlays, configuration screen, vanilla-styled gameplay controls, appearance screen,
   and Blood Vision.
 - [x] **Phase 13: Villages and territory control** - faction villages, capture, raids, and territory rules.
 - [x] **Phase 14: Optional integrations** - Et Futurum Requiem, Combat Backport, Villager Trades Backport,

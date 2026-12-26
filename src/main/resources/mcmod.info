@@ -13,8 +13,8 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": ["mbui", "unimixins"],
-		"dependencies": ["etfuturum", "VillageNames", "NotEnoughItems", "combatbackport", "villagertradesbackport"],
+		"requiredMods": ["retromcrenewed", "unimixins"],
+		"dependencies": ["VillageNames", "NotEnoughItems"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]

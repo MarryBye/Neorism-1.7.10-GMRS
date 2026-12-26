@@ -14,16 +14,16 @@ upstream mod. See `docs/FEATURES.md` for the full feature list.
 | --- | --- | --- |
 | Minecraft | 1.7.10 | [Minecraft download](https://www.minecraft.net/en-us/download) |
 | Minecraft Forge | 10.13.4.1614 | [Forge downloads](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html) |
-| MBUI | 2.1.0 | [GitHub releases](https://github.com/MarryBye/MBUI-1.7.10-GMRS/releases) |
+| RetroMC Renewed | 1.2.0 | [GitHub releases](https://github.com/MarryBye/RetroMCRenewed-1.7.10-GMRS/releases) |
 | UniMixins | 0.3.2 | [GitHub releases](https://github.com/LegacyModdingMC/UniMixins/releases) |
 
-MBUI provides the configuration screen. UniMixins provides the Mixin loader.
+RetroMC Renewed provides the configuration screen, the combat of 1.9 and the villages that Neorism works with. UniMixins provides the Mixin loader.
 
-Optional integrations are detected at runtime: [Combat Backport](https://github.com/MarryBye/CombatBackport-1.7.10-GMRS/releases), [Villager Trades Backport](https://github.com/MarryBye/VillagerTradesBackport-1.7.10-GMRS/releases), [VillageNames](https://github.com/GTNewHorizons/VillageNames), [Et Futurum Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requiem), and [Not Enough Items](https://github.com/GTNewHorizons/NotEnoughItems).
+Optional integrations are detected at runtime: [VillageNames](https://github.com/GTNewHorizons/VillageNames) and [Not Enough Items](https://github.com/GTNewHorizons/NotEnoughItems).
 
 ## Compatible mods
 
-Tested with Combat Backport, Villager Trades Backport, VillageNames, Et Futurum Requiem, and Not Enough Items. The mod
+Tested with VillageNames and Not Enough Items. RetroMC Renewed 1.2.0 does not start together with Et Futurum Requiem, and needs Baubles next to Not Enough Items. The mod
 also loads and runs without any optional integration installed.
 
 ## Installation

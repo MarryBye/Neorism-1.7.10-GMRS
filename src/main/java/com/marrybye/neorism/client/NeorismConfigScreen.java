@@ -2,12 +2,11 @@ package com.marrybye.neorism.client;
 
 import net.minecraft.client.gui.GuiScreen;
 
-import com.marrybye.mbui.client.MbConfigScreen;
-import com.marrybye.neorism.Neorism;
+import com.marrybye.retromcrenewed.common.ui.screen.MbConfigScreen;
 
 public class NeorismConfigScreen extends MbConfigScreen {
 
     public NeorismConfigScreen(GuiScreen parent) {
-        super(parent, Neorism.MODID);
+        super(parent, new NeorismConfigProvider());
     }
 }

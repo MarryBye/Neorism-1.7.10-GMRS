@@ -7,25 +7,25 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 
-import com.marrybye.mbui.ui.UiBackground;
-import com.marrybye.mbui.ui.UiIcons;
-import com.marrybye.mbui.ui.UiMetricRow;
-import com.marrybye.mbui.ui.UiPanel;
-import com.marrybye.mbui.ui.UiText;
-import com.marrybye.mbui.ui.UiTextButton;
-import com.marrybye.mbui.ui.UiTheme;
 import com.marrybye.neorism.Config;
 import com.marrybye.neorism.common.faction.village.VillageUpgradeHelper;
 import com.marrybye.neorism.common.network.PacketHandler;
 import com.marrybye.neorism.common.network.packets.OpenTotemGuiPacket;
 import com.marrybye.neorism.common.network.packets.UpgradeVillagePacket;
 import com.marrybye.neorism.common.tileentity.TileEntityTotem;
+import com.marrybye.retromcrenewed.common.ui.widget.UiBackground;
+import com.marrybye.retromcrenewed.common.ui.widget.UiIcons;
+import com.marrybye.retromcrenewed.common.ui.widget.UiMetricRow;
+import com.marrybye.retromcrenewed.common.ui.widget.UiPanel;
+import com.marrybye.retromcrenewed.common.ui.widget.UiText;
+import com.marrybye.retromcrenewed.common.ui.widget.UiTextButton;
+import com.marrybye.retromcrenewed.common.ui.widget.UiTheme;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * MBUI-powered Village Totem Fortification & Upgrade screen.
+ * RetroMC Renewed-powered Village Totem Fortification & Upgrade screen.
  * Displays current village level (1..8), defender stats, and faction-specific upgrade costs.
  */
 @SideOnly(Side.CLIENT)

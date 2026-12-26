@@ -40,8 +40,8 @@ public class WorldGenHunterCamp extends WorldGenerator {
             }
         }
 
-        // Central Campfire (Et Futurum Requiem campfire if present, otherwise netherrack fire)
-        Block campfireBlock = cpw.mods.fml.common.registry.GameRegistry.findBlock("etfuturum", "campfire");
+        // Central Campfire (the campfire of RetroMC Renewed, or netherrack fire)
+        Block campfireBlock = cpw.mods.fml.common.registry.GameRegistry.findBlock("retromcrenewed", "campfire");
         if (campfireBlock != null) {
             world.setBlock(x, y, z, campfireBlock, 0, 2);
         } else {

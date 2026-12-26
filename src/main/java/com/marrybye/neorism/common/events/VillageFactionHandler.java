@@ -156,7 +156,7 @@ public class VillageFactionHandler {
                 return;
             }
 
-            // Hunter territory: friendly greeting. The discount is part of the Villager Trades Backport integration.
+            // Hunter territory: friendly greeting. The discount is part of the integration with RetroMC Renewed.
             if (world.rand.nextInt(10) == 0) {
                 player.addChatMessage(new ChatComponentTranslation("chat.neorism.villager_hunter_greeting"));
             }
