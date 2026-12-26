@@ -282,34 +282,6 @@ public class PlayerCapabilityEventHandler {
         if (isDowned(event.entityPlayer)) event.setCanceled(true);
     }
 
-    /**
-     * 1.7.10 takes four times as much for a jump as modern versions, and the balance of the blood is made for those.
-     */
-    @SubscribeEvent
-    public void onVampireJump(LivingEvent.LivingJumpEvent event) {
-        if (event.entityLiving instanceof EntityPlayer && !event.entityLiving.worldObj.isRemote)
-            refund((EntityPlayer) event.entityLiving, event.entityLiving.isSprinting() ? 0.6F : 0.15F);
-    }
-
-    /** 0.1 instead of 0.3 for an attack. */
-    @SubscribeEvent
-    public void onVampireAttack(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
-        if (event.source.getSourceOfDamage() instanceof EntityPlayer && !event.entityLiving.worldObj.isRemote)
-            refund((EntityPlayer) event.source.getSourceOfDamage(), 0.2F);
-    }
-
-    /** 0.005 instead of 0.025 for a block. */
-    @SubscribeEvent
-    public void onVampireBreak(net.minecraftforge.event.world.BlockEvent.BreakEvent event) {
-        if (event.getPlayer() != null) refund(event.getPlayer(), 0.02F);
-    }
-
-    private static void refund(EntityPlayer player, float exhaustion) {
-        VampirePlayer vp = VampirePlayer.get(player);
-        if (vp != null && Helper.isVampire(player)) vp.getBloodStats()
-            .refundExhaustion(exhaustion);
-    }
-
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         if (event.entityLiving instanceof EntityPlayer && !event.entityLiving.worldObj.isRemote) {

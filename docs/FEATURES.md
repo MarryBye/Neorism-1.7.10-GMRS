@@ -18,8 +18,8 @@ lists what is available in game.
     for all but one of their blood points. Leaving the game while down is death.
   - Neonatal weakness: a resurrected vampire has Slowness I and Weakness I for 2 minutes, 1 minute with the matching
     skill, and dies normally meanwhile.
-  - Blood exhaustion has the factor 0.7 of the original. Jumps, attacks and broken blocks count as in modern versions,
-    where they cost a third to a fifth of what 1.7.10 takes.
+  - Blood exhaustion has the factor 0.7 of the original. Deviation: it falls with the level, down to half, while it
+    rises in the original. RetroMC Renewed makes jumps, attacks and broken blocks cost as little as in modern versions.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.
