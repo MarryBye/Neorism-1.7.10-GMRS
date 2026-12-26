@@ -18,6 +18,7 @@ lists what is available in game.
     for all but one of their blood points. Leaving the game while down is death.
   - Neonatal weakness: a resurrected vampire has Slowness I and Weakness I for 2 minutes, 1 minute with the matching
     skill, and dies normally meanwhile.
+  - Umbrellas shield from the sun. Deviation: they can be dyed in all 16 colours; the one of the original is black.
   - Blood exhaustion has the factor 0.7 of the original. Deviation: it falls with the level, down to half, while it
     rises in the original. RetroMC Renewed makes jumps, attacks and broken blocks cost as little as in modern versions.
 - **Vampire hunters**

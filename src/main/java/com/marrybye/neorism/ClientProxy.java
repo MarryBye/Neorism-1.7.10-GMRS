@@ -468,8 +468,8 @@ public class ClientProxy extends CommonProxy {
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             com.marrybye.neorism.common.core.ModItems.umbrella,
             new com.marrybye.neorism.client.render.item.JsonModelItemRenderer(
-                "/assets/neorism/models/item/umbrella.json",
-                new net.minecraft.util.ResourceLocation("neorism", "textures/item/umbrella.png")));
+                stack -> "/assets/neorism/models/item/umbrella.json",
+                new com.marrybye.neorism.client.render.item.UmbrellaTextures()));
 
         // Pitchfork - 3D JSON model
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(

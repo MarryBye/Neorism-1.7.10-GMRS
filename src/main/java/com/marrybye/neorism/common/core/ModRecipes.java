@@ -425,6 +425,13 @@ public class ModRecipes {
             ModItems.motherCore);
 
         // Umbrella
+        net.minecraftforge.oredict.RecipeSorter.register(
+            "neorism:dye_umbrella",
+            com.marrybye.neorism.common.items.RecipeDyeUmbrella.class,
+            net.minecraftforge.oredict.RecipeSorter.Category.SHAPELESS,
+            "after:minecraft:shapeless");
+        for (int color = 0; color < com.marrybye.neorism.common.items.ItemUmbrella.COLOR_COUNT; color++)
+            GameRegistry.addRecipe(new com.marrybye.neorism.common.items.RecipeDyeUmbrella(color));
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 new ItemStack(ModItems.umbrella, 1),
