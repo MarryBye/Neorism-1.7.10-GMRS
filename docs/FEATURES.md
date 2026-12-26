@@ -155,7 +155,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 | --- | --- |
 | RetroMC Renewed | required, configuration screen |
 | UniMixins | required Mixin loader |
-| Et Futurum Requiem | not possible at the moment: RetroMC Renewed 1.3.2 does not start with it |
+| Et Futurum Requiem | not possible at the moment: RetroMC Renewed 1.5.0 does not start with it |
 | VillageNames | village structure, vampire and hunter settlement names, NPC names |
 | Not Enough Items | recipe and information handlers for cauldron, altars, tables, and structures |
 | RetroMC Renewed, combat | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
