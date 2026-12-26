@@ -26,7 +26,10 @@ public final class FeedingSound extends MovingSound {
     }
 
     public static void set(Entity entity, int entityId, boolean feeding) {
-        FeedingSound old = PLAYING.remove(entityId);
+        FeedingSound old = PLAYING.get(entityId);
+        // The packet comes twice to the player who drinks.
+        if (feeding && old != null && !old.donePlaying && old.entity == entity) return;
+        PLAYING.remove(entityId);
         if (old != null) old.donePlaying = true;
         if (!feeding || entity == null) return;
         FeedingSound sound = new FeedingSound(entity);
