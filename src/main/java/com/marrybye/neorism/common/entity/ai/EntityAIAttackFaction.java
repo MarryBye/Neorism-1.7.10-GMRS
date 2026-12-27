@@ -55,16 +55,17 @@ public class EntityAIAttackFaction extends EntityAINearestAttackableTarget {
                     if (!seen && !closeAndNearSameLevel) return false;
                 }
 
-                boolean isBaronOrBoss = creature instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireBaron
-                    || creature instanceof com.marrybye.neorism.common.entity.vampire.EntityDracula
+                boolean isBoss = creature instanceof com.marrybye.neorism.common.entity.vampire.EntityDracula
                     || creature instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireMother;
+                boolean isBaronOrBoss = isBoss
+                    || creature instanceof com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
 
                 if (living instanceof EntityPlayer) {
                     EntityPlayer p = (EntityPlayer) living;
                     if (p.capabilities.isCreativeMode) return false;
                     if (faction == ModFactions.VAMPIRE) {
-                        if (isBaronOrBoss) return true;
-                        return !Helper.appearsAsVampire(p, creature);
+                        // A disguise fools hunters, not the own kind.
+                        return isBoss || !Helper.isVampire(p);
                     } else if (faction == ModFactions.HUNTER) {
                         return Helper.appearsAsVampire(p, creature);
                     } else if (faction == ModFactions.NEUTRAL) {

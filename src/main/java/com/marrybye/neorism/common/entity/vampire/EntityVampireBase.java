@@ -101,11 +101,10 @@ public abstract class EntityVampireBase extends EntityCreature implements IVampi
         this.targetTasks.addTask(3, new EntityAIAttackFaction(this, ModFactions.VAMPIRE, false));
     }
 
-    /** Vampires never fight each other, except for barons; players decide for themselves. */
+    /** Vampires never fight each other; players decide for themselves. Deviation: neither do barons. */
     protected boolean isAlly(EntityLivingBase other) {
         if (other instanceof EntityPlayer) return false;
-        if (!Helper.isVampire(other) && !(other instanceof IVampireEntity)) return false;
-        return !(this instanceof EntityVampireBaron && other instanceof EntityVampireBaron);
+        return Helper.isVampire(other);
     }
 
     @Override

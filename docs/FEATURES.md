@@ -26,6 +26,9 @@ lists what is available in game.
     blood as well; undead, golems and machines have none.
   - Blood that does not fit goes into bottles and flasks: started ones first, then empty ones, in the main hand, the
     second hand, the inventory and bags.
+  - Undead mobs leave vampires alone until they are hit. Deviations: in the original zombies, skeletons and
+    creepers do, here all undead but the Wither, and no creepers. Vampires and Barons do not attack vampires either, and Barons do not
+    duel each other. Dracula and the Vampire Mother fight everybody.
   - Umbrellas shield from the sun in either hand. Deviation: they can be dyed in all 16 colours; the one of the original is black.
   - Blood exhaustion has the factor 0.7 of the original. Deviation: it falls with the level, down to half, while it
     rises in the original. RetroMC Renewed makes jumps, attacks and broken blocks cost as little as in modern versions.

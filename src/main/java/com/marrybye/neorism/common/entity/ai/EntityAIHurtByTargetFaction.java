@@ -64,10 +64,6 @@ public class EntityAIHurtByTargetFaction extends EntityAITarget {
             return Helper.isHunter(other) || other instanceof IHunterEntity;
         }
         if (faction == ModFactions.VAMPIRE) {
-            // Canonical VampireBaronEntity: Barons can duel other Barons, but normal vampires never fight vampires
-            if (self instanceof EntityVampireBaron && other instanceof EntityVampireBaron) {
-                return false;
-            }
             return Helper.isVampire(other) || other instanceof IVampireEntity;
         }
         if (faction == ModFactions.NEUTRAL) {

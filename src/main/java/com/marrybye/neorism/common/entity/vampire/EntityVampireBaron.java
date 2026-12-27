@@ -168,22 +168,12 @@ public class EntityVampireBaron extends EntityVampireBase {
                 public boolean isEntityApplicable(Entity entity) {
                     if (entity instanceof EntityPlayer) {
                         EntityPlayer player = (EntityPlayer) entity;
-                        if (player.capabilities.isCreativeMode) return false;
+                        // Deviation: barons leave vampires alone who do not attack them.
+                        if (player.capabilities.isCreativeMode || Helper.isVampire(player)) return false;
                         int pLevel = Helper.getLevel(player);
                         return (pLevel - 8) / 2.0F - getEntityLevel() <= 0;
                     }
                     return false;
-                }
-            }));
-        this.targetTasks.addTask(
-            5,
-            new EntityAINearestAttackableTarget(this, EntityVampireBaron.class, 0, true, false, new IEntitySelector() {
-
-                @Override
-                public boolean isEntityApplicable(Entity entity) {
-                    // Do not fight allied Barons during a village raid.
-                    return !EntityVampireBaron.this.isAttackingVillage()
-                        && !EntityVampireBaron.this.isDefendingVillage();
                 }
             }));
     }
