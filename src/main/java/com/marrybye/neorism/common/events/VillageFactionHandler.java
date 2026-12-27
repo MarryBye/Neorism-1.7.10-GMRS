@@ -277,10 +277,29 @@ public class VillageFactionHandler {
         return false;
     }
 
+    /**
+     * The mobs of the mod live in the overworld and in Velmorra only. The lists of the biomes cannot tell, because a
+     * biome can be in several dimensions, and they are shared, so nothing may be taken out of them for one dimension.
+     */
+    @SubscribeEvent
+    public void onSpawnInOtherDimension(LivingSpawnEvent.CheckSpawn event) {
+        if (!isHome(event.world.provider.dimensionId) && isFromNeorism(event.entityLiving.getClass()))
+            event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
+    }
+
+    static boolean isHome(int dimension) {
+        return dimension == 0 || dimension == com.marrybye.neorism.Config.dimensionVelmorraId;
+    }
+
+    static boolean isFromNeorism(Class<?> mob) {
+        return mob.getName()
+            .startsWith("com.marrybye.neorism.");
+    }
+
     @SubscribeEvent
     public void onSpawnCheck(LivingSpawnEvent.CheckSpawn event) {
         World world = event.world;
-        if (world == null || world.isRemote) return;
+        if (world == null || world.isRemote || !isHome(world.provider.dimensionId)) return;
         // Only zombies can be converted below. Bail out before the totem lookup: CheckSpawn fires for every spawn
         // attempt in the world, and the lookup used to scan a 7x7 chunk area each time.
         if (!(event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie)) return;

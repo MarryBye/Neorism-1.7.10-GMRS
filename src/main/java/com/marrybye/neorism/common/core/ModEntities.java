@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraftforge.common.BiomeDictionary;
 
 import com.marrybye.neorism.Neorism;
 import com.marrybye.neorism.common.entity.EntityHolyWaterBottle;
@@ -124,6 +125,9 @@ public class ModEntities {
                 && biome != ModBiomes.velmorra
                 && biome.biomeID != BiomeGenBase.hell.biomeID
                 && biome.biomeID != BiomeGenBase.sky.biomeID
+                // RetroMC Renewed has more biomes in the Nether.
+                && !BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.NETHER)
+                && !BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.END)
                 && biome.biomeID != BiomeGenBase.mushroomIsland.biomeID
                 && biome.biomeID != BiomeGenBase.mushroomIslandShore.biomeID) {
                 (SPARSE_BIOMES.contains(biome.biomeName) ? sparseBiomes : overworldBiomes).add(biome);

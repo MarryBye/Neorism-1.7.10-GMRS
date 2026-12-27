@@ -122,7 +122,8 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 - **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. The
   victim is 15% slower until cured. Deviations: the original also takes 4 attack damage, and it infects only by a bite of
   a thirsty vampire that the player does not see.
-- **Natural spawning:** vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
+- **Natural spawning:** only in the overworld and in Velmorra, never in the Nether, the End or dimensions of other mods.
+  Vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
   so animals and ordinary bats keep their own. Blood bats are rare in the overworld (weight 10 of about 570) and more
   common in the Vampire Forest and Velmorra. They despawn like every other monster. Hunters spawn on the surface at any
   time, three at most in one area. In the Mystic Grove, Ominous Woods and Tainted Land, where other monsters are few,
