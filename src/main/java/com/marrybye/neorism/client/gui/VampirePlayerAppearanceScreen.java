@@ -174,7 +174,7 @@ public class VampirePlayerAppearanceScreen extends GuiScreen {
             fph.setWingsType(wingsType);
         }
         PacketHandler.sendToServer(new AppearanceUpdatePacket(fangType, eyeType, glowingEyes, wings, wingsType));
-        mc.displayGuiScreen(parentScreen);
+        FactionMenuScreen.goBack(parentScreen);
     }
 
     @Override

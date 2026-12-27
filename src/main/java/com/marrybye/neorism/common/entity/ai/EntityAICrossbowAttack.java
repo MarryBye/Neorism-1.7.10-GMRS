@@ -104,8 +104,9 @@ public class EntityAICrossbowAttack extends EntityAIBase {
             if (canSee) {
                 // Shoot crossbow quarrel
                 shootQuarrel(target);
-                this.attackCooldown = 32 + hunter.getRNG()
-                    .nextInt(10);
+                this.attackCooldown = NpcBalance.getShotPause(
+                    32 + hunter.getRNG()
+                        .nextInt(10));
             }
         }
     }
@@ -116,7 +117,7 @@ public class EntityAICrossbowAttack extends EntityAIBase {
         net.minecraft.entity.ai.attributes.IAttributeInstance atk = hunter
             .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage);
         if (atk != null) {
-            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.72D) * NpcBalance.DAMAGE);
+            quarrel.setDamage(Math.max(2.0D, atk.getAttributeValue() * 0.72D) * NpcBalance.getDamageFactor(hunter));
         }
         hunter.worldObj.playSoundAtEntity(
             hunter,

@@ -32,6 +32,9 @@ public class ModWorldGen implements IWorldGenerator {
     private static final int SALT_VELMORRA_PORTAL = 362367473;
     private static final int SALT_VAMPIRE_HUT = 1937195837;
     public static final int SALT_MOTHER_TREE = 1897236459;
+    /** 12 and 5 in the original, which are too many camps: these leave 44 of 100. */
+    public static final int CAMP_SPACING = 18;
+    public static final int CAMP_SEPARATION = 8;
     private static final int PORTAL_SPACING = 125;
     private static final int PORTAL_SEPARATION = 100;
     private static final int SITE_STEP = 4;
@@ -97,10 +100,10 @@ public class ModWorldGen implements IWorldGenerator {
             }
         }
 
-        // 4. Hunter Camp: Canonical HUNTER_CAMP_SET (spacing = 12, separation = 5, salt = 1724616580)
+        // 4. Hunter Camp: HUNTER_CAMP_SET (salt = 1724616580), but rarer than in the original
         // Canonical ModBiomeTagsProvider.HUNTER_TENT & !IS_FACTION_BIOME
         if (Config.generateHunterCamp && !isVampireForest && isValidHunterCampBiome(biome)) {
-            if (isStructureChunk(seed, chunkX, chunkZ, 12, 5, SALT_HUNTER_CAMP, false)) {
+            if (isStructureChunk(seed, chunkX, chunkZ, CAMP_SPACING, CAMP_SEPARATION, SALT_HUNTER_CAMP, false)) {
                 // Exclude chunks near villages (canonical ExclusionZone(villageSet, 2))
                 if (world.villageCollectionObj == null
                     || world.villageCollectionObj.findNearestVillage(centerX, 64, centerZ, 48) == null) {

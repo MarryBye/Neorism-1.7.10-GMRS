@@ -27,6 +27,10 @@ public class IntegrationManager {
 
         RetroMCIntegration.init();
 
+        if (Loader.isModLoaded("Thaumcraft")) {
+            ThaumcraftIntegration.init();
+        }
+
         if (villageNamesLoaded) {
             VillageNamesIntegration.init();
         }

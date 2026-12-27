@@ -147,6 +147,7 @@ public class VampireCombatEventHandler {
                     if (attacker.getHeldItem() != null && attacker.getHeldItem()
                         .getItem() instanceof com.marrybye.neorism.common.items.ItemStake) {
                         event.ammount *= 1.40F;
+                        target.addPotionEffect(new PotionEffect(ModPotions.bleeding.id, 100, 0));
                     }
                 }
             }

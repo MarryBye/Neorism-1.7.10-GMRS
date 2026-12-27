@@ -15,6 +15,7 @@ public class ModGuiHandler implements IGuiHandler {
     public static final int GUI_ALTAR_INFUSION = 0;
     public static final int GUI_HUNTER_TABLE = 1;
     public static final int GUI_ALCHEMICAL_CAULDRON = 2;
+    public static final int GUI_FACTION_MENU = 3;
     public static final int GUI_MINION = 100;
 
     @Override
@@ -33,6 +34,8 @@ public class ModGuiHandler implements IGuiHandler {
                     player.inventory,
                     (com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) te);
             }
+        } else if (ID == GUI_FACTION_MENU) {
+            return new com.marrybye.neorism.common.inventory.ContainerFactionMenu(player);
         } else if (ID == GUI_MINION) {
             net.minecraft.entity.Entity entity = world.getEntityByID(x);
             if (entity instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {

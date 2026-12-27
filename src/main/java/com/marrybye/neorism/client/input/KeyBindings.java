@@ -146,7 +146,7 @@ public class KeyBindings {
         // 3. Open Faction Menu ([P])
         boolean isFactionMenuDown = keyFactionMenu.getIsKeyPressed();
         if (isFactionMenuDown && !wasFactionMenuKeyDown && inGame) {
-            mc.displayGuiScreen(new FactionMenuScreen(mc.thePlayer));
+            FactionMenuScreen.open();
         }
         wasFactionMenuKeyDown = isFactionMenuDown;
 

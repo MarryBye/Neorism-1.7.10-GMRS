@@ -185,7 +185,7 @@ public final class VillageUpgradeHelper {
         if (entity instanceof EntityVampireBaron) {
             // Barons keep their full strength in the wild, but a raid champion is weakened like the troops around it.
             hpMult = Math.min(hpMult, 1.0F) * (float) NpcBalance.HEALTH;
-            dmgMult = Math.min(dmgMult, 1.0F) * NpcBalance.DAMAGE;
+            dmgMult = Math.min(dmgMult, 1.0F) * NpcBalance.DAMAGE * NpcBalance.VILLAGE_DAMAGE;
         }
 
         if (factionId == TileEntityTotem.FACTION_HUNTER) {

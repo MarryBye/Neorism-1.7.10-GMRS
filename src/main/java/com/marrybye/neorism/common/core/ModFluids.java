@@ -23,6 +23,17 @@ public class ModFluids {
     public static BlockFluidBlood blockBlood;
     public static Item bloodBucket;
 
+    /**
+     * Another mod can have a fluid of the same name, and every world remembers whose is the default. Then a stack of
+     * our
+     * fluid turns into theirs, so only the name is compared.
+     */
+    public static boolean isBlood(Fluid fluid) {
+        return fluid != null && fluidBlood != null
+            && fluidBlood.getName()
+                .equals(fluid.getName());
+    }
+
     public static void init() {
         fluidBlood = new Fluid("blood").setDensity(1100)
             .setViscosity(1500)

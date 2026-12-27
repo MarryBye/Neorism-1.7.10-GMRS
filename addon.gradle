@@ -3,5 +3,6 @@ tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
     if (name in ["jar", "devJar", "sourcesJar", "apiJar"]) {
         archiveBaseName.set("Neorism")
         archiveVersion.set("${project.version}-1.7.10-GMRS")
+        if (name == "sourcesJar") archiveClassifier.set("source")
     }
 }

@@ -28,6 +28,10 @@ public class ItemUmbrella extends ItemNeorism {
 
     public static final UUID UMBRELLA_SPEED_UUID = UUID.fromString("ce7b303b-d245-4293-9426-53843572adcf");
 
+    /** The same slowdown in the second hand, whose items have no attributes. */
+    public static final UUID OFFHAND_SPEED_UUID = UUID.fromString("ce7b303b-d245-4293-9426-53843572add0");
+    public static final double SLOWDOWN = -0.35D;
+
     /** By the damage value, which is that of the dye. The umbrella of the original is the black one. */
     private static final String[] COLORS = { "black", "red", "green", "brown", "blue", "purple", "cyan", "light_gray",
         "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white" };
@@ -66,7 +70,7 @@ public class ItemUmbrella extends ItemNeorism {
         // Operation 1 = multiply base (-0.35 = -35% movement speed)
         multimap.put(
             SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
-            new AttributeModifier(UMBRELLA_SPEED_UUID, "Umbrella speed modifier", -0.35D, 1));
+            new AttributeModifier(UMBRELLA_SPEED_UUID, "Umbrella speed modifier", SLOWDOWN, 1));
         return multimap;
     }
 

@@ -264,6 +264,13 @@ public class PlayerCapabilityEventHandler {
         return vp != null && vp.isDowned();
     }
 
+    /** The air is full in every tick already, but other mods may let players drown in their own way. */
+    @SubscribeEvent
+    public void onDrowning(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.source == net.minecraft.util.DamageSource.drown && event.entityLiving instanceof EntityPlayer
+            && Helper.isVampire(event.entityLiving)) event.setCanceled(true);
+    }
+
     @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.HIGHEST)
     public void onDownedAttacked(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
         if (event.entityLiving.worldObj.isRemote) return;

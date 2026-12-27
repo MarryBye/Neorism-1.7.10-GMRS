@@ -322,7 +322,7 @@ public class EntityVampireBaron extends EntityVampireBase {
                     if (this.rand.nextInt(9) == 0) {
                         this.addPotionEffect(new PotionEffect(Potion.invisibility.id, 60, 0));
                     }
-                    castCooldown = 50 + this.rand.nextInt(20);
+                    castCooldown = NpcBalance.getShotPause(50 + this.rand.nextInt(20));
                 }
             }
         }
@@ -474,7 +474,8 @@ public class EntityVampireBaron extends EntityVampireBase {
     private void castDarkBlood(EntityLivingBase target) {
         float damage = 6.0F + getEntityLevel() * 1.5F;
         // A raid champion fights weakened troops, see VillageUpgradeHelper.applyUnitScaling.
-        if (this.isAttackingVillage() || this.isDefendingVillage()) damage *= NpcBalance.DAMAGE;
+        if (this.isAttackingVillage() || this.isDefendingVillage())
+            damage *= NpcBalance.DAMAGE * NpcBalance.VILLAGE_DAMAGE;
         EntityDarkBloodProjectile projectile = new EntityDarkBloodProjectile(this.worldObj, this, damage);
         double dx = target.posX - this.posX;
         double dy = target.posY + (double) target.getEyeHeight() - 1.1D - projectile.posY;

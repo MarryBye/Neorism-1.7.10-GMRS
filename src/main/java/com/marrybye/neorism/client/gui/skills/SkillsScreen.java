@@ -15,6 +15,7 @@ import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
+import com.marrybye.neorism.client.gui.FactionMenuScreen;
 import com.marrybye.neorism.client.gui.NeorismButton;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.network.PacketHandler;
@@ -137,7 +138,7 @@ public class SkillsScreen extends GuiScreen {
 
                     @Override
                     public void run() {
-                        mc.displayGuiScreen(backScreen);
+                        FactionMenuScreen.goBack(backScreen);
                     }
                 });
         } else {

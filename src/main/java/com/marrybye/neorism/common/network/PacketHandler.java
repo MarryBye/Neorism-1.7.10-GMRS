@@ -91,8 +91,8 @@ public class PacketHandler {
             com.marrybye.neorism.common.network.packets.ToggleMinionTaskLockPacket.class,
             Side.SERVER);
         registerMessage(
-            com.marrybye.neorism.common.network.packets.EquipRefinementPacket.Handler.class,
-            com.marrybye.neorism.common.network.packets.EquipRefinementPacket.class,
+            com.marrybye.neorism.common.network.packets.OpenFactionMenuPacket.Handler.class,
+            com.marrybye.neorism.common.network.packets.OpenFactionMenuPacket.class,
             Side.SERVER);
         registerMessage(
             com.marrybye.neorism.common.network.packets.SyncRefinementsPacket.Handler.class,

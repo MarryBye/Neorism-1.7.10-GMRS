@@ -5,11 +5,11 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.passive.EntityBat;
-import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.entity.passive.EntityMooshroom;
@@ -73,13 +73,17 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
     private void ensureInitialized() {
         if (!initialized) {
             initialized = true;
-            if (this.maxBlood < 0) {
-                this.maxBlood = calculateMaxBlood(this.entity);
-            }
-            if (this.blood < 0) {
-                this.blood = this.maxBlood;
-            }
+            int savedMax = this.maxBlood;
+            this.maxBlood = calculateMaxBlood(this.entity);
+            this.blood = rescale(this.blood, savedMax, this.maxBlood);
         }
+    }
+
+    /** Mobs of old saves keep the part of their blood that they had, when the value of their kind has changed. */
+    static int rescale(int blood, int savedMax, int max) {
+        if (blood < 0 || savedMax <= 0) return max;
+        if (savedMax == max) return Math.min(blood, max);
+        return blood == 0 ? 0 : Math.max(Math.min(1, max), Math.round((float) blood * max / savedMax));
     }
 
     /**
@@ -106,7 +110,10 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
     }
 
     private static int calculateMaxBlood(EntityLivingBase e) {
-        if (e == null || e instanceof IMob) return 0;
+        if (e == null) return 0;
+        Integer value = BloodValues.get(net.minecraft.entity.EntityList.getEntityString(e));
+        if (value != null) return value;
+        if (e instanceof IMob) return 0;
         if (e instanceof IVampireEntity && !(e instanceof EntityConvertedVillager)
             && !(e instanceof EntityConvertedCow)
             && !(e instanceof EntityConvertedSheep)
@@ -118,8 +125,13 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         if (e instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase
             && !(e instanceof com.marrybye.neorism.common.entity.minion.EntityHunterMinion)) return 0;
         if (e instanceof net.minecraft.entity.player.EntityPlayer) {
-            return 20;
+            return BloodValues.HUMAN;
         }
+        if (e instanceof EntityVillager || e instanceof com.marrybye.neorism.api.entity.IHunterEntity
+            || e instanceof com.marrybye.neorism.common.entity.neutral.EntityNeutralMercenary) return BloodValues.HUMAN;
+        // Horses of bones and rotten flesh.
+        if (e instanceof EntityHorse && ((EntityHorse) e).getHorseType() >= 3
+            || !(e instanceof IVampireEntity) && e.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD) return 0;
 
         try {
             IAttributeInstance maxHealth = e.getEntityAttribute(SharedMonsterAttributes.maxHealth);
@@ -128,7 +140,6 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             }
         } catch (Exception ignored) {}
 
-        if (e instanceof EntityVillager) return 15;
         if (e instanceof EntityCow) return 10;
         if (e instanceof EntityMooshroom) return 10;
         if (e instanceof EntityHorse) return 13;
@@ -136,7 +147,7 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         if (e instanceof EntitySheep) return 5;
         if (e instanceof EntityWolf) return 5;
         if (e instanceof EntityOcelot) return 4;
-        if (e instanceof EntityChicken || e instanceof EntityBat) return 0;
+        if (e instanceof EntityBat) return 0;
 
         // General fallback calculation based on bounding box volume
         AxisAlignedBB bb = e.boundingBox;
@@ -174,7 +185,7 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
             this.blood = tag.getInteger("blood");
             this.maxBlood = tag.getInteger("maxBlood");
             this.poisonousBlood = tag.getInteger("poisonousBlood");
-            this.initialized = true;
+            this.initialized = false;
         }
     }
 
@@ -192,7 +203,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
 
     @Override
     public float getBloodSaturation() {
-        return entity instanceof EntityVillager ? 1.0F : 0.7F;
+        ensureInitialized();
+        return maxBlood >= BloodValues.HUMAN ? 1.0F : 0.7F;
     }
 
     @Override
@@ -200,9 +212,13 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         ensureInitialized();
         if (blood <= 0 || maxBlood <= 0) return 0;
 
-        int amt = Math.max(1, maxBlood / 6);
+        boolean advanced = biter != null && biter.asEntity() instanceof net.minecraft.entity.player.EntityPlayer
+            && com.marrybye.neorism.common.skills.SkillHandler
+                .hasSkill((net.minecraft.entity.player.EntityPlayer) biter.asEntity(), "advanced_biter");
+        int amt = BloodValues.getBite(maxBlood);
         if (amt >= blood) {
-            amt = blood;
+            // Who bites with skill leaves the victim alive.
+            amt = advanced && blood > 1 ? blood - 1 : blood;
         }
         blood -= amt;
         sync();
@@ -215,6 +231,8 @@ public class ExtendedCreature implements IExtendedEntityProperties, IBiteableEnt
         if (entity instanceof EntityAgeable && ((EntityAgeable) entity).isChild()) {
             amt = Math.max(1, Math.round(amt / 3.0F));
         }
+
+        if (advanced && entity.worldObj.rand.nextInt(4) == 0) amt *= 2;
 
         // Hunter resistance to vampire drain
         if (entity instanceof net.minecraft.entity.player.EntityPlayer) {

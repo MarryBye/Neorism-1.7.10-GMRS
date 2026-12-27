@@ -101,16 +101,21 @@ public class BloodStats implements IBloodStats {
         return addBlood(amount, 0.5F);
     }
 
+    /**
+     * As with food, the saturation counts the whole meal, also what did not fit any more.
+     *
+     * @return the blood that did not fit
+     */
     @Override
     public int addBlood(int amount, float saturationModifier) {
         int add = Math.min(amount, maxBlood - bloodLevel);
         bloodLevel += add;
         bloodSaturationLevel = Math
-            .min(this.bloodSaturationLevel + (float) add * saturationModifier * 2.0F, (float) bloodLevel);
+            .min(this.bloodSaturationLevel + (float) amount * saturationModifier * 2.0F, (float) bloodLevel);
         changed = true;
         ModLogger.combat(
-            "Player %s consumed %d blood (level: %d/%d, sat: %.1f)",
-            player.getCommandSenderName(),
+            "%s consumed %d blood (level: %d/%d, sat: %.1f)",
+            player,
             add,
             bloodLevel,
             maxBlood,
@@ -122,10 +127,12 @@ public class BloodStats implements IBloodStats {
     public boolean removeBlood(int amount, boolean allowPartial) {
         if (bloodLevel >= amount) {
             bloodLevel -= amount;
+            bloodSaturationLevel = Math.min(bloodSaturationLevel, bloodLevel);
             changed = true;
             return true;
         } else if (allowPartial) {
             bloodLevel = 0;
+            bloodSaturationLevel = 0.0F;
             changed = true;
             return true;
         }
@@ -187,6 +194,7 @@ public class BloodStats implements IBloodStats {
                     this.bloodExhaustionLevel -= exhaustionGate;
                     if (bloodSaturationLevel > 0.0F) {
                         bloodSaturationLevel = Math.max(bloodSaturationLevel - 1.0F, 0.0F);
+                        this.changed = true;
                     } else if (difficulty != EnumDifficulty.PEACEFUL) {
                         this.bloodLevel = Math.max(bloodLevel - 1, 0);
                     }

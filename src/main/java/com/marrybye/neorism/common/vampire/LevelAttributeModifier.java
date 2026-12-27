@@ -10,6 +10,7 @@ import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
 
 import com.marrybye.neorism.common.core.ModAttributes;
+import com.marrybye.retromcrenewed.modules.combat.CombatModule;
 
 /**
  * Manages player level-scaled EntityAttribute modifiers.
@@ -24,6 +25,9 @@ public class LevelAttributeModifier {
     public static final UUID SKILL_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f1");
     public static final UUID SKILL_DAMAGE_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f2");
     public static final UUID SKILL_ATTACK_SPEED_UUID = UUID.fromString("6a35d980-9ec8-49f9-b883-2f08a54101f3");
+
+    /** Attacks per second: a sword makes 1.6 without it. */
+    public static final double SKILL_ATTACK_SPEED = 0.3D;
 
     /**
      * Calculates the modifier value using modern Vampirism's exponential curve formula.
@@ -143,12 +147,16 @@ public class LevelAttributeModifier {
             "Vampire Skill Damage",
             com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_attack_damage") ? 2.0D : 0.0D,
             0);
+        // It raised the damage before there was an attack speed.
+        removeModifier(player, SharedMonsterAttributes.attackDamage, SKILL_ATTACK_SPEED_UUID);
         applySingleModifier(
             player,
-            SharedMonsterAttributes.attackDamage,
+            CombatModule.ATTACK_SPEED,
             SKILL_ATTACK_SPEED_UUID,
             "Vampire Skill Attack Speed",
-            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_attack_speed") ? 1.0D : 0.0D,
+            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "vampire_attack_speed")
+                ? SKILL_ATTACK_SPEED
+                : 0.0D,
             0);
     }
 
@@ -175,6 +183,7 @@ public class LevelAttributeModifier {
         removeModifier(player, SharedMonsterAttributes.movementSpeed, SKILL_SPEED_UUID);
         removeModifier(player, SharedMonsterAttributes.attackDamage, SKILL_DAMAGE_UUID);
         removeModifier(player, SharedMonsterAttributes.attackDamage, SKILL_ATTACK_SPEED_UUID);
+        removeModifier(player, CombatModule.ATTACK_SPEED, SKILL_ATTACK_SPEED_UUID);
     }
 
     private static void removeModifier(EntityLivingBase entity, IAttribute attribute, UUID id) {

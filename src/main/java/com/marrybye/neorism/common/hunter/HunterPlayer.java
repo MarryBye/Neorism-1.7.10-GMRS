@@ -159,9 +159,6 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
             if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_damage")) {
                 bonus += 1.5D;
             }
-            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_speed")) {
-                bonus += 0.5D;
-            }
             if (bonus > 0.0D) {
                 dmg.applyModifier(new AttributeModifier(HUNTER_SKILL_DAMAGE_UUID, "Hunter Skill Damage", bonus, 0));
             }
@@ -169,11 +166,26 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
         IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.movementSpeed);
         if (speed != null) {
             AttributeModifier old = speed.getModifier(HUNTER_SKILL_SPEED_UUID);
+            // It made hunters run faster before there was an attack speed.
             if (old != null) speed.removeModifier(old);
-            if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_speed")) {
-                speed.applyModifier(new AttributeModifier(HUNTER_SKILL_SPEED_UUID, "Hunter Attack Speed", 0.05D, 2));
-            }
         }
+        setAttackSpeedSkill(
+            player,
+            com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "hunter_attack_speed"));
+    }
+
+    private static void setAttackSpeedSkill(EntityPlayer player, boolean active) {
+        IAttributeInstance speed = player
+            .getEntityAttribute(com.marrybye.retromcrenewed.modules.combat.CombatModule.ATTACK_SPEED);
+        if (speed == null) return;
+        AttributeModifier old = speed.getModifier(HUNTER_SKILL_SPEED_UUID);
+        if (old != null) speed.removeModifier(old);
+        if (active) speed.applyModifier(
+            new AttributeModifier(
+                HUNTER_SKILL_SPEED_UUID,
+                "Hunter Attack Speed",
+                com.marrybye.neorism.common.vampire.LevelAttributeModifier.SKILL_ATTACK_SPEED,
+                0));
     }
 
     /**
@@ -181,6 +193,7 @@ public class HunterPlayer implements IExtendedEntityProperties, IHunterEntity {
      */
     public static void removeHunterModifiers(EntityPlayer player) {
         if (player == null) return;
+        setAttackSpeedSkill(player, false);
         IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.movementSpeed);
         if (speed != null) {
             AttributeModifier mod = speed.getModifier(HUNTER_SPEED_UUID);

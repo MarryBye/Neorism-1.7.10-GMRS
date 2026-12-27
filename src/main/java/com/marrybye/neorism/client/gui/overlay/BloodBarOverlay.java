@@ -60,6 +60,11 @@ public class BloodBarOverlay {
                 .bindTexture(Gui.icons);
             return;
         }
+        // Vampires do not breathe.
+        if (event.type == RenderGameOverlayEvent.ElementType.AIR && Helper.isVampire(mc.thePlayer)) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.type == RenderGameOverlayEvent.ElementType.FOOD) {
             if (mc.gameSettings.hideGUI) return;
             EntityPlayer player = mc.thePlayer;

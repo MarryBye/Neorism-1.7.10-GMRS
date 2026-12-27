@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.util.Helper;
+import com.marrybye.retromcrenewed.common.entity.Offhand;
 
 /**
  * Registry and evaluation engine for Vampire Sun Damage.
@@ -97,17 +98,18 @@ public class SundamageRegistry {
     }
 
     /**
-     * Checks if player is holding an umbrella in hand.
+     * Checks if player is holding an umbrella in one of the hands.
      */
     public boolean isHoldingUmbrella(EntityPlayer player) {
         if (player == null) return false;
-        ItemStack held = player.getHeldItem();
-        if (held != null && held.getItem() != null) {
-            String unloc = held.getItem()
-                .getUnlocalizedName();
-            return unloc != null && unloc.toLowerCase()
-                .contains("umbrella");
-        }
-        return false;
+        return isUmbrella(Offhand.getMainItem(player)) || isUmbrella(Offhand.getItem(player));
+    }
+
+    public static boolean isUmbrella(ItemStack held) {
+        if (held == null || held.getItem() == null) return false;
+        String unloc = held.getItem()
+            .getUnlocalizedName();
+        return unloc != null && unloc.toLowerCase()
+            .contains("umbrella");
     }
 }

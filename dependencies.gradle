@@ -33,29 +33,18 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
-// The newest local build of RetroMC Renewed next to the workspace, else the release on GitHub.
-def retroMC = { ->
-    def dir = file("../../../RetroMCRenewed/build/libs")
-    def jars = (dir.listFiles() ?: []).findAll { it.name.startsWith("RetroMCRenewed-") && it.name.endsWith("-dev.jar") }
-    if (!jars.isEmpty()) {
-        def jar = jars.max { it.lastModified() }
-        logger.lifecycle("[own-mod] RetroMCRenewed: local build ${jar.name}")
-        return files(jar)
-    }
-    logger.lifecycle("[own-mod] RetroMCRenewed: release 1.5.0 from GitHub")
-    def dependency = dependencies.create("com.github.MarryBye:RetroMCRenewed:1.5.0:dev@jar")
-    dependency.transitive = false
-    return dependency
-}
-
 configurations.configureEach {
     // Keep a single UniMixins artifact in the development runtime when optional GTNH mods pull the older coordinate.
     exclude group: "io.github.legacymoddingmc", module: "unimixins"
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+
     // Required dependencies.
-    implementation(retroMC())
+    implementation("com.github.MarryBye:RetroMCRenewed:1.5.0:dev@jar") {
+        transitive = false
+    }
     runtimeOnlyNonPublishable("com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.3.2:dev")
 
     // Optional integrations, guarded at runtime.

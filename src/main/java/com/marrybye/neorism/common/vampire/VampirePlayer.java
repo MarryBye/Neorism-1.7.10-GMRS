@@ -32,6 +32,10 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     public static final String PROPERTY_ID = "neorism:vampire_player";
     public static final int FEED_TIMER = 20;
     public static final int SAFE_SUN_TICKS = 100;
+    /** From these levels on the sun does something, as in the original. Below 4 it hurts nobody. */
+    private static final int SUN_WEAKNESS_LEVEL = 2;
+    private static final int SUN_NAUSEA_LEVEL = 3;
+    public static final int SUN_DAMAGE_LEVEL = 4;
 
     /** BalanceConfig.vpDbnoDuration of the original, and what the skill "Swift Resurrection" leaves of it. */
     private static final int DOWNED_TICKS = 60 * 20;
@@ -161,6 +165,13 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         syncBlood();
     }
 
+    /** Drinks from a creature; what does not fit goes into bottles. */
+    private void feed(int amount, float saturationMod) {
+        int left = bloodStats.addBlood(amount, saturationMod);
+        syncBlood();
+        if (left > 0) com.marrybye.neorism.common.util.BloodFiller.fillInventory(player, left);
+    }
+
     public void onLevelChanged(int newLevel) {
         refreshMaxBlood();
         syncBlood();
@@ -253,12 +264,9 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (creature != null && creature.canBeBitten(this)) {
             int drained = creature.onBite(this);
             if (drained > 0) {
-                com.marrybye.neorism.common.skills.SkillHandler sh = com.marrybye.neorism.common.skills.SkillHandler
-                    .get(player);
-                if (sh != null && sh.isSkillUnlocked("advanced_biter")) {
-                    drained += 1;
-                }
-                drinkBlood(drained, creature.getBloodSaturation());
+                feed(drained, creature.getBloodSaturation());
+                if (com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "advanced_biter")
+                    && creature.getBlood() == 1) endFeeding();
                 if (com.marrybye.neorism.common.achievement.ModAchievements.firstBlood != null) {
                     player.triggerAchievement(com.marrybye.neorism.common.achievement.ModAchievements.firstBlood);
                 }
@@ -368,6 +376,7 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
     }
 
     public void onDeath() {
+        endFeeding();
         downedBy = null;
         if (!isDowned()) return;
         downedTimer = -1;
@@ -406,10 +415,9 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         if (!Helper.isVampire(player) || updateDowned()) return;
 
         bloodStats.onUpdate();
-        if (!player.worldObj.isRemote && player.isInWater()
-            && com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "water_resistance")) {
-            player.addPotionEffect(new PotionEffect(Potion.waterBreathing.id, 40, 0, true));
-        }
+        // The dead do not breathe.
+        player.setAir(300);
+        if (!player.worldObj.isRemote && player.ticksExisted % 16 == 4) handleWater();
         if (--sundamageCheckTicks <= 0) {
             cachedGettingSundamage = SundamageRegistry.instance()
                 .isGettingSundamage(player);
@@ -458,6 +466,36 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
         }
     }
 
+    /**
+     * Water does not drown vampires, but it weakens them, until they learn to resist it. As in the original for running
+     * water; deviation: it does so under any water, and digs slowly there.
+     */
+    private void handleWater() {
+        if (player.capabilities.isCreativeMode
+            || com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "water_resistance")) return;
+        boolean submerged = player.isInsideOfMaterial(net.minecraft.block.material.Material.water);
+        if (!submerged && !(player.isInWater() && isInRunningWater())) return;
+        int strength = getWaterWeakness(Helper.getLevel(player));
+        player.addPotionEffect(new PotionEffect(Potion.weakness.id, 80, strength));
+        if (submerged) player.addPotionEffect(new PotionEffect(Potion.digSlowdown.id, 80, strength));
+    }
+
+    static int getWaterWeakness(int level) {
+        return level * 3 / VampireLeveling.MAX_LEVEL;
+    }
+
+    private boolean isInRunningWater() {
+        int x = net.minecraft.util.MathHelper.floor_double(player.posX);
+        int y = net.minecraft.util.MathHelper.floor_double(player.boundingBox.minY);
+        int z = net.minecraft.util.MathHelper.floor_double(player.posZ);
+        for (int part = 0; part < 2; part++) {
+            if (player.worldObj.getBlock(x, y + part, z)
+                .getMaterial() == net.minecraft.block.material.Material.water
+                && player.worldObj.getBlockMetadata(x, y + part, z) != 0) return true;
+        }
+        return false;
+    }
+
     private void handleSunDamage() {
         boolean inSun = cachedGettingSundamage;
         boolean lessSun = com.marrybye.neorism.common.skills.SkillHandler.hasSkill(player, "less_sundamage");
@@ -472,15 +510,15 @@ public class VampirePlayer implements IExtendedEntityProperties, IVampireEntity 
             }
             if (!player.worldObj.isRemote) {
                 int level = Helper.getLevel(player);
-                if (level >= 1 && ticksInSun > 50 && !player.isPotionActive(ModPotions.sunscreen)) {
-                    if (player.ticksExisted % 300 == 1) {
+                if (ticksInSun > 50 && !player.isPotionActive(ModPotions.sunscreen)) {
+                    if (level >= SUN_NAUSEA_LEVEL && player.ticksExisted % 300 == 1) {
                         player.addPotionEffect(new PotionEffect(Potion.confusion.id, 180));
                     }
-                    if (player.ticksExisted % 150 == 3) {
+                    if (level >= SUN_WEAKNESS_LEVEL && player.ticksExisted % 150 == 3) {
                         player.addPotionEffect(new PotionEffect(Potion.weakness.id, 152, 0));
                     }
                 }
-                if (level >= 1 && ticksInSun >= SAFE_SUN_TICKS) {
+                if (level >= SUN_DAMAGE_LEVEL && ticksInSun >= SAFE_SUN_TICKS) {
                     if (player.ticksExisted % 40 == 5) {
                         float baseDmg = 3.0F + (level * 0.5F);
                         if (lessSun) baseDmg *= 0.65F;

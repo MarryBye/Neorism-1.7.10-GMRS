@@ -1,10 +1,10 @@
 package com.marrybye.neorism.client.gui;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiInventory;
-import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -17,6 +17,9 @@ import com.marrybye.neorism.client.gui.radial.SelectActionRadialScreen;
 import com.marrybye.neorism.client.gui.skills.SkillsScreen;
 import com.marrybye.neorism.client.input.KeyBindings;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
+import com.marrybye.neorism.common.inventory.ContainerFactionMenu;
+import com.marrybye.neorism.common.network.PacketHandler;
+import com.marrybye.neorism.common.network.packets.OpenFactionMenuPacket;
 import com.marrybye.neorism.common.util.Helper;
 
 import cpw.mods.fml.relauncher.Side;
@@ -35,7 +38,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * - Right panel: Faction objectives, lord rank, and stats
  */
 @SideOnly(Side.CLIENT)
-public class FactionMenuScreen extends GuiScreen {
+public class FactionMenuScreen extends GuiContainer {
 
     public static final int MENU_WIDTH = 234;
     public static final int MENU_HEIGHT = 205;
@@ -62,32 +65,50 @@ public class FactionMenuScreen extends GuiScreen {
         Neorism.MODID,
         "textures/gui/sprites/widget/settings_highlighted.png");
 
-    private static final RenderItem itemRender = new RenderItem();
+    private static final String[] SLOT_NAMES = { "gui.neorism.faction_menu.slot_amulet",
+        "gui.neorism.faction_menu.slot_ring", "gui.neorism.faction_menu.slot_obi_belt" };
 
     private final EntityPlayer player;
     private final FactionPlayerHandler factionPlayer;
 
-    private int guiLeft;
-    private int guiTop;
     private NeorismButton btnSkills;
     private NeorismButton btnAppearance;
     private NeorismButton btnSettings;
 
     public FactionMenuScreen(EntityPlayer player) {
+        super(new ContainerFactionMenu(player));
         this.player = player;
         this.factionPlayer = FactionPlayerHandler.get(player);
+        this.xSize = MENU_WIDTH;
+        this.ySize = MENU_HEIGHT;
     }
 
-    @Override
-    public boolean doesGuiPauseGame() {
-        return false;
+    /** The menu has slots, so the server has to open it. */
+    public static void open() {
+        PacketHandler.sendToServer(new OpenFactionMenuPacket());
+    }
+
+    /** From a screen that was opened out of another one. */
+    public static void goBack(GuiScreen previous) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (previous instanceof FactionMenuScreen) {
+            mc.displayGuiScreen(null);
+            open();
+        } else {
+            mc.displayGuiScreen(previous);
+        }
+    }
+
+    /** The server closes the slots before another screen covers them. */
+    private void leaveTo(GuiScreen screen) {
+        Minecraft client = this.mc;
+        client.thePlayer.closeScreen();
+        client.displayGuiScreen(screen);
     }
 
     @Override
     public void initGui() {
         super.initGui();
-        this.guiLeft = (width - MENU_WIDTH) / 2;
-        this.guiTop = (height - MENU_HEIGHT) / 2;
 
         // 1. Skills button (20x20 at guiLeft + 7, guiTop + 90)
         btnSkills = NeorismButton.iconButton(guiLeft + 7, guiTop + 90, 20, 20, SKILLS_ICON, SKILLS_ICON_HOVERED)
@@ -95,7 +116,7 @@ public class FactionMenuScreen extends GuiScreen {
 
                 @Override
                 public void run() {
-                    mc.displayGuiScreen(new SkillsScreen(player, FactionMenuScreen.this));
+                    leaveTo(new SkillsScreen(player, FactionMenuScreen.this));
                 }
             });
 
@@ -107,7 +128,7 @@ public class FactionMenuScreen extends GuiScreen {
 
                     @Override
                     public void run() {
-                        mc.displayGuiScreen(new VampirePlayerAppearanceScreen(player, FactionMenuScreen.this));
+                        leaveTo(new VampirePlayerAppearanceScreen(player, FactionMenuScreen.this));
                     }
                 });
         } else {
@@ -120,15 +141,14 @@ public class FactionMenuScreen extends GuiScreen {
 
                 @Override
                 public void run() {
+                    leaveTo(null);
                     SelectActionRadialScreen.show(null, true);
                 }
             });
     }
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-
+    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         // 1. Draw Menu Background (with refinement accessory slots)
         mc.getTextureManager()
             .bindTexture(BACKGROUND_REFINEMENTS);
@@ -176,26 +196,6 @@ public class FactionMenuScreen extends GuiScreen {
         if (fillW > 0) {
             int barColor = Helper.isVampire(player) ? 0xFFA01020 : (Helper.isHunter(player) ? 0xFF2060C0 : 0xFF20A030);
             drawRect(barX, barY, barX + fillW, barY + barH, barColor);
-        }
-
-        // 4. Render 3 Accessory Refinement Items (Amulet, Ring, Obi Belt)
-        if (factionPlayer != null) {
-            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
-            for (int i = 0; i < 3; i++) {
-                ItemStack refStack = factionPlayer.getRefinement(i);
-                int sx = guiLeft + slotPos[i][0];
-                int sy = guiTop + slotPos[i][1];
-                if (refStack != null) {
-                    GL11.glPushMatrix();
-                    net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
-                    GL11.glEnable(GL11.GL_DEPTH_TEST);
-                    itemRender.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), refStack, sx, sy);
-                    itemRender.renderItemOverlayIntoGUI(fontRendererObj, mc.getTextureManager(), refStack, sx, sy);
-                    GL11.glDisable(GL11.GL_DEPTH_TEST);
-                    net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
-                    GL11.glPopMatrix();
-                }
-            }
         }
 
         // 5. Draw Right Panel: Faction Status & Objectives (strictly bounded within x=86..218, width=132, y=10..98)
@@ -346,6 +346,12 @@ public class FactionMenuScreen extends GuiScreen {
         btnSkills.render(mc, mouseX, mouseY);
         if (btnAppearance != null) btnAppearance.render(mc, mouseX, mouseY);
         btnSettings.render(mc, mouseX, mouseY);
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        super.drawScreen(mouseX, mouseY, partialTicks);
+        if (player.inventory.getItemStack() != null) return;
 
         // 7. Draw Tooltips
         if (btnSkills.isHovered(mouseX, mouseY)) {
@@ -365,24 +371,14 @@ public class FactionMenuScreen extends GuiScreen {
                 mouseY);
         }
 
-        // 8. Refinement Slot Tooltips
-        if (factionPlayer != null) {
-            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
-            String[] slotNames = { StatCollector.translateToLocal("gui.neorism.faction_menu.slot_amulet"),
-                StatCollector.translateToLocal("gui.neorism.faction_menu.slot_ring"),
-                StatCollector.translateToLocal("gui.neorism.faction_menu.slot_obi_belt") };
-            for (int i = 0; i < 3; i++) {
-                int sx = guiLeft + slotPos[i][0];
-                int sy = guiTop + slotPos[i][1];
-                if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
-                    ItemStack refStack = factionPlayer.getRefinement(i);
-                    if (refStack != null) {
-                        renderToolTip(refStack, mouseX, mouseY);
-                    } else {
-                        drawCreativeTabHoveringText(slotNames[i], mouseX, mouseY);
-                    }
-                }
-            }
+        // 8. Names of the empty accessory slots
+        for (int slot = 0; slot < ContainerFactionMenu.REFINEMENTS; slot++) {
+            int slotX = guiLeft + ContainerFactionMenu.REFINEMENT_X;
+            int slotY = guiTop + ContainerFactionMenu.REFINEMENT_Y + slot * 18;
+            if (mouseX < slotX || mouseX >= slotX + 16 || mouseY < slotY || mouseY >= slotY + 16) continue;
+            if (!inventorySlots.getSlot(slot)
+                .getHasStack())
+                drawCreativeTabHoveringText(StatCollector.translateToLocal(SLOT_NAMES[slot]), mouseX, mouseY);
         }
     }
 
@@ -400,20 +396,6 @@ public class FactionMenuScreen extends GuiScreen {
             || btnSettings.mouseClicked(mc, mouseX, mouseY, button)) {
             return;
         }
-        // Refinement slot click to equip/unequip
-        if (button == 0 && factionPlayer != null) {
-            int[][] slotPos = { { 58, 8 }, { 58, 26 }, { 58, 44 } };
-
-            for (int i = 0; i < 3; i++) {
-                int sx = guiLeft + slotPos[i][0];
-                int sy = guiTop + slotPos[i][1];
-                if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
-                    com.marrybye.neorism.common.network.PacketHandler
-                        .sendToServer(new com.marrybye.neorism.common.network.packets.EquipRefinementPacket(i));
-                    return;
-                }
-            }
-        }
         super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -429,7 +411,7 @@ public class FactionMenuScreen extends GuiScreen {
     protected void keyTyped(char typedChar, int keyCode) {
         if (keyCode == Keyboard.KEY_ESCAPE
             || (KeyBindings.keyFactionMenu != null && keyCode == KeyBindings.keyFactionMenu.getKeyCode())) {
-            mc.displayGuiScreen(null);
+            mc.thePlayer.closeScreen();
             return;
         }
         super.keyTyped(typedChar, keyCode);

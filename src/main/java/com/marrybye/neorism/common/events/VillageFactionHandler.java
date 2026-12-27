@@ -196,7 +196,7 @@ public class VillageFactionHandler {
         if (event.source == null) return;
         // Golems keep their vanilla strength, so their fights against the weakened NPCs are scaled instead.
         if (event.entityLiving instanceof EntityIronGolem && NpcBalance.isFactionNpc(event.source.getEntity())) {
-            event.ammount /= NpcBalance.DAMAGE;
+            event.ammount /= NpcBalance.getDamageFactor((net.minecraft.entity.EntityCreature) event.source.getEntity());
         }
         if (!(event.source.getEntity() instanceof EntityIronGolem)) return;
         if (NpcBalance.isFactionNpc(event.entityLiving)) event.ammount *= (float) NpcBalance.HEALTH;

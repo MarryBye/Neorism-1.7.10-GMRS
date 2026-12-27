@@ -55,6 +55,8 @@ public class ClientProxy extends CommonProxy {
                     player.inventory,
                     (com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) te);
             }
+        } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_FACTION_MENU) {
+            return new com.marrybye.neorism.client.gui.FactionMenuScreen(player);
         } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_MINION) {
             net.minecraft.entity.Entity entity = world.getEntityByID(x);
             if (entity instanceof com.marrybye.neorism.common.entity.minion.EntityMinionBase) {

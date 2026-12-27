@@ -248,7 +248,7 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     @Override
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        if (resource == null || resource.getFluid() != ModFluids.fluidBlood) return 0;
+        if (resource == null || !ModFluids.isBlood(resource.getFluid())) return 0;
         int filled = tank.fill(resource, doFill);
         if (doFill && filled > 0) {
             markForUpdate();
@@ -258,7 +258,7 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     @Override
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        if (resource == null || resource.getFluid() != ModFluids.fluidBlood) return null;
+        if (resource == null || !ModFluids.isBlood(resource.getFluid())) return null;
         FluidStack drained = tank.drain(resource.amount, doDrain);
         if (doDrain && drained != null && drained.amount > 0) {
             markForUpdate();
@@ -277,12 +277,12 @@ public class TileEntityAltarInspiration extends TileEntityNeorism implements IFl
 
     @Override
     public boolean canFill(ForgeDirection from, Fluid fluid) {
-        return fluid == ModFluids.fluidBlood;
+        return ModFluids.isBlood(fluid);
     }
 
     @Override
     public boolean canDrain(ForgeDirection from, Fluid fluid) {
-        return fluid == ModFluids.fluidBlood;
+        return ModFluids.isBlood(fluid);
     }
 
     @Override

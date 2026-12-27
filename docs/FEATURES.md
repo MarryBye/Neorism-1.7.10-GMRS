@@ -18,14 +18,22 @@ lists what is available in game.
     for all but one of their blood points. Leaving the game while down is death.
   - Neonatal weakness: a resurrected vampire has Slowness I and Weakness I for 2 minutes, 1 minute with the matching
     skill, and dies normally meanwhile.
-  - Umbrellas shield from the sun. Deviation: they can be dyed in all 16 colours; the one of the original is black.
+  - The sun weakens from level 2, causes nausea from level 3 and hurts from level 4, as in the original.
+  - Vampires do not breathe. Water weakens them: running water as in the original; deviation: also any water over the
+    head, where they dig slowly too. Water Resistance removes both.
+  - Blood by victim: animals have the values of the original. Deviation: people (villagers, traders, hunters,
+    mercenaries, illagers, witches, players) have 24 and give 4 with a bite, a cow 1. Mobs of RetroMC Renewed have
+    blood as well; undead, golems and machines have none.
+  - Blood that does not fit goes into bottles and flasks: started ones first, then empty ones, in the main hand, the
+    second hand, the inventory and bags.
+  - Umbrellas shield from the sun in either hand. Deviation: they can be dyed in all 16 colours; the one of the original is black.
   - Blood exhaustion has the factor 0.7 of the original. Deviation: it falls with the level, down to half, while it
     rises in the original. RetroMC Renewed makes jumps, attacks and broken blocks cost as little as in modern versions.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.
   - Garlic diffusers, holy water, crosses, stakes, crossbows, and bolt quivers.
-- **Accessory refinements:** Amulet, Ring and Obi Belt slots in the faction menu are server-validated, synchronised on
+- **Accessory refinements:** Amulet, Ring and Obi Belt slots in the faction menu, which shows the inventory too, are server-validated, synchronised on
   login and clone, and apply duration, cooldown, blood and ability bonuses with wear.
 - **Lord minions:** `[M]` opens a server-validated minion container when looking at a minion, or the minion management
   screen otherwise. Lords can summon, recall, free slots, allocate level stats and cycle tasks (follow, stay, defend
@@ -66,7 +74,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   fruit, and saplings, cursed earth, ambient sounds, and vampire and bat spawns.
 - **Vampire crypts:** underground brick halls with coffins and Baron mini-bosses, entered through a ladder shaft.
 - **Altar ruins:** ancient stone shrines on the surface.
-- **Hunter camps:** tent spawners, campfires, supply chests, and Hunter Trainers. A tent sends at most 4 hunters and 1 advanced hunter
+- **Hunter camps:** (deviation: 56% fewer than in the original) tent spawners, campfires, supply chests, and Hunter Trainers. A tent sends at most 4 hunters and 1 advanced hunter
   before a day passes without a new one. Tents inside of villages send none.
 - **Hunter outpost towers:** three-storey fortified towers with firing slits, loot chests (crossbows, bolts, garlic,
   holy water, hunter axes), and guard patrols.
@@ -109,6 +117,8 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   is a bit faster than a zombie but a walking player gets away from it, and only a quarter of the weapon bonus counts.
   Village troops keep full speed and weapons. Vampires have no permanent Resistance. Barons in the wild, Dracula and the Vampire Mother keep their full strength; a Baron that fights in a raid does not. Blood
   bats have 3 health, so one good hit with any weapon kills them.
+  Deviation: troops of villages, garrisons and raiders alike, hit 22% weaker, and crossbows of NPCs and the blood
+  projectiles of Barons are shot 27% less often.
 - **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. The
   victim is 15% slower until cured. Deviations: the original also takes 4 attack damage, and it infects only by a bite of
   a thirsty vampire that the player does not see.
@@ -158,6 +168,7 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
 | Et Futurum Requiem | not possible at the moment: RetroMC Renewed 1.5.0 does not start with it |
 | VillageNames | village structure, vampire and hunter settlement names, NPC names |
 | Not Enough Items | recipe and information handlers for cauldron, altars, tables, and structures |
+| Thaumcraft 4 | aspects for all items, blocks and mobs |
 | RetroMC Renewed, combat | 1.9+ combat: cooldowns, weapon speed, shields, Sweeping Edge, offhand; vampire weapons and fangs |
 | RetroMC Renewed, villages | 1.14+ trading: villager levels, workstations, trade rebalance; villagers hide during raids, one raid at a time, 15% off emerald prices for hunters in hunter villages, converted villagers keep their own trades; the village totem and the hunter trainer house appear in its modern villages |
 
