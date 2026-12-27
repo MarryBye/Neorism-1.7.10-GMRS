@@ -158,6 +158,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
     private int raidTicksRemaining = 0;
     private int defenderWaveTimer = 0;
     private int attackerWaveTimer = 0;
+    /** World time when a fighter of this village last fell or was replaced. */
+    private long lastGuardChange = -VillageUpgradeHelper.GUARD_PAUSE_TICKS;
     private boolean pendingInitialPopulate = false;
 
     // Last beam colors (kept for the final fade after the battle ends)
@@ -860,13 +862,34 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
      * Canonical port of TotemBlockEntity.serverTickSecondNonCapture:
      * Every 16 seconds, maintains village population (ConvertedVillager in Vampire villages, garlic-protected Villager
      * in Hunter villages),
-     * spawns Taskmaster, Hunter Trainer, and faction guards up to the garrison size of the village level.
+     * spawns Taskmaster and Hunter Trainer. Faction guards follow a pause of their own.
      */
     @SuppressWarnings("unchecked")
     private void serverTickSecondNonCapture(int timeInSeconds) {
         if (timeInSeconds % 16 == 0) {
             tickNonCaptureVillageSpawns();
         }
+        // Losses are replaced one guard at a time. Deviation: not before the pause is over.
+        if (timeInSeconds % 4 == 0 && canReplaceGuard()
+            && hasNearbyPlayer(80.0D)
+            && getGarrison().size() < VillageUpgradeHelper.getGarrisonSize(getVillageLevel())) {
+            spawnGarrisonGuard();
+            delayNextGuard();
+        }
+    }
+
+    /** Whether the pause after the last loss or the last new fighter is over; counts for guards and patrols. */
+    public boolean canReplaceGuard() {
+        return VillageUpgradeHelper.isGuardPauseOver(this.worldObj.getTotalWorldTime(), this.lastGuardChange);
+    }
+
+    public void delayNextGuard() {
+        this.lastGuardChange = this.worldObj.getTotalWorldTime();
+    }
+
+    /** Lets the village wait before it sends the next fighter, when the fallen one was its own. */
+    public void onFighterDeath(EntityLivingBase fighter) {
+        if (getEntityFactionId(fighter) == this.controllingFactionId) delayNextGuard();
     }
 
     @SuppressWarnings("unchecked")
@@ -874,6 +897,9 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         if (this.worldObj.getClosestPlayer(this.xCoord + 0.5D, this.yCoord + 0.5D, this.zCoord + 0.5D, 80.0D) == null) {
             return;
         }
+
+        // Villages of older versions have more guards than they may.
+        releaseExcessGarrison();
 
         AxisAlignedBB area = getVillageArea();
         List<EntityVillager> villagers = this.worldObj.getEntitiesWithinAABB(EntityVillager.class, area);
@@ -937,11 +963,6 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
                 tm.func_110163_bv();
                 spawnEntityInVillage(tm);
             }
-        }
-
-        // Losses are replaced one guard at a time.
-        if (getGarrison().size() < VillageUpgradeHelper.getGarrisonSize(getVillageLevel())) {
-            spawnGarrisonGuard();
         }
     }
 
@@ -1125,7 +1146,8 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
             return;
         }
 
-        float baseStep = 1.0F / Math.max(1, Config.villageCaptureKillsToFill);
+        float baseStep = 1.0F / VillageUpgradeHelper
+            .getKillsToFill(getVillageLevel(), Config.villageCaptureKillsToFill, getConfiguredRaidDurationTicks());
         float weight = 1.0F;
         if (victim instanceof EntityVampireBaron || victim instanceof EntityIronGolem) {
             weight = 3.0F;
@@ -1636,6 +1658,7 @@ public class TileEntityTotem extends TileEntity implements ITotem, ICaptureAttri
         this.raidTicksRemaining = 0;
         this.defenderWaveTimer = 0;
         this.attackerWaveTimer = 0;
+        delayNextGuard();
         if (this.village != null) {
             this.village.endRaid(captured);
         }

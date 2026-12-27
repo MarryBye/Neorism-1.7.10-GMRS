@@ -79,13 +79,22 @@ public final class VillageUpgradeHelper {
         return clampLevel(lv);
     }
 
+    /** How long a village waits outside of raids after it lost a fighter or got a new one, before it sends the next. */
+    public static final int GUARD_PAUSE_TICKS = 40 * 20;
+
+    public static boolean isGuardPauseOver(long now, long lastChange) {
+        // World time can be set back by commands.
+        return now < lastChange || now - lastChange >= GUARD_PAUSE_TICKS;
+    }
+
     /**
      * Wave spawn cooldown in ticks for a side at the given level (1..8).
-     * Scales from 180 ticks (9.0s) at Lv.1 down to 82 ticks (4.1s) at Lv.8.
+     * Scales from 360 ticks (18.0s) at Lv.1 down to 205 ticks (10.3s) at Lv.8. Low levels are slowed down
+     * less, because they send few fighters anyway.
      */
     public static int getWaveIntervalTicks(int level) {
         int lv = clampLevel(level);
-        return Math.max(60, 180 - (lv - 1) * 14);
+        return Math.round((180 - (lv - 1) * 14) * (2.0F + (lv - 1) / 14.0F));
     }
 
     /**
@@ -93,7 +102,7 @@ public final class VillageUpgradeHelper {
      */
     public static int getMaxAlive(int level, int configCap) {
         int lv = clampLevel(level);
-        int scaled = 5 + lv;
+        int scaled = reduced(5 + lv);
         if (configCap > 0) {
             return Math.min(scaled, configCap);
         }
@@ -105,14 +114,30 @@ public final class VillageUpgradeHelper {
      */
     public static int getSquadSize(int level) {
         int lv = clampLevel(level);
-        return 2 + (lv - 1) / 2;
+        return reduced(2 + (lv - 1) / 2);
     }
 
     /**
-     * Peacetime garrison size at the given level (1..8): 4 guards at Lv.1 up to 8 at Lv.8.
+     * Peacetime garrison size at the given level (1..8): 2 guards at Lv.1 up to 5 at Lv.8.
      */
     public static int getGarrisonSize(int level) {
-        return 4 + clampLevel(level) / 2;
+        return reduced(4 + clampLevel(level) / 2);
+    }
+
+    /** Villages and raids have one and a half to two times fewer fighters than they were designed with. */
+    private static int reduced(int fighters) {
+        return Math.round(fighters / 1.75F);
+    }
+
+    /**
+     * Kills that fill the capture bar. Never more than half of the defenders who can come during the raid, because
+     * small
+     * and rare squads could not bring the configured number at low levels.
+     */
+    public static int getKillsToFill(int defenderLevel, int configured, int raidTicks) {
+        int waves = 1 + raidTicks / getWaveIntervalTicks(defenderLevel);
+        int defenders = getGarrisonSize(defenderLevel) + waves * getSquadSize(defenderLevel);
+        return Math.max(1, Math.min(configured, defenders / 2));
     }
 
     public static float getHpMultiplier(int level) {

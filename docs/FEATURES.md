@@ -133,11 +133,14 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   vampires (weight 2 instead of 25), blood bats (1 instead of 10) and hunters (2 instead of 10) are
   rarer, and the advanced ones do not spawn.
 - **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Vampires spawn at most
-  one Baron. The attackers arrive as a war party that matches the garrison, so a
+  one Baron. Reinforcements of either side come every 18 seconds at level 1 and every 10 seconds at level 8, as long as
+  the side is below its cap of living fighters: 3 at level 1, 7 at level 8. The capture bar never asks for more kills
+  than half of the defenders who can come. The attackers arrive as a war party that matches the garrison, so a
   raid of equal level usually holds for the defenders and a player on either side decides it.
 - **Totem in every village:** the plaza is part of the village layout. A village whose layout has no room for it, however
   small, gets one on free ground next to its centre once a player comes near. This also covers existing worlds.
-- **Garrison:** 4 guards at village level 1 up to 8 at level 8. Losses are replaced one at a time, and a village upgrade
+- **Garrison:** 2 guards at village level 1 up to 5 at level 8. Losses are replaced one at a time. After a fighter of the
+  village falls or a new one arrives, neither guards nor patrols follow for 40 seconds. A village upgrade
   replaces the whole garrison with recruits of the new level. After a raid the winners stay as garrison, while beaten
   attackers leave the village and despawn like wild mobs.
 - **Raid self-defence:** faction NPCs prioritize active raid participants, but fall back to retaliating against

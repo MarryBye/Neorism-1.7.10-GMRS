@@ -180,6 +180,9 @@ public class VillageFactionHandler {
         }
         if (totem != null) {
             totem.onEntityDeath(victim, event.source);
+        } else if (NpcBalance.isFactionNpc(victim)) {
+            TileEntityTotem home = getNearbyTotem(victim.worldObj, victim.posX, victim.posY, victim.posZ, 96.0D);
+            if (home != null) home.onFighterDeath(victim);
         }
     }
 
@@ -305,7 +308,7 @@ public class VillageFactionHandler {
         if (!(event.entityLiving instanceof net.minecraft.entity.monster.EntityZombie)) return;
 
         TileEntityTotem totem = getNearbyTotem(world, event.x, event.y, event.z, 48.0D);
-        if (totem == null) return;
+        if (totem == null || !totem.canReplaceGuard()) return;
 
         int controlling = totem.getControllingFactionId();
         if (controlling != TileEntityTotem.FACTION_VAMPIRE && controlling != TileEntityTotem.FACTION_HUNTER) return;
@@ -319,7 +322,7 @@ public class VillageFactionHandler {
         // not count towards the monster cap, hence the separate limit.
         if (!patrol.getCanSpawnHere() || countPatrols(totem, patrol.getClass()) >= MAX_VILLAGE_PATROLS) return;
         patrol.onSpawnWithEgg(null);
-        world.spawnEntityInWorld(patrol);
+        if (world.spawnEntityInWorld(patrol)) totem.delayNextGuard();
         event.setResult(cpw.mods.fml.common.eventhandler.Event.Result.DENY);
     }
 
