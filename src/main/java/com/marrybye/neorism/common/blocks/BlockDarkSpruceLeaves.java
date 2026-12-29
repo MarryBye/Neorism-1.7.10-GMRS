@@ -31,7 +31,9 @@ public class BlockDarkSpruceLeaves extends BlockLeaves {
 
     @Override
     public Item getItemDropped(int meta, Random rand, int fortune) {
-        return ModBlocks.darkSpruceSapling != null ? Item.getItemFromBlock(ModBlocks.darkSpruceSapling) : null;
+        // Cursed spruces have the same leaves
+        return Item
+            .getItemFromBlock(rand.nextInt(4) == 0 ? ModBlocks.cursedSpruceSapling : ModBlocks.darkSpruceSapling);
     }
 
     @Override

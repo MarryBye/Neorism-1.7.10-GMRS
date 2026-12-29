@@ -11,6 +11,9 @@ import com.marrybye.neorism.common.core.ModDamageSource;
 import com.marrybye.neorism.common.core.ModFactions;
 import com.marrybye.neorism.common.core.ModPotions;
 import com.marrybye.neorism.common.core.ModSounds;
+import com.marrybye.neorism.common.entity.vampire.EntityDracula;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireBaron;
+import com.marrybye.neorism.common.entity.vampire.EntityVampireMother;
 import com.marrybye.neorism.common.faction.FactionPlayerHandler;
 import com.marrybye.neorism.common.util.Helper;
 import com.marrybye.neorism.common.util.ModLogger;
@@ -21,7 +24,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Event handler managing combat interactions for Vampires:
- * - Sanguinare Vampiris transmission to neutral players from vampire attacks.
+ * - Sanguinare Vampiris transmission to neutral players from Barons and bosses.
  * - Increased fire vulnerability for vampires based on level.
  * - Diagnostic combat logging.
  */
@@ -182,17 +185,13 @@ public class VampireCombatEventHandler {
             }
         }
 
-        // 2. Sanguinare Vampiris infection transmission to neutral players
+        // 2. Sanguinare Vampiris infection of neutral players. Hits of ordinary vampires, bats, minions and vampire
+        // players leave no effects.
         if (target instanceof EntityPlayer && source.getEntity() instanceof EntityLivingBase) {
             EntityPlayer targetPlayer = (EntityPlayer) target;
             EntityLivingBase attacker = (EntityLivingBase) source.getEntity();
 
-            boolean attackerIsVampire = Helper.isVampire(attacker) || (attacker.getClass()
-                .getName()
-                .toLowerCase()
-                .contains("vampire"));
-
-            if (attackerIsVampire) {
+            if (isInfectious(attacker.getClass())) {
                 FactionPlayerHandler targetFaction = FactionPlayerHandler.get(targetPlayer);
                 if (targetFaction != null && targetFaction.canJoin(ModFactions.VAMPIRE)) {
                     if (!targetPlayer.isPotionActive(ModPotions.sanguinare)) {
@@ -212,5 +211,11 @@ public class VampireCombatEventHandler {
                 }
             }
         }
+    }
+
+    /** Only Barons and bosses infect with their hits. */
+    static boolean isInfectious(Class<?> attacker) {
+        return EntityVampireBaron.class.isAssignableFrom(attacker) || EntityDracula.class.isAssignableFrom(attacker)
+            || EntityVampireMother.class.isAssignableFrom(attacker);
     }
 }

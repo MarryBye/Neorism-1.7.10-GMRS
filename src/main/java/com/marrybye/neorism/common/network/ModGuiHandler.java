@@ -16,6 +16,7 @@ public class ModGuiHandler implements IGuiHandler {
     public static final int GUI_HUNTER_TABLE = 1;
     public static final int GUI_ALCHEMICAL_CAULDRON = 2;
     public static final int GUI_FACTION_MENU = 3;
+    public static final int GUI_WEAPON_TABLE = 4;
     public static final int GUI_MINION = 100;
 
     @Override
@@ -34,6 +35,8 @@ public class ModGuiHandler implements IGuiHandler {
                     player.inventory,
                     (com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) te);
             }
+        } else if (ID == GUI_WEAPON_TABLE) {
+            return new com.marrybye.neorism.common.inventory.ContainerWeaponTable(player.inventory, world, x, y, z);
         } else if (ID == GUI_FACTION_MENU) {
             return new com.marrybye.neorism.common.inventory.ContainerFactionMenu(player);
         } else if (ID == GUI_MINION) {

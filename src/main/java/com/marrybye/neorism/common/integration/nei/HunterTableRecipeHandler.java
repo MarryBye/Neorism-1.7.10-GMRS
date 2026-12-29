@@ -27,11 +27,9 @@ public class HunterTableRecipeHandler extends TemplateRecipeHandler {
 
         private final List<PositionedStack> inputs = new ArrayList<PositionedStack>();
         private final PositionedStack result;
-        public final int requiredTableTier;
         public final int targetLevel;
 
         public CachedHunterTableRecipe(HunterLeveling.HunterTableRequirement req, int targetLevel) {
-            this.requiredTableTier = req.requiredTableTier;
             this.targetLevel = targetLevel;
 
             // Slot 0: Book (GUI 15, 28 -> NEI 10, 17)
@@ -105,10 +103,7 @@ public class HunterTableRecipeHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipe) {
         CachedHunterTableRecipe r = (CachedHunterTableRecipe) this.arecipes.get(recipe);
         if (r != null) {
-            String tierText = StatCollector
-                .translateToLocalFormatted("nei.neorism.hunter_table.tier", r.requiredTableTier + 1);
             String levelText = StatCollector.translateToLocalFormatted("nei.neorism.hunter_table.level", r.targetLevel);
-            GuiDraw.drawString(tierText, 10, 48, 0x404040, false);
             GuiDraw.drawString(levelText, 95, 48, 0x006600, false);
         }
     }

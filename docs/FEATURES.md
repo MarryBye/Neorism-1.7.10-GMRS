@@ -29,13 +29,20 @@ lists what is available in game.
   - Undead mobs leave vampires alone until they are hit. Deviations: in the original zombies, skeletons and
     creepers do, here all undead but the Wither, and no creepers. Vampires and Barons do not attack vampires either, and Barons do not
     duel each other. Dracula and the Vampire Mother fight everybody.
-  - Umbrellas shield from the sun in either hand. Deviation: they can be dyed in all 16 colours; the one of the original is black.
+  - Umbrellas shield from the sun in either hand. Deviations: they can be dyed in all 16 colours (the one
+    of the original is black) and do not slow down.
+  - Bats can place blocks. Deviation: in the original they cannot. Other items still cannot be used in bat form.
+  - A Garlic Injection, by hand or in the Injection Chair, cures a vampire of any level; a second one makes a hunter.
   - Blood exhaustion has the factor 0.7 of the original. Deviation: it falls with the level, down to half, while it
     rises in the original. RetroMC Renewed makes jumps, attacks and broken blocks cost as little as in modern versions.
 - **Vampire hunters**
   - Levels 1-14 through Hunter Trainers and Hunter Intel tasks.
   - Hunter Lord levels 1-5 for experienced hunters.
   - Garlic diffusers, holy water, crosses, stakes, crossbows, and bolt quivers.
+- **Workstations:** the Hunter Weapon Table is a crafting table, because the recipes of the original weapon table are
+  ordinary ones here; the Hunter Table needs no other blocks around it. The Vapor Still, Alchemy Table, Blood Grinder,
+  Blood Sieve, Blood Infuser and Fabric Filter have no function yet: they cannot be crafted and are not listed, but
+  remain in worlds that have them.
 - **Accessory refinements:** Amulet, Ring and Obi Belt slots in the faction menu, which shows the inventory too, are server-validated, synchronised on
   login and clone, and apply duration, cooldown, blood and ability bonuses with wear.
 - **Lord minions:** `[M]` opens a server-validated minion container when looking at a minion, or the minion management
@@ -122,15 +129,16 @@ Blood-Infused Netherite, enhanced and refined Blood-Infused Iron Blocks, and Blo
   bats have 3 health, so one good hit with any weapon kills them.
   Deviation: troops of villages, garrisons and raiders alike, hit 22% weaker, and crossbows of NPCs and the blood
   projectiles of Barons are shot 27% less often.
-- **Infection:** a hit of a vampire infects a player without a faction with Sanguinare Vampiris in one case of seven. The
-  victim is 15% slower until cured. Deviations: the original also takes 4 attack damage, and it infects only by a bite of
-  a thirsty vampire that the player does not see.
+- **Infection:** a hit of a Baron, Dracula or the Vampire Mother infects a player without a faction with Sanguinare Vampiris in one case of seven. The
+  victim is 15% slower until cured. Hits of ordinary vampires, blood bats, minions and hunters leave no effects.
+  Deviations: the original also takes 4 attack damage, and there ordinary vampires infect with a bite that the player
+  does not see. Without Barons a player becomes a vampire with a Vampire Fang or a Sanguinare Injection.
 - **Natural spawning:** only in the overworld and in Velmorra, never in the Nether, the End or dimensions of other mods.
   Vampires, blood bats and hunters are in the monster list of the biomes and share the monster cap,
   so animals and ordinary bats keep their own. Blood bats are rare in the overworld (weight 10 of about 570) and more
   common in the Vampire Forest and Velmorra. They despawn like every other monster. Hunters spawn on the surface at any
-  time, three at most in one area. In the Mystic Grove, Ominous Woods and Tainted Land, where other monsters are few,
-  vampires (weight 2 instead of 25), blood bats (1 instead of 10) and hunters (2 instead of 10) are
+  time, two at most in one area. In the Mystic Grove, Ominous Woods and Tainted Land, where other monsters are few,
+  vampires (weight 2 instead of 25), blood bats (1 instead of 10) and hunters (1 instead of 7) are
   rarer, and the advanced ones do not spawn.
 - **Raid balance:** vampires, hunters and neutral mercenaries of the same level are equally strong. Vampires spawn at most
   one Baron. Reinforcements of either side come every 18 seconds at level 1 and every 10 seconds at level 8, as long as

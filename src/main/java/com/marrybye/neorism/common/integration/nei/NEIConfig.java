@@ -29,6 +29,8 @@ public class NEIConfig implements IConfigureNEI {
         hideTechnicalBlock(ModBlocks.darkSpruceDoor);
         hideTechnicalBlock(ModBlocks.cursedSpruceDoor);
         hideTechnicalBlock(ModFluids.blockBlood);
+        for (net.minecraft.block.Block block : ModBlocks.getUnused()) hideTechnicalBlock(block);
+        for (net.minecraft.item.Item item : ModItems.getUnused()) API.hideItem(new ItemStack(item, 1, 32767));
 
         // 1. Alchemical Cauldron
         AlchemicalCauldronRecipeHandler cauldronHandler = new AlchemicalCauldronRecipeHandler();

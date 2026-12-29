@@ -6,13 +6,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 
-import com.marrybye.neorism.common.core.ModCreativeTabs;
-
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Fabric Filter used in blood sieves and blood grinders.
+ * Fabric Filter for blood sieves and blood grinders, which have no function here.
  * Ported 1:1 from TeamLapen's fabric_filter item.
  */
 public class ItemFabricFilter extends ItemNeorism {
@@ -21,7 +19,6 @@ public class ItemFabricFilter extends ItemNeorism {
         super("fabric_filter");
         setMaxStackSize(1);
         setMaxDamage(4800);
-        setCreativeTab(ModCreativeTabs.tabVampire);
     }
 
     @Override
@@ -29,6 +26,6 @@ public class ItemFabricFilter extends ItemNeorism {
     @SuppressWarnings("unchecked")
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
         com.marrybye.neorism.client.events.TooltipEventHandler
-            .addWrappedTranslation(tooltip, "tooltip.vampirism.fabric_filter", EnumChatFormatting.GRAY);
+            .addWrappedTranslation(tooltip, "tooltip.neorism.fabric_filter", EnumChatFormatting.GRAY);
     }
 }

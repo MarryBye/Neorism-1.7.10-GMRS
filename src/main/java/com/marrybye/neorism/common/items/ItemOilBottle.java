@@ -122,6 +122,11 @@ public class ItemOilBottle extends Item {
         return meta == 20;
     }
 
+    /** Sovereign blood, slow falling and luck: they have neither a recipe nor an effect in 1.7.10. */
+    public static boolean isUnused(int meta) {
+        return meta == 2 || meta == 15 || meta == 16;
+    }
+
     public static boolean isApplicableOil(int meta) {
         return isWeaponOil(meta) || isToolOil(meta) || isArmorOil(meta);
     }
@@ -282,7 +287,7 @@ public class ItemOilBottle extends Item {
     @SuppressWarnings("unchecked")
     public void getSubItems(Item item, CreativeTabs tab, List list) {
         for (int i = 0; i < TYPES; i++) {
-            list.add(new ItemStack(item, 1, i));
+            if (!isUnused(i)) list.add(new ItemStack(item, 1, i));
         }
     }
 

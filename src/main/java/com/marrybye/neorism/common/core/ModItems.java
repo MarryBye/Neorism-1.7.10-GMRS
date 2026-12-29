@@ -329,6 +329,14 @@ public class ModItems {
         vampireSpawnEgg = register("vampire_spawn_egg", new ItemFactionSpawnEgg(true));
 
         ModLogger.debug("Initialized full Phase 7 Neorism arsenal and equipment");
+
+        for (Item item : getUnused()) item.setCreativeTab(null);
+    }
+
+    /** Items which cannot be obtained or do nothing. They are not offered, but they stay in worlds that have them. */
+    public static Item[] getUnused() {
+        return new Item[] { weakHumanHeart, fabricFilter, darkSpruceSignItem, cursedSpruceSignItem,
+            darkSpruceHangingSignItem, cursedSpruceHangingSignItem };
     }
 
     public static <T extends Item> T register(String name, T item) {

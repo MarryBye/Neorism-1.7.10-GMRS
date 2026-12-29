@@ -48,6 +48,8 @@ public class ClientProxy extends CommonProxy {
             }
         } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_HUNTER_TABLE) {
             return new com.marrybye.neorism.client.gui.GuiHunterTable(player.inventory, world, x, y, z);
+        } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_WEAPON_TABLE) {
+            return new net.minecraft.client.gui.inventory.GuiCrafting(player.inventory, world, x, y, z);
         } else if (ID == com.marrybye.neorism.common.network.ModGuiHandler.GUI_ALCHEMICAL_CAULDRON) {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(x, y, z);
             if (te instanceof com.marrybye.neorism.common.tileentity.TileEntityAlchemicalCauldron) {

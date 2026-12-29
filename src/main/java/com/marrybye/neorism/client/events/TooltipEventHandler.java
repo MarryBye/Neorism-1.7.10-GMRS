@@ -109,7 +109,7 @@ public class TooltipEventHandler {
         } else if (block == ModBlocks.alchemicalCauldron) {
             addWrappedTranslation(tooltip, "tooltip.neorism.alchemical_cauldron", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.hunterTable) {
-            addWrappedTranslation(tooltip, "tooltip.vampirism.hunter_table", EnumChatFormatting.GRAY);
+            addWrappedTranslation(tooltip, "tooltip.neorism.hunter_table", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.garlicDiffuser) {
             int size = 1 + 2 * Config.garlicDiffuserNormalDist;
             addWrappedTranslation(
@@ -153,16 +153,10 @@ public class TooltipEventHandler {
         } else if (block == ModBlocks.sunscreenBeacon) {
             addWrappedTranslation(tooltip, "tooltip.vampirism.sunscreen_beacon.desc1", EnumChatFormatting.RED);
             addWrappedTranslation(tooltip, "tooltip.vampirism.sunscreen_beacon.desc2", EnumChatFormatting.GRAY, 32);
-        } else if (block == ModBlocks.bloodGrinder) {
-            addWrappedTranslation(tooltip, "tooltip.vampirism.blood_grinder", EnumChatFormatting.GRAY);
-        } else if (block == ModBlocks.bloodSieve) {
-            addWrappedTranslation(tooltip, "tooltip.vampirism.blood_sieve", EnumChatFormatting.GRAY);
+        } else if (ModBlocks.isOnlyDecoration(block)) {
+            addWrappedTranslation(tooltip, "tooltip.neorism.only_decoration", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.injectionChair) {
             addWrappedTranslation(tooltip, "tooltip.vampirism.injection_chair", EnumChatFormatting.GRAY);
-        } else if (block == ModBlocks.vaporStill) {
-            addWrappedTranslation(tooltip, "tooltip.vampirism.vapor_still", EnumChatFormatting.GRAY);
-        } else if (block == ModBlocks.alchemyTable) {
-            addWrappedTranslation(tooltip, "tooltip.neorism.alchemy_table", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.hunterWeaponTable) {
             addWrappedTranslation(tooltip, "tooltip.neorism.weapon_table", EnumChatFormatting.GRAY);
         } else if (block == ModBlocks.altarCleansing) {

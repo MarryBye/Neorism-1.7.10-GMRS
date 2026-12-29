@@ -277,7 +277,7 @@ public class Helper {
         net.minecraft.entity.ai.attributes.IAttributeInstance speed = player
             .getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.movementSpeed);
         if (speed == null) return;
-        updateOffhandUmbrella(player, speed);
+        removeUmbrellaSlowdown(speed);
         boolean hunter = isHunter(player);
         for (int slot = 0; slot < 4; slot++) {
             UUID id = ARMOR_SPEED_UUIDS[slot];
@@ -303,23 +303,12 @@ public class Helper {
         }
     }
 
-    /** An umbrella slows down in either hand, but only once. */
-    private static void updateOffhandUmbrella(EntityPlayer player,
-        net.minecraft.entity.ai.attributes.IAttributeInstance speed) {
-        ItemStack main = com.marrybye.retromcrenewed.common.entity.Offhand.getMainItem(player);
-        ItemStack second = com.marrybye.retromcrenewed.common.entity.Offhand.getItem(player);
-        boolean slow = second != null && second.getItem() instanceof com.marrybye.neorism.common.items.ItemUmbrella
-            && !(main != null && main.getItem() instanceof com.marrybye.neorism.common.items.ItemUmbrella);
-        net.minecraft.entity.ai.attributes.AttributeModifier old = speed
-            .getModifier(com.marrybye.neorism.common.items.ItemUmbrella.OFFHAND_SPEED_UUID);
-        if (slow == (old != null)) return;
-        if (old != null) speed.removeModifier(old);
-        else speed.applyModifier(
-            new net.minecraft.entity.ai.attributes.AttributeModifier(
-                com.marrybye.neorism.common.items.ItemUmbrella.OFFHAND_SPEED_UUID,
-                "Umbrella in the second hand",
-                com.marrybye.neorism.common.items.ItemUmbrella.SLOWDOWN,
-                1));
+    /** Umbrellas slowed down in older versions, and the modifiers are saved with the player. */
+    static void removeUmbrellaSlowdown(net.minecraft.entity.ai.attributes.IAttributeInstance speed) {
+        for (UUID id : com.marrybye.neorism.common.items.ItemUmbrella.OLD_SPEED_UUIDS) {
+            net.minecraft.entity.ai.attributes.AttributeModifier old = speed.getModifier(id);
+            if (old != null) speed.removeModifier(old);
+        }
     }
 
     public static void giveItemOrDrop(EntityPlayer player, ItemStack stack) {

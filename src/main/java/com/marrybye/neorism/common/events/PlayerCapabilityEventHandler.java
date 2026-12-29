@@ -532,6 +532,17 @@ public class PlayerCapabilityEventHandler {
         }
     }
 
+    /** Bats cannot use items, but they can place blocks, also those whose item is not the block itself. */
+    static boolean placesBlock(net.minecraft.item.Item item) {
+        return item instanceof net.minecraft.item.ItemBlock || item instanceof net.minecraft.item.ItemDoor
+            || item instanceof net.minecraft.item.ItemReed
+            || item instanceof net.minecraft.item.ItemRedstone
+            || item instanceof net.minecraft.item.ItemSign
+            || item instanceof net.minecraft.item.ItemBed
+            || item instanceof net.minecraft.item.ItemSkull
+            || item instanceof com.marrybye.neorism.common.items.ItemModDoor;
+    }
+
     @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_AIR
@@ -540,11 +551,11 @@ public class PlayerCapabilityEventHandler {
                 EntityPlayer player = event.entityPlayer;
                 com.marrybye.neorism.common.action.ActionHandler ah = com.marrybye.neorism.common.action.ActionHandler
                     .get(player);
-                if (ah != null && ah.isBatFormActive()) {
+                net.minecraft.item.ItemStack held = player.getHeldItem();
+                if (ah != null && ah.isBatFormActive() && !placesBlock(held.getItem())) {
                     event.setCanceled(true);
                     return;
                 }
-                net.minecraft.item.ItemStack held = player.getHeldItem();
                 if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) {
                     if (held.getItem() instanceof net.minecraft.item.ItemAxe) {
                         net.minecraft.block.Block clicked = player.worldObj.getBlock(event.x, event.y, event.z);

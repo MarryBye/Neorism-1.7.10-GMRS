@@ -714,10 +714,7 @@ public class ModBlocks {
 
         // Category 2: Hunter Functional Blocks & 16 Coffins
         hunterTable = register("hunter_table", new com.marrybye.neorism.common.blocks.BlockHunterTable());
-        hunterWeaponTable = register(
-            "weapon_table",
-            new BlockModeled("weapon_table", "weapon_table_hammer", Material.iron, ModCreativeTabs.tabHunter)
-                .setHardness(3.0F));
+        hunterWeaponTable = register("weapon_table", new com.marrybye.neorism.common.blocks.BlockWeaponTable());
         alchemicalCauldron = register(
             "alchemical_cauldron",
             new com.marrybye.neorism.common.blocks.BlockAlchemicalCauldron());
@@ -851,6 +848,20 @@ public class ModBlocks {
             "neorism:velmorra_portal");
 
         ModLogger.debug("Initialized core Neorism blocks and TileEntities");
+
+        for (Block block : getUnused()) block.setCreativeTab(null);
+    }
+
+    /** Machines without a function. They are neither offered nor craftable, but they stay in worlds that have them. */
+    public static Block[] getUnused() {
+        return new Block[] { vaporStill, alchemyTable, bloodGrinder, bloodSieve, infuser };
+    }
+
+    /** @return whether the block looks like a machine or a container but is only a decoration */
+    public static boolean isOnlyDecoration(Block block) {
+        return block == vampireRack || block == batCage
+            || java.util.Arrays.asList(getUnused())
+                .contains(block);
     }
 
     public static <T extends Block> T register(String name, T block) {

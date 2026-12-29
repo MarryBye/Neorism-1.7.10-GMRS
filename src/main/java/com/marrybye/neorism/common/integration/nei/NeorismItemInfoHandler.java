@@ -221,13 +221,13 @@ public class NeorismItemInfoHandler extends TemplateRecipeHandler {
                 "nei.neorism.item.vampire_fang.usage",
                 Collections.<Object>singletonList(new ItemStack(ModItems.vampireFang))));
 
-        // 7. Human Heart & Weak Human Heart
+        // 7. Human Heart
         list.add(
             new CachedItemInfo(
                 "item.neorism.human_heart.name",
                 "nei.neorism.item.human_heart.drop",
                 "nei.neorism.item.human_heart.usage",
-                Arrays.<Object>asList(new ItemStack(ModItems.humanHeart), new ItemStack(ModItems.weakHumanHeart))));
+                Collections.<Object>singletonList(new ItemStack(ModItems.humanHeart))));
 
         // 8. Vampire Book (all tiers 0..4)
         List<ItemStack> bookTiers = new ArrayList<ItemStack>(ItemVampireBook.TIERS);

@@ -144,9 +144,9 @@ public class ModEntities {
         // for a place among animals, which do not despawn.
         EntityRegistry.addSpawn(EntityBloodBat.class, 10, 1, 2, EnumCreatureType.monster, biomes);
         EntityRegistry.addSpawn(EntityBloodBat.class, 1, 1, 2, EnumCreatureType.monster, sparse);
-        EntityRegistry.addSpawn(EntityHunter.class, 10, 1, 2, EnumCreatureType.monster, biomes);
-        EntityRegistry.addSpawn(EntityHunter.class, 2, 1, 2, EnumCreatureType.monster, sparse);
-        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 2, 1, 1, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityHunter.class, 7, 1, 2, EnumCreatureType.monster, biomes);
+        EntityRegistry.addSpawn(EntityHunter.class, 1, 1, 2, EnumCreatureType.monster, sparse);
+        EntityRegistry.addSpawn(EntityAdvancedHunter.class, 1, 1, 1, EnumCreatureType.monster, biomes);
 
         ModLogger.debug(
             "Successfully registered all Neorism entities, spawn eggs, and natural world spawns (total: %d entities)",

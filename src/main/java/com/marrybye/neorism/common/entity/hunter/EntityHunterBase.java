@@ -39,7 +39,7 @@ import de.teamlapen.faction.api.world.entities.IVillageCaptureEntity;
 public abstract class EntityHunterBase extends EntityCreature implements IHunterEntity, IVillageCaptureEntity {
 
     /** Hunters around a place that keep more from spawning there. */
-    private static final int MAX_NEARBY = 3;
+    private static final int MAX_NEARBY = 2;
 
     private ICaptureAttributes captureInfo;
     private boolean isAttackingVillage;

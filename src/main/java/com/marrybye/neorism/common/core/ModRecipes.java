@@ -841,14 +841,7 @@ public class ModRecipes {
             Items.glass_bottle,
             Items.leather);
 
-        // Fabric Filter & Hunter Tent
-        GameRegistry.addRecipe(
-            new ItemStack(ModItems.fabricFilter, 1),
-            "SWS",
-            'S',
-            Items.string,
-            'W',
-            new ItemStack(Blocks.wool, 1, WILD));
+        // Hunter Tent
         GameRegistry.addRecipe(
             new ItemStack(ModItems.itemTent, 1),
             " W ",
@@ -1136,30 +1129,6 @@ public class ModRecipes {
                 'B',
                 Blocks.stonebrick));
         GameRegistry.addRecipe(
-            new ItemStack(ModBlocks.vaporStill),
-            "MBG",
-            "CIG",
-            'M',
-            Blocks.gold_block,
-            'C',
-            Items.gold_ingot,
-            'B',
-            Items.glass_bottle,
-            'I',
-            Items.iron_ingot,
-            'G',
-            Items.glass_bottle);
-        GameRegistry.addRecipe(
-            new ShapedOreRecipe(
-                new ItemStack(ModBlocks.alchemyTable),
-                "S  ",
-                "SSS",
-                "P P",
-                'S',
-                ModBlocks.darkStone,
-                'P',
-                "plankWood"));
-        GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 new ItemStack(ModBlocks.injectionChair),
                 "PL ",
@@ -1287,17 +1256,16 @@ public class ModRecipes {
             ModItems.motherCore,
             'O',
             Blocks.obsidian);
-        GameRegistry.addRecipe(new ItemStack(ModBlocks.chalice), "G G", "GGG", " G ", 'G', Items.gold_ingot);
-        // Blood Grinder / Blood Sieve are decorative placeholders for now; recipes hidden to avoid item loss.
         GameRegistry.addRecipe(
-            new ItemStack(ModBlocks.infuser),
+            new ItemStack(ModBlocks.chalice),
             "G G",
-            "GGG",
-            "OOO",
+            "GBG",
+            " G ",
             'G',
             Items.gold_ingot,
-            'O',
-            Blocks.obsidian);
+            'B',
+            Items.glass_bottle);
+        // No recipes for ModBlocks.getUnused(): they have no function.
         GameRegistry.addRecipe(
             new ItemStack(ModBlocks.vampireBeacon),
             "GGG",
