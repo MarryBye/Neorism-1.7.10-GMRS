@@ -543,6 +543,16 @@ public class PlayerCapabilityEventHandler {
             || item instanceof com.marrybye.neorism.common.items.ItemModDoor;
     }
 
+    /**
+     * The item in the hand does nothing, but the clicked block still opens. The game asks again with RIGHT_CLICK_AIR
+     * before it uses the item itself.
+     */
+    static void forbidItem(PlayerInteractEvent event) {
+        if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK)
+            event.useItem = cpw.mods.fml.common.eventhandler.Event.Result.DENY;
+        else event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_AIR
@@ -589,8 +599,8 @@ public class PlayerCapabilityEventHandler {
                         .getClass()
                         .getName()
                         .startsWith("com.marrybye.neorism")) {
-                    event.setCanceled(true);
-                    if (!player.worldObj.isRemote) {
+                    forbidItem(event);
+                    if (event.isCanceled() && !player.worldObj.isRemote) {
                         player.addChatMessage(new ChatComponentTranslation("chat.neorism.vampire_cannot_eat"));
                     }
                     return;
